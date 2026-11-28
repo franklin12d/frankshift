@@ -2019,6 +2019,48 @@ details.kpmore[open] summary{margin-bottom:8px}
 .bdpend.on{border-color:#7C3AED}
 .bdpadok{margin-top:8px;font-size:14px;color:var(--ok)}
 .bdpad h3,.bdpend h3{display:flex;align-items:center;gap:8px}
+/* 1.47.0 Schedules */
+.shday{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-top:1px solid var(--line)}
+.shday:first-child{border-top:0}
+.shday.today{background:var(--accent-soft);border-radius:12px;border-top-color:transparent;padding:10px 10px}
+.shday.today+.shday{border-top-color:transparent}
+.shdate{flex:none;width:92px;display:flex;flex-direction:column;gap:1px}
+.shdate span{font-size:12.5px;color:var(--ink-3);text-transform:capitalize}
+.shdate b{font-size:15px;color:var(--ink)}
+.shday.today .shdate span{color:var(--accent);font-weight:600}
+.shwhat{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.shwork{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:15px;color:var(--ink)}
+.shwork b{font-weight:650}
+.shoff,.shaway{color:var(--ink-3)}
+.shday.rest .shdate b{color:var(--ink-2)}
+.shhot,.shtag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--ink-2)}
+.shhot{background:var(--accent-soft);color:var(--accent)}
+.shtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.shtools label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-3)}
+.shup{cursor:pointer}
+.shscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}
+.shgrid{border-collapse:collapse;width:100%;font-size:13px;min-width:640px}
+.shgrid th,.shgrid td{padding:7px 8px;border-top:1px solid var(--line);text-align:left;vertical-align:top;white-space:nowrap}
+.shgrid thead th{border-top:0;background:var(--surface-2);font-size:12px;color:var(--ink-3);font-weight:600;text-transform:capitalize}
+.shgrid tbody th{position:sticky;left:0;background:var(--surface);font-weight:600;color:var(--ink);min-width:130px;white-space:normal}
+.shgrid tbody th small{display:block;font-weight:400;font-size:11.5px;color:var(--ink-3)}
+.shgrid td.on{color:var(--ink)}
+.shgrid td.off{color:var(--ink-3)}
+.shgrid td.away{color:var(--accent)}
+.shrev td{padding:4px}
+.shrev select{max-width:190px}
+.shcell{width:118px;border:1px solid var(--line);border-radius:8px;padding:6px 7px;font:inherit;font-size:12.5px;background:var(--surface);color:inherit}
+.shrev td.off .shcell{color:var(--ink-3);background:var(--surface-2)}
+.shrev td.away .shcell{color:var(--accent)}
+.shrev tr.sh-ok tbody th,.shrev tr.sh-ok>th{box-shadow:inset 4px 0 var(--ok)}
+.shrev tr.sh-maybe>th{box-shadow:inset 4px 0 var(--high)}
+.shrev tr.sh-no>th{box-shadow:inset 4px 0 var(--urgent)}
+.shrev tr.sh-no td,.shrev tr.sh-no th{opacity:.75}
+.shwarn{display:block;color:var(--urgent);font-size:11.5px;margin-top:2px}
+.shsum{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin:4px 0 10px}
+.shsum .ok{color:var(--ok)}.shsum .maybe{color:var(--high)}.shsum .no{color:var(--urgent)}
+.shtabs{margin-bottom:10px}
+.shtabs i{font-style:normal;opacity:.7}
 </style>
 </head>
 <body>
@@ -2045,6 +2087,7 @@ details.kpmore[open] summary{margin-bottom:8px}
     <button role="tab" data-tab="laundry" aria-selected="false" id="lnTab"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h.01M11 6h.01"/><circle cx="12" cy="13.5" r="5"/><path class="drum" d="M9.3 14c.9-.8 1.8-.8 2.7 0s1.8.8 2.7 0"/></svg></span><span class="tl">Laundry</span><span class="lnst" id="lnSt" data-noi18n></span></button>
     <button role="tab" data-tab="punch" aria-selected="false" id="mpTab"><span class="tic"><span class="cnt" id="mpCnt" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4"/><path d="M12 16.5h.01"/><path d="M9 2h6"/></svg></span><span class="tl" data-noi18n>Missing Punch</span></button>
     <button role="tab" data-tab="dayoff" aria-selected="false" id="dyTab"><span class="tic"><span class="cnt" id="dyCnt" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M9 15.5l2 2 4-4"/></svg></span><span class="tl" data-noi18n>Day off request</span></button>
+    <button role="tab" data-tab="sched" aria-selected="false" id="shTab"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M7 14h4M7 17.5h7"/><circle cx="17" cy="15.5" r="2.5"/></svg></span><span class="tl" data-noi18n>Schedules</span></button>
     <button role="tab" data-tab="hkplan" aria-selected="false" id="hkTab"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h5"/></svg></span><span class="tl" data-noi18n>HK Game Plan</span></button>
     <button role="tab" data-tab="board" aria-selected="false" id="boardTab"><span class="tic"><span class="cnt" id="bdCnt" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span><span class="tl" data-noi18n>Board</span></button>
     <button role="tab" data-tab="resv" aria-selected="false" id="resvTab"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 15l2 2 4-4"/></svg></span><span class="tl">Reservations</span></button>
@@ -2116,6 +2159,7 @@ details.kpmore[open] summary{margin-bottom:8px}
   <section class="view" id="view-srep" hidden data-noi18n aria-label="Shift Report"><div class="inner" id="srBody"></div></section>
   <section class="view" id="view-punch" hidden data-noi18n aria-label="Missing Punch"><div class="inner" id="mpBody"></div></section>
   <section class="view" id="view-dayoff" hidden data-noi18n aria-label="Day off request"><div class="inner" id="dyBody"></div></section>
+  <section class="view" id="view-sched" hidden data-noi18n aria-label="Schedules"><div class="inner" id="shBody"></div></section>
   <section class="view" id="view-hkplan" hidden data-noi18n aria-label="HK Game Plan"><div class="inner" id="hkBody"></div></section>
   <section class="view" id="view-board" hidden data-noi18n aria-label="Board"><div class="inner" id="bdBody"></div></section>
   <section class="view" id="view-resv" hidden data-noi18n aria-label="Reservations"><div class="inner" id="rvBody"></div></section>
@@ -4259,7 +4303,7 @@ function staffCtl(s){
 }
 /* Menu permissions: managers choose which sections each role, or each person, sees. Chat and Manager always show; the superuser always sees everything */
 const MENU_SECS = [['passon', 'Pass-on', 'Entregas'], ['srep', 'Shift Report', 'Shift Report'], ['orders', 'Orders To-do', 'Órdenes pendientes'], ['eng', 'Engineer', 'Engineer'], ['map', 'Map', 'Mapa'],
-  ['laundry', 'Laundry', 'Laundry'], ['punch', 'Missing Punch', 'Missing Punch'], ['dayoff', 'Day off request', 'Day off request'], ['hkplan', 'HK Game Plan', 'HK Game Plan'], ['board', 'Board', 'Board']];
+  ['laundry', 'Laundry', 'Laundry'], ['punch', 'Missing Punch', 'Missing Punch'], ['dayoff', 'Day off request', 'Day off request'], ['sched', 'Schedules', 'Schedules'], ['hkplan', 'HK Game Plan', 'HK Game Plan'], ['board', 'Board', 'Board']];
 const MR = {role: 'hk', rules: null};
 function menuSet(d){
   if (!d) return; S.menuHid = d.hidden || []; S.owner = !!d.owner;
@@ -5163,6 +5207,7 @@ function enterApp(){
   if (location.hash === '#board') setTab('board');
   if (location.hash === '#resv') setTab('resv');
   if (location.hash === '#dayoff') setTab('dayoff');
+  if (location.hash === '#sched') setTab('sched');
   menuFetch(); if (bdWatch()) bdFetch(true);
   setTimeout(() => { if (location.hash === '#eng' || ((!location.hash || location.hash === '#orders') && engIsMe())) setTab('eng'); });
   // on a computer the rail shows the category of the page that is open; the phone Menu keeps the saved one
@@ -5408,7 +5453,7 @@ function setTab(t){
   const inMain = t === 'chat' || t === 'orders', dash = desktop && t === 'orders';
   $('#main').hidden = !inMain || dash; $('#main').dataset.tab = t; $('#view-dash').hidden = !dash;
   if (dash) dashLoad();
-  ['passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','hkplan','board','resv','guests','pkgs','kpi'].forEach(v => $('#view-' + v).hidden = t !== v);
+  ['passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi'].forEach(v => $('#view-' + v).hidden = t !== v);
   if (t === 'kpi') setTimeout(kpiShow);
   if (t === 'guests') setTimeout(gqShow); else gqLeave();
   if (t === 'pkgs') setTimeout(pkShow); else pkLeave();
@@ -5417,6 +5462,7 @@ function setTab(t){
   if (t === 'srep') setTimeout(srShow);
   if (t === 'punch') setTimeout(mpShow);
   if (t === 'dayoff') setTimeout(dyShow);
+  if (t === 'sched') setTimeout(shShow);
   if (t === 'hkplan') setTimeout(hkShow);
   if (t === 'laundry') setTimeout(() => { lnRender(); lnLoad(); spRender(); spLoad(); lsRender(); lsLoad(true); });
   if (t === 'eng') setTimeout(engShow);
@@ -5851,8 +5897,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.45.0';
+const APP_VERSION = '1.47.0';
 const CHANGES = [
+  {v: '1.47.0', d: '2026-11-28', en: ['New Schedules in Me: everyone sees their shifts for this week and next, and gets a reminder at 6 PM the evening before they work', 'Managers and sub managers upload the weekly schedule: the Excel file with every hotel at once, or a PDF saved from it. Each name is matched to its FrankShift user, and they check the matches before publishing', 'A name picked by hand is remembered for next week. Publishing a week again replaces it, and a week can be removed', 'Someone on two or three hotels\' schedules gets one reminder for the day. Days off get no reminder'],
+    es: ['Nuevo Schedules en Me: cada persona ve sus turnos de esta semana y la próxima, y recibe un aviso a las 6 PM la noche antes de trabajar', 'Gerentes y sub gerentes suben el horario de la semana: el Excel con todos los hoteles a la vez, o un PDF guardado desde Excel. Cada nombre se empareja con su usuario de FrankShift, y lo revisan antes de publicar', 'Un nombre elegido a mano se recuerda para la próxima semana. Publicar otra vez una semana la reemplaza, y una semana se puede quitar', 'Quien sale en el horario de dos o tres hoteles recibe un solo aviso por día. Los días libres no tienen aviso']},
   {v: '1.45.0', d: '2026-11-27', en: ['Board: tapping Ready opens a short room check-out. The housekeeper adds photos of how the room was left (up to 5) and marks Everything OK or a detail with a note', 'A detail can also create a maintenance order for that room in one step', 'The HK supervisor sees the detail and the photos on the room and while inspecting. The housekeeper\'s photos stay if the room is sent back'],
     es: ['Board: al tocar Listo se abre una salida del cuarto. La housekeeper agrega fotos de cómo quedó el cuarto (hasta 5) y marca Todo bien o un detalle con nota', 'Un detalle también puede crear una orden de mantenimiento para ese cuarto en un paso', 'La supervisora de HK ve el detalle y las fotos en el cuarto y al inspeccionar. Las fotos de la housekeeper se quedan si el cuarto se devuelve']},
   {v: '1.44.0', d: '2026-11-27', en: ['Board: the HK supervisor can change an assigned room between Check-out and Stayover right in the list, without taking it off and assigning it again', 'The housekeeper stays the same. A room not started yet moves to the right step: a check-out waits to be stripped, a stayover is Ready to clean', 'If the room was already started or done, only the type and its credits change; time and inspection stay'],
@@ -6969,6 +7017,7 @@ function goHash(h){
   else if (h === '#passon' || h === '#lost' || h === '#map' || h === '#laundry' || h === '#srep' || h === '#punch' || h === '#hkplan') setTab(h.slice(1));
   else if (h === '#team' && isAdmin()) setTab('team');
   else if (h === '#board') setTab('board');
+  else if (h === '#sched') setTab('sched');
 }
 
 /* Shift Report (front desk): Arian's v3 report, same structure; Send puts it in Pass-on */
@@ -10020,10 +10069,376 @@ function kpiBarOn(b){ const svg = b.closest('svg'); if (!svg) return;
 setInterval(() => { if (S.me && S.tab === 'kpi' && !document.hidden) kpiLoad(true); }, 300e3);
 window.addEventListener('resize', () => { if (S.tab === 'kpi' && KPI.data) { clearTimeout(KPI.rz); KPI.rz = setTimeout(kpiRender, 200); } });
 window.__fsKpi = {kpiParse, fcParse, kpiCalc, kpiLoad, KPI};
+/* 1.47.0 Schedules (Me): each person sees their shifts for this week and next; managers upload the weekly schedule
+   (the Excel workbook, all hotels at once, or a PDF saved from it), check how each name was matched, and publish.
+   The evening before a shift, at 6 PM, the person gets one alert (the database and the notify function send it). */
+const SH_DOW = {sun: 0, sunday: 0, dom: 0, domingo: 0, mon: 1, monday: 1, lun: 1, lunes: 1, tue: 2, tues: 2, tuesday: 2, mar: 2, martes: 2,
+  wed: 3, wednesday: 3, mie: 3, miercoles: 3, thu: 4, thur: 4, thurs: 4, thursday: 4, jue: 4, jueves: 4, fri: 5, friday: 5, vie: 5, viernes: 5,
+  sat: 6, saturday: 6, sab: 6, sabado: 6};
+// the schedules name the hotels by brand: Howard Johnson = Highway, Travelodge = Fundamental, Baymont = Maingate
+const SH_BRAND = [[/\b(howard\s*j(ohnson)?|hojo|highway)\b/, 'HWY'], [/\b(travelodge|fundamental)\b/, 'FDT'], [/\b(baymont|maingate)\b/, 'MGT']];
+const shFold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\([^)]*\)/g, ' ')
+  .replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ').trim();
+const shHotelOf = txt => { const t = String(txt || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); for (const [re, id] of SH_BRAND) if (re.test(t)) return id; return null; };
+const shIso = d => d.toISOString().slice(0, 10);
+const shAddDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return shIso(d); };
+
+/* one cell of the schedule -> {label, start, end, off, away} (minutes from midnight), or null when empty */
+function shClock(h, m, ap){ h = +h; m = +(m || 0); if (m > 59 || h > 23) return null; if (ap) { if (h > 12 || h === 0) return null; return (h % 12 + (ap === 'p' ? 12 : 0)) * 60 + m; } return null; }
+function shCell(raw, home){
+  const label = String(raw ?? '').replace(/[⁄∕⧸╱]/g, ' ').replace(/[^\S\n]+/g, ' ').replace(/\s*\n\s*/g, ' ').trim().replace(/[\s/\\|.,;]+$/, '').slice(0, 40);
+  if (!label) return null;
+  const f = shFold(label), up = label.toUpperCase();
+  if (/^(off|libre|day off|dia libre|pto|vac|vacation|vacaciones|x|-+)\b/.test(f) || /^-+$/.test(label)) return {label, start: null, end: null, off: true, away: null};
+  const away = shHotelOf(label.replace(/\([^)]*\)/g, ''));
+  if (away && away !== home && !/\d/.test(label)) return {label, start: null, end: null, off: false, away};
+  // times: "7:00 AM - 3:00 PM", "8:00AM - 3:00 PM", "9:30 AM", "8:30 AM (S)", "07:00-15:00", "7a-3p", "7-3"
+  const T = /(\d{1,2})(?::(\d{2}))?\s*(?:([ap])\.?\s*m?\.?)?(?![\d%])/gi;
+  const hits = []; let m; while ((m = T.exec(label)) && hits.length < 3) { if (m[0].trim()) hits.push({h: +m[1], mi: +(m[2] || 0), ap: (m[3] || '').toLowerCase(), colon: !!m[2], i: m.index}); }
+  const timey = hits.length && (/[ap]\.?\s*m\b|\d[ap]\b|:\d\d/i.test(label) || /^\d{1,2}\s*[-–]\s*\d{1,2}$/.test(label));
+  if (!timey) return {label, start: null, end: null, off: false, away: null};
+  const conv = (t, prev) => {
+    if (t.ap) return shClock(t.h, t.mi, t.ap);
+    if (t.h > 23 || t.mi > 59) return null;
+    if (t.h > 12 || (t.colon && /^0\d/.test(label.slice(t.i)))) return t.h * 60 + t.mi; // 24-hour
+    if (prev == null) return (t.h === 12 ? 12 : t.h <= 4 ? t.h + 12 : t.h) * 60 + t.mi; // a start with no AM/PM: 5-11 morning, 12 noon, 1-4 afternoon
+    // an end with no AM/PM: the one that makes a 4 to 12 hour shift
+    const am = (t.h % 12) * 60 + t.mi, pm = am + 720, len = x => (x - prev + 1440) % 1440;
+    return [pm, am].find(x => len(x) >= 240 && len(x) <= 720) ?? pm;
+  };
+  const start = conv(hits[0], null);
+  let end = null;
+  if (hits[1] && /[-–—]|\bto\b|\ba\b|hasta/i.test(label.slice(hits[0].i, hits[1].i + 1))) {
+    // "8:00AM - 3:00 PM" fine; "9 - 5 PM": the start takes the end's AM/PM when that reads better
+    end = conv(hits[1], start);
+  }
+  return {label, start, end, off: false, away: null};
+}
+
+/* the schedule's lines -> hotel, dates of the 7 days, and one row per person. A line is [{x, w, v}] left to right
+   (Excel: one item per column; PDF: text pieces with their position). Works on one sheet or one PDF page at a time. */
+function shParse(lines, ctx){
+  ctx = ctx || {};
+  const text = lines.map(l => l.map(c => c.v).join(' ')).join('\n');
+  const out = {hotel: shHotelOf(ctx.title || '') || shHotelOf(lines.slice(0, 6).map(l => l.map(c => c.v).join(' ')).join(' ')) || shHotelOf(ctx.sheet || '') || shHotelOf(ctx.file || ''),
+    dates: [], rows: [], note: ''};
+  // the line with the days of the week
+  let hi = -1, cols = [];
+  for (let i = 0; i < lines.length && hi < 0; i++) {
+    const got = [];
+    lines[i].forEach(c => { const f = shFold(c.v).split(' ')[0]; if (f in SH_DOW) got.push({x: c.x + (c.w || 0) / 2, dow: SH_DOW[f], v: c.v}); });
+    if (new Set(got.map(g => g.dow)).size >= 5) { hi = i; cols = got.sort((a, b) => a.x - b.x).slice(0, 7); }
+  }
+  if (hi < 0) { out.note = 'NO_DAYS'; return out; }
+  // their dates: on the same line or up to 2 lines above or below, under each day ("11/30", "12/1", "2026-11-30")
+  const yearM = text.match(/\b(\d{1,2})\/(\d{1,2})\/(20\d\d)\b/) || text.match(/\b(20\d\d)-(\d\d)-(\d\d)\b/);
+  const titleYear = yearM ? +(yearM[3].length === 4 ? yearM[3] : yearM[1]) : null;
+  const today = ctx.today || new Date().toISOString().slice(0, 10), ty = +today.slice(0, 4);
+  const sp = cols.length > 1 ? (cols[cols.length - 1].x - cols[0].x) / (cols.length - 1) : 100;
+  const dateAt = x => {
+    for (let k = hi - 2; k <= hi + 2; k++) {
+      const l = lines[k]; if (!l) continue;
+      for (const c of l) {
+        if (Math.abs(c.x + (c.w || 0) / 2 - x) > sp * 0.6) continue;
+        let m = String(c.v).match(/\b(20\d\d)-(\d\d)-(\d\d)\b/); if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+        m = String(c.v).match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/);
+        if (m) { let y = m[3] ? (m[3].length === 2 ? 2000 + +m[3] : +m[3]) : titleYear || ty;
+          const mo = +m[1], d = +m[2]; if (mo < 1 || mo > 12 || d < 1 || d > 31) continue;
+          if (!m[3] && !titleYear) { const cand = [y - 1, y, y + 1].map(yy => `${yy}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
+            return cand.sort((a, b) => Math.abs(Date.parse(a) - Date.parse(today)) - Math.abs(Date.parse(b) - Date.parse(today)))[0]; }
+          return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`; }
+      }
+    }
+    return null;
+  };
+  let dates = cols.map(c => dateAt(c.x));
+  const firstOk = dates.findIndex(Boolean);
+  if (firstOk >= 0) dates = dates.map((d, i) => shAddDays(dates[firstOk], i - firstOk));
+  else if (yearM && yearM[3].length === 4) { // only the title has a date ("BAYMONT SCHEDULE 11/30/2026"): it starts the week
+    const s = `${yearM[3]}-${String(yearM[1]).padStart(2, '0')}-${String(yearM[2]).padStart(2, '0')}`;
+    if (new Date(s + 'T12:00:00Z').getUTCDay() === cols[0].dow) dates = cols.map((c, i) => shAddDays(s, i));
+    else dates = cols.map(() => null);
+  }
+  out.dates = dates.every(Boolean) ? dates : [];
+  out.dows = cols.map(c => c.dow);
+  // where each day's column starts and ends
+  const mids = cols.map(c => c.x), left = mids[0] - sp / 2, right = mids[mids.length - 1] + sp / 2;
+  const colOf = x => { if (x < left || x > right) return -1; let k = 0; mids.forEach((m, i) => { if (x >= (i ? (mids[i - 1] + m) / 2 : left)) k = i; }); return k; };
+  let dept = '';
+  const skip = /^(forecast|check ?ins?|check ?outs?|occupancy|occ|date|fecha|total|totals|hours|horas|h|name|employee|position|adr|revpar|arrivals|departures)\b/;
+  for (let i = hi + 1; i < lines.length; i++) {
+    const nameParts = [], cells = cols.map(() => '');
+    for (const c of lines[i]) {
+      const x = c.x + (c.w || 0) / 2, v = String(c.v ?? '').trim(); if (!v) continue;
+      if (x < left) { if (!/^[A-Za-z]$/.test(v)) nameParts.push(v); continue; } // the A/C/H letters before the names
+      const k = colOf(x); if (k >= 0) cells[k] = cells[k] ? cells[k] + ' ' + v : v;
+    }
+    // a PDF can glue the A/C/H letter to the name ("A Melissa Serpa")
+    const name = nameParts.join(' ').replace(/\s+/g, ' ').trim().replace(/^[A-Z]\s+(?=\S\S)/, ''), f = shFold(name);
+    const filled = cells.filter(Boolean);
+    if (!name) continue;
+    if (skip.test(f)) continue;
+    if (!filled.length) { if (name === name.toUpperCase() && /[A-Z]/.test(name)) dept = name.slice(0, 40); continue; }
+    if (filled.every(v => /^[\d.,%$\s-]+$/.test(v))) continue; // numbers: forecast and totals
+    if (!f) continue;
+    const tag = (name.match(/\(([^)]*)\)/) || [])[1] || '';
+    out.rows.push({name: name.replace(/\s*\([^)]*\)\s*/g, ' ').trim().slice(0, 80), tag, dept, cells: cells.map(v => shCell(v, out.hotel)), raw: cells});
+  }
+  return out;
+}
+
+/* name on the schedule -> FrankShift person. Returns {id, how}: alias (picked by hand before), exact, likely, first (only the
+   first name matches one person), or none */
+function shMatch(rows, people, alias){
+  const P = people.map(p => ({...p, f: shFold(p.first).split(' ').filter(Boolean), l: shFold(p.last).split(' ').filter(Boolean)}));
+  const res = rows.map(r => {
+    const key = shFold(r.name), T = new Set(key.split(' ').filter(Boolean));
+    if (alias && alias[key] && P.some(p => p.id === alias[key])) return {id: alias[key], how: 'alias', key};
+    const all = P.filter(p => p.f.length && [...p.f, ...p.l].every(t => T.has(t)));
+    if (all.length === 1) return {id: all[0].id, how: 'exact', key};
+    const ini = [...T].filter(t => t.length === 1);
+    const likely = P.filter(p => p.f[0] && T.has(p.f[0]) && (p.l.some(t => T.has(t)) || (p.l[0] && ini.includes(p.l[0][0]))));
+    if (likely.length === 1) return {id: likely[0].id, how: 'likely', key};
+    const lastFirst = P.filter(p => p.l[0] && T.has(p.l[0]) && p.f[0] && (ini.includes(p.f[0][0]) || T.has(p.f[0])));
+    if (lastFirst.length === 1) return {id: lastFirst[0].id, how: 'likely', key};
+    if (T.size === 1) { const one = P.filter(p => p.f[0] && T.has(p.f[0])); if (one.length === 1) return {id: one[0].id, how: 'first', key}; }
+    const fn = P.filter(p => p.f[0] && T.has(p.f[0]));
+    if (fn.length === 1 && T.size <= 2) return {id: fn[0].id, how: 'first', key};
+    return {id: null, how: 'none', key};
+  });
+  // one person per sheet: when two rows land on the same person, the weaker guess lets go
+  const rank = {alias: 4, exact: 3, likely: 2, first: 1, none: 0}, best = {};
+  res.forEach((m, i) => { if (m.id && (best[m.id] == null || rank[m.how] > rank[res[best[m.id]].how])) best[m.id] = i; });
+  res.forEach((m, i) => { if (m.id && best[m.id] !== i) { m.id = null; m.how = 'none'; } });
+  return res;
+}
+
+/* reading the file: Excel (every sheet) or PDF (every page) -> sheets [{hotel, dates, rows, title}] */
+async function shReadFile(f){
+  const name = (f.name || '').toLowerCase(), buf = await f.arrayBuffer(), sheets = [];
+  if (/\.(xlsx|xls|xlsm|ods)$/.test(name)) {
+    await rvLoadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js', () => !!window.XLSX);
+    const wb = window.XLSX.read(new Uint8Array(buf), {type: 'array', cellDates: false});
+    for (const sn of wb.SheetNames) {
+      const ws = wb.Sheets[sn]; if (ws['!state'] === 'hidden') continue;
+      const t = window.XLSX.utils.sheet_to_json(ws, {header: 1, raw: false, defval: '', blankrows: false});
+      const lines = t.map(r => r.map((v, i) => ({x: i * 100, w: 0, v: String(v ?? '')})).filter(c => c.v.trim()));
+      const p = shParse(lines, {sheet: sn, file: f.name}); p.title = sn;
+      if (p.rows.length) sheets.push(p);
+    }
+  } else if (/\.pdf$/.test(name) || f.type === 'application/pdf') {
+    await rvLoadScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js', () => !!window.pdfjsLib);
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+    const doc = await window.pdfjsLib.getDocument({data: new Uint8Array(buf)}).promise;
+    for (let pg = 1; pg <= Math.min(doc.numPages, 12); pg++) {
+      const p = shParse(shPdfLines((await (await doc.getPage(pg)).getTextContent()).items), {file: f.name});
+      p.title = f.name + (doc.numPages > 1 ? ' · ' + L2('page ', 'página ') + pg : '');
+      if (p.rows.length) sheets.push(p);
+    }
+  } else if (/^image\//.test(f.type) || /\.(jpe?g|png|heic|webp)$/.test(name)) throw new Error('PHOTO');
+  else throw new Error('FILE_TYPE');
+  if (!sheets.length) throw new Error('NO_DAYS');
+  return sheets;
+}
+// PDF text pieces -> lines, top to bottom (pieces less than 3 points apart share a line)
+function shPdfLines(items){
+  const its = items.map(it => ({x: it.transform[4], y: it.transform[5], w: it.width || 0, v: String(it.str || '')})).filter(i => i.v.trim()).sort((a, b) => b.y - a.y || a.x - b.x);
+  const lines = []; let cur = null;
+  for (const it of its) { if (!cur || Math.abs(cur.y - it.y) > 3) { cur = {y: it.y, c: []}; lines.push(cur); } cur.c.push(it); }
+  // pieces of one cell that the PDF split come back together only when they touch; neighbouring cells can be close
+  return lines.map(l => l.c.sort((a, b) => a.x - b.x).reduce((acc, it) => { const p = acc[acc.length - 1];
+    if (p && Math.abs(it.x - (p.x + p.w)) < 1.2) { p.v += it.v; p.w = it.x + it.w - p.x; } else acc.push({...it}); return acc; }, []));
+}
+if (typeof window !== 'undefined') window.__fsSched = {shCell, shParse, shMatch, shPdfLines, shFold, shHotelOf};
+
+/* ---- the screen ---- */
+let SHD = null, SHBusy = false, SHU = null; // SHD: what the server sent; SHU: an upload being checked before publishing
+const SHH = {hotel: null, week: null};
+const shName = id => hotelShort(id);
+function shTime(x){
+  if (!x || x.start == null) return x ? x.label : '';
+  const f = m => { const h = Math.floor(m / 60), mi = m % 60, h12 = ((h + 11) % 12) + 1;
+    return `${h12}:${String(mi).padStart(2, '0')} ${h < 12 ? L2('AM', 'a. m.') : L2('PM', 'p. m.')}`; };
+  return f(x.start) + (x.end != null ? ' – ' + f(x.end) : '');
+}
+const shDay = (iso, long) => new Date(iso + 'T12:00:00Z').toLocaleDateString(LANG === 'es' ? 'es-US' : 'en-US',
+  long ? {weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC'} : {weekday: 'short', month: 'numeric', day: 'numeric', timeZone: 'UTC'});
+const shErr = e => { const m = String((e && e.message) || e);
+  const E = {NOT_ALLOWED: ['Only managers and sub managers can do this.', 'Solo gerentes y sub gerentes pueden hacer esto.'],
+    BAD_WEEK: ['Pick the week’s first day (from 2 weeks back to 6 weeks ahead).', 'Elige el primer día de la semana (desde 2 semanas atrás hasta 6 adelante).'],
+    NO_ROWS: ['There is nobody to publish. Pick a person for at least one row.', 'No hay a quién publicar. Elige la persona en al menos una fila.'],
+    BAD_PERSON: ['One of the people picked can’t be scheduled at this hotel.', 'Una de las personas elegidas no se puede programar en este hotel.'],
+    DUPLICATE_PERSON: ['The same person is on two rows.', 'La misma persona está en dos filas.'],
+    BAD_DATE: ['A day falls outside that week.', 'Un día cae fuera de esa semana.'], NOT_FOUND: ['That week was already removed.', 'Esa semana ya se había quitado.'],
+    PHOTO: ['A photo can’t be read. Upload the Excel file, or a PDF saved from Excel.', 'Una foto no se puede leer. Sube el archivo de Excel, o un PDF guardado desde Excel.'],
+    FILE_TYPE: ['Upload the Excel file (.xlsx) or a PDF.', 'Sube el archivo de Excel (.xlsx) o un PDF.'],
+    NO_DAYS: ['I couldn’t find the days of the week in this file.', 'No encontré los días de la semana en este archivo.']};
+  for (const k in E) if (m.includes(k)) return E[k][LANG === 'es' ? 1 : 0];
+  return L2('Could not load the schedule. Try again.', 'No se pudo cargar el horario. Intenta de nuevo.'); };
+
+// my days: from today, two weeks. A shift on two or three hotels' sheets shows once; a cell that only names another hotel
+// shows when nothing else that day says more
+function shMine(){
+  const by = {}, today = (SHD && SHD.today) || mpToday();
+  ((SHD && SHD.mine) || []).forEach(x => { if (x.date >= today) (by[x.date] = by[x.date] || []).push(x); });
+  return Object.keys(by).sort().map(d => {
+    const xs = by[d], work = [], seen = new Set();
+    xs.filter(x => !x.off && !x.away).forEach(x => { const k = x.label.toUpperCase() + '|' + x.start; if (seen.has(k)) { work.find(w => w.k === k).hotels.push(x.hotel); return; }
+      seen.add(k); work.push({...x, k, hotels: [x.hotel]}); });
+    const home = S.hotel && S.hotel.id; work.forEach(w => w.hotels.sort((a, b) => (b === home) - (a === home)));
+    const away = xs.find(x => x.away), off = xs.find(x => x.off);
+    return {date: d, work, away: work.length ? null : away, off: work.length || away ? null : off};
+  });
+}
+function shMineHtml(){
+  if (!SHD) return `<p class="hint">${L2('Loading…', 'Cargando…')}</p>`;
+  const days = shMine(), today = SHD.today, multi = new Set((SHD.mine || []).map(x => x.hotel)).size > 1;
+  if (!days.length) return `<p class="hint">${L2('No schedule published for you yet. Managers publish it on Fridays.', 'Todavía no hay horario publicado para ti. Los gerentes lo publican los viernes.')}</p>`;
+  return days.map(d => {
+    const when = d.date === today ? L2('Today', 'Hoy') : d.date === shAddDays(today, 1) ? L2('Tomorrow', 'Mañana') : '';
+    const body = d.work.length ? d.work.map(w => `<div class="shwork"><b>${esc(shTime(w))}</b>${multi || w.hotel !== (S.hotel && S.hotel.id) ? `<span class="shhot" data-h="${esc(w.hotels[0])}">${esc(w.hotels.map(shName).join(' · '))}</span>` : ''}${w.start != null && /\(/.test(w.label) ? `<span class="shtag">${esc((w.label.match(/\(([^)]*)\)/) || [])[1])}</span>` : ''}</div>`).join('')
+      : d.away ? `<div class="shwork shaway">${esc(L2('At ', 'En ') + shName(d.away.away))}<span class="shtag">${esc(L2('see that hotel’s schedule', 'mira el horario de ese hotel'))}</span></div>`
+      : `<div class="shwork shoff">${esc(L2('Off', 'Libre'))}${d.off && shFold(d.off.label) !== 'off' ? `<span class="shtag">${esc(d.off.label)}</span>` : ''}</div>`;
+    return `<div class="shday${d.date === today ? ' today' : ''}${d.work.length ? '' : ' rest'}"><div class="shdate"><span>${esc(when || shDay(d.date).split(',')[0])}</span><b>${esc(shDay(d.date).replace(/^[^,]*,\s*/, ''))}</b></div><div class="shwhat">${body}</div></div>`;
+  }).join('');
+}
+function shGridHtml(){
+  if (!SHD || !SHD.boss) return '';
+  const hs = SHD.boss_hotels || [], weeks = SHD.weeks || [], w = SHD.week;
+  const sel = hs.length > 1 ? `<select class="btn sm" id="shHotel" aria-label="${esc(L2('Hotel', 'Hotel'))}">${hs.map(h => `<option value="${esc(h)}"${h === SHD.hotel ? ' selected' : ''}>${esc(shName(h))}</option>`).join('')}</select>` : `<b>${esc(shName(SHD.hotel))}</b>`;
+  const wsel = weeks.length ? `<select class="btn sm" id="shWeek" aria-label="${esc(L2('Week', 'Semana'))}">${weeks.map(x => `<option value="${esc(x.week)}"${x.week === w ? ' selected' : ''}>${esc(L2('Week of ', 'Semana del ') + shDay(x.week))}</option>`).join('')}</select>` : '';
+  const tools = `<div class="shtools">${sel}${wsel}<label class="btn sm pri shup"><input type="file" id="shFile" accept=".xlsx,.xls,.xlsm,.pdf,application/pdf" hidden>${esc(L2('Upload schedule', 'Subir horario'))}</label>${w && weeks.some(x => x.week === w) ? `<button type="button" class="btn sm" id="shRemove">${esc(L2('Remove this week', 'Quitar esta semana'))}</button>` : ''}</div>`;
+  if (!weeks.length) return tools + `<p class="hint">${L2('No week published for this hotel yet. Upload the Excel file (all hotels at once) or a PDF saved from it.', 'Todavía no hay semana publicada para este hotel. Sube el archivo de Excel (todos los hoteles a la vez) o un PDF guardado desde Excel.')}</p>`;
+  const info = weeks.find(x => x.week === w), days = [0, 1, 2, 3, 4, 5, 6].map(i => shAddDays(w, i)), people = {};
+  (SHD.grid || []).forEach(x => { const p = people[x.staff_id] = people[x.staff_id] || {name: x.name, dept: x.dept, d: {}}; p.d[x.date] = x; });
+  const rows = Object.values(people);
+  return tools + (info ? `<p class="hint">${esc(L2('Published by ', 'Publicado por ') + info.by + ' · ' + mpWhen(info.at) + (info.file ? ' · ' + info.file : ''))}</p>` : '')
+    + `<div class="shscroll"><table class="shgrid"><thead><tr><th>${esc(L2('Person', 'Persona'))}</th>${days.map(d => `<th>${esc(shDay(d))}</th>`).join('')}</tr></thead><tbody>`
+    + rows.map(p => `<tr><th>${esc(p.name)}${p.dept ? `<small>${esc(p.dept)}</small>` : ''}</th>${days.map(d => { const x = p.d[d];
+        return `<td class="${x ? (x.off ? 'off' : x.away ? 'away' : 'on') : ''}">${x ? esc(x.away ? shName(x.away) : x.start != null ? shTime(x) : x.label) : ''}</td>`; }).join('')}</tr>`).join('')
+    + `</tbody></table></div>`;
+}
+function shRender(){
+  const box = $('#shBody'); if (!box) return;
+  if (SHU) return shReviewRender();
+  box.innerHTML = `<div class="enghead"><div class="grow"><h2>Schedules</h2>
+      <div class="sub">${L2('Your shifts for this week and next. The evening before you work, you get a reminder at 6 PM.', 'Tus turnos de esta semana y la próxima. La noche antes de trabajar te llega un aviso a las 6 PM.')}</div></div></div>
+    <div class="card"><h3 class="srh">${L2('My schedule', 'Mi horario')}</h3><div id="shMine">${shMineHtml()}</div></div>
+    ${SHD && SHD.boss ? `<div class="card"><h3 class="srh">${L2('Hotel schedule', 'Horario del hotel')}</h3><div id="shGrid">${shGridHtml()}</div></div>` : ''}`;
+}
+async function shFetch(quiet){
+  if (!S.token || !S.me || SHBusy) return; SHBusy = true;
+  try { SHD = await call('sc_sched', {p_hotel: SHH.hotel, p_week: SHH.week}); if (S.tab === 'sched' && !SHU) shRender(); }
+  catch (e) { if (!quiet) toast(esc(shErr(e))); } finally { SHBusy = false; }
+}
+function shShow(){ shRender(); shFetch(); }
+
+/* ---- upload: read, match, check, publish ---- */
+async function shUpload(f){
+  if (!f) return;
+  toast(L2('Reading the schedule…', 'Leyendo el horario…'));
+  let sheets;
+  try { sheets = await shReadFile(f); } catch (e) { return toast(esc(shErr(e))); }
+  const ok = new Set(SHD.boss_hotels || []), cache = {};
+  const drafts = [];
+  for (const s of sheets) {
+    const hotel = s.hotel && ok.has(s.hotel) ? s.hotel : (ok.has(SHD.hotel) ? SHD.hotel : [...ok][0]);
+    drafts.push({title: s.title, detected: s.hotel, hotel, dates: s.dates, dows: s.dows, week: s.dates[0] || '', rows: s.rows.map(r => ({...r})), people: null, alias: {}});
+  }
+  for (const d of drafts) await shPeople(d, cache);
+  SHU = {file: f.name, drafts, cur: 0};
+  shRender();
+}
+async function shPeople(d, cache){
+  try { cache = cache || {}; const got = cache[d.hotel] || (cache[d.hotel] = await call('sc_sched_people', {p_hotel: d.hotel})); d.people = got.people; d.alias = got.alias || {}; }
+  catch (e) { d.people = []; d.alias = {}; toast(esc(shErr(e))); }
+  const m = shMatch(d.rows, d.people, d.alias);
+  d.rows.forEach((r, i) => { r.pick = m[i].id || ''; r.how = m[i].how; r.key = m[i].key; r.touched = false; });
+}
+const shCls = r => !r.pick ? 'no' : r.touched || r.how === 'alias' || r.how === 'exact' ? 'ok' : 'maybe';
+function shDups(d){ const c = {}; d.rows.forEach(r => { if (r.pick) c[r.pick] = (c[r.pick] || 0) + 1; }); return new Set(Object.keys(c).filter(k => c[k] > 1)); }
+function shReviewRender(){
+  const box = $('#shBody'), U = SHU, d = U.drafts[U.cur]; if (!box || !d) return;
+  const dup = shDups(d), cnt = {ok: 0, maybe: 0, no: 0}; d.rows.forEach(r => cnt[shCls(r)]++);
+  const opts = r => `<option value="">${esc(L2('— Skip —', '— No publicar —'))}</option>` + (d.people || []).map(p => `<option value="${esc(p.id)}"${p.id === r.pick ? ' selected' : ''}>${esc(p.first + ' ' + p.last)}${p.home ? '' : ' · ' + esc(L2('other hotel', 'otro hotel'))}</option>`).join('');
+  const days = d.week ? [0, 1, 2, 3, 4, 5, 6].map(i => shAddDays(d.week, i)) : (d.dows || []).map(() => '');
+  const hs = SHD.boss_hotels || [];
+  const cellTxt = c => c ? c.label : '';
+  box.innerHTML = `<div class="enghead"><div class="grow"><h2>${esc(L2('Check the schedule', 'Revisa el horario'))}</h2>
+      <div class="sub">${esc(U.file)} · ${esc(L2('Nothing is published until you tap Publish.', 'No se publica nada hasta que toques Publicar.'))}</div></div></div>
+    ${U.drafts.length > 1 ? `<div class="mpseg shtabs" role="group">${U.drafts.map((x, i) => `<button type="button" data-shtab="${i}" aria-pressed="${i === U.cur}">${esc(shName(x.hotel))} <i>${x.rows.filter(r => r.pick).length}</i></button>`).join('')}</div>` : ''}
+    <div class="card">
+      <div class="shtools"><label>${esc(L2('Hotel', 'Hotel'))} <select class="btn sm" id="shuHotel">${hs.map(h => `<option value="${esc(h)}"${h === d.hotel ? ' selected' : ''}>${esc(shName(h))}</option>`).join('')}</select></label>
+        <label>${esc(L2('Week starts', 'La semana empieza'))} <input type="date" class="btn sm" id="shuWeek" value="${esc(d.week)}"></label>
+        <span class="hint">${esc(d.title || '')}${d.detected && d.detected !== d.hotel ? ' · ' + esc(L2('the file says ', 'el archivo dice ') + shName(d.detected)) : ''}</span></div>
+      <div class="shsum"><span class="ok">✓ ${cnt.ok} ${esc(L2('matched', 'emparejados'))}</span><span class="maybe">? ${cnt.maybe} ${esc(L2('to check', 'por revisar'))}</span><span class="no">✗ ${cnt.no} ${esc(L2('not found, won’t be published', 'no encontrados, no se publican'))}</span></div>
+      <div class="shscroll"><table class="shgrid shrev"><thead><tr><th>${esc(L2('On the schedule', 'En el horario'))}</th><th>${esc(L2('FrankShift user', 'Usuario de FrankShift'))}</th>${days.map((x, i) => `<th>${esc(x ? shDay(x) : '')}</th>`).join('')}</tr></thead><tbody>
+      ${d.rows.map((r, i) => `<tr class="sh-${dup.has(r.pick) ? 'no' : shCls(r)}"><th>${esc(r.name)}${r.tag ? ` <small>(${esc(r.tag)})</small>` : ''}${r.dept ? `<small>${esc(r.dept)}</small>` : ''}</th>
+        <td><select class="btn sm" data-shpick="${i}" aria-label="${esc(L2('Person for ', 'Persona para ') + r.name)}">${opts(r)}</select>${dup.has(r.pick) ? `<small class="shwarn">${esc(L2('Also on another row', 'También está en otra fila'))}</small>` : ''}</td>
+        ${r.cells.map((c, k) => `<td class="${c ? (c.off ? 'off' : c.away ? 'away' : 'on') : ''}"><input class="shcell" data-shr="${i}" data-shk="${k}" value="${esc(cellTxt(c))}" maxlength="40" aria-label="${esc(r.name + ' ' + (days[k] ? shDay(days[k]) : ''))}"></td>`).join('')}</tr>`).join('')}
+      </tbody></table></div>
+      <div class="btnrow" style="margin-top:12px"><button type="button" class="btn pri" id="shuGo">${esc(U.drafts.length > 1 ? L2('Publish all', 'Publicar todos') : L2('Publish', 'Publicar'))}</button><button type="button" class="btn" id="shuCancel">${esc(L2('Cancel', 'Cancelar'))}</button></div>
+    </div>`;
+}
+function shReviewAsk(){
+  const U = SHU, bad = [];
+  U.drafts.forEach(d => { if (!d.week) bad.push(L2('Pick the first day of the week for ', 'Elige el primer día de la semana de ') + shName(d.hotel));
+    if (shDups(d).size) bad.push(L2('The same person is on two rows at ', 'La misma persona está en dos filas en ') + shName(d.hotel));
+    if (!d.rows.some(r => r.pick)) bad.push(L2('Nobody is matched at ', 'No hay nadie emparejado en ') + shName(d.hotel)); });
+  const hs = U.drafts.map(d => d.hotel); if (new Set(hs).size !== hs.length) bad.push(L2('Two sheets are set to the same hotel.', 'Dos hojas están puestas en el mismo hotel.'));
+  if (bad.length) return toast(esc(bad[0]));
+  const line = d => { const n = d.rows.filter(r => r.pick).length, sk = d.rows.length - n, again = (d.hotel === SHD.hotel && (SHD.weeks || []).some(w => w.week === d.week));
+    return `<div class="mpsum"><span>${esc(shName(d.hotel) + ' · ' + L2('week of ', 'semana del ') + shDay(d.week))}</span><b>${esc(L2(n + ' people', n + ' personas') + (sk ? L2(`, ${sk} skipped`, `, ${sk} sin publicar`) : '') + (again ? L2(' · replaces the published week', ' · reemplaza la semana publicada') : ''))}</b></div>`; };
+  openModal(`<div data-noi18n><h2>${esc(L2('Publish the schedule?', '¿Publicar el horario?'))}</h2>
+    <div class="mpsums">${U.drafts.map(line).join('')}</div>
+    <p class="hint">${esc(L2('Each person sees their shifts in Schedules, and gets a reminder at 6 PM the evening before they work.', 'Cada persona ve sus turnos en Schedules y le llega un aviso a las 6 PM la noche antes de trabajar.'))}</p>
+    <div class="btnrow" style="margin-top:12px"><button class="btn pri" type="button" id="shuSend">${esc(L2('Publish', 'Publicar'))}</button><button class="btn" type="button" data-close>${esc(L2('Back', 'Volver'))}</button></div></div>`);
+  $('#shuSend').onclick = async () => {
+    const b = $('#shuSend'); b.disabled = true; b.textContent = L2('Publishing…', 'Publicando…');
+    let done = 0;
+    for (const d of U.drafts) {
+      const days = [0, 1, 2, 3, 4, 5, 6].map(i => shAddDays(d.week, i));
+      const rows = d.rows.filter(r => r.pick).map(r => ({staff_id: r.pick, name: r.name, dept: r.dept || null,
+        days: r.cells.map((c, k) => c ? {date: days[k], label: c.label, start: c.start, end: c.end, off: c.off, away: c.away} : null).filter(Boolean)}));
+      const alias = d.rows.filter(r => r.pick && r.how !== 'exact' && r.how !== 'alias' || (r.pick && r.touched)).map(r => ({key: r.key, staff_id: r.pick}));
+      try { SHD = await call('sc_sched_publish', {p_hotel: d.hotel, p_week: d.week, p_file: U.file, p_rows: rows, p_alias: alias}); done++; }
+      catch (e) { b.disabled = false; b.textContent = L2('Publish', 'Publicar'); U.cur = U.drafts.indexOf(d); closeModal(); shRender();
+        return toast(esc(shName(d.hotel) + ': ' + shErr(e) + (done ? L2(` (${done} already published)`, ` (${done} ya publicados)`) : ''))); }
+      U.drafts = U.drafts.filter(x => x !== d); U.cur = 0;
+    }
+    closeModal(); SHU = null; SHH.hotel = SHD.hotel; SHH.week = SHD.week; shRender(); shFetch(true);
+    toast(L2('Schedule published', 'Horario publicado'), 'new');
+  };
+}
+$('#view-sched').addEventListener('change', async e => {
+  const t = e.target;
+  if (t.id === 'shFile') { const f = t.files && t.files[0]; t.value = ''; return shUpload(f); }
+  if (t.id === 'shHotel') { SHH.hotel = t.value; SHH.week = null; return shFetch(); }
+  if (t.id === 'shWeek') { SHH.week = t.value; return shFetch(); }
+  if (!SHU) return;
+  const d = SHU.drafts[SHU.cur];
+  if (t.id === 'shuHotel') { d.hotel = t.value; d.rows.forEach(r => { r.cells = r.cells.map(x => x ? shCell(x.label, d.hotel) : null); }); await shPeople(d); return shRender(); }
+  if (t.id === 'shuWeek') { d.week = t.value; return shRender(); }
+  if (t.dataset.shpick != null) { const r = d.rows[+t.dataset.shpick]; r.pick = t.value; r.touched = true; return shRender(); }
+  if (t.dataset.shr != null) { const r = d.rows[+t.dataset.shr]; r.cells[+t.dataset.shk] = shCell(t.value, d.hotel); const td = t.closest('td'); const c = r.cells[+t.dataset.shk];
+    if (td) td.className = c ? (c.off ? 'off' : c.away ? 'away' : 'on') : ''; }
+});
+$('#view-sched').addEventListener('click', e => {
+  if (e.target.closest('#shuCancel')) { SHU = null; return shRender(); }
+  if (e.target.closest('#shuGo')) return shReviewAsk();
+  const tb = e.target.closest('[data-shtab]'); if (tb && SHU) { SHU.cur = +tb.dataset.shtab; return shRender(); }
+  if (e.target.closest('#shRemove') && SHD) {
+    const w = SHD.week, h = SHD.hotel;
+    openModal(`<div data-noi18n><h2>${esc(L2('Remove this week?', '¿Quitar esta semana?'))}</h2><p class="hint">${esc(shName(h) + ' · ' + L2('week of ', 'semana del ') + shDay(w) + '. ' + L2('People stop seeing it, and no reminders go out for it.', 'La gente deja de verla y no salen avisos de ella.'))}</p>
+      <div class="btnrow" style="margin-top:12px"><button class="btn pri" type="button" id="shRmGo">${esc(L2('Remove', 'Quitar'))}</button><button class="btn" type="button" data-close>${esc(L2('Back', 'Volver'))}</button></div></div>`);
+    $('#shRmGo').onclick = async () => { try { SHD = await call('sc_sched_remove', {p_hotel: h, p_week: w}); SHH.week = null; closeModal(); shRender(); toast(L2('Week removed', 'Semana quitada'), 'new'); }
+      catch (err) { closeModal(); toast(esc(shErr(err))); shFetch(true); } };
+  }
+});
 /* ---- the Menu's categories: Operations, Front Office and Housekeeping (1.19.0). 'res' stays the Front Office key so saved choices keep working ---- */
 // 1.29.0: a 'Me' group with what each person asks for themselves
 const MCATS = [['ops', 'Operations', 'Operations'], ['res', 'Front Office', 'Front Office'], ['hk', 'Housekeeping', 'Housekeeping'], ['me', 'Me', 'Me']];
-const CAT_TABS = {res: ['passon', 'srep', 'orders', 'resv', 'guests', 'pkgs'], hk: ['laundry', 'hkplan', 'board'], me: ['punch', 'dayoff']};
+const CAT_TABS = {res: ['passon', 'srep', 'orders', 'resv', 'guests', 'pkgs'], hk: ['laundry', 'hkplan', 'board'], me: ['punch', 'dayoff', 'sched']};
 const RES_TABS = CAT_TABS.res;
 const catOf = t => CAT_TABS.res.includes(t) ? 'res' : CAT_TABS.hk.includes(t) ? 'hk' : CAT_TABS.me.includes(t) ? 'me' : 'ops';
 const catOk = c => MCATS.some(m => m[0] === c) ? c : 'ops';
