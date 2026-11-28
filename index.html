@@ -2069,6 +2069,75 @@ details.kpmore[open] summary{margin-bottom:8px}
 .shcell{width:118px;border:1px solid var(--line);border-radius:8px;padding:6px 7px;font:inherit;font-size:12.5px;background:var(--surface);color:inherit}
 .shrev td.off .shcell{color:var(--ink-3);background:var(--surface-2)}
 .shrev td.away .shcell{color:var(--accent)}
+/* 1.49.0 the new Schedules */
+.shviews{margin:4px 0 12px}
+.shnext{display:flex;flex-direction:column;gap:4px;padding:18px 18px 16px;border-radius:18px;background:var(--grad,linear-gradient(135deg,#635BFF 0%,#3B82F6 100%));color:#fff;box-shadow:var(--shadow);margin-bottom:12px}
+.shnext .shk{font-size:12px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.shnext .shd{font-size:15px;opacity:.95;text-transform:capitalize}
+.shnext .sht{font:700 30px/1.15 var(--f-display);letter-spacing:-.01em}
+.shnext .shm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;margin-top:2px}
+.shnext .shm i{font-style:normal;font-size:12px;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.18)}
+.shnext .shm .shcd{background:#fff;color:var(--accent);font-weight:650}
+.shnext.live .shk::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ADE80;margin-right:6px;vertical-align:1px}
+.shnext.empty{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.shnext.empty .sht{font-size:20px}.shnext.empty .shs{font-size:13.5px;color:var(--ink-3)}
+.shnext .shbk{align-self:flex-start;margin-top:6px;background:rgba(255,255,255,.95);color:var(--urgent)}
+.shstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.shst{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.shst b{font:700 20px var(--f-display);color:var(--ink)}.shst span{font-size:12px;color:var(--ink-3);line-height:1.25}
+.shbk{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--urgent-soft);color:var(--urgent);max-width:100%}
+.shbkbar{margin:10px 0;padding:9px 12px;border-radius:12px;background:var(--urgent-soft);color:var(--urgent);font-size:13.5px;font-weight:600}
+.shhn{font-size:15px}
+.shwnav{display:flex;align-items:center;gap:8px;margin-left:auto}
+.shwnav span{font-size:14px;font-weight:600;color:var(--ink);text-transform:capitalize;min-width:120px;text-align:center}
+.shwnav .btn{min-width:36px;font-size:18px;line-height:1}
+.shmode{max-width:260px}
+.shchips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px;-webkit-overflow-scrolling:touch}
+.shchips button{flex:none;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2);border-radius:999px;padding:6px 12px;font:600 13px var(--f-body);cursor:pointer}
+.shchips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.shstrip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:4px 0 10px}
+.shstrip button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 0;border-radius:12px;border:1px solid transparent;background:var(--surface-2);color:var(--ink-2);cursor:pointer;font:inherit}
+.shstrip button span{font-size:11.5px;text-transform:capitalize}.shstrip button b{font-size:16px;color:var(--ink)}
+.shstrip button.today{border-color:var(--accent)}
+.shstrip button.bk{box-shadow:inset 0 -3px 0 var(--urgent)}
+.shstrip button[aria-pressed="true"]{background:var(--accent);color:#fff}.shstrip button[aria-pressed="true"] b{color:#fff}
+.shgrp{margin-top:10px}
+.shgrp h4{margin:0 0 4px;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.shgrp h4 i{font-style:normal;margin-left:4px;padding:0 7px;border-radius:999px;background:var(--surface-2);color:var(--ink-2)}
+.shppl{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;font-size:14.5px}
+.shppl:nth-child(even){background:var(--surface-2)}
+.shppl b{font-weight:600;white-space:nowrap}
+.shppl.me{background:var(--accent-soft)}.shppl.me em{font-style:normal;font-size:11.5px;color:var(--accent);font-weight:650}
+.shrest{font-size:13px;color:var(--ink-3);padding:4px 10px}
+.shteam tr.shdep th{background:var(--surface-2);font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3);position:static}
+.shteam tr.me th,.shteam tr.me td{background:var(--accent-soft)}
+.shteam th.today,.shteam td.today{box-shadow:inset 0 0 0 9999px rgba(99,91,255,.06)}
+.shteam thead th.bk{color:var(--urgent);box-shadow:inset 0 -3px 0 var(--urgent)}
+.shcal .shmon{margin:0 0 10px;justify-content:space-between}
+.shmonth{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.shmonth em{font-style:normal;text-align:center;font-size:11.5px;color:var(--ink-3);padding-bottom:2px;text-transform:uppercase}
+.shmonth button{aspect-ratio:1/1;max-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:12px;border:1px solid transparent;background:var(--surface-2);cursor:pointer;font:inherit;color:var(--ink)}
+.shmonth button b{font-size:14px;font-weight:600}
+.shmonth button.past{opacity:.55}
+.shmonth button.today{border-color:var(--accent)}
+.shmonth button.bk{background:var(--urgent-soft)}
+.shmonth button[aria-pressed="true"]{background:var(--accent);color:#fff}.shmonth button[aria-pressed="true"] .dot.work{background:#fff}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:transparent}
+.dot.work{background:var(--accent)}.dot.other{background:var(--r-hk,#0E9F8E)}.dot.off{background:var(--line);box-shadow:inset 0 0 0 1.5px var(--ink-3)}
+.shlegend{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 4px;font-size:12.5px;color:var(--ink-3)}
+.shlegend span{display:inline-flex;align-items:center;gap:5px}
+.bkbox{display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--urgent-soft);box-shadow:inset 0 0 0 1px var(--urgent)}
+.shcaldet{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.shcaldet h4{margin:0 0 6px;font-size:14px;text-transform:capitalize}
+.shbh{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.shblk{padding:10px 0;border-top:1px solid var(--line)}
+.shblkt{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.shblkt b{text-transform:capitalize}
+.shblkr{font-size:14px;color:var(--ink-2);margin-top:2px}
+.shblkw{margin-top:6px;font-size:13px;padding:7px 10px;border-radius:10px;background:var(--high-soft);color:var(--high)}
+.dybk{display:flex;flex-direction:column;gap:2px;margin:6px 0 10px;padding:9px 12px;border-radius:12px;background:var(--surface-2);font-size:13px;color:var(--ink-2)}
+.dybk b{color:var(--ink);font-size:13.5px}
+.dybk.hit{background:var(--urgent-soft);color:var(--urgent)}.dybk.hit b{color:var(--urgent)}
+.dybkf{margin:4px 0;font-size:12.5px;font-weight:600;padding:5px 9px;border-radius:10px;background:var(--high-soft);color:var(--high);align-self:flex-start}
 .shrev tr.sh-ok tbody th,.shrev tr.sh-ok>th{box-shadow:inset 4px 0 var(--ok)}
 .shrev tr.sh-maybe>th{box-shadow:inset 4px 0 var(--high)}
 .shrev tr.sh-no>th{box-shadow:inset 4px 0 var(--urgent)}
@@ -5914,10 +5983,14 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.49.0';
+const APP_VERSION = '1.50.0';
 const CHANGES = [
+  {v: '1.50.0', d: '2026-11-28', en: ['New Schedules: Mine opens on your next shift in large type, with your shifts, hours and days off for the next 7 days', 'Team shows the whole hotel by department, one day or the week, with a filter for each department. Everyone sees the hotels they work at', 'Calendar shows your month with a dot on each day: work, another hotel or off', 'Blackout dates: managers mark the days when attendance is mandatory, with a reason. Day off request refuses them, with or without PTO. Requests already approved stay, flagged for the manager', 'When a published schedule changes your shift, you get one alert with the days that changed'],
+    es: ['Nuevo Schedules: Mío abre en tu próximo turno en grande, con tus turnos, horas y días libres de los próximos 7 días', 'Equipo muestra todo el hotel por departamento, un día o la semana, con un filtro por departamento. Cada persona ve los hoteles donde trabaja', 'Calendario muestra tu mes con un punto en cada día: trabajo, otro hotel o libre', 'Días blackout: los gerentes marcan los días de asistencia obligatoria, con la razón. Day off request los rechaza, con o sin PTO. Las solicitudes ya aprobadas se quedan, marcadas para el gerente', 'Cuando un horario publicado cambia tu turno, te llega un aviso con los días que cambiaron']},
   {v: '1.49.0', d: '2026-11-28', en: ['Package log: each carrier now has its logo, Amazon, USPS, UPS, FedEx, DHL and Other, so you pick it with one tap when you log a package', 'The logo also shows next to each package in the list'],
     es: ['Package log: cada mensajería ahora tiene su logo, Amazon, USPS, UPS, FedEx, DHL y Otra, para elegirla de un toque al registrar un paquete', 'El logo también sale junto a cada paquete en la lista']},
+  {v: '1.48.1', d: '2026-11-28', en: ["Schedules reads the masters from Google Sheets: download the master as Excel (File, Download) and upload it. Only the weeks that haven't ended are used, so old tabs are left out", "A person on two rows of one hotel's schedule (a supervisor who also covers breakfast) now gets one row with all their shifts", "Names one letter off from the FrankShift user (Leonidas and Leonides) are suggested for the manager to check"],
+    es: ["Schedules lee los masters de Google Sheets: descarga el master como Excel (Archivo, Descargar) y súbelo. Solo se usan las semanas que no han terminado, las pestañas viejas se dejan fuera", "Una persona en dos filas del horario de un hotel (una supervisora que también cubre el desayuno) ahora queda en una sola fila con todos sus turnos", "Los nombres que difieren en una letra del usuario de FrankShift (Leonidas y Leonides) se sugieren para que el gerente los revise"]},
   {v: '1.48.0', d: '2026-11-28', en: ['Laundry: Maingate and Fundamental staff pick which hotel a load is for when they start it. It starts on your own hotel', 'A dryer starts with the hotel of the last washer load, and the color on each machine and in Last loads shows that hotel'],
     es: ['Laundry: el personal de Maingate y Fundamental elige de qué hotel es la tanda al iniciarla. Empieza marcado tu propio hotel', 'La secadora empieza con el hotel de la última tanda de lavadora, y el color en cada máquina y en Últimas tandas muestra ese hotel']},
   {v: '1.47.0', d: '2026-11-28', en: ['New Schedules in Me: everyone sees their shifts for this week and next, and gets a reminder at 6 PM the evening before they work', 'Managers and sub managers upload the weekly schedule: the Excel file with every hotel at once, or a PDF saved from it. Each name is matched to its FrankShift user, and they check the matches before publishing', 'A name picked by hand is remembered for next week. Publishing a week again replaces it, and a week can be removed', 'Someone on two or three hotels\' schedules gets one reminder for the day. Days off get no reminder'],
@@ -7447,7 +7520,8 @@ const DY_ERR = {BAD_START: ['Pick a first day off from today to one year ahead.'
   ALREADY_DECIDED: ['Someone already answered this request.', 'Alguien ya respondió esta solicitud.'],
   ALREADY_PROCESSED: ['This PTO was already processed.', 'Este PTO ya se procesó.'],
   CANNOT_CANCEL: ['It can’t be cancelled anymore. Talk to your supervisor.', 'Ya no se puede cancelar. Habla con tu supervisor.'],
-  NOT_ALLOWED: ['You can’t do that.', 'No puedes hacer eso.'], NOT_FOUND: ['That request is no longer here.', 'Esa solicitud ya no está aquí.']};
+  NOT_ALLOWED: ['You can’t do that.', 'No puedes hacer eso.'], NOT_FOUND: ['That request is no longer here.', 'Esa solicitud ya no está aquí.'],
+  BLACKOUT: ['Those dates include a blackout day: attendance is mandatory, no days off, PTO or vacation.', 'Esas fechas incluyen un día blackout: la asistencia es obligatoria, sin días libres, PTO ni vacaciones.']};
 const dyErr = e => { const m = (e && e.message) || ''; const x = DY_ERR[m]; return x ? L2(x[0], x[1]) : m; };
 const dyAdd = (d, n) => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
 const dyDays = (a, b) => (a && b) ? Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000) : 0;
@@ -7457,6 +7531,17 @@ const DY_ROLES = {fd: ['Front desk', 'Recepción'], hk: ['Housekeeper', 'Camaris
   sup: ['HK supervisor', 'Supervisora HK'], sub: ['Sub manager', 'Sub gerente'], mgr: ['Manager', 'Gerente']};
 const dyRole = r => DY_ROLES[r] ? L2(DY_ROLES[r][0], DY_ROLES[r][1]) : '';
 let DY = null, DYK = '', DYD = null, DYV = 'todo', DYBusy = false, DYN = 0;
+// 1.49.0 blackout days (mandatory attendance) that touch days off from a to the day before b; hotel limits it to one hotel
+const dyBks = (a, b, hotel) => ((DYD && DYD.blackouts) || []).filter(x => a && b && x.start < b && x.end >= a && (!hotel || x.hotel === hotel));
+const dyBkRange = x => x.start === x.end ? dyShort(x.start) : dyShort(x.start) + ' – ' + dyShort(x.end);
+function dyBkHtml(){
+  const today = mpToday(), up = ((DYD && DYD.blackouts) || []).filter(x => x.end >= today);
+  if (!up.length) return '';
+  const hit = DY && DY.start && DY.back && DY.back > DY.start ? dyBks(DY.start, DY.back) : [];
+  return `<div class="dybk${hit.length ? ' hit' : ''}"><b>${esc(hit.length ? L2('These dates include a blackout day', 'Estas fechas incluyen un día blackout') : L2('Blackout dates: no days off', 'Días blackout: sin días libres'))}</b>`
+    + `<span>${esc((hit.length ? hit : up.slice(0, 4)).map(x => dyBkRange(x) + ' · ' + x.reason).join('; '))}</span>`
+    + `<span>${esc(L2('Attendance is mandatory: no days off, PTO or vacation.', 'La asistencia es obligatoria: sin días libres, PTO ni vacaciones.'))}</span></div>`;
+}
 const dyBlank = () => ({start: '', back: '', pto: false, note: ''});
 function dyLoad(){ const k = ((S.me && S.me.id) || '') + '.' + ((S.hotel && S.hotel.id) || ''); if (DY && DYK === k) return; DYK = k; DY = dyBlank(); DYD = null; DYV = 'todo'; }
 function dySt(r){
@@ -7476,9 +7561,11 @@ function dyCard(r, team){
   const btns = r.can_decide ? `<div class="btnrow"><button type="button" class="btn pri" data-dyok="${r.id}">${L2('Approve', 'Aprobar')}</button><button type="button" class="btn" data-dyno="${r.id}">${L2('Deny', 'Negar')}</button></div>`
     : r.can_process ? `<div class="btnrow"><button type="button" class="btn pri" data-dyproc="${r.id}">${L2('Mark PTO processed', 'Marcar PTO procesado')}</button><button type="button" class="btn" data-dypno="${r.id}">${L2('Deny', 'Negar')}</button></div>`
     : r.can_cancel ? `<button type="button" class="btn dycancel" data-dycancel="${r.id}">${L2('Cancel request', 'Cancelar solicitud')}</button>` : '';
+  const bk = ['pending', 'approved', 'processed'].includes(r.status) ? dyBks(r.start_date, r.return_date, team ? DYD && DYD.home : null)[0] : null;
   return `<div class="mpcard dycard ${done ? 'dy-' + cls : ''}"><div class="mptop"><b>${esc(team ? r.name : dyN(r.days))}</b>${r.pto ? '<span class="dypto">PTO</span>' : ''}<span class="mpst ${cls}">${esc(txt)}</span></div>
     ${team ? `<div class="mpmeta">${esc(dyRole(r.role))}</div>` : ''}
     <div class="mpline">${esc(L2('Off ', 'Libre desde ') + dyShort(r.start_date))} · <b>${esc(L2('Back ', 'Regresa ') + dyShort(r.return_date))}</b>${team ? ' · ' + esc(dyN(r.days)) : ''}</div>
+    ${bk ? `<div class="dybkf">${esc(L2('Touches a blackout: ', 'Toca un blackout: ') + dyBkRange(bk) + ' · ' + bk.reason)}</div>` : ''}
     ${r.note ? `<div class="mpwhy">${esc(r.note)}</div>` : ''}
     ${r.decided_note ? `<div class="mpwhy dyans"><span>${esc(L2('Answer: ', 'Respuesta: '))}</span>${esc(r.decided_note)}</div>` : ''}
     <div class="mpmeta">${esc(meta.join(' · '))}</div>${btns}</div>`;
@@ -7517,6 +7604,7 @@ function dyRender(){
         <div class="field"><label for="dyBack">${L2('Back to work', 'Día de regreso')}</label><input id="dyBack" type="date" value="${esc(DY.back)}" min="${dyAdd(DY.start || today, 1)}"><div class="mpday" id="dyBackL">${esc(mpDay(DY.back))}</div></div>
       </div>
       <div class="dycount" id="dyCount" aria-live="polite">${esc(dyCountTxt())}</div>
+      <div id="dyBk" aria-live="polite">${dyBkHtml()}</div>
       <button type="button" class="dyswitch" id="dyPto" role="switch" aria-checked="${DY.pto}"><span class="dytrack"><span class="dyknob"></span></span>
         <span class="dysw"><b>PTO</b><span>${L2('Paid time off. After your supervisor approves it, a manager processes it.', 'Tiempo libre pagado. Después de que tu supervisor lo apruebe, un gerente lo procesa.')}</span></span></button>
       <div class="field"><label for="dyNote">${L2('Note (optional)', 'Nota (opcional)')}</label><textarea id="dyNote" rows="2" maxlength="300" placeholder="${esc(L2('Example: family trip', 'Ejemplo: viaje familiar'))}">${esc(DY.note)}</textarea></div>
@@ -7533,7 +7621,7 @@ function dySet(d){
   if (!d) return; const wasBoss = !!(DYD && DYD.boss); DYD = d; dyCount();
   if (S.tab !== 'dayoff') return;
   if (!!d.boss !== wasBoss || !$('#dyMine')) return dyRender();
-  const t = $('#dyTeam'), m = $('#dyMine'); if (t) t.innerHTML = dyTeamHtml(); if (m) m.innerHTML = dyMineHtml();
+  const t = $('#dyTeam'), m = $('#dyMine'), k = $('#dyBk'); if (t) t.innerHTML = dyTeamHtml(); if (m) m.innerHTML = dyMineHtml(); if (k) k.innerHTML = dyBkHtml();
 }
 async function dyFetch(quiet){
   if (!S.token || !S.me || DYBusy) return; DYBusy = true;
@@ -7546,6 +7634,8 @@ function dyCheck(){
   if (!DY.back) return bad(L2('Pick the day you come back to work.', 'Elige el día que regresas a trabajar.'), '#dyBack');
   if (DY.back <= DY.start) return bad(DY_ERR.BAD_RETURN[LANG === 'es' ? 1 : 0], '#dyBack');
   if (dyDays(DY.start, DY.back) > 60) return bad(DY_ERR.TOO_LONG[LANG === 'es' ? 1 : 0], '#dyBack');
+  const bk = dyBks(DY.start, DY.back)[0];
+  if (bk) return bad(L2('No days off on blackout days: ', 'No hay días libres en días blackout: ') + dyBkRange(bk) + ' · ' + bk.reason, '#dyStart');
   return true;
 }
 function dyReview(){
@@ -7602,6 +7692,7 @@ $('#view-dayoff').addEventListener('change', e => {
     bk.min = dyAdd(t.value || mpToday(), 1); if (t.value && (!DY.back || DY.back <= t.value)) { DY.back = dyAdd(t.value, 1); bk.value = DY.back; $('#dyBackL').textContent = mpDay(DY.back); } }
   if (t.id === 'dyBack') { DY.back = t.value; $('#dyBackL').textContent = mpDay(t.value); }
   const c = $('#dyCount'); if (c) c.textContent = dyCountTxt();
+  const k = $('#dyBk'); if (k) k.innerHTML = dyBkHtml();
 });
 $('#view-dayoff').addEventListener('click', e => {
   const sw = e.target.closest('#dyPto'); if (sw) { DY.pto = !DY.pto; sw.setAttribute('aria-checked', String(DY.pto)); return; }
@@ -10111,7 +10202,7 @@ function kpiBarOn(b){ const svg = b.closest('svg'); if (!svg) return;
 setInterval(() => { if (S.me && S.tab === 'kpi' && !document.hidden) kpiLoad(true); }, 300e3);
 window.addEventListener('resize', () => { if (S.tab === 'kpi' && KPI.data) { clearTimeout(KPI.rz); KPI.rz = setTimeout(kpiRender, 200); } });
 window.__fsKpi = {kpiParse, fcParse, kpiCalc, kpiLoad, KPI};
-/* 1.47.0 Schedules (Me): each person sees their shifts for this week and next; managers upload the weekly schedule
+/* 1.47.0 Schedules (Me); 1.47.1 reads the Google Sheets masters (one tab per week, a name on two rows): each person sees their shifts for this week and next; managers upload the weekly schedule
    (the Excel workbook, all hotels at once, or a PDF saved from it), check how each name was matched, and publish.
    The evening before a shift, at 6 PM, the person gets one alert (the database and the notify function send it). */
 const SH_DOW = {sun: 0, sunday: 0, dom: 0, domingo: 0, mon: 1, monday: 1, lun: 1, lunes: 1, tue: 2, tues: 2, tuesday: 2, mar: 2, martes: 2,
@@ -10226,9 +10317,20 @@ function shParse(lines, ctx){
     const tag = (name.match(/\(([^)]*)\)/) || [])[1] || '';
     out.rows.push({name: name.replace(/\s*\([^)]*\)\s*/g, ' ').trim().slice(0, 80), tag, dept, cells: cells.map(v => shCell(v, out.hotel)), raw: cells});
   }
+  // the same name on two rows (a supervisor who also covers breakfast): one row, and each day keeps its most useful cell
+  const rk = c => !c ? 0 : c.off ? 1 : c.away ? 2 : c.start == null ? 3 : 4, seen = {};
+  out.rows = out.rows.filter(r => { const k = shFold(r.name); const a = seen[k]; if (!a) { seen[k] = r; return true; }
+    r.cells.forEach((c, i) => { if (rk(c) > rk(a.cells[i])) { a.cells[i] = c; a.raw[i] = r.raw[i]; } });
+    if (r.tag && !a.tag.includes(r.tag)) a.tag = a.tag ? a.tag + ' · ' + r.tag : r.tag;
+    if (r.dept && r.dept !== a.dept) a.dept = (a.dept + ' · ' + r.dept).slice(0, 80); return false; });
   return out;
 }
 
+// one letter apart, for names of 5 letters or more (Leonidas and Leonides, Padron and Pedron): a guess the manager checks
+function shNear(a, b){ if (a === b) return true; if (a.length < 5 || b.length < 5 || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, d = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++d > 1) return false;
+    if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
+  return d + (a.length - i) + (b.length - j) <= 1; }
 /* name on the schedule -> FrankShift person. Returns {id, how}: alias (picked by hand before), exact, likely, first (only the
    first name matches one person), or none */
 function shMatch(rows, people, alias){
@@ -10238,12 +10340,13 @@ function shMatch(rows, people, alias){
     if (alias && alias[key] && P.some(p => p.id === alias[key])) return {id: alias[key], how: 'alias', key};
     const all = P.filter(p => p.f.length && [...p.f, ...p.l].every(t => T.has(t)));
     if (all.length === 1) return {id: all[0].id, how: 'exact', key};
-    const ini = [...T].filter(t => t.length === 1);
-    const likely = P.filter(p => p.f[0] && T.has(p.f[0]) && (p.l.some(t => T.has(t)) || (p.l[0] && ini.includes(p.l[0][0]))));
+    const ini = [...T].filter(t => t.length === 1), has = t => T.has(t) || [...T].some(x => shNear(x, t));
+    const likely = P.filter(p => p.f[0] && has(p.f[0]) && (p.l.some(has) || (p.l[0] && ini.includes(p.l[0][0]))));
     if (likely.length === 1) return {id: likely[0].id, how: 'likely', key};
     const lastFirst = P.filter(p => p.l[0] && T.has(p.l[0]) && p.f[0] && (ini.includes(p.f[0][0]) || T.has(p.f[0])));
     if (lastFirst.length === 1) return {id: lastFirst[0].id, how: 'likely', key};
-    if (T.size === 1) { const one = P.filter(p => p.f[0] && T.has(p.f[0])); if (one.length === 1) return {id: one[0].id, how: 'first', key}; }
+    if (T.size === 1) { const one = P.filter(p => p.f[0] && T.has(p.f[0])); if (one.length === 1) return {id: one[0].id, how: 'first', key};
+      const near = P.filter(p => p.f[0] && has(p.f[0])); if (near.length === 1) return {id: near[0].id, how: 'first', key}; }
     const fn = P.filter(p => p.f[0] && T.has(p.f[0]));
     if (fn.length === 1 && T.size <= 2) return {id: fn[0].id, how: 'first', key};
     return {id: null, how: 'none', key};
@@ -10280,6 +10383,17 @@ async function shReadFile(f){
   } else if (/^image\//.test(f.type) || /\.(jpe?g|png|heic|webp)$/.test(name)) throw new Error('PHOTO');
   else throw new Error('FILE_TYPE');
   if (!sheets.length) throw new Error('NO_DAYS');
+  // a master workbook keeps one tab per week since long ago: only the weeks that haven't ended yet, the later tab when a week repeats
+  const today = shIso(new Date(Date.now() - 5 * 3600e3)), last = shAddDays(today, 42), keep = {};
+  const dated = sheets.filter(s => s.dates.length);
+  if (dated.length > 1) {
+    const live = dated.filter(s => s.dates[6] >= today && s.dates[0] <= last);
+    if (!live.length) throw new Error('OLD_WEEKS');
+    live.forEach(s => { keep[(s.hotel || s.title) + '|' + s.dates[0]] = s; });
+    const out = [...Object.values(keep).sort((a, b) => a.dates[0] < b.dates[0] ? -1 : a.dates[0] > b.dates[0] ? 1 : String(a.hotel).localeCompare(String(b.hotel))), ...sheets.filter(s => !s.dates.length)];
+    out.skipped = sheets.length - out.length;
+    return out;
+  }
   return sheets;
 }
 // PDF text pieces -> lines, top to bottom (pieces less than 3 points apart share a line)
@@ -10291,7 +10405,7 @@ function shPdfLines(items){
   return lines.map(l => l.c.sort((a, b) => a.x - b.x).reduce((acc, it) => { const p = acc[acc.length - 1];
     if (p && Math.abs(it.x - (p.x + p.w)) < 1.2) { p.v += it.v; p.w = it.x + it.w - p.x; } else acc.push({...it}); return acc; }, []));
 }
-if (typeof window !== 'undefined') window.__fsSched = {shCell, shParse, shMatch, shPdfLines, shFold, shHotelOf};
+if (typeof window !== 'undefined') window.__fsSched = {shCell, shParse, shMatch, shPdfLines, shFold, shHotelOf, shReadFile};
 
 /* ---- the screen ---- */
 let SHD = null, SHBusy = false, SHU = null; // SHD: what the server sent; SHU: an upload being checked before publishing
@@ -10312,17 +10426,33 @@ const shErr = e => { const m = String((e && e.message) || e);
     BAD_PERSON: ['One of the people picked can’t be scheduled at this hotel.', 'Una de las personas elegidas no se puede programar en este hotel.'],
     DUPLICATE_PERSON: ['The same person is on two rows.', 'La misma persona está en dos filas.'],
     BAD_DATE: ['A day falls outside that week.', 'Un día cae fuera de esa semana.'], NOT_FOUND: ['That week was already removed.', 'Esa semana ya se había quitado.'],
-    PHOTO: ['A photo can’t be read. Upload the Excel file, or a PDF saved from Excel.', 'Una foto no se puede leer. Sube el archivo de Excel, o un PDF guardado desde Excel.'],
+    PHOTO: ['A photo can’t be read. Download the master from Google Sheets as Excel (File, Download) and upload that.', 'Una foto no se puede leer. Descarga el master de Google Sheets como Excel (Archivo, Descargar) y sube ese.'],
     FILE_TYPE: ['Upload the Excel file (.xlsx) or a PDF.', 'Sube el archivo de Excel (.xlsx) o un PDF.'],
-    NO_DAYS: ['I couldn’t find the days of the week in this file.', 'No encontré los días de la semana en este archivo.']};
+    NO_DAYS: ['I couldn’t find the days of the week in this file.', 'No encontré los días de la semana en este archivo.'],
+    OLD_WEEKS: ['Every week in this file has already ended. Add next week’s tab and upload it again.', 'Todas las semanas de este archivo ya pasaron. Agrega la pestaña de la próxima semana y súbelo otra vez.']};
   for (const k in E) if (m.includes(k)) return E[k][LANG === 'es' ? 1 : 0];
   return L2('Could not load the schedule. Try again.', 'No se pudo cargar el horario. Intenta de nuevo.'); };
 
-// my days: from today, two weeks. A shift on two or three hotels' sheets shows once; a cell that only names another hotel
+/* 1.49.0 the new Schedules: three views. Mine (the next shift large, the next 7 days in numbers, the days ahead),
+   Team (the whole hotel by department: one day or the week, a department filter) and Calendar (a month with a dot per day:
+   work, another hotel, off, blackout). Blackout dates (mandatory attendance) are listed for everyone; managers add and remove them. */
+let SHV = ['mine', 'team', 'cal'].includes(ls.get('sc.shView', 'mine')) ? ls.get('sc.shView', 'mine') : 'mine';
+const SHT = {mode: ls.get('sc.shMode', '') || (matchMedia('(min-width:900px)').matches ? 'week' : 'day'), day: null, dept: 'all'};
+const SHC = {month: null, sel: null};
+const shNowMin = () => { const p = new Intl.DateTimeFormat('en-US', {timeZone: TZ, hour: 'numeric', minute: 'numeric', hourCycle: 'h23'}).formatToParts(new Date());
+  const g = t => +(p.find(x => x.type === t) || {}).value || 0; return g('hour') % 24 * 60 + g('minute'); };
+const shLen = w => w.start != null && w.end != null ? ((w.end - w.start + 1440) % 1440) || 1440 : 0;
+const shDayDiff = (a, b) => Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 864e5);
+const shBlacks = () => (SHD && SHD.blackouts) || [];
+// a blackout that covers the day; for my own days any hotel I work at, for the team view that hotel only
+const shBlackOn = (d, hotel) => shBlacks().find(b => d >= b.start && d <= b.end && (!hotel || b.hotel === hotel));
+const shRange = (a, b) => a === b ? shDay(a, true) : shDay(a) + ' – ' + shDay(b);
+
+// my days from a date: a shift on two or three hotels' sheets shows once; a cell that only names another hotel
 // shows when nothing else that day says more
-function shMine(){
-  const by = {}, today = (SHD && SHD.today) || mpToday();
-  ((SHD && SHD.mine) || []).forEach(x => { if (x.date >= today) (by[x.date] = by[x.date] || []).push(x); });
+function shMine(from){
+  const by = {}, today = (SHD && SHD.today) || mpToday(); from = from || today;
+  ((SHD && SHD.mine) || []).forEach(x => { if (x.date >= from) (by[x.date] = by[x.date] || []).push(x); });
   return Object.keys(by).sort().map(d => {
     const xs = by[d], work = [], seen = new Set();
     xs.filter(x => !x.off && !x.away).forEach(x => { const k = x.label.toUpperCase() + '|' + x.start; if (seen.has(k)) { work.find(w => w.k === k).hotels.push(x.hotel); return; }
@@ -10332,41 +10462,193 @@ function shMine(){
     return {date: d, work, away: work.length ? null : away, off: work.length || away ? null : off};
   });
 }
-function shMineHtml(){
-  if (!SHD) return `<p class="hint">${L2('Loading…', 'Cargando…')}</p>`;
-  const days = shMine(), today = SHD.today, multi = new Set((SHD.mine || []).map(x => x.hotel)).size > 1;
-  if (!days.length) return `<p class="hint">${L2('No schedule published for you yet. Managers publish it on Fridays.', 'Todavía no hay horario publicado para ti. Los gerentes lo publican los viernes.')}</p>`;
-  return days.map(d => {
-    const when = d.date === today ? L2('Today', 'Hoy') : d.date === shAddDays(today, 1) ? L2('Tomorrow', 'Mañana') : '';
-    const body = d.work.length ? d.work.map(w => `<div class="shwork"><b>${esc(shTime(w))}</b>${multi || w.hotel !== (S.hotel && S.hotel.id) ? `<span class="shhot" data-h="${esc(w.hotels[0])}">${esc(w.hotels.map(shName).join(' · '))}</span>` : ''}${w.start != null && /\(/.test(w.label) ? `<span class="shtag">${esc((w.label.match(/\(([^)]*)\)/) || [])[1])}</span>` : ''}</div>`).join('')
-      : d.away ? `<div class="shwork shaway">${esc(L2('At ', 'En ') + shName(d.away.away))}<span class="shtag">${esc(L2('see that hotel’s schedule', 'mira el horario de ese hotel'))}</span></div>`
-      : `<div class="shwork shoff">${esc(L2('Off', 'Libre'))}${d.off && shFold(d.off.label) !== 'off' ? `<span class="shtag">${esc(d.off.label)}</span>` : ''}</div>`;
-    return `<div class="shday${d.date === today ? ' today' : ''}${d.work.length ? '' : ' rest'}"><div class="shdate"><span>${esc(when || shDay(d.date).split(',')[0])}</span><b>${esc(shDay(d.date).replace(/^[^,]*,\s*/, ''))}</b></div><div class="shwhat">${body}</div></div>`;
-  }).join('');
+const shMulti = () => new Set(((SHD && SHD.mine) || []).map(x => x.hotel)).size > 1;
+function shWhatHtml(d){
+  const multi = shMulti();
+  return d.work.length ? d.work.map(w => `<div class="shwork"><b>${esc(shTime(w))}</b>${multi || w.hotel !== (S.hotel && S.hotel.id) ? `<span class="shhot">${esc(w.hotels.map(shName).join(' · '))}</span>` : ''}${w.start != null && /\(/.test(w.label) ? `<span class="shtag">${esc((w.label.match(/\(([^)]*)\)/) || [])[1])}</span>` : ''}</div>`).join('')
+    : d.away ? `<div class="shwork shaway">${esc(L2('At ', 'En ') + shName(d.away.away))}<span class="shtag">${esc(L2('see that hotel’s schedule', 'mira el horario de ese hotel'))}</span></div>`
+    : `<div class="shwork shoff">${esc(L2('Off', 'Libre'))}${d.off && shFold(d.off.label) !== 'off' ? `<span class="shtag">${esc(d.off.label)}</span>` : ''}</div>`;
 }
-function shGridHtml(){
-  if (!SHD || !SHD.boss) return '';
-  const hs = SHD.boss_hotels || [], weeks = SHD.weeks || [], w = SHD.week;
-  const sel = hs.length > 1 ? `<select class="btn sm" id="shHotel" aria-label="${esc(L2('Hotel', 'Hotel'))}">${hs.map(h => `<option value="${esc(h)}"${h === SHD.hotel ? ' selected' : ''}>${esc(shName(h))}</option>`).join('')}</select>` : `<b>${esc(shName(SHD.hotel))}</b>`;
-  const wsel = weeks.length ? `<select class="btn sm" id="shWeek" aria-label="${esc(L2('Week', 'Semana'))}">${weeks.map(x => `<option value="${esc(x.week)}"${x.week === w ? ' selected' : ''}>${esc(L2('Week of ', 'Semana del ') + shDay(x.week))}</option>`).join('')}</select>` : '';
-  const tools = `<div class="shtools">${sel}${wsel}<label class="btn sm pri shup"><input type="file" id="shFile" accept=".xlsx,.xls,.xlsm,.pdf,application/pdf" hidden>${esc(L2('Upload schedule', 'Subir horario'))}</label>${w && weeks.some(x => x.week === w) ? `<button type="button" class="btn sm" id="shRemove">${esc(L2('Remove this week', 'Quitar esta semana'))}</button>` : ''}</div>`;
-  if (!weeks.length) return tools + `<p class="hint">${L2('No week published for this hotel yet. Upload the Excel file (all hotels at once) or a PDF saved from it.', 'Todavía no hay semana publicada para este hotel. Sube el archivo de Excel (todos los hoteles a la vez) o un PDF guardado desde Excel.')}</p>`;
-  const info = weeks.find(x => x.week === w), days = [0, 1, 2, 3, 4, 5, 6].map(i => shAddDays(w, i)), people = {};
-  (SHD.grid || []).forEach(x => { const p = people[x.staff_id] = people[x.staff_id] || {name: x.name, dept: x.dept, d: {}}; p.d[x.date] = x; });
-  const rows = Object.values(people);
-  return tools + (info ? `<p class="hint">${esc(L2('Published by ', 'Publicado por ') + info.by + ' · ' + mpWhen(info.at) + (info.file ? ' · ' + info.file : ''))}</p>` : '')
-    + `<div class="shscroll"><table class="shgrid"><thead><tr><th>${esc(L2('Person', 'Persona'))}</th>${days.map(d => `<th>${esc(shDay(d))}</th>`).join('')}</tr></thead><tbody>`
-    + rows.map(p => `<tr><th>${esc(p.name)}${p.dept ? `<small>${esc(p.dept)}</small>` : ''}</th>${days.map(d => { const x = p.d[d];
-        return `<td class="${x ? (x.off ? 'off' : x.away ? 'away' : 'on') : ''}">${x ? esc(x.away ? shName(x.away) : x.start != null ? shTime(x) : x.label) : ''}</td>`; }).join('')}</tr>`).join('')
-    + `</tbody></table></div>`;
+function shBlackTag(d, hotel){ const b = shBlackOn(d, hotel); return b ? `<span class="shbk" title="${esc(b.reason)}">${esc(L2('Blackout', 'Blackout'))} · ${esc(b.reason)}</span>` : ''; }
+function shDayRow(d){
+  const today = SHD.today, when = d.date === today ? L2('Today', 'Hoy') : d.date === shAddDays(today, 1) ? L2('Tomorrow', 'Mañana') : '';
+  return `<div class="shday${d.date === today ? ' today' : ''}${d.work.length ? '' : ' rest'}"><div class="shdate"><span>${esc(when || shDay(d.date).split(',')[0])}</span><b>${esc(shDay(d.date).replace(/^[^,]*,\s*/, ''))}</b></div><div class="shwhat">${shWhatHtml(d)}${shBlackTag(d.date)}</div></div>`;
 }
+// the next shift: today's counts until it ends (a shift past midnight counts until the next morning)
+function shNext(days){
+  const today = SHD.today, now = shNowMin();
+  for (const d of days) for (const w of d.work) {
+    if (d.date > today) return {d, w, now: false};
+    if (d.date === today) { if (w.start == null) return {d, w, now: false};
+      const end = w.end != null ? w.end : w.start + 480, over = end <= w.start;
+      if (now < w.start) return {d, w, now: false};
+      if (over || now < end) return {d, w, now: true}; }
+  }
+  return null;
+}
+function shNextHtml(days){
+  const n = shNext(days), today = SHD.today;
+  if (!n) return `<div class="shnext empty"><span class="shk">${esc(L2('Next shift', 'Próximo turno'))}</span><b class="sht">${esc(L2('Nothing scheduled yet', 'Nada programado todavía'))}</b><span class="shs">${esc(L2('Managers publish the schedule on Fridays.', 'Los gerentes publican el horario los viernes.'))}</span></div>`;
+  const {d, w} = n, gap = shDayDiff(today, d.date);
+  const when = gap === 0 ? L2('Today', 'Hoy') : gap === 1 ? L2('Tomorrow', 'Mañana') : '';
+  let cd = '';
+  if (n.now) cd = L2('On shift now', 'En turno ahora');
+  else if (w.start != null && gap <= 1) { const mins = gap * 1440 + w.start - shNowMin(); if (mins > 0 && mins < 1440) { const h = Math.floor(mins / 60), m = mins % 60;
+    cd = L2('Starts in ', 'Empieza en ') + (h ? h + ' h ' : '') + (h < 3 ? m + ' min' : '').trim(); } }
+  else if (gap > 1) cd = L2(`In ${gap} days`, `En ${gap} días`);
+  const b = shBlackOn(d.date);
+  return `<div class="shnext${n.now ? ' live' : ''}"><span class="shk">${esc(n.now ? L2('Right now', 'Ahora mismo') : L2('Next shift', 'Próximo turno'))}</span>
+    <span class="shd">${esc((when ? when + ' · ' : '') + shDay(d.date, true))}</span>
+    <b class="sht">${esc(w.start != null ? shTime(w) : w.label)}</b>
+    <span class="shm">${esc(w.hotels.map(shName).join(' · '))}${w.dept ? `<i>${esc(w.dept)}</i>` : ''}${cd ? `<i class="shcd">${esc(cd)}</i>` : ''}</span>
+    ${b ? `<span class="shbk">${esc(L2('Blackout, attendance required', 'Blackout, asistencia obligatoria'))} · ${esc(b.reason)}</span>` : ''}</div>`;
+}
+function shStatsHtml(days){
+  const today = SHD.today, end = shAddDays(today, 6), wk = days.filter(d => d.date <= end);
+  const shifts = wk.reduce((a, d) => a + d.work.length, 0), mins = wk.reduce((a, d) => a + d.work.reduce((s, w) => s + shLen(w), 0), 0);
+  const off = wk.filter(d => !d.work.length && !d.away).length;
+  const t = (n, l) => `<div class="shst"><b>${esc(n)}</b><span>${esc(l)}</span></div>`;
+  return `<div class="shstats" aria-label="${esc(L2('Next 7 days', 'Próximos 7 días'))}">${t(String(shifts), L2('shifts, next 7 days', 'turnos, próximos 7 días'))}${t(mins ? (Math.round(mins / 6) / 10) + ' h' : '–', L2('scheduled', 'programadas'))}${t(String(off), L2('days off', 'días libres'))}</div>`;
+}
+function shMineView(){
+  if (!SHD) return `<div class="card"><p class="hint">${L2('Loading…', 'Cargando…')}</p></div>`;
+  const days = shMine();
+  return shNextHtml(days) + (days.length ? shStatsHtml(days) : '')
+    + `<div class="card"><h3 class="srh">${L2('Coming up', 'Lo que viene')}</h3>${days.length ? days.slice(0, 14).map(shDayRow).join('')
+      : `<p class="hint">${L2('No schedule published for you yet. Managers publish it on Fridays.', 'Todavía no hay horario publicado para ti. Los gerentes lo publican los viernes.')}</p>`}</div>`;
+}
+
+/* ---- Team: the hotel's week by department ---- */
+const shDept = x => (x.dept || '').trim() || L2('Other', 'Otros');
+function shTeam(){
+  const people = {}, order = [];
+  ((SHD && SHD.grid) || []).forEach(x => { let p = people[x.staff_id]; if (!p) { p = people[x.staff_id] = {id: x.staff_id, name: x.name, dept: shDept(x), d: {}}; order.push(p); } (p.d[x.date] = p.d[x.date] || []).push(x); });
+  const depts = []; order.forEach(p => { if (!depts.includes(p.dept)) depts.push(p.dept); });
+  return {people: order, depts};
+}
+const shCellTxt = xs => xs.map(x => x.away ? L2('At ', 'En ') + shName(x.away) : x.off ? L2('Off', 'Libre') : x.start != null ? shTime(x) : x.label).join(' / ');
+const shCellCls = xs => xs.some(x => !x.off && !x.away) ? 'on' : xs.some(x => x.away) ? 'away' : 'off';
+function shTeamTools(){
+  const hs = (SHD.hotels || []), weeks = (SHD.weeks || []).slice().sort((a, b) => a.week < b.week ? -1 : 1), w = SHD.week, i = weeks.findIndex(x => x.week === w);
+  const hsel = hs.length > 1 ? `<select class="btn sm" id="shHotel" aria-label="${esc(L2('Hotel', 'Hotel'))}">${hs.map(h => `<option value="${esc(h)}"${h === SHD.hotel ? ' selected' : ''}>${esc(shName(h))}</option>`).join('')}</select>` : `<b class="shhn">${esc(shName(SHD.hotel))}</b>`;
+  const nav = w ? `<div class="shwnav"><button type="button" class="btn sm" data-shwk="${esc(i > 0 ? weeks[i - 1].week : '')}"${i > 0 ? '' : ' disabled'} aria-label="${esc(L2('Previous week', 'Semana anterior'))}">‹</button><span>${esc(L2('Week of ', 'Semana del ') + shDay(w))}</span><button type="button" class="btn sm" data-shwk="${esc(i >= 0 && i < weeks.length - 1 ? weeks[i + 1].week : '')}"${i >= 0 && i < weeks.length - 1 ? '' : ' disabled'} aria-label="${esc(L2('Next week', 'Semana siguiente'))}">›</button></div>` : '';
+  const mode = w ? `<div class="mpseg shmode" role="group" aria-label="${esc(L2('Show', 'Ver'))}">${[['day', L2('Day', 'Día')], ['week', L2('Week', 'Semana')]].map(([k, t]) => `<button type="button" data-shmode="${k}" aria-pressed="${SHT.mode === k}">${esc(t)}</button>`).join('')}</div>` : '';
+  return `<div class="shtools">${hsel}${nav}</div>${mode}`;
+}
+function shBossTools(){
+  if (!SHD.boss) return '';
+  const w = SHD.week, info = (SHD.weeks || []).find(x => x.week === w);
+  return `<div class="card shboss"><h3 class="srh">${L2('Publish', 'Publicar')}</h3>
+    <div class="shtools"><label class="btn sm pri shup"><input type="file" id="shFile" accept=".xlsx,.xls,.xlsm,.pdf,application/pdf" hidden>${esc(L2('Upload schedule', 'Subir horario'))}</label>${info ? `<button type="button" class="btn sm" id="shRemove">${esc(L2('Remove this week', 'Quitar esta semana'))}</button>` : ''}</div>
+    <p class="hint">${info ? esc(L2('Published by ', 'Publicado por ') + info.by + ' · ' + mpWhen(info.at) + (info.file ? ' · ' + info.file : '')) + '. ' : ''}${esc(L2('The Google Sheets masters load by themselves on Fridays. To publish by hand, download the master as Excel (File, Download) and upload it.', 'Los masters de Google Sheets se cargan solos los viernes. Para publicar a mano, descarga el master como Excel (Archivo, Descargar) y súbelo.'))}</p></div>`;
+}
+function shTeamView(){
+  if (!SHD) return `<div class="card"><p class="hint">${L2('Loading…', 'Cargando…')}</p></div>`;
+  if (!SHD.sees) return `<div class="card"><p class="hint">${L2('You can see the schedule of the hotels you work at.', 'Puedes ver el horario de los hoteles donde trabajas.')}</p></div>`;
+  const w = SHD.week;
+  if (!w) return `<div class="card">${shTeamTools()}<p class="hint">${L2('No week published for this hotel yet.', 'Todavía no hay semana publicada para este hotel.')}</p></div>` + shBossTools();
+  const {people, depts} = shTeam(), days = [0, 1, 2, 3, 4, 5, 6].map(i => shAddDays(w, i)), me = SHD.me, today = SHD.today;
+  if (SHT.dept !== 'all' && !depts.includes(SHT.dept)) SHT.dept = 'all';
+  if (!SHT.day || !days.includes(SHT.day)) SHT.day = days.includes(today) ? today : days[0];
+  const chips = depts.length > 1 ? `<div class="shchips" role="group" aria-label="${esc(L2('Department', 'Departamento'))}">${[['all', L2('All', 'Todos')], ...depts.map(d => [d, d])].map(([k, t]) => `<button type="button" data-shdept="${esc(k)}" aria-pressed="${SHT.dept === k}">${esc(t)}</button>`).join('')}</div>` : '';
+  const show = depts.filter(d => SHT.dept === 'all' || SHT.dept === d);
+  let body;
+  if (SHT.mode === 'day') {
+    const strip = `<div class="shstrip">${days.map(d => { const dt = new Date(d + 'T12:00:00Z'); const b = shBlackOn(d, SHD.hotel);
+      return `<button type="button" data-shday="${d}" aria-pressed="${SHT.day === d}" class="${d === today ? 'today' : ''}${b ? ' bk' : ''}"><span>${esc(dt.toLocaleDateString(LANG === 'es' ? 'es-US' : 'en-US', {weekday: 'short', timeZone: 'UTC'}))}</span><b>${dt.getUTCDate()}</b></button>`; }).join('')}</div>`;
+    const b = shBlackOn(SHT.day, SHD.hotel);
+    const groups = show.map(dep => {
+      const ps = people.filter(p => p.dept === dep), on = [], off = [], away = [];
+      ps.forEach(p => { const xs = p.d[SHT.day] || []; if (!xs.length) return; const c = shCellCls(xs); (c === 'on' ? on : c === 'away' ? away : off).push({p, xs}); });
+      on.sort((a, b) => ((a.xs.find(x => !x.off && !x.away) || {}).start ?? 9999) - ((b.xs.find(x => !x.off && !x.away) || {}).start ?? 9999));
+      if (!on.length && !off.length && !away.length) return '';
+      return `<div class="shgrp"><h4>${esc(dep)} <i>${on.length}</i></h4>${on.map(({p, xs}) => `<div class="shppl${p.id === me ? ' me' : ''}"><span>${esc(p.name)}${p.id === me ? ` <em>${esc(L2('You', 'Tú'))}</em>` : ''}</span><b>${esc(shCellTxt(xs.filter(x => !x.off && !x.away)))}</b></div>`).join('')}
+        ${away.length ? `<div class="shrest">${esc(away.map(({p, xs}) => p.name + ' (' + shCellTxt(xs) + ')').join(', '))}</div>` : ''}
+        ${off.length ? `<div class="shrest">${esc(L2('Off: ', 'Libres: ') + off.map(({p}) => p.name).join(', '))}</div>` : ''}</div>`;
+    }).join('');
+    body = strip + (b ? `<div class="shbkbar">${esc(L2('Blackout', 'Blackout'))} · ${esc(b.reason)} · ${esc(L2('attendance required, no days off', 'asistencia obligatoria, sin días libres'))}</div>` : '')
+      + (groups || `<p class="hint">${L2('Nobody on the schedule this day.', 'Nadie en el horario este día.')}</p>`);
+  } else {
+    body = `<div class="shscroll"><table class="shgrid shteam"><thead><tr><th>${esc(L2('Person', 'Persona'))}</th>${days.map(d => `<th class="${d === today ? 'today' : ''}${shBlackOn(d, SHD.hotel) ? ' bk' : ''}">${esc(shDay(d))}</th>`).join('')}</tr></thead><tbody>`
+      + show.map(dep => `<tr class="shdep"><th colspan="8">${esc(dep)}</th></tr>` + people.filter(p => p.dept === dep).map(p => `<tr class="${p.id === me ? 'me' : ''}"><th>${esc(p.name)}</th>${days.map(d => { const xs = p.d[d] || [];
+          return `<td class="${xs.length ? shCellCls(xs) : ''}${d === today ? ' today' : ''}">${xs.length ? esc(shCellTxt(xs)) : ''}</td>`; }).join('')}</tr>`).join('')).join('')
+      + `</tbody></table></div>`;
+  }
+  return `<div class="card">${shTeamTools()}${chips}${body}</div>` + shBossTools();
+}
+
+/* ---- Calendar: a month of my days ---- */
+function shCalView(){
+  if (!SHD) return `<div class="card"><p class="hint">${L2('Loading…', 'Cargando…')}</p></div>`;
+  const today = SHD.today, first = shAddDays(today, -45).slice(0, 7), last = shAddDays(today, 62).slice(0, 7);
+  if (!SHC.month || SHC.month < first || SHC.month > last) SHC.month = today.slice(0, 7);
+  if (!SHC.sel || SHC.sel.slice(0, 7) !== SHC.month) SHC.sel = SHC.month === today.slice(0, 7) ? today : SHC.month + '-01';
+  const by = {}; shMine(shAddDays(today, -45)).forEach(d => by[d.date] = d);
+  const [y, m] = SHC.month.split('-').map(Number), start = new Date(Date.UTC(y, m - 1, 1)), lead = start.getUTCDay(), n = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const lang = LANG === 'es' ? 'es-US' : 'en-US', mon = n => { const d = new Date(Date.UTC(y, m - 1 + n, 1)); return d.toISOString().slice(0, 7); };
+  const wd = [0, 1, 2, 3, 4, 5, 6].map(i => new Date(Date.UTC(2026, 10, 1 + i)).toLocaleDateString(lang, {weekday: 'narrow', timeZone: 'UTC'}));
+  let cells = ''; for (let i = 0; i < lead; i++) cells += '<span></span>';
+  for (let k = 1; k <= n; k++) {
+    const d = SHC.month + '-' + String(k).padStart(2, '0'), x = by[d], b = shBlackOn(d);
+    const kind = x ? (x.work.length ? (x.work.some(w => w.hotel === (S.hotel && S.hotel.id)) || !shMulti() ? 'work' : 'other') : x.away ? 'other' : 'off') : '';
+    cells += `<button type="button" data-shcal="${d}" aria-pressed="${SHC.sel === d}" class="${d === today ? 'today' : ''}${b ? ' bk' : ''}${d < today ? ' past' : ''}" aria-label="${esc(shDay(d, true) + (x ? ', ' + (x.work.length ? shTime(x.work[0]) : x.away ? L2('at ', 'en ') + shName(x.away.away) : L2('off', 'libre')) : '') + (b ? ', blackout' : ''))}"><b>${k}</b>${kind ? `<i class="dot ${kind}"></i>` : '<i class="dot"></i>'}</button>`;
+  }
+  const x = by[SHC.sel], b = shBlackOn(SHC.sel);
+  const detail = `<div class="shcaldet"><h4>${esc(shDay(SHC.sel, true))}</h4>${x ? shWhatHtml(x) : `<div class="shwork shoff">${esc(L2('Nothing on the schedule', 'Nada en el horario'))}</div>`}${b ? `<div class="shbkbar">${esc(L2('Blackout', 'Blackout'))} · ${esc(b.reason)} · ${esc(L2('attendance required, no days off', 'asistencia obligatoria, sin días libres'))}</div>` : ''}</div>`;
+  const lg = (c, t) => `<span><i class="dot ${c}"></i>${esc(t)}</span>`;
+  return `<div class="card shcal"><div class="shwnav shmon"><button type="button" class="btn sm" data-shmon="${mon(-1)}"${mon(-1) < first ? ' disabled' : ''} aria-label="${esc(L2('Previous month', 'Mes anterior'))}">‹</button><span>${esc(start.toLocaleDateString(lang, {month: 'long', year: 'numeric', timeZone: 'UTC'}))}</span><button type="button" class="btn sm" data-shmon="${mon(1)}"${mon(1) > last ? ' disabled' : ''} aria-label="${esc(L2('Next month', 'Mes siguiente'))}">›</button></div>
+    <div class="shmonth">${wd.map(w => `<em>${esc(w)}</em>`).join('')}${cells}</div>
+    <div class="shlegend">${lg('work', L2('I work', 'Trabajo'))}${shMulti() ? lg('other', L2('Another hotel', 'Otro hotel')) : ''}${lg('off', L2('Off', 'Libre'))}<span><i class="bkbox"></i>${esc(L2('Blackout', 'Blackout'))}</span></div>${detail}</div>`;
+}
+
+/* ---- Blackout dates ---- */
+function shBlackView(){
+  if (!SHD) return '';
+  const today = SHD.today, list = shBlacks().filter(b => b.end >= today), boss = (SHD.boss_hotels || []).length > 0, many = new Set(list.map(b => b.hotel)).size > 1 || (SHD.hotels || []).length > 1;
+  if (!list.length && !boss) return '';
+  const row = b => { const c = b.conflicts || [];
+    return `<div class="shblk"><div class="shblkt"><b>${esc(shRange(b.start, b.end))}</b>${many ? `<span class="shhot">${esc(shName(b.hotel))}</span>` : ''}<span class="grow"></span>${b.can_remove ? `<button type="button" class="btn sm" data-shbkrm="${esc(b.id)}">${esc(L2('Remove', 'Quitar'))}</button>` : ''}</div>
+      <div class="shblkr">${esc(b.reason)}</div>
+      ${c.length ? `<div class="shblkw">${esc(L2(c.length === 1 ? '1 day off request touches these dates: ' : c.length + ' day off requests touch these dates: ', c.length === 1 ? '1 solicitud de días libres toca estas fechas: ' : c.length + ' solicitudes de días libres tocan estas fechas: ') + c.map(q => q.name + ' (' + dyShort(q.start_date) + ' → ' + dyShort(q.return_date) + ', ' + (q.status === 'pending' ? L2('waiting', 'pendiente') : L2('approved', 'aprobada')) + (q.pto ? ', PTO' : '') + ')').join('; '))}</div>` : ''}</div>`; };
+  return `<div class="card shblack"><div class="shbh"><h3 class="srh">${L2('Blackout dates', 'Días blackout')}</h3>${boss ? `<button type="button" class="btn sm pri" id="shBkAdd">${esc(L2('Add blackout', 'Agregar blackout'))}</button>` : ''}</div>
+    <p class="hint">${esc(L2('Attendance is mandatory on these dates: no days off, PTO or vacation.', 'La asistencia es obligatoria en estas fechas: no hay días libres, PTO ni vacaciones.'))}</p>
+    ${list.length ? list.map(row).join('') : `<p class="hint">${esc(L2('No blackout dates coming up.', 'No hay días blackout próximos.'))}</p>`}</div>`;
+}
+const SH_BKERR = {BAD_START: ['Pick a first day from today on.', 'Elige un primer día desde hoy.'], BAD_END: ['The last day can’t be before the first.', 'El último día no puede ser antes del primero.'],
+  TOO_LONG: ['Up to 46 days in one blackout.', 'Hasta 46 días en un blackout.'], NO_REASON: ['Write the reason, for example: Christmas.', 'Escribe la razón, por ejemplo: Navidad.'],
+  BLACKOUT_OVERLAP: ['Those dates already have a blackout at that hotel.', 'Esas fechas ya tienen un blackout en ese hotel.'], TOO_MANY: ['That hotel has too many blackout dates coming up.', 'Ese hotel tiene demasiados días blackout próximos.'],
+  NOT_ALLOWED: ['Only managers and sub managers can do this.', 'Solo gerentes y sub gerentes pueden hacer esto.'], NOT_FOUND: ['That blackout was already removed.', 'Ese blackout ya se había quitado.']};
+const shBkErr = e => { const m = String((e && e.message) || e); for (const k in SH_BKERR) if (m.includes(k)) return L2(...SH_BKERR[k]); return L2('It didn’t save. Try again.', 'No se guardó. Intenta de nuevo.'); };
+function shBkAsk(){
+  const hs = SHD.boss_hotels || [], today = SHD.today, h0 = hs.includes(SHD.hotel) ? SHD.hotel : hs[0];
+  openModal(`<div data-noi18n><h2>${esc(L2('Add blackout dates', 'Agregar días blackout'))}</h2>
+    <p class="hint">${esc(L2('Nobody can ask for these days off, with or without PTO. Requests already approved stay as they are, and you see them flagged.', 'Nadie puede pedir libres estos días, con o sin PTO. Las solicitudes ya aprobadas se quedan como están, y las ves marcadas.'))}</p>
+    ${hs.length > 1 ? `<div class="field"><label for="bkH">${esc(L2('Hotel', 'Hotel'))}</label><select id="bkH">${hs.map(h => `<option value="${esc(h)}"${h === h0 ? ' selected' : ''}>${esc(shName(h))}</option>`).join('')}</select></div>` : ''}
+    <div class="dydates"><div class="field"><label for="bkS">${esc(L2('First day', 'Primer día'))}</label><input id="bkS" type="date" min="${today}" value=""></div>
+      <div class="field"><label for="bkE">${esc(L2('Last day', 'Último día'))}</label><input id="bkE" type="date" min="${today}" value=""></div></div>
+    <div class="field"><label for="bkR">${esc(L2('Reason (everyone sees it)', 'Razón (todos la ven)'))}</label><input id="bkR" type="text" maxlength="80" placeholder="${esc(L2('Example: Christmas, mandatory attendance', 'Ejemplo: Navidad, asistencia obligatoria'))}"></div>
+    <div class="btnrow" style="margin-top:12px"><button class="btn pri" type="button" id="bkGo">${esc(L2('Save blackout', 'Guardar blackout'))}</button><button class="btn" type="button" data-close>${esc(L2('Back', 'Volver'))}</button></div></div>`);
+  $('#bkS').onchange = () => { const e = $('#bkE'); e.min = $('#bkS').value || today; if (!e.value || e.value < $('#bkS').value) e.value = $('#bkS').value; };
+  $('#bkGo').onclick = async () => {
+    const b = $('#bkGo'), hotel = $('#bkH') ? $('#bkH').value : h0, s = $('#bkS').value, e = $('#bkE').value || s, r = $('#bkR').value.trim();
+    if (!s) return toast(esc(L2('Pick the first day.', 'Elige el primer día.')));
+    if (r.length < 2) return toast(esc(L2(...SH_BKERR.NO_REASON)));
+    b.disabled = true;
+    try { const got = await call('sc_sched_blackout_add', {p_hotel: hotel, p_start: s, p_end: e, p_reason: r}); SHD.blackouts = got.blackouts; closeModal(); shRender();
+      const nb = (got.blackouts || []).find(x => x.id === got.id), c = nb && nb.conflicts ? nb.conflicts.length : 0;
+      toast(c ? esc(L2(`Blackout saved. ${c} day off request${c > 1 ? 's' : ''} already touch${c > 1 ? '' : 'es'} these dates, see below.`, `Blackout guardado. ${c} solicitud${c > 1 ? 'es' : ''} de días libres ya toca${c > 1 ? 'n' : ''} estas fechas, míralas abajo.`)) : L2('Blackout saved', 'Blackout guardado'), c ? '' : 'new');
+    } catch (err) { b.disabled = false; toast(esc(shBkErr(err))); }
+  };
+}
+
 function shRender(){
   const box = $('#shBody'); if (!box) return;
   if (SHU) return shReviewRender();
+  const seg = [['mine', L2('Mine', 'Mío')], ['team', L2('Team', 'Equipo')], ['cal', L2('Calendar', 'Calendario')]];
   box.innerHTML = `<div class="enghead"><div class="grow"><h2>Schedules</h2>
-      <div class="sub">${L2('Your shifts for this week and next. The evening before you work, you get a reminder at 6 PM.', 'Tus turnos de esta semana y la próxima. La noche antes de trabajar te llega un aviso a las 6 PM.')}</div></div></div>
-    <div class="card"><h3 class="srh">${L2('My schedule', 'Mi horario')}</h3><div id="shMine">${shMineHtml()}</div></div>
-    ${SHD && SHD.boss ? `<div class="card"><h3 class="srh">${L2('Hotel schedule', 'Horario del hotel')}</h3><div id="shGrid">${shGridHtml()}</div></div>` : ''}`;
+      <div class="sub">${L2('Your shifts, your team and the month. The evening before you work, you get a reminder at 6 PM.', 'Tus turnos, tu equipo y el mes. La noche antes de trabajar te llega un aviso a las 6 PM.')}</div></div></div>
+    <div class="mpseg shviews" role="tablist">${seg.map(([k, t]) => `<button type="button" role="tab" data-shv="${k}" aria-pressed="${SHV === k}" aria-selected="${SHV === k}">${esc(t)}</button>`).join('')}</div>
+    <div id="shView">${SHV === 'team' ? shTeamView() : SHV === 'cal' ? shCalView() : shMineView()}</div>${shBlackView()}`;
 }
 async function shFetch(quiet){
   if (!S.token || !S.me || SHBusy) return; SHBusy = true;
@@ -10374,6 +10656,22 @@ async function shFetch(quiet){
   catch (e) { if (!quiet) toast(esc(shErr(e))); } finally { SHBusy = false; }
 }
 function shShow(){ shRender(); shFetch(); }
+$('#view-sched').addEventListener('click', e => {
+  if (SHU) return;
+  const v = e.target.closest('[data-shv]'); if (v) { SHV = v.dataset.shv; ls.set('sc.shView', SHV); return shRender(); }
+  const md = e.target.closest('[data-shmode]'); if (md) { SHT.mode = md.dataset.shmode; ls.set('sc.shMode', SHT.mode); return shRender(); }
+  const dp = e.target.closest('[data-shdept]'); if (dp) { SHT.dept = dp.dataset.shdept; return shRender(); }
+  const dy = e.target.closest('[data-shday]'); if (dy) { SHT.day = dy.dataset.shday; return shRender(); }
+  const wk = e.target.closest('[data-shwk]'); if (wk && wk.dataset.shwk) { SHH.week = wk.dataset.shwk; SHT.day = null; return shFetch(); }
+  const mo = e.target.closest('[data-shmon]'); if (mo && !mo.disabled) { SHC.month = mo.dataset.shmon; SHC.sel = null; return shRender(); }
+  const cd = e.target.closest('[data-shcal]'); if (cd) { SHC.sel = cd.dataset.shcal; return shRender(); }
+  if (e.target.closest('#shBkAdd')) return shBkAsk();
+  const rm = e.target.closest('[data-shbkrm]'); if (rm) { const b = shBlacks().find(x => x.id === rm.dataset.shbkrm); if (!b) return;
+    openModal(`<div data-noi18n><h2>${esc(L2('Remove this blackout?', '¿Quitar este blackout?'))}</h2><p class="hint">${esc(shName(b.hotel) + ' · ' + shRange(b.start, b.end) + ' · ' + b.reason + '. ' + L2('People can ask for these days off again.', 'La gente podrá pedir libres estos días otra vez.'))}</p>
+      <div class="btnrow" style="margin-top:12px"><button class="btn pri" type="button" id="bkRmGo">${esc(L2('Remove', 'Quitar'))}</button><button class="btn" type="button" data-close>${esc(L2('Back', 'Volver'))}</button></div></div>`);
+    $('#bkRmGo').onclick = async () => { try { const got = await call('sc_sched_blackout_remove', {p_id: b.id}); SHD.blackouts = got.blackouts; closeModal(); shRender(); toast(L2('Blackout removed', 'Blackout quitado'), 'new'); }
+      catch (err) { closeModal(); toast(esc(shBkErr(err))); shFetch(true); } }; }
+});
 
 /* ---- upload: read, match, check, publish ---- */
 async function shUpload(f){
@@ -10390,6 +10688,7 @@ async function shUpload(f){
   for (const d of drafts) await shPeople(d, cache);
   SHU = {file: f.name, drafts, cur: 0};
   shRender();
+  if (sheets.skipped) toast(esc(L2(`Left out ${sheets.skipped} older weeks of the file.`, `Dejé fuera ${sheets.skipped} semanas viejas del archivo.`)));
 }
 async function shPeople(d, cache){
   try { cache = cache || {}; const got = cache[d.hotel] || (cache[d.hotel] = await call('sc_sched_people', {p_hotel: d.hotel})); d.people = got.people; d.alias = got.alias || {}; }
