@@ -1675,6 +1675,14 @@ button.bdstep{cursor:pointer}
 .lnlins button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .lntag.lin{background:var(--accent-soft);color:var(--ink);border-color:transparent}
 .lnhist .lnrow span{font-size:13px;color:var(--ink-2)}
+/* 1.48.0: which hotel a load is for (Maingate / Fundamental) */
+.lnhtog{display:flex;gap:8px;margin-bottom:12px}
+.lnhtog button{--hc:#667085;flex:1;min-height:44px;padding:0 12px;border:2px solid var(--line);border-radius:12px;background:var(--surface);font:700 15px var(--f-body);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.lnhtog button[data-h="MGT"]{--hc:#D92D20}
+.lnhtog button[data-h="FDT"]{--hc:#12A150}
+.lnhtog button::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--hc)}
+.lnhtog button[aria-pressed="true"]{background:var(--hc);border-color:var(--hc);color:#fff}
+.lnhtog button[aria-pressed="true"]::before{background:#fff}
 
 /* ===== FrankShift theme v9 (1.5.0): one look in every part of the app ===== */
 :root[data-theme="light"],:root:not([data-theme]){
@@ -5897,8 +5905,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.47.0';
+const APP_VERSION = '1.48.0';
 const CHANGES = [
+  {v: '1.48.0', d: '2026-11-28', en: ['Laundry: Maingate and Fundamental staff pick which hotel a load is for when they start it. It starts on your own hotel', 'A dryer starts with the hotel of the last washer load, and the color on each machine and in Last loads shows that hotel'],
+    es: ['Laundry: el personal de Maingate y Fundamental elige de qué hotel es la tanda al iniciarla. Empieza marcado tu propio hotel', 'La secadora empieza con el hotel de la última tanda de lavadora, y el color en cada máquina y en Últimas tandas muestra ese hotel']},
   {v: '1.47.0', d: '2026-11-28', en: ['New Schedules in Me: everyone sees their shifts for this week and next, and gets a reminder at 6 PM the evening before they work', 'Managers and sub managers upload the weekly schedule: the Excel file with every hotel at once, or a PDF saved from it. Each name is matched to its FrankShift user, and they check the matches before publishing', 'A name picked by hand is remembered for next week. Publishing a week again replaces it, and a week can be removed', 'Someone on two or three hotels\' schedules gets one reminder for the day. Days off get no reminder'],
     es: ['Nuevo Schedules en Me: cada persona ve sus turnos de esta semana y la próxima, y recibe un aviso a las 6 PM la noche antes de trabajar', 'Gerentes y sub gerentes suben el horario de la semana: el Excel con todos los hoteles a la vez, o un PDF guardado desde Excel. Cada nombre se empareja con su usuario de FrankShift, y lo revisan antes de publicar', 'Un nombre elegido a mano se recuerda para la próxima semana. Publicar otra vez una semana la reemplaza, y una semana se puede quitar', 'Quien sale en el horario de dos o tres hoteles recibe un solo aviso por día. Los días libres no tienen aviso']},
   {v: '1.45.0', d: '2026-11-27', en: ['Board: tapping Ready opens a short room check-out. The housekeeper adds photos of how the room was left (up to 5) and marks Everything OK or a detail with a note', 'A detail can also create a maintenance order for that room in one step', 'The HK supervisor sees the detail and the photos on the room and while inspecting. The housekeeper\'s photos stay if the room is sent back'],
@@ -6175,6 +6185,8 @@ const lnLinName = k => { const x = LN_LIN.find(r => r[0] === k); return x ? L2(x
 const lnLinList = l => LN_LIN.map(r => r[0]).filter(k => (l.linen || []).includes(k)).map(k => k === 'other' && l.linen_other ? l.linen_other : lnLinName(k));
 const lnShared = () => !!(LN.data && (LN.data.shared || []).length > 1);
 const lnHotName = h => (LN.data && LN.data.names && LN.data.names[h]) || hotelShort(h);
+// 1.48.0: Maingate and Fundamental share the room, so a load can be for either one
+const lnPick = () => lnShared() ? LN.data.shared.filter(h => h === 'MGT' || h === 'FDT') : [];
 const lnHot = l => lnShared() && l && l.hotel ? `<span class="lnhot" data-h="${esc(l.hotel)}">${esc(lnHotName(l.hotel))}</span>` : '';
 const lnNow = () => Date.now() + LN.skew;
 const lnT = v => new Date(v).getTime();
@@ -6274,7 +6286,12 @@ function lnPlay(m){
   // a dryer starts with what the last washer load had (from the last 4 hours); a washer starts empty
   const lw = wash ? null : ((LN.data && LN.data.history) || []).find(x => lnWash(x.machine) && lnNow() - lnT(x.started_at) < 4 * 3600e3 && (x.linen || []).length);
   const lin0 = lw ? lw.linen.slice() : [], oth0 = lw && lw.linen_other || '';
+  // the load is for the user's hotel unless they pick the other one; a dryer starts with the hotel of that washer load
+  const hs = lnPick(), own = LN.data && LN.data.shared ? LN.data.shared[0] : null;
+  let hot = hs.length > 1 ? (lw && hs.includes(lw.hotel) ? lw.hotel : hs.includes(own) ? own : hs[0]) : null;
   openModal(`<div data-noi18n><h2>${esc(lnName(m))}</h2><p class="lead">${esc(L2('How long is the cycle?', '¿Cuánto dura el ciclo?'))}</p>
+    ${hot ? `<p class="lead" id="lnHotH">${esc(L2('Which hotel is this load for?', '¿De qué hotel es esta tanda?'))}</p>
+    <div class="lnhtog" role="group" aria-labelledby="lnHotH">${hs.map(h => `<button type="button" data-lnhot="${esc(h)}" data-h="${esc(h)}" aria-pressed="${h === hot}">${esc(lnHotName(h))}</button>`).join('')}</div>` : ''}
     <div class="lnmins" role="group" aria-label="${esc(L2('Minutes', 'Minutos'))}">${opts.map(n => `<button type="button" data-lnmin="${n}" aria-pressed="${n === def}">${n}</button>`).join('')}</div>
     <div class="field"><label for="lnMin">${esc(L2('Minutes', 'Minutos'))}</label><input id="lnMin" type="number" inputmode="numeric" min="1" max="240" value="${def}"></div>
     <p class="lead" id="lnLinH">${esc(L2('What is in it?', '¿Qué lleva?'))}</p>
@@ -6285,6 +6302,7 @@ function lnPlay(m){
     <div class="btnrow"><button class="btn pri" id="lnGo">${LN_PLAY} ${esc(L2('Start', 'Iniciar'))}</button><button class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
   const sync = () => { const v = +$('#lnMin').value; document.querySelectorAll('[data-lnmin]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.lnmin === v)); };
   document.querySelectorAll('[data-lnmin]').forEach(b => b.onclick = () => { $('#lnMin').value = b.dataset.lnmin; sync(); });
+  document.querySelectorAll('[data-lnhot]').forEach(b => b.onclick = () => { hot = b.dataset.lnhot; document.querySelectorAll('[data-lnhot]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
   $('#lnMin').addEventListener('input', sync);
   document.querySelectorAll('[data-lnlin]').forEach(b => b.onclick = () => {
     b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
@@ -6300,13 +6318,14 @@ function lnPlay(m){
     const soap = wash && $('#lnSoap').checked, bleach = wash && $('#lnBleach').checked;
     $('#lnGo').disabled = true;
     try {
-      const d = await call('sc_laundry_start', {p_machine: m, p_minutes: n, p_soap: soap, p_bleach: bleach, p_linen: linen, p_linen_other: other || null});
+      const d = await call('sc_laundry_start', Object.assign({p_machine: m, p_minutes: n, p_soap: soap, p_bleach: bleach, p_linen: linen, p_linen_other: other || null}, hot ? {p_hotel: hot} : {}));
       mins[m] = n; ls.set('sc.lnMin', mins); if (wash) ls.set('sc.lnAdd', {soap, bleach});
       closeModal(); fx('start'); lnSet(d);
-      toast(`<b>${esc(lnName(m))}</b> <span>${esc(L2('started, ' + n + ' min.', 'en marcha, ' + n + ' min.'))}</span>`);
+      toast(`<b>${esc(lnName(m))}</b> <span>${esc(L2('started, ' + n + ' min.', 'en marcha, ' + n + ' min.') + (hot ? ' · ' + lnHotName(hot) : ''))}</span>`);
     } catch (e) {
       $('#lnGo').disabled = false;
-      $('#lnErr').textContent = /MACHINE_BUSY/.test(e.message) ? L2('That machine is still running. Stop it first.', 'Esa máquina todavía está corriendo. Detenla primero.') : e.message;
+      $('#lnErr').textContent = /MACHINE_BUSY/.test(e.message) ? L2('That machine is still running. Stop it first.', 'Esa máquina todavía está corriendo. Detenla primero.')
+        : /BAD_HOTEL/.test(e.message) ? L2('Loads can only be for Maingate or Fundamental here.', 'Aquí las tandas solo pueden ser de Maingate o Fundamental.') : e.message;
       lnLoad(true);
     }
   };
