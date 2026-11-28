@@ -1213,7 +1213,16 @@ header.top .brand .bt.hpkon{cursor:pointer}
 .pkshot img{max-width:100%;max-height:220px;display:block}
 .pkread{position:absolute;left:8px;bottom:8px;background:rgba(15,23,42,.78);color:#fff;font-size:12.5px;font-weight:600;border-radius:8px;padding:5px 9px}
 .pkwarn{background:var(--high-soft);color:var(--high);border-radius:10px;padding:8px 10px;font-size:13.5px;font-weight:600;margin:0 0 10px}
-.pkcars button{min-height:40px}
+/* carrier logos: one tile per carrier */
+.gqchips.pkcars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gqchips.pkcars button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:70px;padding:8px 4px 6px;border-radius:12px;border-width:1.5px}
+.gqchips.pkcars button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 1.5px var(--accent) inset}
+.gqchips.pkcars button[aria-pressed="true"]::after{content:"\2713";position:absolute;top:4px;right:4px;width:17px;height:17px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:800;line-height:17px;text-align:center}
+.pklogo{display:flex;align-items:center;justify-content:center;background:#fff;border-radius:8px;box-shadow:0 0 0 1px rgba(15,23,42,.08);width:100%;max-width:90px;height:34px;padding:2px 4px;flex:none}
+.pklogo svg{width:100%;height:100%;display:block}
+.pkcars .pkcn{font-size:12px;font-weight:600;line-height:1.1}
+.pkcar{display:inline-flex;align-items:center;gap:6px}
+.pkcar .pklogo{width:46px;height:20px;padding:1px 3px;border-radius:5px}
 .pkpadw{position:relative;border:1.5px dashed var(--line);border-radius:12px;background:#fff;height:180px;margin-top:4px;touch-action:none}
 .pkpadw canvas{width:100%;height:100%;display:block;touch-action:none;border-radius:12px}
 .pkpadhint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 16px;color:#94A3B8;font-size:14px;pointer-events:none}
@@ -5905,8 +5914,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.48.0';
+const APP_VERSION = '1.49.0';
 const CHANGES = [
+  {v: '1.49.0', d: '2026-11-28', en: ['Package log: each carrier now has its logo, Amazon, USPS, UPS, FedEx, DHL and Other, so you pick it with one tap when you log a package', 'The logo also shows next to each package in the list'],
+    es: ['Package log: cada mensajería ahora tiene su logo, Amazon, USPS, UPS, FedEx, DHL y Otra, para elegirla de un toque al registrar un paquete', 'El logo también sale junto a cada paquete en la lista']},
   {v: '1.48.0', d: '2026-11-28', en: ['Laundry: Maingate and Fundamental staff pick which hotel a load is for when they start it. It starts on your own hotel', 'A dryer starts with the hotel of the last washer load, and the color on each machine and in Last loads shows that hotel'],
     es: ['Laundry: el personal de Maingate y Fundamental elige de qué hotel es la tanda al iniciarla. Empieza marcado tu propio hotel', 'La secadora empieza con el hotel de la última tanda de lavadora, y el color en cada máquina y en Últimas tandas muestra ese hotel']},
   {v: '1.47.0', d: '2026-11-28', en: ['New Schedules in Me: everyone sees their shifts for this week and next, and gets a reminder at 6 PM the evening before they work', 'Managers and sub managers upload the weekly schedule: the Excel file with every hotel at once, or a PDF saved from it. Each name is matched to its FrankShift user, and they check the matches before publishing', 'A name picked by hand is remembered for next week. Publishing a week again replaces it, and a week can be removed', 'Someone on two or three hotels\' schedules gets one reminder for the day. Days off get no reminder'],
@@ -9153,7 +9164,19 @@ window.__fsGuests = {GQ, gqRow, gqCopyTxt, gqDayArg, gqToday};
 const PK_SORTS = [['new', 'Newest first', 'Más nuevos primero'], ['old', 'Oldest first', 'Más viejos primero'], ['name', 'Name A to Z', 'Nombre de la A a la Z'],
   ['room', 'Room number', 'Número de habitación'], ['carrier', 'Carrier', 'Mensajería'], ['status', 'Status', 'Estado']];
 const PK = {list: null, st: 'wait', day: 'all', sort: (() => { try { const v = JSON.parse(localStorage.getItem('sc.pksort') || '"new"'); return PK_SORTS.some(x => x[0] === v) ? v : 'new'; } catch { return 'new'; } })(), carrier: '', q: '', hotel: '', seen: null, timer: 0, bg: 0, worker: null, poll: 0};
-const PK_CARRIERS = ['UPS', 'FedEx', 'USPS', 'Amazon', 'DHL', 'Other'];
+const PK_CARRIERS = ['Amazon', 'USPS', 'UPS', 'FedEx', 'DHL', 'Other'];
+// carrier logos, drawn inline so they work offline
+const PK_FONT = 'font-family="Arial,Helvetica,sans-serif"';
+const PK_LOGOS = {
+  Amazon: `<svg viewBox="0 0 72 28" aria-hidden="true"><text x="36" y="16.5" text-anchor="middle" ${PK_FONT} font-size="17" font-weight="700" fill="#111" letter-spacing="-.4">amazon</text><path d="M15 20.2c8 4.4 28 4.8 40-.4" fill="none" stroke="#FF9900" stroke-width="2.6" stroke-linecap="round"/><path d="M51.4 17.6l4.4 2-2.6 4" fill="none" stroke="#FF9900" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  USPS: `<svg viewBox="0 0 72 28" aria-hidden="true"><rect x="3" y="4" width="66" height="20" rx="3" fill="#333366"/><path d="M8 20.5l8-13h5l-8 13z" fill="#E31837"/><text x="44" y="19.2" text-anchor="middle" ${PK_FONT} font-size="14" font-style="italic" font-weight="800" fill="#fff" letter-spacing=".5">USPS</text></svg>`,
+  UPS: `<svg viewBox="0 0 72 28" aria-hidden="true"><path d="M36 1.2c-4.6 0-8.6.6-11.2 1.9v11.6c0 6.4 5 9.9 11.2 12.4 6.2-2.5 11.2-6 11.2-12.4V3.1C44.6 1.8 40.6 1.2 36 1.2z" fill="#351C15"/><path d="M26.6 7.2c5.6-2.7 13.2-3 18.8-.9" fill="none" stroke="#FFB500" stroke-width="1.4"/><text x="36" y="18.6" text-anchor="middle" ${PK_FONT} font-size="10.5" font-weight="800" fill="#FFB500">ups</text></svg>`,
+  FedEx: `<svg viewBox="0 0 72 28" aria-hidden="true"><text x="36" y="20" text-anchor="middle" ${PK_FONT} font-size="20" font-weight="800" letter-spacing="-1"><tspan fill="#4D148C">Fed</tspan><tspan fill="#FF6600">Ex</tspan></text></svg>`,
+  DHL: `<svg viewBox="0 0 72 28" aria-hidden="true"><rect x="3" y="5" width="66" height="18" rx="2" fill="#FFCC00"/><path d="M8 10h14l-1 2H7zM6.5 13.5h14l-1 2h-14zM5 17h14l-1 2H4z" fill="#D40511"/><text x="44" y="19.4" text-anchor="middle" ${PK_FONT} font-size="15" font-style="italic" font-weight="900" fill="#D40511" letter-spacing=".3">DHL</text></svg>`,
+  Other: `<svg viewBox="0 0 72 28" aria-hidden="true"><g fill="none" stroke="#64748B" stroke-width="2" stroke-linejoin="round"><path d="M36 3l10 5v12l-10 5-10-5V8z"/><path d="M26 8l10 5 10-5M36 13v12M31 5.5l10 5"/></g></svg>`};
+const pkCarName = c => c === 'Other' ? L2('Other', 'Otra') : c;
+const pkCarBtn = (c, on) => `<button type="button" role="radio" data-car="${c}" aria-pressed="${on}" aria-label="${esc(pkCarName(c))}"><span class="pklogo">${PK_LOGOS[c] || PK_LOGOS.Other}</span><span class="pkcn">${esc(pkCarName(c))}</span></button>`;
+const pkCarTag = c => `<span class="pkcar">${PK_LOGOS[c] ? `<span class="pklogo">${PK_LOGOS[c]}</span>` : ''}${esc(pkCarName(c))}</span>`;
 const PK_LIB = {tess: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',
   zx: 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js',
   qr: 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'};
@@ -9432,7 +9455,7 @@ async function pkScan(){
       <div class="pkwarn" id="pkWarn"${dup || code.unknown || code.guess ? '' : ' hidden'}>${dup ? esc(L2('Already logged ' + pkWhen(dup.received_at) + ' for ' + dup.recipient + '. Save it again only if it is another box.', 'Ya se registró el ' + pkWhen(dup.received_at) + ' para ' + dup.recipient + '. Guárdalo otra vez solo si es otra caja.'))
         : code.unknown ? esc(L2('This code is not a tracking number the app knows. Check it before saving.', 'Este código no es un tracking que la app conozca. Revísalo antes de guardar.'))
         : code.guess ? esc(L2('Check the tracking number before saving.', 'Revisa el número de tracking antes de guardar.')) : ''}</div>
-      <div class="f"><span class="l">${L2('Carrier', 'Mensajería')}</span><div class="gqchips pkcars" id="pkCars" role="radiogroup">${PK_CARRIERS.map(c => `<button type="button" role="radio" data-car="${c}" aria-pressed="${code.carrier === c}">${esc(c === 'Other' ? L2('Other', 'Otra') : c)}</button>`).join('')}</div></div>
+      <div class="f"><span class="l">${L2('Carrier', 'Mensajería')}</span><div class="gqchips pkcars" id="pkCars" role="radiogroup">${PK_CARRIERS.map(c => pkCarBtn(c, code.carrier === c)).join('')}</div></div>
       <div class="f"><label class="l" for="pkTk">${L2('Tracking number', 'Número de tracking')}</label><input id="pkTk" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60" value="${esc(code.tracking || '')}"></div>
       <div class="f"><label class="l" for="pkTo">${L2('Recipient', 'Destinatario')}</label><input id="pkTo" autocomplete="off" autocapitalize="words" maxlength="120"></div>
       <div class="pkpair"><div class="f"><label class="l" for="pkRm">${L2('Room (optional)', 'Habitación (opcional)')}</label><input id="pkRm" inputmode="numeric" maxlength="12"></div>
@@ -9506,7 +9529,7 @@ function pkRow(p){
     d ? L2('picked up by ', 'lo recogió ') + (p.delivered_to || '') + ' · ' + mpWhen(p.delivered_at) + (p.sign_method === 'qr' ? L2(' (signed on their phone)', ' (firmó en su teléfono)') : '') : ''].filter(Boolean).join(' · ');
   return `<div class="pkrow${d ? ' done' : ''}" data-pkid="${esc(p.id)}">
     <div class="gqtop"><span class="gqname">${esc(p.recipient)}${p.room ? ` <span class="pkroom">${esc(L2('Rm ', 'Hab ') + p.room)}</span>` : ''}</span>${p.is_test ? `<span class="gqtag test">${L2('Test', 'Prueba')}</span>` : ''}${p.ocr_check ? `<span class="gqtag test">${L2('Check', 'Revisar')}</span>` : ''}<span class="gqtag pk-${esc(p.status)}">${esc(pkStLabel(p.status))}</span></div>
-    <div class="gqvals"><span class="pkcar">${esc(p.carrier === 'Other' ? L2('Other', 'Otra') : p.carrier)}</span>${p.tracking ? `<button type="button" class="gqval pktk" data-pkc="1" title="${esc(L2('Copy tracking', 'Copiar tracking'))}">${esc(p.tracking)}</button>` : ''}</div>
+    <div class="gqvals">${pkCarTag(p.carrier)}${p.tracking ? `<button type="button" class="gqval pktk" data-pkc="1" title="${esc(L2('Copy tracking', 'Copiar tracking'))}">${esc(p.tracking)}</button>` : ''}</div>
     ${p.note ? `<div class="gqmeta">${esc(p.note)}</div>` : ''}
     <div class="gqmeta">${esc(meta)}</div>
     <div class="btnrow">${d ? '' : `<button type="button" class="btn sm pri" data-pk="deliver">${L2('Deliver', 'Entregar')}</button>`}${p.status === 'received' ? `<button type="button" class="btn sm" data-pk="notify">${L2('Mark notified', 'Marcar notificado')}</button>` : ''}<button type="button" class="btn sm" data-pk="open">${d ? L2('Signature and photo', 'Firma y foto') : L2('Details', 'Detalles')}</button></div></div>`;
@@ -9584,7 +9607,7 @@ function pkForm(p, photo){
   openModal(`<div data-noi18n class="pkform"><h2>${p && p.id ? L2('Edit package', 'Editar paquete') : L2('New package', 'Paquete nuevo')}</h2>
     ${photo ? `<div class="pkshot"><img id="pkShot" alt="${esc(L2('Label photo', 'Foto de la etiqueta'))}"><div class="pkread" id="pkRead" aria-live="polite">${L2('Reading the label…', 'Leyendo la etiqueta…')}</div></div>` : ''}
     <div class="pkwarn" id="pkWarn" hidden></div>
-    <div class="f"><span class="l">${L2('Carrier', 'Mensajería')}</span><div class="gqchips pkcars" id="pkCars" role="radiogroup">${PK_CARRIERS.map(c => `<button type="button" role="radio" data-car="${c}" aria-pressed="${v.carrier === c}">${esc(c === 'Other' ? L2('Other', 'Otra') : c)}</button>`).join('')}</div></div>
+    <div class="f"><span class="l">${L2('Carrier', 'Mensajería')}</span><div class="gqchips pkcars" id="pkCars" role="radiogroup">${PK_CARRIERS.map(c => pkCarBtn(c, v.carrier === c)).join('')}</div></div>
     <div class="f"><label class="l" for="pkTk">${L2('Tracking number', 'Número de tracking')}</label><input id="pkTk" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60" value="${esc(v.tracking || '')}"></div>
     <div class="f"><label class="l" for="pkTo">${L2('Recipient', 'Destinatario')}</label><input id="pkTo" autocomplete="off" autocapitalize="words" maxlength="120" value="${esc(v.recipient || '')}"></div>
     <div class="pkpair"><div class="f"><label class="l" for="pkRm">${L2('Room (optional)', 'Habitación (opcional)')}</label><input id="pkRm" inputmode="numeric" maxlength="12" value="${esc(v.room || '')}"></div>
