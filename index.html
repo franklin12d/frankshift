@@ -2227,6 +2227,8 @@ details.kpmore[open] summary{margin-bottom:8px}
 .hmcom{display:flex;gap:8px;align-items:flex-start;font-size:14px}.hmcom .grow{flex:1;min-width:0}
 .hmcform{display:flex;gap:6px}.hmcform input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;background:var(--surface);color:inherit}
 .hmbig{display:block;max-width:100%;max-height:75vh;margin:0 auto;border-radius:12px}
+.hmpost header b .hmhchip{margin-left:4px;vertical-align:1px}
+.hmfrom{margin:8px 0 0;font-size:12px;color:var(--ink-3);display:flex;align-items:center;flex-wrap:wrap;gap:4px}
 </style>
 </head>
 <body>
@@ -6067,8 +6069,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.51.0';
+const APP_VERSION = '1.52.0';
 const CHANGES = [
+  {v: '1.52.0', d: '2026-11-28', en: ["Hotel News is now one feed for all 3 hotels: everyone sees the same posts, and each post shows the hotel it was posted from", "A post goes out from the hotel you are signed in to"],
+    es: ["Hotel News ahora es un solo feed para los 3 hoteles: todos ven las mismas publicaciones, y cada una muestra desde qué hotel se publicó", "Una publicación sale desde el hotel en el que estás conectado"]},
   {v: '1.51.0', d: '2026-11-28', en: ["New Home, the first page when you open FrankShift: your shifts for today and the next 6 days, and buttons to Day off request, Schedules and Chat", "Today at the hotel: occupancy, check-ins, check-outs and stayovers expected today, from the 4 AM SynXis forecast", "Hotel news: managers post announcements, with a photo if they want, for one hotel or several, and can pin one to the top. Everyone reacts and comments", "Home shows a red number for announcements you haven't seen. No phone alerts for posts"],
     es: ["Nuevo Inicio, la primera página al abrir FrankShift: tus turnos de hoy y los próximos 6 días, y botones a Day off request, Schedules y Chat", "Hoy en el hotel: ocupación, check-ins, check-outs y stayovers esperados hoy, según el pronóstico de SynXis de las 4 AM", "Noticias del hotel: los gerentes publican anuncios, con foto si quieren, para un hotel o varios, y pueden fijar uno arriba. Todos reaccionan y comentan", "Inicio muestra un número rojo con los anuncios que no has visto. Las publicaciones no mandan avisos al teléfono"]},
   {v: '1.50.0', d: '2026-11-28', en: ['New Schedules: Mine opens on your next shift in large type, with your shifts, hours and days off for the next 7 days', 'Team shows the whole hotel by department, one day or the week, with a filter for each department. Everyone sees the hotels they work at', 'Calendar shows your month with a dot on each day: work, another hotel or off', 'Blackout dates: managers mark the days when attendance is mandatory, with a reason. Day off request refuses them, with or without PTO. Requests already approved stay, flagged for the manager', 'When a published schedule changes your shift, you get one alert with the days that changed'],
@@ -10932,13 +10936,13 @@ function hmGoHtml(){
 }
 /* ---- the feed ---- */
 function hmPostHtml(p){
-  const d = HM.d, multi = (p.hotels || []).length > 1, fresh = HM.seen0 !== null && p.staff_id !== S.me.id && Date.parse(p.at) > HM.seen0;
+  const d = HM.d, from = p.from || (p.hotels || [])[0], fresh = HM.seen0 !== null && p.staff_id !== S.me.id && Date.parse(p.at) > HM.seen0;
   const reacts = HM_EMO.map(e => { const n = +(p.reacts || {})[e] || 0, mine = (p.mine || []).includes(e);
     return `<button type="button" class="hmre${mine ? ' on' : ''}${n ? '' : ' z'}" data-hmre="${esc(e)}" aria-pressed="${mine}" aria-label="${esc(e)} ${n}">${e}${n ? `<i>${n}</i>` : ''}</button>`; }).join('');
   const ph = p.photo ? HM.photos.get(p.id) : null;
   return `<article class="hmpost${p.pinned ? ' pin' : ''}${fresh ? ' fresh' : ''}" data-hmp="${esc(p.id)}">
-    <header><span class="av hmav${avClass(p.staff_id)}">${esc(initials(p.author))}</span><div class="grow"><b>${esc(p.author)}</b>
-      <span class="hmmeta">${esc(hmAgo(p.at))}${p.edited ? ' · ' + esc(L2('edited', 'editado')) : ''}${multi ? ' · ' + p.hotels.map(h => `<span class="hmhchip" style="--hc:${hmHot(h)}">${esc(hotelShort(h))}</span>`).join(' ') : ''}</span></div>
+    <header><span class="av hmav${avClass(p.staff_id)}">${esc(initials(p.author))}</span><div class="grow"><b>${esc(p.author)}${from ? ` <span class="hmhchip" style="--hc:${hmHot(from)}">${esc(hotelShort(from))}</span>` : ''}</b>
+      <span class="hmmeta">${esc(hmAgo(p.at))}${p.edited ? ' · ' + esc(L2('edited', 'editado')) : ''}</span></div>
       ${p.pinned ? `<span class="hmpinb">📌 ${esc(L2('Pinned', 'Fijado'))}</span>` : ''}${fresh ? `<span class="hmnew">${esc(L2('New', 'Nuevo'))}</span>` : ''}
       ${p.can_edit || p.can_delete ? `<button type="button" class="iconbtn hmmore" data-hmmore aria-label="${esc(L2('Post options', 'Opciones'))}">⋯</button>` : ''}</header>
     <div class="hmbody">${esc(p.body).replace(/\n/g, '<br>')}</div>
@@ -10947,21 +10951,21 @@ function hmPostHtml(p){
 }
 function hmComposerHtml(){
   const d = HM.d; if (!d || !d.can_post) return '';
-  const hs = d.post_hotels || [], dr = HM.draft; if (!dr.hotels) dr.hotels = [d.hotel];
+  const dr = HM.draft;
   return `<form class="hmcomp" id="hmComp"><textarea id="hmText" rows="2" maxlength="2000" placeholder="${esc(L2('Share an announcement with the team…', 'Comparte un anuncio con el equipo…'))}">${esc(dr.body)}</textarea>
     ${dr.photo ? `<div class="hmprev"><img src="${esc(dr.photo)}" alt=""><button type="button" class="linkbtn" data-hmphdel>${esc(L2('Remove photo', 'Quitar foto'))}</button></div>` : ''}
     <div class="hmcrow"><button type="button" class="iconbtn" data-hmphoto aria-label="${esc(L2('Add a photo', 'Agregar foto'))}" title="${esc(L2('Add a photo', 'Agregar foto'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
       <button type="button" class="hmchip${dr.pin ? ' on' : ''}" data-hmpin aria-pressed="${dr.pin}">📌 ${esc(L2('Pin', 'Fijar'))}</button>
-      ${hs.length > 1 ? hs.map(h => `<button type="button" class="hmchip hot${dr.hotels.includes(h) ? ' on' : ''}" data-hmhot="${esc(h)}" aria-pressed="${dr.hotels.includes(h)}" style="--hc:${hmHot(h)}">${esc(hotelShort(h))}</button>`).join('') : ''}
       <span class="grow"></span><button type="submit" class="btn pri sm" ${HM.sending ? 'disabled' : ''}>${esc(L2('Post', 'Publicar'))}</button></div>
+    <p class="hmfrom">${esc(L2('Posts from', 'Se publica desde'))} <span class="hmhchip" style="--hc:${hmHot(d.hotel)}">${esc(hotelShort(d.hotel))}</span> ${esc(L2('and all 3 hotels see it.', 'y lo ven los 3 hoteles.'))}</p>
     <input type="file" id="hmFile" accept="image/*" hidden></form>`;
 }
 function hmFeedHtml(){
   const d = HM.d; if (!d) return '';
   const posts = (d.posts || []).concat(HM.older);
-  return `<div class="card hmcard hmfeed" data-hm="feed"><div class="hmhead"><h3 class="srh">${L2('Hotel news', 'Noticias del hotel')}</h3><span class="hmmute">${esc(hotelShort(d.hotel))}</span></div>
+  return `<div class="card hmcard hmfeed" data-hm="feed"><div class="hmhead"><h3 class="srh">Hotel News</h3><span class="hmmute">${esc(L2('All 3 hotels', 'Los 3 hoteles'))}</span></div>
     ${hmComposerHtml()}
-    <div id="hmPosts">${posts.length ? posts.map(hmPostHtml).join('') : `<p class="hint">${esc(d.can_post ? L2('No posts yet. Your first announcement will show here for everyone at this hotel.', 'Todavía no hay publicaciones. Tu primer anuncio saldrá aquí para todos en este hotel.') : L2('No announcements yet.', 'Todavía no hay anuncios.'))}</p>`}</div>
+    <div id="hmPosts">${posts.length ? posts.map(hmPostHtml).join('') : `<p class="hint">${esc(d.can_post ? L2('No posts yet. Your first announcement will show here for all 3 hotels.', 'Todavía no hay publicaciones. Tu primer anuncio saldrá aquí para los 3 hoteles.') : L2('No announcements yet.', 'Todavía no hay anuncios.'))}</p>`}</div>
     ${posts.length >= 20 && HM.more ? `<button type="button" class="btn sm hmolder" data-hmolder>${esc(L2('Older posts', 'Publicaciones anteriores'))}</button>` : ''}</div>`;
 }
 function hmRender(){
@@ -11004,13 +11008,12 @@ function hmPut(p){ const a = HM.d.posts, i = a.findIndex(x => x.id === p.id); if
 async function hmSend(){
   const d = HM.d, dr = HM.draft, body = ($('#hmText').value || '').trim(); dr.body = $('#hmText').value;
   if (!body) return toast(esc(L2('Write something first.', 'Escribe algo primero.')));
-  if (!dr.hotels.length) return toast(esc(L2('Pick at least one hotel.', 'Elige al menos un hotel.')));
   HM.sending = true; hmRender();
-  try { const p = await call('sc_feed_post', {p_body: body, p_hotels: dr.hotels, p_photo: dr.photo, p_pinned: dr.pin});
+  try { const p = await call('sc_feed_post', {p_body: body, p_photo: dr.photo, p_pinned: dr.pin});
     if (dr.photo) HM.photos.set(p.id, dr.photo);
     HM.draft = {body: '', photo: null, hotels: null, pin: false};
     if ($('#hmText')) $('#hmText').value = '';
-    toast(esc(dr.hotels.length > 1 ? L2('Posted to ', 'Publicado en ') + dr.hotels.map(hotelShort).join(', ') : L2('Posted', 'Publicado')), 'new');
+    toast(esc(L2('Posted for all 3 hotels', 'Publicado para los 3 hoteles')), 'new');
     HM.sending = false; await hmLoad(true); }
   catch (e) { HM.sending = false; hmRender(); toast(esc(hmErr(e))); }
 }
@@ -11051,8 +11054,6 @@ document.addEventListener('click', async e => {
   if (e.target.closest('[data-hmphoto]')) { const f = $('#hmFile'); f.value = ''; f.click(); return; }
   if (e.target.closest('[data-hmphdel]')) { HM.draft.photo = null; hmRender(); return; }
   if (e.target.closest('[data-hmpin]')) { HM.draft.pin = !HM.draft.pin; hmRender(); return; }
-  const hc = e.target.closest('[data-hmhot]');
-  if (hc) { const h = hc.dataset.hmhot, a = HM.draft.hotels; if (a.includes(h)) { if (a.length > 1) a.splice(a.indexOf(h), 1); } else a.push(h); hmRender(); return; }
   const cd = e.target.closest('[data-hmcdel]');
   if (cd && inModal) { cd.disabled = true; try { const x = await call('sc_feed_comment_delete', {p_comment: cd.dataset.hmcdel}); openModal(hmDetailHtml(x)); hmPut(x.post); } catch (err) { toast(esc(hmErr(err))); } return; }
   const act = e.target.closest('[data-hmact]');
