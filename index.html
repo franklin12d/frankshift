@@ -2229,6 +2229,86 @@ details.kpmore[open] summary{margin-bottom:8px}
 .hmbig{display:block;max-width:100%;max-height:75vh;margin:0 auto;border-radius:12px}
 .hmpost header b .hmhchip{margin-left:4px;vertical-align:1px}
 .hmfrom{margin:8px 0 0;font-size:12px;color:var(--ink-3);display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+/* 1.53.0 Rate Audit */
+#view-raudit .inner{max-width:1280px}
+.ra-top{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+.ra-stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.ra-stat::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--rc,var(--accent))}
+.ra-stat .l{font:600 12.5px var(--f-body);color:var(--ink-2)}
+.ra-stat .v{font:700 26px var(--f-display);letter-spacing:-.02em;color:var(--ink);margin-top:4px}
+.ra-stat .s{font-size:12px;color:var(--ink-3);margin-top:2px}
+.ra-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 10px}
+.ra-bar select,.ra-bar input[type=search],.ra-dates input{min-height:36px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:500 13.5px var(--f-body);padding:0 10px;max-width:100%}
+.ra-bar input[type=search]{flex:1 1 180px;min-width:150px}
+.ra-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ra-chip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 13px var(--f-body);cursor:pointer}
+.ra-chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.ra-chip i{width:10px;height:10px;border-radius:50%;background:var(--rc);flex:none}
+.ra-chip b{font-weight:700;color:var(--ink-3)}
+.ra-dates{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:8px 0 4px;font-size:13px;color:var(--ink-2)}
+.ra-dates label{display:inline-flex;align-items:center;gap:6px}
+.ra-more>summary{cursor:pointer;font:600 13px var(--f-body);color:var(--accent);list-style:none;min-height:34px;display:inline-flex;align-items:center}
+.ra-more>summary::-webkit-details-marker{display:none}
+.ra-cnt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--ink-2);margin:6px 2px 8px}
+.ra-cnt .grow{flex:1}
+.ra-wrap{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:auto}
+.ra-t{width:100%;border-collapse:collapse;font-size:13px}
+.ra-t th{position:sticky;top:0;background:var(--surface-2);text-align:left;font:700 11.5px var(--f-body);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ra-t td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink)}
+.ra-t tr[data-raid]{cursor:pointer;background:color-mix(in srgb,var(--rc) 9%,var(--surface))}
+.ra-t tr[data-raid]:hover{background:color-mix(in srgb,var(--rc) 16%,var(--surface))}
+.ra-t tr[data-raid] td:first-child{box-shadow:inset 4px 0 0 var(--rc)}
+.ra-t .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ra-t .conf{font:600 12.5px var(--f-mono);white-space:nowrap}
+.ra-t .why{min-width:180px;color:var(--ink-2)}
+.ra-t .gap{color:var(--urgent);font-weight:700}
+.ra-t .ck{width:34px}
+.ra-t input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:pointer}
+.ra-hc{display:inline-block;font:700 11px var(--f-body);letter-spacing:.04em;color:#fff;background:var(--hc);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.ra-st{display:inline-block;font:600 11.5px var(--f-body);border-radius:999px;padding:2px 8px;white-space:nowrap;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}
+.ra-st.sent_to_revenue{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.ra-st.fixed{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.ra-st.accepted{background:var(--surface-2);color:var(--ink-3)}
+.ra-flag{color:var(--urgent);font-weight:700}
+.ra-nc{color:var(--ink-3);font-size:12px;white-space:nowrap}
+.ra-sub{display:block;font-size:11.5px;color:var(--ink-3);margin-top:2px}
+.ra-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink-3);margin:10px 2px 0}
+.ra-legend span{display:inline-flex;align-items:center;gap:5px}
+.ra-legend i{width:9px;height:9px;border-radius:50%;background:var(--rc)}
+.ra-c-red{--rc:var(--urgent)}.ra-c-amber{--rc:var(--high,#D97706)}.ra-c-green{--rc:var(--ok)}.ra-c-gray{--rc:var(--ink-3)}
+.ra-t .ph{display:none}
+/* detail */
+.ra-det .kpband{border-radius:14px;margin:-4px 0 12px}
+.ra-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin:0 0 12px}
+.ra-facts div{font-size:13px;color:var(--ink)}
+.ra-facts small{display:block;font:600 11px var(--f-body);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3);margin-bottom:2px}
+.ra-why{background:color-mix(in srgb,var(--rc) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--rc) 35%,var(--line));border-radius:12px;padding:10px 12px;font-size:13.5px;margin-bottom:12px}
+.ra-why b{color:var(--rc)}
+.ra-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.ra-acts .seg button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.ra-tl{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:8px;max-height:260px;overflow:auto}
+.ra-tl li{border-left:3px solid var(--line);padding:2px 0 2px 10px;font-size:13px;color:var(--ink)}
+.ra-tl li.note{border-left-color:var(--accent)}
+.ra-tl li.sys{color:var(--ink-3);font-size:12.5px}
+.ra-tl .who{font-size:11.5px;color:var(--ink-3);display:block}
+.ra-det textarea,.ra-mail textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:10px;font:500 14px var(--f-body);background:var(--surface);color:var(--ink)}
+.ra-mail textarea{font:12.5px/1.45 var(--f-mono);min-height:260px}
+@media (max-width:899px){
+  .ra-top{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .ra-stat .v{font-size:22px}
+  .ra-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ra-wrap{background:transparent;border:0;box-shadow:none;overflow:visible}
+  .ra-t,.ra-t tbody{display:block}
+  .ra-t thead{display:none}
+  .ra-t tr[data-raid]{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;padding:12px 12px 12px 14px;margin:0 0 10px;border:1px solid var(--line);border-radius:14px;box-shadow:inset 4px 0 0 var(--rc),var(--shadow)}
+  .ra-t tr[data-raid] td{display:block;border:0;padding:0;box-shadow:none !important}
+  .ra-t td.dk{display:none !important}
+  .ra-t td.ck{grid-row:1/3}
+  .ra-t td.conf{grid-column:2}
+  .ra-t td.hcell{grid-column:3;text-align:right}
+  .ra-t td.ph{display:block;grid-column:2/4;font-size:13px;line-height:1.5}
+  .ra-t td.ph .ra-st{margin-top:4px}
+}
 </style>
 </head>
 <body>
@@ -2263,6 +2343,7 @@ details.kpmore[open] summary{margin-bottom:8px}
     <button role="tab" data-tab="guests" aria-selected="false" id="gqTab" class="menuoff"><span class="tic"><span class="cnt" id="gqCnt" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v1M14 20h1M18 18h3v3"/></svg></span><span class="tl">Guest check-in</span></button>
     <button role="tab" data-tab="pkgs" aria-selected="false" id="pkTab" class="menuoff"><span class="tic"><span class="cnt" id="pkCnt" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8M7.5 5.5l9 5"/></svg></span><span class="tl">Package log</span></button>
     <button role="tab" data-tab="kpi" aria-selected="false" id="kpTab" class="menuoff"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></span><span class="tl" data-noi18n>KPI</span></button>
+    <button role="tab" data-tab="raudit" aria-selected="false" id="raTab" class="menuoff"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/><path d="m10 14 2 2 4-4"/></svg></span><span class="tl" data-noi18n>Rate Audit</span></button>
     <button role="tab" data-tab="team" aria-selected="false" id="teamTab" hidden><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="cnt" id="teamCnt"></span></span><span class="tl">Manager</span></button>
   </nav>
   <div class="banner" id="pushBanner" hidden><span class="bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="grow" id="pushText"></span><button class="btn sm pri" id="pushBtn">Turn on</button><button class="linkbtn" id="pushLater">Not now</button></div>
@@ -2336,6 +2417,7 @@ details.kpmore[open] summary{margin-bottom:8px}
   <section class="view" id="view-guests" hidden data-noi18n aria-label="Guest check-in"><div class="inner" id="gqBody"></div></section>
   <section class="view" id="view-pkgs" hidden data-noi18n aria-label="Package log"><div class="inner" id="pkBody"></div></section>
   <section class="view" id="view-kpi" hidden data-noi18n aria-label="KPI"><div class="inner" id="kpBody"></div></section>
+  <section class="view" id="view-raudit" hidden data-noi18n aria-label="Rate Audit"><div class="inner" id="raBody"></div></section>
 
   <section class="view" id="view-lost" hidden><div class="inner">
     <div><button type="button" class="btn sm" id="lfBack">‹ Pass-on</button></div>
@@ -4481,6 +4563,7 @@ function menuSet(d){
   document.querySelectorAll('button[data-tab]').forEach(b => b.classList.toggle('menuoff', hid.has(b.dataset.tab)));
   { const gt = $('#gqTab'); if (gt && !perm('guests')) gt.classList.add('menuoff'); } // guest check-in: Front desk and the superuser only
   { const pt = $('#pkTab'); if (pt && !perm('pkgs')) pt.classList.add('menuoff'); } // package log: Front desk, Managers and the superuser
+  { const rt = $('#raTab'); if (rt) rt.classList.toggle('menuoff', !kpiAllowed()); }
   { const kt = $('#kpTab'); if (kt) kt.classList.toggle('menuoff', !kpiAllowed()); } // KPI: Managers, the superuser and the people the superuser adds
   if (S.tab && hid.has(S.tab === 'lost' ? 'passon' : S.tab)) setTab('chat');
   try { catPaint(); } catch {}
@@ -4491,8 +4574,9 @@ S.kpiOk = ls.get('sc.kpiOk', null);
 async function kpiOkFetch(){
   try { const ok = await call('sc_kpi_ok', {}); S.kpiOk = !!ok; ls.set('sc.kpiOk', S.kpiOk); } catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) S.kpiOk = null; else return; }
   const kt = $('#kpTab'); if (kt) kt.classList.toggle('menuoff', !kpiAllowed());
+  { const rt = $('#raTab'); if (rt) rt.classList.toggle('menuoff', !kpiAllowed()); }
   try { catPaint(); } catch {}
-  if (S.tab === 'kpi' && !kpiAllowed()) setTab('chat');
+  if ((S.tab === 'kpi' || S.tab === 'raudit') && !kpiAllowed()) setTab('chat');
 }
 const menuChecks = hidden => `<div class="mnchk">${MENU_SECS.map(([k, en, es]) => `<label><input type="checkbox" data-mn="${k}" ${hidden.includes(k) ? '' : 'checked'}><span>${esc(L2(en, es))}</span></label>`).join('')}</div>`;
 const menuPicked = box => MENU_SECS.map(x => x[0]).filter(k => { const c = box.querySelector(`[data-mn="${k}"]`); return c && !c.checked; });
@@ -5624,8 +5708,9 @@ function setTab(t){
   const inMain = t === 'chat' || t === 'orders', dash = desktop && t === 'orders';
   $('#main').hidden = !inMain || dash; $('#main').dataset.tab = t; $('#view-dash').hidden = !dash;
   if (dash) dashLoad();
-  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi'].forEach(v => $('#view-' + v).hidden = t !== v);
+  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit'].forEach(v => $('#view-' + v).hidden = t !== v);
   if (t === 'kpi') setTimeout(kpiShow);
+  if (t === 'raudit') setTimeout(raShow);
   if (t === 'home') setTimeout(hmShow); else if (typeof hmLeave === 'function') hmLeave();
   if (t === 'guests') setTimeout(gqShow); else gqLeave();
   if (t === 'pkgs') setTimeout(pkShow); else pkLeave();
@@ -6069,8 +6154,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.52.0';
+const APP_VERSION = '1.53.0';
 const CHANGES = [
+  {v: '1.53.0', d: '2026-11-29', en: ["New Rate Audit, next to KPI and only for managers: new bookings checked against the reference rate, with confirmation number, guest, stay, rate code, channel, rate and reference", "Each booking is colored: red below the reference (or an event date sold below event Promo), amber below Promo but above FIT, green at the reference, gray when there's no reference yet", "Flag a booking and add notes so the team can work it, and move it from Open to Sent to revenue, Fixed or Accepted", "Revenue email: builds an English email from the selected bookings for you to send from your company email"],
+    es: ["Nuevo Rate Audit, junto a KPI y solo para gerentes: reservas nuevas comparadas con la tarifa de referencia, con número de confirmación, huésped, estadía, código de tarifa, canal, tarifa y referencia", "Cada reserva tiene color: rojo bajo la referencia (o fecha de evento vendida bajo el Promo de evento), ámbar bajo Promo pero sobre FIT, verde en la referencia, gris si aún no hay referencia", "Marca una reserva y agrega notas para que el equipo la trabaje, y pásala de Abierta a Enviada a revenue, Corregida o Aceptada", "Correo a revenue: arma un correo en inglés con las reservas seleccionadas para que lo envíes desde tu correo de la empresa"]},
   {v: '1.52.0', d: '2026-11-28', en: ["Hotel News is now one feed for all 3 hotels: everyone sees the same posts, and each post shows the hotel it was posted from", "A post goes out from the hotel you are signed in to"],
     es: ["Hotel News ahora es un solo feed para los 3 hoteles: todos ven las mismas publicaciones, y cada una muestra desde qué hotel se publicó", "Una publicación sale desde el hotel en el que estás conectado"]},
   {v: '1.51.0', d: '2026-11-28', en: ["New Home, the first page when you open FrankShift: your shifts for today and the next 6 days, and buttons to Day off request, Schedules and Chat", "Today at the hotel: occupancy, check-ins, check-outs and stayovers expected today, from the 4 AM SynXis forecast", "Hotel news: managers post announcements, with a photo if they want, for one hotel or several, and can pin one to the top. Everyone reacts and comments", "Home shows a red number for announcements you haven't seen. No phone alerts for posts"],
@@ -11080,6 +11167,228 @@ setInterval(() => { if (S.me && S.hotel && HM.hotel && HM.hotel !== S.hotel.id &
 setInterval(() => { if (S.me && document.visibilityState === 'visible' && (S.tab === 'home' || Date.now() - HM.at > 290e3)) hmLoad(true); }, 120e3);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.me) hmLoad(S.tab === 'home'); });
 { const t = document.querySelector('#hmTab .tl'); if (t) t.textContent = L2('Home', 'Inicio'); }
+/* 1.53.0 Rate Audit (managers, same gate as KPI): new bookings checked against the reference rate.
+   Rows come from the morning audit (SynXis Created Reservations). Each row is tinted by color, can be flagged, gets notes,
+   and moves Open > Sent to revenue > Fixed or Accepted. "Revenue email" builds an English email from the rows. */
+const RA = {d: null, loading: false, missing: false, err: '', at: 0, sel: new Set(), cur: null,
+  f: {hotel: '', color: '', status: 'active', event: '', channel: '', code: '', q: '', bf: '', bt: '', sf: '', st: ''}};
+const raAllowed = () => kpiAllowed();
+const RA_ST = {open: ['Open', 'Abierta'], sent_to_revenue: ['Sent to revenue', 'Enviada a revenue'], fixed: ['Fixed', 'Corregida'], accepted: ['Accepted', 'Aceptada']};
+const RA_C = {red: ['Below reference', 'Bajo la referencia'], amber: ['Below Promo, above FIT', 'Bajo Promo, sobre FIT'], green: ['At reference', 'En la referencia'], gray: ['No reference', 'Sin referencia']};
+const RA_REF = {Event: ['Event Promo', 'Promo de evento'], BAR: ['BAR', 'BAR'], Promo: ['Promo', 'Promo'], FIT: ['FIT', 'FIT']};
+const raM = v => v == null || v === '' ? '—' : '$' + Number(v).toLocaleString(LOC(), {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const raM0 = v => '$' + Math.round(Number(v) || 0).toLocaleString(LOC());
+const raD = (d, loc, o) => d ? new Date(Date.parse(d + 'T12:00:00Z')).toLocaleDateString(loc || LOC(), {timeZone: 'UTC', ...(o || {month: 'short', day: 'numeric'})}) : '—';
+const raStay = (r, loc) => { if (!r.arrival) return '—'; const ya = r.arrival.slice(0, 4), yd = (r.departure || r.arrival).slice(0, 4);
+  return raD(r.arrival, loc, ya !== yd ? {month: 'short', day: 'numeric', year: 'numeric'} : null) + ' – ' + (r.departure ? raD(r.departure, loc, {month: 'short', day: 'numeric', year: 'numeric'}) : '?'); };
+const raAddD = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+async function raLoad(force){
+  if (RA.loading || RA.missing || (!force && RA.d && Date.now() - RA.at < 60e3)) return;
+  RA.loading = true;
+  try { const r = await call('sc_ra_list', {}); RA.d = (r && r.rows) || []; RA.err = ''; const ids = new Set(RA.d.map(x => x.id)); [...RA.sel].forEach(i => { if (!ids.has(i)) RA.sel.delete(i); }); }
+  catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) RA.missing = true; else RA.err = e.message; }
+  RA.loading = false; RA.at = Date.now(); if (S.tab === 'raudit') raRender();
+}
+function raShow(){ if (!raAllowed()) { setTab('chat'); return; } raRender(); raLoad(true); }
+function raMatch(r, skip){
+  const f = RA.f, q = f.q.trim().toLowerCase();
+  if (f.hotel && r.hotel !== f.hotel) return false;
+  if (skip !== 'color' && f.color && r.color !== f.color) return false;
+  if (f.status === 'active' ? !['open', 'sent_to_revenue'].includes(r.status) && !r.flagged : f.status === 'flagged' ? !r.flagged : f.status && r.status !== f.status) return false;
+  if (f.event && (r.event || '') !== f.event) return false;
+  if (f.channel && (r.channel || '') !== f.channel) return false;
+  if (f.code && (r.rate_code || '') !== f.code) return false;
+  if (f.bf && (r.booked_on || '') < f.bf) return false;
+  if (f.bt && (r.booked_on || '') > f.bt) return false;
+  if (f.sf && (r.departure || r.arrival || '') <= f.sf) return false;
+  if (f.st && (r.arrival || '') > f.st) return false;
+  if (q && ![r.confirmation, r.guest, r.rate_code, r.channel, r.reason, r.last_note].some(v => String(v || '').toLowerCase().includes(q))) return false;
+  return true;
+}
+const raRows = () => (RA.d || []).filter(r => raMatch(r));
+const raOpts = (k, cur, all) => { const vs = [...new Set((RA.d || []).map(r => r[k]).filter(Boolean))].sort();
+  return `<option value="">${esc(all)}</option>` + vs.map(v => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(v)}</option>`).join(''); };
+function raStats(){
+  const base = (RA.d || []).filter(r => !RA.f.hotel || r.hotel === RA.f.hotel), red = base.filter(r => r.color === 'red');
+  const newest = red.reduce((m, r) => (r.booked_on || '') > m ? r.booked_on : m, '');
+  const live = red.filter(r => !['fixed', 'accepted'].includes(r.status));
+  const s = (lbl, v, sub, c) => `<div class="ra-stat ra-c-${c}"><div class="l">${esc(lbl)}</div><div class="v">${esc(v)}</div><div class="s">${esc(sub)}</div></div>`;
+  return `<div class="ra-top">
+    ${s(L2('Red, newest day', 'Rojas, último día'), String(newest ? red.filter(r => r.booked_on === newest).length : 0), newest ? L2('Booked ', 'Reservadas el ') + raD(newest) : '—', 'red')}
+    ${s(L2('Red, last 7 days', 'Rojas, últimos 7 días'), String(newest ? red.filter(r => r.booked_on >= raAddD(newest, -6)).length : 0), newest ? raD(raAddD(newest, -6)) + ' – ' + raD(newest) : '—', 'red')}
+    ${s(L2('Affected room nights', 'Noches afectadas'), String(live.reduce((a, r) => a + (+r.event_nights || +r.nights || 0), 0)), L2('Red, not fixed or accepted', 'Rojas, sin corregir ni aceptar'), 'amber')}
+    ${s(L2('Money left on the table', 'Dinero dejado en la mesa'), raM0(live.reduce((a, r) => a + (+r.gap_total || 0), 0)), L2('Rough: nights × gap to the reference', 'Aproximado: noches × diferencia con la referencia'), 'gray')}
+  </div>`;
+}
+function raRowHtml(r){
+  const st = RA_ST[r.status] || [r.status, r.status], hc = kpHC(r.hotel), ref = RA_REF[r.ref_type] || [r.ref_type || '', r.ref_type || ''];
+  const flag = r.flagged ? `<span class="ra-flag" title="${esc(L2('Flagged by ', 'Marcada por ') + (r.flagged_by || ''))}">⚑</span> ` : '';
+  const nn = +r.notes ? `<span class="ra-nc">💬 ${+r.notes}</span>` : '';
+  return `<tr data-raid="${esc(r.id)}" class="ra-c-${esc(r.color)}">
+    <td class="ck"><input type="checkbox" data-rasel="${esc(r.id)}"${RA.sel.has(r.id) ? ' checked' : ''} aria-label="${esc(L2('Select ', 'Seleccionar ') + r.confirmation)}"></td>
+    <td class="conf">${flag}${esc(r.confirmation)}<span class="ra-sub">${esc(r.guest || '')}</span></td>
+    <td class="hcell"><span class="ra-hc" style="--hc:${hc}">${esc(hotelShort(r.hotel))}</span></td>
+    <td class="dk">${esc(raStay(r))}<span class="ra-sub">${esc(L2('Booked ', 'Reservada ') + raD(r.booked_on))}</span></td>
+    <td class="dk num">${esc(String(r.nights ?? '—'))}</td>
+    <td class="dk"><b>${esc(r.rate_code || '—')}</b><span class="ra-sub">${esc(r.channel || '')}</span></td>
+    <td class="dk num">${esc(raM(r.avg_rate))}</td>
+    <td class="dk num">${esc(raM(r.ref_rate))}<span class="ra-sub">${esc(L2(ref[0], ref[1]))}</span></td>
+    <td class="dk num gap">${r.gap_night > 0 ? '−' + esc(raM(r.gap_night)) : '—'}</td>
+    <td class="dk why">${esc(r.reason || L2(RA_C[r.color]?.[0] || '', RA_C[r.color]?.[1] || ''))}${r.last_note ? `<span class="ra-sub">“${esc(r.last_note.slice(0, 80))}”</span>` : ''}</td>
+    <td class="dk"><span class="ra-st ${esc(r.status)}">${esc(L2(st[0], st[1]))}</span> ${nn}</td>
+    <td class="ph">${esc(raStay(r))} · ${esc(String(r.nights ?? ''))} ${esc(L2('nts', 'noches'))}<br><b>${esc(r.rate_code || '')}</b> ${esc(r.channel || '')} · <b>${esc(raM(r.avg_rate))}</b> ${esc(L2('vs', 'vs'))} ${esc(raM(r.ref_rate))}
+      <span class="ra-sub">${esc(r.event || r.reason || '')}</span><span class="ra-st ${esc(r.status)}">${esc(L2(st[0], st[1]))}</span> ${nn}</td>
+  </tr>`;
+}
+function raRender(){
+  const box = $('#raBody'); if (!box) return;
+  const head = `<div class="enghead"><div class="grow"><h2 data-noi18n>Rate Audit</h2><div class="sub">${L2('New bookings checked against the reference rate. Only managers see this.', 'Reservas nuevas comparadas con la tarifa de referencia. Solo lo ven los gerentes.')}</div></div>
+    ${RA.d && RA.d.length ? `<button type="button" class="btn sm pri" data-ramail>${esc(L2('Revenue email', 'Correo a revenue'))}${RA.sel.size ? ' (' + RA.sel.size + ')' : ''}</button>` : ''}</div>`;
+  if (RA.missing) { box.innerHTML = head + `<div class="card"><div class="dnone">${L2('Rate Audit isn’t ready on the server yet.', 'Rate Audit todavía no está listo en el servidor.')}</div></div>`; return; }
+  if (!RA.d) { box.innerHTML = head + `<div class="card"><div class="dnone">${RA.err ? esc(L2('Couldn’t load the audit. Try again in a moment.', 'No se pudo cargar la auditoría. Intenta de nuevo en un momento.')) : L2('Loading…', 'Cargando…')}</div></div>`; return; }
+  if (!RA.d.length) { box.innerHTML = head + `<div class="card"><div class="dnone">${L2('No audited bookings yet. They come in from the morning audit.', 'Aún no hay reservas auditadas. Llegan con la auditoría de la mañana.')}</div></div>`; return; }
+  const f = RA.f, rows = raRows(), hs = [...new Set(RA.d.map(r => r.hotel))].sort((a, b) => ['MGT', 'FDT', 'HWY'].indexOf(a) - ['MGT', 'FDT', 'HWY'].indexOf(b));
+  const cnt = c => RA.d.filter(r => r.color === c && raMatch(r, 'color')).length;
+  const chip = (attr, v, cur, label, extra) => `<button type="button" class="ra-chip${extra || ''}" ${attr}="${esc(v)}" aria-pressed="${v === cur}">${label}</button>`;
+  const hotelChips = hs.length > 1 ? `<div class="ra-chips">${chip('data-rah', '', f.hotel, esc(L2('All hotels', 'Todos')))}${hs.map(h => chip('data-rah', h, f.hotel, `<i style="--rc:${kpHC(h)}"></i>${esc(hotelShort(h))}`)).join('')}</div>` : '';
+  const colorChips = `<div class="ra-chips">${chip('data-rac', '', f.color, esc(L2('All colors', 'Todos los colores')))}${['red', 'amber', 'green', 'gray'].filter(c => cnt(c) || f.color === c).map(c => chip('data-rac', c, f.color, `<i></i>${esc(L2(RA_C[c][0], RA_C[c][1]))} <b>${cnt(c)}</b>`, ' ra-c-' + c)).join('')}</div>`;
+  const stOpts = [['active', L2('Open and sent', 'Abiertas y enviadas')], ['', L2('Any status', 'Cualquier estado')], ['flagged', L2('Flagged', 'Marcadas')], ...Object.entries(RA_ST).map(([k, v]) => [k, L2(v[0], v[1])])];
+  const dates = f.bf || f.bt || f.sf || f.st;
+  const bar = `<div class="ra-bar">${hotelChips}${colorChips}</div>
+    <div class="ra-bar">
+      <select data-raf="status" aria-label="${esc(L2('Status', 'Estado'))}">${stOpts.map(([v, l]) => `<option value="${v}"${v === f.status ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>
+      <select data-raf="event" aria-label="${esc(L2('Event', 'Evento'))}">${raOpts('event', f.event, L2('Any event', 'Cualquier evento'))}</select>
+      <select data-raf="channel" aria-label="${esc(L2('Channel', 'Canal'))}">${raOpts('channel', f.channel, L2('Any channel', 'Cualquier canal'))}</select>
+      <select data-raf="code" aria-label="${esc(L2('Rate code', 'Código de tarifa'))}">${raOpts('rate_code', f.code, L2('Any rate code', 'Cualquier código'))}</select>
+      <input type="search" data-raf="q" value="${esc(f.q)}" placeholder="${esc(L2('Search confirmation, guest, note…', 'Buscar confirmación, huésped, nota…'))}">
+    </div>
+    <details class="ra-more"${dates ? ' open' : ''}><summary>${esc(L2('Dates', 'Fechas'))}${dates ? ' •' : ''}</summary><div class="ra-dates">
+      <span>${esc(L2('Booked', 'Reservada'))}</span><label>${esc(L2('from', 'desde'))} <input type="date" data-raf="bf" value="${esc(f.bf)}"></label><label>${esc(L2('to', 'hasta'))} <input type="date" data-raf="bt" value="${esc(f.bt)}"></label>
+      <span>${esc(L2('Stay', 'Estadía'))}</span><label>${esc(L2('from', 'desde'))} <input type="date" data-raf="sf" value="${esc(f.sf)}"></label><label>${esc(L2('to', 'hasta'))} <input type="date" data-raf="st" value="${esc(f.st)}"></label>
+    </div></details>`;
+  const shownSel = rows.filter(r => RA.sel.has(r.id)).length, allOn = rows.length && shownSel === rows.length;
+  const info = `<div class="ra-cnt"><span class="grow">${esc(L2(rows.length + (rows.length === 1 ? ' booking' : ' bookings'), rows.length + (rows.length === 1 ? ' reserva' : ' reservas')))}${RA.sel.size ? esc(L2(' · ' + RA.sel.size + ' selected', ' · ' + RA.sel.size + ' seleccionadas')) : ''}</span>
+    ${RA.sel.size ? `<button type="button" class="linkbtn" data-raclr>${esc(L2('Clear selection', 'Quitar selección'))}</button>` : ''}
+    <button type="button" class="linkbtn" data-rareset>${esc(L2('Reset filters', 'Limpiar filtros'))}</button></div>`;
+  const th = l => `<th>${esc(l)}</th>`;
+  const table = rows.length ? `<div class="ra-wrap"><table class="ra-t"><thead><tr><th class="ck"><input type="checkbox" data-raall${allOn ? ' checked' : ''} aria-label="${esc(L2('Select all shown', 'Seleccionar todas'))}"></th>
+      ${th(L2('Confirmation', 'Confirmación'))}${th(L2('Hotel', 'Hotel'))}${th(L2('Stay', 'Estadía'))}<th class="num">${esc(L2('Nts', 'Noches'))}</th>${th(L2('Rate code', 'Código'))}<th class="num">${esc(L2('Rate', 'Tarifa'))}</th><th class="num">${esc(L2('Reference', 'Referencia'))}</th><th class="num">${esc(L2('Gap/night', 'Dif./noche'))}</th>${th(L2('Reason', 'Motivo'))}${th(L2('Status', 'Estado'))}<th class="ph"></th></tr></thead>
+      <tbody>${rows.map(raRowHtml).join('')}</tbody></table></div>`
+    : `<div class="card"><div class="dnone">${esc(L2('Nothing matches these filters.', 'Nada coincide con estos filtros.'))}</div></div>`;
+  const legend = `<div class="ra-legend">${['red', 'amber', 'green', 'gray'].map(c => `<span class="ra-c-${c}"><i></i>${esc(L2(RA_C[c][0], RA_C[c][1]))}</span>`).join('')}<span>${esc(L2('Rates before tax, resort fee excluded. Gap is a size indicator, not lost revenue.', 'Tarifas antes de impuestos, sin resort fee. La diferencia indica el tamaño, no ingreso perdido.'))}</span></div>`;
+  const keepQ = document.activeElement && document.activeElement.matches && document.activeElement.matches('#raBody [data-raf="q"]') ? document.activeElement.selectionStart : null;
+  box.innerHTML = head + raStats() + bar + info + table + legend;
+  if (keepQ !== null) { const q = box.querySelector('[data-raf="q"]'); if (q) { q.focus(); try { q.setSelectionRange(keepQ, keepQ); } catch {} } }
+}
+function raFacts(r){
+  const ref = RA_REF[r.ref_type] || [r.ref_type || '—', r.ref_type || '—'];
+  const f = (l, v) => `<div><small>${esc(l)}</small>${esc(v)}</div>`;
+  return `<div class="ra-facts">${f(L2('Guest', 'Huésped'), r.guest || '—')}${f(L2('Stay', 'Estadía'), raStay(r) + ' · ' + (r.nights ?? '—') + ' ' + L2('nights', 'noches'))}${f(L2('Booked', 'Reservada'), raD(r.booked_on, null, {weekday: 'short', month: 'short', day: 'numeric'}))}
+    ${f(L2('Rate code', 'Código'), r.rate_code || '—')}${f(L2('Channel', 'Canal'), r.channel || '—')}${f(L2('Total', 'Total'), raM(r.total))}
+    ${f(L2('Average rate', 'Tarifa promedio'), raM(r.avg_rate))}${f(L2('Reference', 'Referencia'), raM(r.ref_rate) + ' ' + L2(ref[0], ref[1]))}${f(L2('Gap', 'Diferencia'), r.gap_night > 0 ? '−' + raM(r.gap_night) + L2(' a night', ' por noche') + (r.gap_total ? ' · ' + raM0(r.gap_total) + (r.event_nights ? L2(' over ', ' en ') + r.event_nights + L2(' event nights', ' noches de evento') : '') : '') : '—')}</div>`;
+}
+function raTlLine(n){
+  const when = new Date(n.at).toLocaleString(LOC(), {timeZone: TZ, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'});
+  if (n.kind === 'note') return `<li class="note">${esc(n.text)}<span class="who">${esc((n.author || '') + ' · ' + when)}</span></li>`;
+  const t = n.kind === 'flag' ? (n.text === 'on' ? L2('Flagged', 'Marcada') : L2('Flag removed', 'Marca quitada')) : L2('Status: ', 'Estado: ') + L2(...(RA_ST[n.text] || [n.text, n.text]));
+  return `<li class="sys">${esc(t)}<span class="who">${esc((n.author || '') + ' · ' + when)}</span></li>`;
+}
+function raDetHtml(r){
+  const c = RA_C[r.color] || RA_C.gray;
+  return `<div class="ra-det ra-c-${esc(r.color)}" data-radet="${esc(r.id)}">
+    <div class="kpband" style="--hc:${kpHC(r.hotel)}"><b>${esc(hotelShort(r.hotel))}</b><span class="kpcode">${esc(r.confirmation)}</span>${r.flagged ? `<span class="kprep">⚑ ${esc(L2('Flagged by ', 'Marcada por ') + (r.flagged_by || ''))}</span>` : ''}</div>
+    <div class="ra-why"><b>${esc(L2(c[0], c[1]))}</b>${r.reason ? ' · ' + esc(r.reason) : ''}</div>
+    ${raFacts(r)}
+    <div class="ra-acts"><button type="button" class="btn sm${r.flagged ? '' : ' pri'}" data-raflag="${r.flagged ? 0 : 1}">${esc(r.flagged ? L2('Unflag', 'Quitar marca') : L2('⚑ Flag', '⚑ Marcar'))}</button>
+      <div class="seg" role="group" aria-label="${esc(L2('Status', 'Estado'))}">${Object.entries(RA_ST).map(([k, v]) => `<button type="button" data-rastat="${k}" aria-pressed="${k === r.status}">${esc(L2(v[0], v[1]))}</button>`).join('')}</div></div>
+    <h3 class="srh">${esc(L2('Notes', 'Notas'))}</h3>
+    ${(r.timeline || []).length ? `<ul class="ra-tl">${r.timeline.map(raTlLine).join('')}</ul>` : `<p class="small">${esc(L2('No notes yet.', 'Aún no hay notas.'))}</p>`}
+    <form data-ranote><textarea rows="2" maxlength="1000" placeholder="${esc(L2('Add a note for whoever works this booking…', 'Agrega una nota para quien trabaje esta reserva…'))}"></textarea>
+      <div class="btnrow" style="margin-top:8px"><button type="button" class="btn" data-close>${esc(L2('Close', 'Cerrar'))}</button><button class="btn pri" type="submit">${esc(L2('Add note', 'Agregar nota'))}</button></div></form></div>`;
+}
+function raPut(r){ if (!r || !RA.d) return; const i = RA.d.findIndex(x => x.id === r.id); if (i >= 0) { const {timeline, ...row} = r; RA.d[i] = row; } }
+async function raOpen(id){
+  const r0 = (RA.d || []).find(x => x.id === id); if (!r0) return;
+  RA.cur = id; openModal(raDetHtml({...r0, timeline: []})); $('#modalBody').classList.add('calm');
+  try { const r = await call('sc_ra_get', {p_id: id}); raPut(r); if (RA.cur === id && $('#modalBody [data-radet="' + id + '"]')) { $('#modalBody').innerHTML = raDetHtml(r); } }
+  catch (e) { toast(esc(L2('Couldn’t open that booking.', 'No se pudo abrir esa reserva.'))); }
+}
+async function raDo(id, fn, args){
+  try { const r = await call(fn, {...args}); raPut(r); if ($('#modalBody [data-radet="' + id + '"]')) $('#modalBody').innerHTML = raDetHtml(r); raRender(); return r; }
+  catch (e) { toast(esc(e.message === 'BAD_NOTE' ? L2('Write a note first.', 'Escribe una nota primero.') : L2('Couldn’t save it. Try again.', 'No se pudo guardar. Intenta de nuevo.'))); }
+}
+// the revenue email: the selected rows, or the red ones shown; English, sent by the manager from their company email
+function raMailRows(){ const sel = (RA.d || []).filter(r => RA.sel.has(r.id)); return sel.length ? sel : raRows().filter(r => r.color === 'red' || r.color === 'amber'); }
+function raMailText(rows){
+  const en = 'en-US', bd = rows.map(r => r.booked_on).filter(Boolean).sort(), nights = rows.reduce((a, r) => a + (+r.event_nights || +r.nights || 0), 0), gap = rows.reduce((a, r) => a + (+r.gap_total || 0), 0);
+  const range = bd.length ? (bd[0] === bd[bd.length - 1] ? raD(bd[0], en) : raD(bd[0], en) + ' to ' + raD(bd[bd.length - 1], en)) : '';
+  const codes = Object.entries(rows.reduce((m, r) => { if (r.rate_code) m[r.rate_code] = (m[r.rate_code] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([c, n]) => c + ' (' + n + ')').join(', ');
+  const lines = rows.slice().sort((a, b) => (a.hotel + a.arrival).localeCompare(b.hotel + b.arrival)).map(r =>
+    `- ${r.confirmation} | ${hotelShort(r.hotel)} | ${raStay(r, en)} | ${r.rate_code || ''} | ${r.channel || ''} | $${Number(r.avg_rate || 0).toFixed(2)} vs $${Number(r.ref_rate || 0).toFixed(2)}${r.ref_type ? ' ' + r.ref_type : ''}${r.event ? ' | ' + r.event : ''}`);
+  return `Subject: Rate audit: ${rows.length} booking${rows.length === 1 ? '' : 's'} below the reference rate${range ? ' (booked ' + range + ')' : ''}
+
+Hi,
+
+Our rate audit found ${rows.length} new booking${rows.length === 1 ? '' : 's'} below the reference rate, ${nights} room nights in total${gap ? ', a rough gap of $' + Math.round(gap).toLocaleString(en) : ''}.${codes ? ' Codes most involved: ' + codes + '.' : ''}
+
+Could you please review the rates and restrictions loaded for these dates and codes, and close or fix the codes that are selling below the reference?
+
+${lines.join('\n')}
+
+Thanks,
+${(S.me && S.me.first_name) || ''}`;
+}
+function raMail(){
+  const rows = raMailRows();
+  if (!rows.length) { toast(esc(L2('Select bookings first, or show some red ones.', 'Selecciona reservas primero, o muestra algunas rojas.'))); return; }
+  RA.mail = rows.map(r => r.id);
+  const open = rows.filter(r => r.status === 'open').length;
+  openModal(`<div class="ra-mail"><h2>${esc(L2('Email for revenue', 'Correo para revenue'))}</h2>
+    <p class="small">${esc(L2(`${rows.length} bookings. Copy it and send it from your company email.`, `${rows.length} reservas. Cópialo y envíalo desde tu correo de la empresa.`))}</p>
+    <textarea readonly id="raMailTxt">${esc(raMailText(rows))}</textarea>
+    <div class="btnrow" style="margin-top:12px;flex-wrap:wrap"><button type="button" class="btn" data-close>${esc(L2('Close', 'Cerrar'))}</button>
+      ${open ? `<button type="button" class="btn" data-rasent>${esc(L2(`Mark ${open} as sent to revenue`, `Marcar ${open} como enviadas a revenue`))}</button>` : ''}
+      <button type="button" class="btn pri" data-racopy>${esc(L2('Copy', 'Copiar'))}</button></div></div>`);
+}
+(function raWire(){
+  const v = $('#view-raudit'); if (!v) return;
+  v.addEventListener('click', e => {
+    if (e.target.closest('[data-ramail]')) { raMail(); return; }
+    const h = e.target.closest('[data-rah]'); if (h) { RA.f.hotel = h.dataset.rah; raRender(); return; }
+    const c = e.target.closest('[data-rac]'); if (c) { RA.f.color = c.dataset.rac; raRender(); return; }
+    if (e.target.closest('[data-raclr]')) { RA.sel.clear(); raRender(); return; }
+    if (e.target.closest('[data-rareset]')) { RA.f = {hotel: '', color: '', status: 'active', event: '', channel: '', code: '', q: '', bf: '', bt: '', sf: '', st: ''}; raRender(); return; }
+    if (e.target.closest('input[type=checkbox], td.ck')) { if (e.target.closest('td.ck') && !e.target.matches('input')) { const cb = e.target.closest('td.ck').querySelector('input'); if (cb) cb.click(); } return; }
+    const row = e.target.closest('tr[data-raid]'); if (row) raOpen(row.dataset.raid);
+  });
+  v.addEventListener('change', e => {
+    const s = e.target.closest('[data-rasel]'); if (s) { s.checked ? RA.sel.add(s.dataset.rasel) : RA.sel.delete(s.dataset.rasel); raRender(); return; }
+    if (e.target.matches('[data-raall]')) { raRows().forEach(r => e.target.checked ? RA.sel.add(r.id) : RA.sel.delete(r.id)); raRender(); return; }
+    const f = e.target.closest('[data-raf]'); if (f && f.dataset.raf !== 'q') { RA.f[f.dataset.raf] = f.value; raRender(); }
+  });
+  v.addEventListener('input', e => { const f = e.target.closest('[data-raf="q"]'); if (f) { RA.f.q = f.value; clearTimeout(RA.qt); RA.qt = setTimeout(raRender, 250); } });
+  const mb = $('#modalBody'); if (!mb) return;
+  mb.addEventListener('click', async e => {
+    const det = e.target.closest('[data-radet]'), id = det && det.dataset.radet;
+    const fl = e.target.closest('[data-raflag]'); if (fl && id) { fl.disabled = true; raDo(id, 'sc_ra_set', {p_ids: [id], p_status: null, p_flag: fl.dataset.raflag === '1'}); return; }
+    const st = e.target.closest('[data-rastat]'); if (st && id) { if (st.getAttribute('aria-pressed') === 'true') return; raDo(id, 'sc_ra_set', {p_ids: [id], p_status: st.dataset.rastat, p_flag: null}); return; }
+    if (e.target.closest('[data-racopy]')) { const t = $('#raMailTxt'); if (!t) return; let ok = false;
+      try { await navigator.clipboard.writeText(t.value); ok = true; } catch { try { t.select(); ok = document.execCommand('copy'); } catch {} }
+      toast(esc(ok ? L2('Copied. Paste it in your company email.', 'Copiado. Pégalo en tu correo de la empresa.') : L2('Couldn’t copy. Select the text and copy it.', 'No se pudo copiar. Selecciona el texto y cópialo.'))); return; }
+    const sent = e.target.closest('[data-rasent]'); if (sent) { const ids = (RA.mail || []).filter(i => { const r = (RA.d || []).find(x => x.id === i); return r && r.status === 'open'; }); if (!ids.length) return;
+      sent.disabled = true;
+      try { await call('sc_ra_set', {p_ids: ids, p_status: 'sent_to_revenue', p_flag: null}); (RA.d || []).forEach(r => { if (ids.includes(r.id)) r.status = 'sent_to_revenue'; });
+        sent.textContent = L2('Marked as sent', 'Marcadas como enviadas'); raRender(); raLoad(true); }
+      catch { sent.disabled = false; toast(esc(L2('Couldn’t save it. Try again.', 'No se pudo guardar. Intenta de nuevo.'))); } }
+  });
+  mb.addEventListener('submit', e => {
+    const fm = e.target.closest('[data-ranote]'); if (!fm) return; e.preventDefault();
+    const det = fm.closest('[data-radet]'), ta = fm.querySelector('textarea'), t = (ta.value || '').trim(); if (!det || !t) return;
+    fm.querySelector('[type=submit]').disabled = true; raDo(det.dataset.radet, 'sc_ra_note', {p_id: det.dataset.radet, p_text: t});
+  });
+})();
+setInterval(() => { if (S.me && S.tab === 'raudit' && !document.hidden && $('#modal').hidden) raLoad(true); }, 300e3);
+window.__fsRa = {RA, raLoad, raRender, raMailText};
 /* ---- the Menu's categories: Operations, Front Office and Housekeeping (1.19.0). 'res' stays the Front Office key so saved choices keep working ---- */
 // 1.29.0: a 'Me' group with what each person asks for themselves
 const MCATS = [['ops', 'Operations', 'Operations'], ['res', 'Front Office', 'Front Office'], ['hk', 'Housekeeping', 'Housekeeping'], ['me', 'Me', 'Me']];
@@ -11144,7 +11453,7 @@ function mnDef(){ const tabs = {}; MCATS.forEach(([g]) => { tabs[g] = []; }); do
 function mnMerge(sv){
   const d = mnDef(); if (!sv || typeof sv !== 'object') return d;
   const keep = (want, all) => Array.isArray(want) ? want.filter((k, i) => all.includes(k) && want.indexOf(k) === i).concat(all.filter(k => !want.includes(k))) : all;
-  const out = {groups: keep(sv.groups, d.groups), tabs: {}}; d.groups.forEach(g => { { const a = keep(sv.tabs && sv.tabs[g], d.tabs[g]); if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('home') && a.includes('home')) { a.splice(a.indexOf('home'), 1); a.unshift('home'); } out.tabs[g] = a; } }); return out;
+  const out = {groups: keep(sv.groups, d.groups), tabs: {}}; d.groups.forEach(g => { { const a = keep(sv.tabs && sv.tabs[g], d.tabs[g]); if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('home') && a.includes('home')) { a.splice(a.indexOf('home'), 1); a.unshift('home'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('raudit') && a.includes('raudit') && a.includes('kpi')) { a.splice(a.indexOf('raudit'), 1); a.splice(a.indexOf('kpi') + 1, 0, 'raudit'); } out.tabs[g] = a; } }); return out;
 }
 const mnCur = () => MN.on && MN.draft ? MN.draft : mnMerge(ls.get(mnKey(), null));
 const mnColl = () => { const a = ls.get(mnCKey(), []); return new Set(Array.isArray(a) ? a : []); };
