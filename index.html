@@ -2229,6 +2229,124 @@ details.kpmore[open] summary{margin-bottom:8px}
 .hmbig{display:block;max-width:100%;max-height:75vh;margin:0 auto;border-radius:12px}
 .hmpost header b .hmhchip{margin-left:4px;vertical-align:1px}
 .hmfrom{margin:8px 0 0;font-size:12px;color:var(--ink-3);display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+/* 1.56.0 HK Game Plan · Today's check-outs */
+#view-hkplan .inner:has(.gp){max-width:none;padding:16px 20px 110px}
+.gp{--gpdk:#0F172A;--gpdk-ink:#FFFFFF;--gpok:#15803D;--gpok-bg:#DCFCE7;--gplate:#C2410C;--gplate-bg:#FFEDD5;--gpamb:#92400E;--gpamb-bg:#FEF3C7;--gpamb-line:#F4C46B;--gpred:#B42318;--gpred-bg:#FDE7E7;font-size:15px}
+:root[data-theme="dark"] .gp{--gpdk:#2B2F63;--gpdk-ink:#FFFFFF;--gpok:#86EFAC;--gpok-bg:#123222;--gplate:#FDBA74;--gplate-bg:#3A2410;--gpamb:#FCD34D;--gpamb-bg:#33280B;--gpamb-line:#7A5A12;--gpred:#FCA5A5;--gpred-bg:#3B1517}
+.gpseg{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);margin-bottom:14px}
+.gpseg button{min-height:40px;padding:0 14px;border:0;border-radius:10px;background:transparent;color:var(--ink-2);font:700 14px var(--f-body);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.gpseg button[aria-selected="true"]{background:var(--grad);color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 28%,transparent)}
+.gpseg i{font-style:normal;font-size:12px;font-weight:800;padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.gpseg button[aria-selected="true"] i{background:rgba(255,255,255,.25);color:#fff}
+.gphead{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:6px 0 16px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.gphead h2{margin:0;font:800 22px var(--f-display);color:var(--ink);letter-spacing:-.01em}
+.gphotel{background:var(--gpdk);color:var(--gpdk-ink);font:700 13px var(--f-body);padding:5px 12px;border-radius:999px;box-shadow:inset 0 -3px 0 var(--hotel)}
+.gpnow{font-size:14px;color:var(--ink-2)}
+.gpq{margin-left:auto;display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);padding:0 12px;min-height:46px;width:min(260px,100%)}
+.gpq svg{width:18px;height:18px;color:var(--ink-3);flex:none}
+.gpq input{border:0;background:transparent;font:500 15px var(--f-body);color:var(--ink);width:100%;outline:none;padding:10px 0}
+.gpq:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.gpme{font:700 14px var(--f-body);color:var(--ink)}
+.gpgrid{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:18px;align-items:start}
+.gpchips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.gpchips button{min-height:48px;padding:0 12px 0 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:700 14.5px var(--f-body);cursor:pointer;display:inline-flex;align-items:center;gap:10px}
+.gpchips button:hover{border-color:color-mix(in srgb,var(--ink) 25%,var(--line))}
+.gpchips i{font-style:normal;font-size:12.5px;font-weight:800;min-width:30px;padding:3px 9px;border-radius:999px;background:var(--surface-2);color:var(--ink-2);text-align:center}
+.gpchips [data-k="unconf"] i{background:#FEF3C7;color:#92400E}.gpchips [data-k="pms"] i{background:#FDE7E7;color:#B42318}
+.gpchips [data-k="late"] i{background:#FFEDD5;color:#C2410C}.gpchips [data-k="ext"] i{background:#E8EAF0;color:#334155}.gpchips [data-k="verify"] i{background:#E8EAF0;color:#334155}
+:root[data-theme="dark"] .gpchips [data-k] i{background:var(--surface-2);color:var(--ink-2)}
+.gpchips button[aria-pressed="true"]{background:var(--gpdk);border-color:var(--gpdk);color:var(--gpdk-ink)}
+.gpchips button[aria-pressed="true"] i{background:rgba(255,255,255,.9);color:var(--gpdk)}
+.gptab{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.gp{--gpcols:66px minmax(96px,1fr) 112px 112px 100px 96px 98px minmax(124px,1.1fr)}
+.gp.noguest{--gpcols:80px 112px 112px 104px 100px 100px minmax(150px,1fr)}
+.gpr{display:grid;grid-template-columns:var(--gpcols);align-items:center;min-height:64px;border-top:1px solid var(--line);cursor:default}
+.gpr .gc{padding:8px 6px;min-width:0}
+.gpr .gc:first-child{padding-left:14px}
+.gph{min-height:44px;border-top:0;background:var(--surface-2)}
+.gph .gc{font:800 12px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.gpr[data-hl="ext"]{background:color-mix(in srgb,#FDE68A 22%,var(--surface))}
+.gpr[data-hl="verify"]{background:color-mix(in srgb,#FCA5A5 18%,var(--surface))}
+.gpr[aria-selected="true"]{box-shadow:inset 4px 0 0 var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+.gpnum{display:block;font:700 21px var(--f-mono);color:var(--ink);letter-spacing:.02em}
+.gcn small,.gcg small,.gcs small{display:block;font-size:12px;color:var(--ink-3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gcg b{display:block;font:700 14.5px var(--f-body);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gpmuted{color:var(--ink-3)!important}
+.gpno{color:var(--ink-3);font-weight:700;padding-left:8px}
+.gptg{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 10px 0 8px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:700 14px var(--f-body);cursor:pointer}
+.gpbox{width:22px;height:22px;border-radius:6px;border:2px solid color-mix(in srgb,var(--ink) 30%,transparent);display:inline-flex;align-items:center;justify-content:center;flex:none;background:var(--surface)}
+.gpbox svg{width:16px;height:16px;opacity:0;color:#fff}
+.gptg[aria-pressed="true"]{background:var(--gpok-bg);border-color:transparent;color:var(--gpok)}
+.gptg[aria-pressed="true"] .gpbox{background:#166534;border-color:#166534}.gptg[aria-pressed="true"] .gpbox svg{opacity:1}
+.gptg:disabled,.gplate:disabled,.gpext:disabled,.gpdnd:disabled{cursor:not-allowed;opacity:.55}
+.gptg[aria-pressed="true"]:disabled{opacity:.8}
+.gplate{min-height:44px;padding:0 11px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:700 14px var(--f-body);cursor:pointer;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.gplate svg{width:17px;height:17px}
+.gplate.on{background:var(--gplate-bg);border-color:transparent;color:var(--gplate)}
+.gplate.on:disabled{opacity:.85}
+.gpext{min-height:32px;padding:0 12px;border:0;border-radius:999px;background:var(--surface-2);color:var(--ink-2);font:800 13px var(--f-body);cursor:pointer}
+.gpext[data-x="pending"]{background:var(--gpamb-bg);color:var(--gpamb)}
+.gpext[data-x="yes"]{background:var(--gpok-bg);color:var(--gpok)}
+.gpdnd{min-height:44px;padding:0 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:700 13.5px var(--f-body);cursor:pointer;white-space:nowrap}
+.gpdnd[aria-pressed="true"]{background:var(--gpdk);border-color:var(--gpdk);color:var(--gpdk-ink)}
+.gptg:focus-visible,.gplate:focus-visible,.gpext:focus-visible,.gpdnd:focus-visible,.gpchips button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.gpst{--c:#64748B;display:inline-block;font:800 13px var(--f-body);padding:4px 10px;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);white-space:nowrap}
+.gpst[data-k="pend"]{--c:#B42318}.gpst[data-k="clean"]{--c:#6D28D9}.gpst[data-k="ready"]{--c:#1D4ED8}.gpst[data-k="hold"]{--c:#A16207}
+.gpst[data-k="occ"]{--c:#475569}.gpst[data-k="wait"]{--c:#C2410C}.gpst[data-k="svc"]{--c:#1E40AF}.gpst[data-k="verify"]{--c:#B91C1C}
+.gpst[data-k="insp"]{--c:#A16207}.gpst[data-k="done"]{--c:#15803D}.gpst[data-k="ret"],.gpst[data-k="refused"]{--c:#BE123C}.gpst[data-k="paused"]{--c:#64748B}
+.gpst[data-k="dnd"]{background:var(--gpdk);color:var(--gpdk-ink)}
+:root[data-theme="dark"] .gpst[data-k="pend"]{--c:#FCA5A5}:root[data-theme="dark"] .gpst[data-k="clean"]{--c:#C4B5FD}:root[data-theme="dark"] .gpst[data-k="ready"],:root[data-theme="dark"] .gpst[data-k="svc"]{--c:#93C5FD}
+:root[data-theme="dark"] .gpst[data-k="hold"],:root[data-theme="dark"] .gpst[data-k="insp"]{--c:#FCD34D}:root[data-theme="dark"] .gpst[data-k="occ"],:root[data-theme="dark"] .gpst[data-k="paused"]{--c:#CBD5E1}
+:root[data-theme="dark"] .gpst[data-k="wait"]{--c:#FDBA74}:root[data-theme="dark"] .gpst[data-k="verify"],:root[data-theme="dark"] .gpst[data-k="ret"],:root[data-theme="dark"] .gpst[data-k="refused"]{--c:#FCA5A5}:root[data-theme="dark"] .gpst[data-k="done"]{--c:#86EFAC}
+.gpnone{padding:28px 18px;color:var(--ink-2);font-size:15px}
+.gpro{font-size:13px;color:var(--ink-3);margin:10px 4px 0}
+.gpside{display:flex;flex-direction:column;gap:14px;position:sticky;top:12px}
+.gpclk{background:var(--gpdk);color:var(--gpdk-ink);border-radius:18px;padding:16px 18px}
+.gpclk span{display:block;font:700 13.5px var(--f-body);opacity:.92}
+.gpclk b{display:block;font:700 34px var(--f-mono);letter-spacing:.02em;margin:6px 0 8px}
+.gpclk p{margin:0;font-size:14px;line-height:1.5}
+.gpclk.past.bad{background:#7F1D1D}
+.gpcard{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.gpcard h3{margin:0 0 8px;font:800 15px var(--f-body);color:var(--ink)}
+.gpcard p{margin:0;font-size:14px;line-height:1.55;color:var(--ink-2)}
+.gppadc{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.gppadc button{border:0;border-radius:999px;padding:7px 14px;background:var(--gpred-bg);color:var(--gpred);font:700 15px var(--f-mono);cursor:pointer}
+.gppadc button:hover{filter:brightness(.96)}.gppadc button:disabled{cursor:default}
+.gpok{margin-top:10px;font-size:14px;color:var(--gpok);font-weight:700}
+.gpextc .gppadc{margin:0 0 8px}.gpextc .gppadc button{background:var(--gpamb-bg);color:var(--gpamb)}
+.gpextc.on{border:2px solid var(--gpamb-line);background:color-mix(in srgb,#FEF3C7 30%,var(--surface))}
+.gpextc.on h3{color:var(--gpamb)}
+.gpkeys p{display:flex;flex-wrap:wrap;gap:6px 12px}.gpk{white-space:nowrap}
+.gpkeys kbd{font:700 12.5px var(--f-mono);color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.gppop{position:fixed;z-index:80;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-lift);padding:8px;min-width:220px;max-height:min(420px,80vh);overflow:auto}
+.gppop h4{margin:4px 8px 6px;font:800 13px var(--f-body);color:var(--ink-2)}
+.gppop button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;border:0;border-radius:10px;background:transparent;color:var(--ink);font:700 15px var(--f-body);padding:10px 12px;cursor:pointer;min-height:44px}
+.gppop button small{font:500 12.5px var(--f-body);color:var(--ink-3)}
+.gppop button:hover,.gppop button:focus-visible{background:var(--surface-2);outline:none}
+.gppop button[aria-checked="true"]{background:var(--accent-soft);color:var(--accent)}
+.gppop.sheet{left:0;right:0;bottom:0;top:auto;border-radius:20px 20px 0 0;padding:12px 12px calc(16px + env(safe-area-inset-bottom,0px));max-height:70vh}
+@media (max-width:1240px) and (min-width:1000px){.gpgrid{grid-template-columns:minmax(0,1fr) 240px}.gpcard,.gpclk{padding:14px}.gpclk b{font-size:28px}}
+@media (max-width:999px){
+  #view-hkplan .inner:has(.gp){padding:12px 12px 110px}
+  .gpgrid{display:flex;flex-direction:column;align-items:stretch;gap:14px}
+  .gpmain{min-width:0}
+  .gpside{display:contents}
+  .gpclk{order:-1}.gpmain{order:0}.gppad{order:1}.gpextc{order:2}.gpkeys{display:none}
+  .gphead{gap:8px 10px}.gphead h2{font-size:20px}.gpq{margin-left:0;width:100%;order:5}.gpme{display:none}
+  .gpchips{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px 12px;padding:0 12px 4px;scrollbar-width:none}
+  .gpchips button{flex:none;min-height:44px}
+  .gptab{background:transparent;border:0;border-radius:0;overflow:visible;display:flex;flex-direction:column;gap:10px}
+  .gph{display:none}
+  .gpr{grid-template-columns:1fr 1fr;grid-template-areas:"n s" "g g" "v p" "l e" "d d";gap:8px 10px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface);min-height:0}
+  .gp.noguest .gpr{grid-template-areas:"n s" "v p" "l e" "d d"}
+  .gpr .gc{padding:0}
+  .gcn{grid-area:n}.gcg{grid-area:g}.gcv{grid-area:v}.gcp{grid-area:p}.gcl{grid-area:l}.gce{grid-area:e}.gcd{grid-area:d}.gcs{grid-area:s;text-align:right}
+  .gcg{display:flex;align-items:baseline;gap:8px}.gcg small{margin:0}
+  .gpr [data-l]::before{content:attr(data-l);display:block;font:700 11.5px var(--f-body);color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+  .gptg,.gplate,.gpdnd{width:100%;justify-content:flex-start}
+  .gpext{min-height:46px;width:100%;border-radius:12px}
+  .gcs small{white-space:normal}
+}
 /* 1.55.0 Board on a computer: assignment table */
 #view-board .inner:has(.bw){max-width:none;padding:16px 20px 0}
 .bw{--bwco:#C2410C;--bwco-bg:#FDEBE3;--bwso:#1D4ED8;--bwso-bg:#E3ECFF;--bwvac:#15803D;--bwvac-bg:#DDF6E6;--bwlate:#C2410C;--bwlate-bg:#FFEDD5;--bwext:#92400E;--bwext-bg:#FEF3C7;--bwver:#B91C1C;--bwver-bg:#FEE2E2;font-size:16px}
@@ -6272,8 +6390,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.55.0';
+const APP_VERSION = '1.56.0';
 const CHANGES = [
+  {v: '1.56.0', d: '2026-11-29', en: ["HK Game Plan opens on Today’s check-outs: one row per check-out with Vacant, Out of the system, Late check out, Extension, DND and the housekeeping status with who and when", "Filters with counts: All, Check-out to confirm, Vacant still in the system, Late check out, Extensions and Supervisor checks. Find a room by number", "Countdown to 11:00, when the check-outs nobody confirmed go to the supervisor of the day (the one in the Room attendants plan)", "Your notepad lists the vacant rooms still in the reservation system: tap one once you check it out. Extensions not confirmed are shown apart, because they are not cleaned while pending", "On a computer: V Vacant, S Out of the system, L Late, E Extension, D DND, and the arrows to move between rooms. On a phone each room is a card", "The productivity chart is still there, in the Room attendants tab"],
+    es: ["HK Game Plan abre en Salidas de hoy: una fila por salida con Vacía, Sacada del sistema, Late check out, Extensión, DND y el estado de limpieza con quién y a qué hora", "Filtros con contadores: Todas, Por confirmar salida, Vacías sin sacar del sistema, Late check out, Extensiones y Revisa la supervisora. Busca una habitación por número", "Cuenta regresiva a las 11:00, cuando las salidas que nadie confirmó pasan a la supervisora del día (la del Plan de camareras)", "Tu bloc de notas lista las vacías que siguen en el sistema de reservas: toca la que ya sacaste. Las extensiones sin confirmar salen aparte, porque no se limpian mientras estén pendientes", "En computadora: V Vacía, S Sacada del sistema, L Late, E Extensión, D DND, y las flechas para cambiar de habitación. En el teléfono cada habitación es una tarjeta", "El cuadro de productividad sigue ahí, en la pestaña Plan de camareras"]},
   {v: '1.55.0', d: '2026-11-29', en: ["Board on a computer, for supervisors and managers: a new Assignment view with the day's totals on big cards (rooms, check outs, stayovers, late check outs, extensions pending, to verify, not assigned)", "Who works today: tap names to show or hide each housekeeper's column; it starts from the schedule when there is one", "Unassigned rooms are grouped by building and floor, with Select floor; each housekeeper has a column with C/O, SO and total", "Drag rooms onto a housekeeper, or tap rooms and pick a name in the bar at the bottom; you can also send rooms back to Unassigned", "Complete and review shows the day's split per housekeeper and warns about rooms still unassigned", "Tabs on top: Assignment, Live board, To verify, Inspect, Orders To-do and Map, with counts. Phones keep the same Board as before"],
     es: ["Board en computadora, para supervisoras y gerentes: nueva vista Asignación con los totales del día en tarjetas grandes (habitaciones, salidas, stayovers, salidas tarde, extensiones pendientes, por verificar, sin asignar)", "¿Quién trabaja hoy?: toca los nombres para mostrar u ocultar la columna de cada camarista; empieza con el horario cuando lo hay", "Las habitaciones sin asignar se agrupan por edificio y piso, con Seleccionar piso; cada camarista tiene su columna con C/O, SO y total", "Arrastra habitaciones a una camarista, o tócalas y elige el nombre en la barra de abajo; también puedes devolverlas a Sin asignar", "Completar y revisar muestra el reparto del día por camarista y avisa si quedan habitaciones sin asignar", "Pestañas arriba: Asignación, Tablero en vivo, Por verificar, Inspeccionar, Pedidos y Mapa, con conteos. En el teléfono el Board queda igual que antes"]},
   {v: '1.54.0', d: '2026-11-29', en: ["Laundry: Last loads now shows today's loads only, under a Today header with the count", "Show more opens the day before, one day at a time, as far back as you need; Show less goes back to today"],
@@ -9131,8 +9251,9 @@ function hkRefreshCalc(){
 }
 function hkRender(){
   const box = $('#hkBody'); if (!box) return;
+  if (GP.mode === 'out') return gpPaint(box);
   const today = hkToday();
-  const head = `<div class="enghead"><div class="grow"><h2>HK Game Plan</h2>
+  const head = gpSeg() + `<div class="enghead"><div class="grow"><h2>HK Game Plan</h2>
       <div class="sub">${L2('Check-outs 27 min, stayovers 15 min. The clock-out adds the 30-minute break.', 'Check-outs 27 min, stayovers 15 min. La salida suma el break de 30 minutos.')}</div></div></div>
     <div class="hkdate"><button type="button" class="btn" data-hkday="-1" aria-label="${esc(L2('Previous day', 'Día anterior'))}">‹</button>
       <label class="hkdl"><input type="date" id="hkDate" value="${HKDate}" min="${hkShift(today, -60)}" max="${hkShift(today, 7)}"><span>${esc(hkDay(HKDate))}${HKDate === today ? ' · ' + L2('today', 'hoy') : ''}</span></label>
@@ -9203,6 +9324,8 @@ async function hkSave(){
 }
 function hkShow(){
   const k = hkKey();
+  if (GP.h !== ((S.hotel && S.hotel.id) || '')) { GP.d = null; GP.sel = null; GP.q = ''; }
+  gpFetch(GP.mode !== 'out');
   if (k !== HKK || !HKDate) { HKK = k; HKDate = hkToday(); HKD = null; HKF = null; HKDirty = false; }
   hkRender(); if (!HKDirty) hkFetch();
 }
@@ -9309,6 +9432,265 @@ setInterval(() => {
   hkFetch(true);
 }, 30000);
 window.addEventListener('beforeunload', e => { if (HKDirty && S.tab === 'hkplan') { e.preventDefault(); e.returnValue = ''; } });
+/* 1.56.0 HK Game Plan · Today's check-outs: the morning control of every check-out, in one table, from the Board's own data (sc_board).
+   Each row: Vacant, Out of the system, Late check out, Extension, DND and the housekeeping status with who and when.
+   Filters with counts, room search, a countdown to 11:00 when the check-outs nobody confirmed go to the supervisor,
+   a notepad with the vacant rooms still in the reservation system, the extensions not confirmed (not cleaned while pending),
+   and keyboard shortcuts on a computer: V Vacant, S Out of the system, L Late, E Extension, D DND, arrows to move, / to search.
+   The productivity chart (Room attendants) stays as the second tab. DND as its own flag and the guest name and dates
+   come with the 1.56 database update; before it, DND shows the Board's DND status. */
+const GP = {mode: ls.get('sc.gpmode', 'out') === 'plan' ? 'plan' : 'out', d: null, off: 0, busy: false, f: 'all', q: '', sel: null, pop: null, h: ''};
+const gpNow = () => Date.now() + GP.off;
+const gpRooms = () => (GP.d && GP.d.rooms) || [];
+const gpCan = () => !!(GP.d && (GP.d.fd || GP.d.boss));
+const gpHasDnd = () => gpRooms().some(r => Object.prototype.hasOwnProperty.call(r, 'dnd'));     // after the 1.56 database update
+const gpHasGuest = () => gpRooms().some(r => r.guest || r.arr);
+const gpDnd = r => r.dnd === true || r.status === 'dnd';
+const gpFirst = n => String(n || '').trim().split(/\s+/)[0] || '';
+const gpTm = x => x ? fmtTime(T(x)) : '';
+const gpNyMin = () => { try { const p = new Intl.DateTimeFormat('en-US', {timeZone: TZ, hour: 'numeric', minute: 'numeric', hourCycle: 'h23'}).formatToParts(new Date(gpNow()));
+  const g = t => +((p.find(x => x.type === t) || {}).value || 0); return (g('hour') % 24) * 60 + g('minute'); } catch { const d = new Date(gpNow()); return d.getHours() * 60 + d.getMinutes(); } };
+const GP_F = [['all', 'All', 'Todas', r => r.kind === 'co' || r.ext !== 'none'], ['unconf', 'Check-out to confirm', 'Por confirmar salida', bdUnconf],
+  ['pms', 'Vacant, still in the system', 'Vacías sin sacar del sistema', bdTakeOut], ['late', 'Late check out', 'Late check out', r => r.kind === 'co' && !!r.late_at],
+  ['ext', 'Extensions', 'Extensiones', r => r.ext !== 'none'], ['verify', 'Supervisor checks', 'Revisa la supervisora', r => !!r.verify]];
+// the supervisor of the day, from the Room attendants plan when it has one
+function gpSup(){
+  const p = HKD && HKD.plan, today = (GP.d && GP.d.today) || hkToday();
+  return p && HKDate === today && p.supervisor ? gpFirst(p.supervisor) : '';
+}
+// housekeeping status of a room, in the words of the front desk: [key, label, who · when]
+function gpClean(r){
+  const who = r.to_name ? gpFirst(r.to_name) : L2('Not assigned', 'Sin asignar'), st = r.status, co = r.kind === 'co';
+  if (gpDnd(r) && !['cleaning', 'paused', 'insp', 'vacant'].includes(st)) return ['dnd', 'DND', r.dnd_by ? gpFirst(r.dnd_by) + ' · ' + gpTm(r.dnd_at) : who];
+  if (st === 'refused') return ['refused', L2('Refused service', 'Rechazó servicio'), who];
+  if (r.ext === 'pending' && (st === 'dirty' || st === 'ready')) return ['hold', L2('Do not clean', 'No limpiar'), who];
+  if (co && st === 'dirty' && r.occ !== 'vacant') return r.verify ? ['verify', L2('Supervisor checks', 'Revisa la supervisora'), gpSup() || who]
+    : r.late_at ? ['wait', L2('Waiting', 'Esperando'), who] : ['occ', L2('Occupied', 'Ocupada'), who];
+  if (co && st === 'dirty') return ['pend', L2('Pending', 'Pendiente'), who];
+  if (st === 'ready') {
+    if (r.ext === 'yes' && r.kind === 'so' && !r.started_at) return ['svc', L2('Now a service', 'Ahora servicio'), who];
+    if (r.stripped_at) return ['ready', L2('Ready to clean', 'Lista para limpiar'), L2('Stripped', 'Stripeada') + ' · ' + gpFirst(r.stripped_by) + ' ' + gpTm(r.stripped_at)];
+    return ['pend', L2('Pending', 'Pendiente'), who];
+  }
+  if (st === 'returned') return ['ret', L2('Sent back', 'Devuelta'), who];
+  if (st === 'cleaning') return ['clean', L2('Cleaning', 'Limpiando'), who + ' · ' + gpTm(r.started_at)];
+  if (st === 'paused') return ['paused', L2('Paused', 'En pausa'), who];
+  if (st === 'insp') return ['insp', L2('To inspect', 'Por inspeccionar'), who + (r.finished_at ? ' · ' + gpTm(r.finished_at) : '')];
+  if (st === 'vacant') return ['done', L2('Ready ✓', 'Lista ✓'), r.inspected_by ? gpFirst(r.inspected_by) + ' · ' + gpTm(r.inspected_at) : who];
+  return [st, bdSt(st), who];
+}
+const GP_BOX = '<i class="gpbox" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i>';
+const GP_CLK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const gpExtTxt = x => x === 'pending' ? L2('Pending', 'Pendiente') : x === 'yes' ? L2('Confirmed', 'Confirmada') : 'No';
+const gpDay = (a, b) => { try { const f = d => new Date(d + 'T12:00:00'); const loc = LANG === 'es' ? 'es-US' : 'en-US';
+  return f(a).toLocaleDateString(loc, {day: 'numeric'}) + ' → ' + f(b).toLocaleDateString(loc, {day: 'numeric', month: 'short'}).replace('.', ''); } catch { return ''; } };
+function gpRow(r){
+  const id = esc(r.id), co = r.kind === 'co', can = gpCan(), open = co && r.status === 'dirty', no = '<span class="gpno" aria-hidden="true">—</span>';
+  const vac = r.occ === 'vacant', late = co && r.late_at, [k, label, sub] = gpClean(r), rm = esc(r.room);
+  const vCell = co ? `<button type="button" class="gptg" data-gpv="${id}" aria-pressed="${vac}" ${can && open ? '' : 'disabled'} aria-label="${esc(L2('Vacant: room ', 'Vacía: habitación ') + r.room)}">${GP_BOX}<span>${esc(vac ? L2('Vacant', 'Vacía') : L2('Occupied', 'Ocupada'))}</span></button>` : no;
+  const pCell = co ? `<button type="button" class="gptg" data-gpp="${id}" aria-pressed="${!!r.pms_out}" ${can ? '' : 'disabled'} aria-label="${esc(L2('Checked out of the system: room ', 'Sacada del sistema: habitación ') + r.room)}">${GP_BOX}<span>${esc(r.pms_out ? L2('Out', 'Sacada') : L2('Missing', 'Falta'))}</span></button>` : no;
+  const lCell = co ? `<button type="button" class="gplate${late ? ' on' : ''}" data-gpl="${id}" aria-haspopup="menu" ${can && open && !vac ? '' : 'disabled'} aria-label="${esc('Late check out ' + r.room + ': ' + (late ? bdHM(r.late_at) : L2('none', 'ninguno')))}">${late ? GP_CLK + esc(bdHM(r.late_at)) : esc(L2('Give late', 'Dar late'))}</button>` : no;
+  const eCell = `<button type="button" class="gpext" data-gpe="${id}" data-x="${esc(r.ext)}" aria-haspopup="menu" ${can ? '' : 'disabled'} aria-label="${esc(L2('Extension ', 'Extensión ') + r.room + ': ' + gpExtTxt(r.ext))}">${esc(gpExtTxt(r.ext))}</button>`;
+  const dOn = gpDnd(r), dCan = can && (gpHasDnd() ? (r.dnd === true || !['vacant', 'insp', 'cleaning'].includes(r.status)) : !!(GP.d && GP.d.boss) && ['ready', 'dnd'].includes(r.status) && !r.started_at);
+  const dCell = `<button type="button" class="gpdnd" data-gpd="${id}" aria-pressed="${dOn}" ${dCan ? '' : 'disabled'} ${!gpHasDnd() && can && !dCan ? `title="${esc(L2('Front desk can put DND after the database update. Today the housekeeper or the supervisor marks it.', 'Front desk podrá poner DND con la actualización de la base de datos. Hoy lo marca la camarera o la supervisora.'))}"` : ''} aria-label="${esc('DND ' + r.room)}">${esc(dOn ? 'DND' : L2('Put DND', 'Poner DND'))}</button>`;
+  const hl = r.verify ? 'verify' : r.ext === 'pending' ? 'ext' : '';
+  const g = gpHasGuest() ? `<div class="gc gcg">${r.guest ? `<b>${esc(r.guest)}</b>` : '<b class="gpmuted">—</b>'}${r.arr && r.dep ? `<small>${esc(gpDay(r.arr, r.dep))}</small>` : ''}</div>` : '';
+  return `<div class="gpr" role="row" data-id="${id}" data-k="${esc(k)}" data-hl="${hl}" aria-selected="${GP.sel === r.id}">
+    <div class="gc gcn"><b class="gpnum">${rm}</b><small>${esc(co ? 'Check-out' : r.ext === 'yes' ? L2('Extended', 'Extendida') : 'Stayover')}</small></div>${g}
+    <div class="gc gcv" data-l="${esc(L2('Vacant?', '¿Vacía?'))}">${vCell}</div>
+    <div class="gc gcp" data-l="${esc(L2('Out of the system?', '¿Sacada del sistema?'))}">${pCell}</div>
+    <div class="gc gcl" data-l="Late check out">${lCell}</div>
+    <div class="gc gce" data-l="${esc(L2('Extension', 'Extensión'))}">${eCell}</div>
+    <div class="gc gcd" data-l="DND">${dCell}</div>
+    <div class="gc gcs"><span class="gpst" data-k="${esc(k)}">${esc(label)}</span><small>${esc(sub)}</small></div></div>`;
+}
+function gpListHtml(){
+  const rooms = gpRooms(), q = GP.q.trim(), f = GP_F.find(x => x[0] === GP.f) || GP_F[0];
+  const list = (q ? rooms.filter(r => r.room.startsWith(q)) : rooms.filter(f[3])).sort((a, b) => +a.room - +b.room);
+  const guest = gpHasGuest();
+  const head = `<div class="gpr gph" role="row"><div class="gc" role="columnheader">${esc(L2('Room', 'Hab.'))}</div>${guest ? `<div class="gc" role="columnheader">${esc(L2('Guest', 'Huésped'))}</div>` : ''}<div class="gc" role="columnheader">${esc(L2('Vacant?', '¿Vacía?'))}</div><div class="gc" role="columnheader">${esc(L2('Out of the system?', '¿Sacada del sistema?'))}</div><div class="gc" role="columnheader">Late check out</div><div class="gc" role="columnheader">${esc(L2('Extension', 'Extensión'))}</div><div class="gc" role="columnheader">DND</div><div class="gc" role="columnheader">${esc(L2('Housekeeping', 'Limpieza'))}</div></div>`;
+  if (list.length) return head + list.map(gpRow).join('');
+  if (!GP.d) return `<div class="gpnone">${esc(L2('Loading…', 'Cargando…'))}</div>`;
+  if (q) return `<div class="gpnone">${esc(L2(`Room ${q} is not on today’s list.`, `La habitación ${q} no está en la lista de hoy.`))}</div>`;
+  if (!rooms.some(GP_F[0][3])) return `<div class="gpnone">${esc(L2('No check-outs yet today. They arrive with the morning SynXis report, or Front desk adds them in Board.', 'Todavía no hay salidas hoy. Llegan con el reporte de SynXis de la mañana, o Front desk las agrega en Board.'))}</div>`;
+  return `<div class="gpnone">${esc(L2('Nothing here right now.', 'Nada aquí por ahora.'))}</div>`;
+}
+function gpChipsHtml(){
+  const rooms = gpRooms();
+  return GP_F.map(([k, en, es, f]) => `<button type="button" data-gpf="${k}" data-k="${k}" aria-pressed="${GP.f === k && !GP.q}">${esc(L2(en, es))}<i>${rooms.filter(f).length}</i></button>`).join('');
+}
+const gpList = (arr, last) => arr.length < 2 ? arr.join('') : arr.slice(0, -1).join(', ') + ' ' + last + ' ' + arr[arr.length - 1];
+function gpSideHtml(){
+  const rooms = gpRooms(), today = !GP.d || GP.d.date === GP.d.today, sup = gpSup() || L2('the supervisor', 'la supervisora');
+  const un = rooms.filter(bdUnconf).filter(r => !r.verify).length, v = rooms.filter(r => r.verify).length, left = BD_CO - gpNyMin();
+  let clk = '';
+  if (GP.d && today && left > 0) clk = `<div class="gpclk" id="gpClk"><span>${esc(L2('At 11:00 they go to the supervisor', 'A las 11:00 pasan a la supervisora'))}</span>
+      <b>${left >= 60 ? Math.floor(left / 60) + ' h ' : ''}${left % 60} min</b>
+      <p>${un ? (LANG === 'es' ? `Quedan <strong>${un} salida${un > 1 ? 's' : ''} sin confirmar</strong>. Las que no marques irán a ${esc(sup)} para que las revise una por una.` : `<strong>${un} check-out${un > 1 ? 's' : ''} not confirmed</strong>. The ones you don’t mark go to ${esc(sup)} to check one by one.`)
+        : esc(L2('Every check-out is confirmed.', 'Todas las salidas están confirmadas.'))}</p></div>`;
+  else if (GP.d && today) clk = `<div class="gpclk past${v ? ' bad' : ''}" id="gpClk"><span>${esc(L2('Check-out time (11:00) has passed', 'Ya pasó la hora de salida (11:00)'))}</span>
+      <b>${v}</b><p>${esc(v ? L2(`for ${sup} to check one by one: call or knock, then mark Vacant, Late or Extension.`, `para que ${sup} las revise una por una: llamar o tocar la puerta, y marcar Vacía, Late o Extensión.`) : L2('Nothing to check.', 'Nada que revisar.'))}</p></div>`;
+  const take = rooms.filter(bdTakeOut).sort((a, b) => +a.room - +b.room), pend = rooms.filter(r => r.ext === 'pending').sort((a, b) => +a.room - +b.room);
+  const pad = `<div class="gpcard gppad"><h3>${esc(L2('Your notepad', 'Tu bloc de notas'))}</h3><p>${esc(L2('Vacant for the team, but not checked out of the reservation system yet. Tap one once you do it:', 'Vacías para el equipo, pero aún no sacadas del sistema de reservas. Toca la que ya sacaste:'))}</p>
+      ${take.length ? `<div class="gppadc">${take.map(r => `<button type="button" data-gpp="${esc(r.id)}" aria-pressed="false" ${gpCan() ? '' : 'disabled'} aria-label="${esc(L2('Checked out of the system: ', 'Sacada del sistema: ') + r.room)}">${esc(r.room)}</button>`).join('')}</div>` : `<div class="gpok">${esc(L2('Nothing pending.', 'Nada pendiente.'))}</div>`}</div>`;
+  const nums = pend.map(r => r.room);
+  const ext = `<div class="gpcard gpextc${pend.length ? ' on' : ''}"><h3>${esc(L2('Extensions not confirmed', 'Extensiones sin confirmar'))} · ${pend.length}</h3>
+      ${pend.length ? `<div class="gppadc">${pend.map(r => `<button type="button" data-gpgo="${esc(r.id)}">${esc(r.room)}</button>`).join('')}</div>
+      <p>${esc(nums.length === 1 ? L2(`${nums[0]} said they extend, but it is not confirmed. It is not cleaned while pending.`, `${nums[0]} dijo que extiende, pero no está confirmado. No se limpia mientras esté pendiente.`)
+        : L2(`${gpList(nums, 'and')} said they extend, but it is not confirmed. They are not cleaned while pending.`, `${gpList(nums, 'y')} dijeron que extienden, pero no está confirmado. No se limpian mientras estén pendientes.`))}</p>`
+        : `<p>${esc(L2('None pending. Housekeeping can go in.', 'Ninguna pendiente. Housekeeping puede entrar.'))}</p>`}</div>`;
+  const keys = `<div class="gpcard gpkeys"><h3>${esc(L2('Keyboard shortcuts', 'Atajos de teclado'))}</h3>
+      <p>${[['V', L2('Vacant', 'Vacía')], ['S', L2('Out of the system', 'Sacada del sistema')], ['L', 'Late check out'], ['E', L2('Extension', 'Extensión')], ['D', 'DND'], ['↑ ↓', L2('change room', 'cambiar habitación')], ['/', L2('search', 'buscar')]]
+        .map(([k, t]) => `<span class="gpk">${k.split(' ').map(x => `<kbd>${esc(x)}</kbd>`).join(' ')} ${esc(t)}</span>`).join('')}</p></div>`;
+  return clk + pad + ext + keys;
+}
+function gpSeg(){
+  const n = gpRooms().filter(GP_F[0][3]).length;
+  return `<div class="gpseg" role="tablist" aria-label="HK Game Plan"><button type="button" role="tab" data-gpm="out" aria-selected="${GP.mode === 'out'}">${esc(L2('Today’s check-outs', 'Salidas de hoy'))}${GP.d ? `<i>${n}</i>` : ''}</button><button type="button" role="tab" data-gpm="plan" aria-selected="${GP.mode === 'plan'}">${esc(L2('Room attendants', 'Plan de camareras'))}</button></div>`;
+}
+function gpNowTxt(){
+  const d = new Date(gpNow()), s = d.toLocaleDateString(LANG === 'es' ? 'es-US' : 'en-US', {weekday: 'long', day: 'numeric', month: 'short', timeZone: TZ}).replace('.', '').replace(',', '');
+  return s.charAt(0).toUpperCase() + s.slice(1) + ' · ' + fmtTime(gpNow());
+}
+function gpPaint(box){
+  box = box || $('#hkBody'); if (!box) return;
+  if (GP.pop) return;                                                   // a menu is open: paint when it closes
+  if (box.querySelector('.gp')) {                                       // keep the search box (and its focus) as it is
+    const set = (s, h) => { const e = box.querySelector(s); if (e) e.innerHTML = h; };
+    box.querySelector('.gp').classList.toggle('noguest', !gpHasGuest());
+    set('.gpseg', gpSeg().replace(/^<div[^>]*>|<\/div>$/g, '')); set('#gpChips', gpChipsHtml()); set('#gpList', gpListHtml()); set('#gpSide', gpSideHtml());
+    const n = $('#gpNow'); if (n) n.textContent = gpNowTxt(); gpRo(); return;
+  }
+  const role = (ROLES.find(x => x.id === (S.me && S.me.role)) || {}).label || '';
+  box.innerHTML = `<div class="gp${gpHasGuest() ? '' : ' noguest'}">${gpSeg()}
+    <div class="gphead"><h2>${esc(L2('Today’s check-outs', 'Salidas de hoy'))}</h2><span class="gphotel">${esc((S.hotel && S.hotel.name) || '')}</span><span class="gpnow" id="gpNow">${esc(gpNowTxt())}</span>
+      <label class="gpq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="gpQ" type="search" inputmode="numeric" autocomplete="off" placeholder="${esc(L2('Find a room', 'Buscar habitación'))}" aria-label="${esc(L2('Find a room', 'Buscar habitación'))}" value="${esc(GP.q)}"></label>
+      <span class="gpme">${esc(gpFirst(S.me && S.me.first_name) + (role ? ' · ' + role : ''))}</span></div>
+    <div class="gpgrid"><div class="gpmain"><div class="gpchips" id="gpChips" role="group" aria-label="${esc(L2('Show', 'Ver'))}">${gpChipsHtml()}</div>
+      <div class="gptab" id="gpList" role="table" aria-label="${esc(L2('Today’s check-outs', 'Salidas de hoy'))}">${gpListHtml()}</div>
+      <p class="gpro" id="gpRo"></p></div>
+      <aside class="gpside" id="gpSide">${gpSideHtml()}</aside></div></div>`;
+  gpRo();
+}
+function gpRo(){ const p = $('#gpRo'); if (p) p.textContent = GP.d && !gpCan() ? L2('Only Front desk, the HK supervisor or a manager change these boxes.', 'Solo Front desk, la supervisora de HK o un gerente cambian estas casillas.') : ''; }
+function gpSet(d){
+  if (!d) return;
+  GP.d = d; GP.h = (S.hotel && S.hotel.id) || ''; GP.off = T(d.now) - Date.now();
+  if (GP.sel && !gpRooms().some(r => r.id === GP.sel)) GP.sel = null;
+  if (S.tab === 'hkplan') { if (GP.mode === 'out') gpPaint(); else { const s = document.querySelector('#hkBody .gpseg'); if (s) s.outerHTML = gpSeg(); } }
+}
+async function gpFetch(quiet){
+  if (!S.token || !S.me || GP.busy) return; GP.busy = true;
+  try { gpSet(await call('sc_board', {p_date: null})); } catch (e) { if (!quiet) toast(esc(bdErr(e))); } finally { GP.busy = false; }
+}
+async function gpAct(id, act, status, el){
+  if (el) el.disabled = true;
+  try {
+    const d = await call('sc_board_act', {p_id: id, p_act: act, p_status: status == null ? null : status}); gpSet(d);
+    if (typeof BD !== 'undefined' && BD && BD.date === d.date) bdSet(d, true);
+    const r = gpRooms().find(x => x.id === id);
+    if (act === 'vacate' && r) { fx('done'); toast(esc(L2('Room ', 'Habitación ') + r.room + L2(': vacant. The houseman can strip it.', ': vacía. El houseman ya puede stripearla.')), 'new'); }
+    else pip();
+  } catch (e) { toast(esc(bdErr(e))); gpPaint(); }
+}
+// small menu next to a button: late check out times, or the extension
+function gpPopClose(){ const p = $('#gpPop'); if (p) p.remove(); const k = GP.pop; GP.pop = null; gpPaint(); if (k) { const b = document.querySelector(`[data-gp${k.kind === 'late' ? 'l' : 'e'}="${k.id}"]`); if (b && b.focus) b.focus(); } }
+function gpPopOpen(kind, id){
+  const r = gpRooms().find(x => x.id === id), btn = document.querySelector(`[data-gp${kind === 'late' ? 'l' : 'e'}="${id}"]`); if (!r || !btn || btn.disabled) return;
+  if (GP.pop) gpPopClose();
+  const it = (v, txt, on, note) => `<button type="button" role="menuitemradio" aria-checked="${on}" data-gpo="${esc(v)}"><span>${esc(txt)}</span>${note ? `<small>${esc(note)}</small>` : ''}</button>`;
+  const body = kind === 'late'
+    ? it('', L2('No late check out', 'Sin late'), !r.late_at) + BD_LATE.map(t => it(t, bdHM(t), r.late_at === t)).join('')
+    : it('none', L2('No extension', 'No extiende'), r.ext === 'none') + it('pending', L2('Pending', 'Pendiente'), r.ext === 'pending', L2('Said they extend, not paid yet. Not cleaned.', 'Dijo que extiende, sin pagar. No se limpia.'))
+      + it('yes', L2('Confirmed', 'Confirmada'), r.ext === 'yes', L2('Paid. The room becomes a service (stayover).', 'Pagó. La habitación pasa a servicio (stayover).'));
+  document.body.insertAdjacentHTML('beforeend', `<div class="gppop" id="gpPop" role="menu" data-noi18n aria-label="${esc((kind === 'late' ? 'Late check out ' : L2('Extension ', 'Extensión ')) + r.room)}"><h4>${esc((kind === 'late' ? 'Late check out · ' : L2('Extension · ', 'Extensión · ')) + r.room)}</h4>${body}</div>`);
+  const p = $('#gpPop'), b = btn.getBoundingClientRect();
+  if (window.innerWidth >= 700) { const w = p.offsetWidth, h = p.offsetHeight; p.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, b.left)) + 'px'; p.style.top = (b.bottom + h + 8 > window.innerHeight ? Math.max(8, b.top - h - 6) : b.bottom + 6) + 'px'; }
+  else p.classList.add('sheet');
+  GP.pop = {kind, id};
+  const f = p.querySelector('[aria-checked="true"]') || p.querySelector('button'); if (f) f.focus();
+  p.addEventListener('click', e => { const o = e.target.closest('[data-gpo]'); if (!o) return; const v = o.dataset.gpo, k = GP.pop; gpPopClose();
+    if (!k) return; const rr = gpRooms().find(x => x.id === k.id); if (!rr) return;
+    if (k.kind === 'late' && (rr.late_at || '') !== v) gpAct(k.id, 'late', v); else if (k.kind === 'ext' && rr.ext !== v) gpAct(k.id, 'ext', v); });
+}
+document.addEventListener('pointerdown', e => { if (GP.pop && !e.target.closest('#gpPop') && !e.target.closest('[data-gpl],[data-gpe]')) gpPopClose(); }, true);
+function gpPick(id, scroll){
+  GP.sel = id;
+  document.querySelectorAll('#gpList .gpr[data-id]').forEach(x => x.setAttribute('aria-selected', x.dataset.id === id));
+  const row = id && document.querySelector(`#gpList .gpr[data-id="${id}"]`); if (row && scroll) row.scrollIntoView({block: 'nearest'});
+}
+function gpDo(id, what){
+  const r = gpRooms().find(x => x.id === id); if (!r) return;
+  const q = s => document.querySelector(`[${s}="${id}"]`);
+  const go = (s, f) => { const b = q(s); if (!b || b.disabled) { toast(esc(L2('That box can’t change for room ', 'Esa casilla no se puede cambiar en la ') + r.room + '.')); return; } f(b); };
+  if (what === 'v') go('data-gpv', b => gpAct(id, r.occ === 'vacant' ? 'occupy' : 'vacate', null, b));
+  else if (what === 's') go('data-gpp', b => gpAct(id, 'pms', r.pms_out ? 'off' : 'on', b));
+  else if (what === 'l') go('data-gpl', () => gpPopOpen('late', id));
+  else if (what === 'e') go('data-gpe', () => gpPopOpen('ext', id));
+  else if (what === 'd') go('data-gpd', b => gpDndSet(r, b));
+}
+function gpDndSet(r, b){
+  const on = !gpDnd(r);
+  if (gpHasDnd()) return gpAct(r.id, 'dnd', on ? 'on' : 'off', b);
+  return gpAct(r.id, 'set', on ? 'dnd' : 'ready', b);              // before the database update: the Board's DND status (supervisor)
+}
+$('#view-hkplan').addEventListener('click', e => {
+  const m = e.target.closest('[data-gpm]');
+  if (m) { e.stopImmediatePropagation(); if (GP.mode === m.dataset.gpm) return; if (GP.mode === 'plan' && HKDirty && m.dataset.gpm === 'out') toast(L2('Your plan changes stay here until you save them.', 'Tus cambios del plan siguen aquí hasta que los guardes.'));
+    GP.mode = m.dataset.gpm; ls.set('sc.gpmode', GP.mode); if (GP.pop) gpPopClose(); hkRender(); if (GP.mode === 'out') gpFetch(true); return; }
+  if (GP.mode !== 'out' || !e.target.closest('.gp')) return;
+  e.stopImmediatePropagation();
+  const f = e.target.closest('[data-gpf]');
+  if (f) { GP.f = f.dataset.gpf; GP.q = ''; const i = $('#gpQ'); if (i) i.value = ''; return gpPaint(); }
+  const v = e.target.closest('[data-gpv]'); if (v) { const r = gpRooms().find(x => x.id === v.dataset.gpv); gpPick(v.dataset.gpv); return r && gpAct(r.id, r.occ === 'vacant' ? 'occupy' : 'vacate', null, v); }
+  const p = e.target.closest('[data-gpp]'); if (p) { const r = gpRooms().find(x => x.id === p.dataset.gpp); return r && gpAct(r.id, 'pms', r.pms_out ? 'off' : 'on', p); }
+  const l = e.target.closest('[data-gpl]'); if (l) { gpPick(l.dataset.gpl); return gpPopOpen('late', l.dataset.gpl); }
+  const x = e.target.closest('[data-gpe]'); if (x) { gpPick(x.dataset.gpe); return gpPopOpen('ext', x.dataset.gpe); }
+  const d = e.target.closest('[data-gpd]'); if (d) { const r = gpRooms().find(y => y.id === d.dataset.gpd); gpPick(d.dataset.gpd); return r && gpDndSet(r, d); }
+  const g = e.target.closest('[data-gpgo]'); if (g) { GP.f = 'all'; GP.q = ''; const i = $('#gpQ'); if (i) i.value = ''; gpPaint(); return gpPick(g.dataset.gpgo, true); }
+  const row = e.target.closest('#gpList .gpr[data-id]'); if (row) gpPick(row.dataset.id);
+});
+$('#view-hkplan').addEventListener('input', e => {
+  if (e.target.id !== 'gpQ') return; e.stopImmediatePropagation();
+  GP.q = e.target.value.replace(/\D/g, '').slice(0, 4); if (e.target.value !== GP.q) e.target.value = GP.q;
+  const c = $('#gpChips'), l = $('#gpList'); if (c) c.innerHTML = gpChipsHtml(); if (l) l.innerHTML = gpListHtml();
+});
+document.addEventListener('keydown', e => {
+  if (S.tab !== 'hkplan' || GP.mode !== 'out' || !GP.d || e.ctrlKey || e.metaKey || e.altKey) return;
+  if ($('#modal') && !$('#modal').hidden) return;
+  if (GP.pop) {
+    if (e.key === 'Escape') { e.preventDefault(); return gpPopClose(); }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const bs = [...document.querySelectorAll('#gpPop button')], i = bs.indexOf(document.activeElement);
+      const n = bs[(i + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length]; if (n) n.focus(); }
+    return;
+  }
+  const t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+  if (typing) {
+    if (t.id === 'gpQ' && (e.key === 'Enter' || e.key === 'ArrowDown')) { e.preventDefault(); const first = document.querySelector('#gpList .gpr[data-id]'); t.blur(); if (first) gpPick(first.dataset.id, true); }
+    else if (t.id === 'gpQ' && e.key === 'Escape') { t.value = ''; GP.q = ''; t.blur(); gpPaint(); }
+    return;
+  }
+  const rows = [...document.querySelectorAll('#gpList .gpr[data-id]')].map(x => x.dataset.id), i = rows.indexOf(GP.sel), k = e.key.toLowerCase();
+  if (k === 'arrowdown' || k === 'j') { e.preventDefault(); return gpPick(rows[Math.min(rows.length - 1, i + 1)] || rows[0], true); }
+  if (k === 'arrowup' || k === 'k') { e.preventDefault(); return gpPick(rows[Math.max(0, i - 1)] || rows[0], true); }
+  if (k === '/') { e.preventDefault(); const q = $('#gpQ'); if (q) q.focus(); return; }
+  if (k === 'escape') return gpPick(null);
+  if (!['v', 's', 'l', 'e', 'd'].includes(k)) return;
+  e.preventDefault();
+  if (!gpCan()) return toast(esc(L2('Only Front desk, the HK supervisor or a manager change these boxes.', 'Solo Front desk, la supervisora de HK o un gerente cambian estas casillas.')));
+  if (!GP.sel || !rows.includes(GP.sel)) return toast(esc(L2('Pick a room first: click its row or use the arrows.', 'Elige una habitación primero: toca su fila o usa las flechas.')));
+  gpDo(GP.sel, k);
+});
+// the countdown and the clock move on their own; the rooms come back every 20 seconds while the list is open
+setInterval(() => {
+  if (S.tab !== 'hkplan' || GP.mode !== 'out' || document.visibilityState !== 'visible') return;
+  const n = $('#gpNow'); if (n) n.textContent = gpNowTxt();
+  if (!GP.pop) { const s = $('#gpSide'); if (s) s.innerHTML = gpSideHtml(); }
+}, 15000);
+setInterval(() => {
+  if (S.tab !== 'hkplan' || GP.mode !== 'out' || GP.pop || !S.token || !S.me || document.visibilityState !== 'visible' || navigator.onLine === false) return;
+  gpFetch(true);
+}, 20000);
 
 /* ===== 1.16.0 Reservations: the second category of the Menu. Front desk logs the reservations made by hand under rate code LP01:
    confirmation, guest name, check-in, check-out, rate and extranet source. They can type one, or import a PDF, Excel or CSV,
