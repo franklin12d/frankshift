@@ -2229,6 +2229,112 @@ details.kpmore[open] summary{margin-bottom:8px}
 .hmbig{display:block;max-width:100%;max-height:75vh;margin:0 auto;border-radius:12px}
 .hmpost header b .hmhchip{margin-left:4px;vertical-align:1px}
 .hmfrom{margin:8px 0 0;font-size:12px;color:var(--ink-3);display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+/* 1.55.0 Board on a computer: assignment table */
+#view-board .inner:has(.bw){max-width:none;padding:16px 20px 0}
+.bw{--bwco:#C2410C;--bwco-bg:#FDEBE3;--bwso:#1D4ED8;--bwso-bg:#E3ECFF;--bwvac:#15803D;--bwvac-bg:#DDF6E6;--bwlate:#C2410C;--bwlate-bg:#FFEDD5;--bwext:#92400E;--bwext-bg:#FEF3C7;--bwver:#B91C1C;--bwver-bg:#FEE2E2;font-size:16px}
+:root[data-theme="dark"] .bw{--bwco:#FDBA9B;--bwco-bg:#3A2117;--bwso:#A9C2FF;--bwso-bg:#1B2A52;--bwvac:#86EFAC;--bwvac-bg:#123222;--bwlate:#FDBA74;--bwlate-bg:#3A2410;--bwext:#FCD34D;--bwext-bg:#3A2E0D;--bwver:#FCA5A5;--bwver-bg:#3B1517}
+.bwhead{display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap;padding:4px 0 14px;border-bottom:1px solid var(--line)}
+.bwhotel{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:14px;padding:6px 12px;background:var(--surface);min-height:52px}
+.bwhotel small{display:block;font-size:11px;color:var(--ink-3);font-weight:600}
+.bwhotel b,.bwhotel select{font:700 17px var(--f-body);color:var(--ink);border:0;background:transparent;padding:0;cursor:pointer}
+.bwdot{width:11px;height:11px;border-radius:50%;background:var(--hotel);flex:none}
+.bwday{display:flex;flex-direction:column;min-width:200px}
+.bwday b{font:700 20px var(--f-display);color:var(--ink);letter-spacing:-.01em}
+.bwday span{font-size:13px;color:var(--ink-2)}
+.bwtabs{display:flex;gap:4px;flex-wrap:wrap;flex:1 1 100%;order:5}
+.bwtabs button{min-height:46px;padding:0 16px;border:0;border-radius:12px;background:transparent;color:var(--ink-2);font:700 15px var(--f-body);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.bwtabs button:hover{background:var(--surface-2);color:var(--ink)}
+.bwtabs button[aria-selected="true"]{background:var(--grad);color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 30%,transparent)}
+.bwtabs i{font-style:normal;font-size:12.5px;font-weight:800;min-width:24px;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);text-align:center}
+.bwtabs i[data-c="v"]{background:var(--bwext-bg);color:var(--bwext)}.bwtabs i[data-c="i"]{background:#CCFBF1;color:#0F766E}.bwtabs i[data-c="o"]{background:var(--bwver-bg);color:var(--bwver)}
+:root[data-theme="dark"] .bwtabs i[data-c="i"]{background:#0F3330;color:#5EEAD4}
+.bwtabs button[aria-selected="true"] i{background:rgba(255,255,255,.25);color:#fff}
+.bwtools{display:flex;align-items:center;gap:8px;margin-left:auto}
+.bwlang button{padding:6px 10px;font-size:12.5px}
+.bwsteps{display:flex;gap:10px 26px;flex-wrap:wrap;list-style:none;margin:16px 0 14px;padding:0}
+.bwsteps li{display:flex;align-items:center;gap:10px;font:600 15px var(--f-body);color:var(--ink-2)}
+.bwsteps i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);color:var(--ink-2);font-weight:800;font-size:14px}
+.bwsteps li[data-done="true"] i{background:var(--ok-soft);color:var(--ok)}
+.bwsteps li[data-on="true"]{color:var(--ink);font-weight:800}
+.bwsteps li[data-on="true"] i{background:var(--accent);color:#fff}
+.bwsum{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
+.bwcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-height:96px;display:flex;flex-direction:column;gap:6px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.bwcard b{font:800 34px var(--f-display);line-height:1;font-variant-numeric:tabular-nums;color:var(--ink)}
+.bwcard span{font-size:13.5px;color:var(--ink-2);line-height:1.25}
+.bwcard[data-k="total"]{background:var(--grad);border-color:transparent}.bwcard[data-k="total"] b,.bwcard[data-k="total"] span{color:#fff}
+.bwcard[data-k="co"] b{color:var(--bwco)}.bwcard[data-k="so"] b{color:var(--bwso)}.bwcard[data-k="late"] b{color:var(--bwlate)}.bwcard[data-k="ext"] b{color:var(--bwext)}
+.bwcard[data-k="ver"] b{color:var(--bwver)}.bwcard[data-k="free"]{border:2px solid var(--accent)}.bwcard[data-k="free"] b{color:var(--accent)}
+.bwcard[data-hot]{background:var(--bwver-bg);border-color:color-mix(in srgb,var(--bwver) 40%,var(--line))}
+.bwwho{margin:20px 0 14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.bwwho h3{margin:0;font:800 18px var(--f-display);color:var(--ink)}
+.bwppl{flex-basis:100%;display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.bwppl button{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:6px 18px 6px 6px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:700 16px var(--f-body);cursor:pointer}
+.bwppl button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.bwppl button[aria-pressed="false"] .bwav{background:var(--surface-2);color:var(--ink-2)}
+.bwppl small{font-size:12px;font-weight:800;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.25)}
+.bwppl button[aria-pressed="false"] small{background:var(--surface-2);color:var(--ink-3)}
+.bwav{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--av) 18%,var(--surface));color:var(--av);font:800 17px var(--f-body)}
+.bwav.sm{width:26px;height:26px;font-size:13px;display:inline-grid;vertical-align:middle}
+.bwboard{display:grid;grid-template-columns:368px minmax(0,1fr);gap:14px;align-items:start}
+.bwfree,.bwcol{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;transition:box-shadow .12s,border-color .12s}
+.bwfree{background:var(--surface-2)}
+.bwfh{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:6px}
+.bwfh h3{margin:0;font:800 18px var(--f-display);color:var(--ink)}.bwfh h3 span{color:var(--ink-3);font-weight:700}
+.bwzone{margin-top:12px}
+.bwzh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.bwzh span{font:800 12.5px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.bwzh .linkbtn{font-size:13.5px;font-weight:700}
+.bwgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bwr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%;min-height:56px;padding:8px 10px;border:1.5px solid var(--line);border-left:5px solid var(--bwbc,var(--line));border-radius:12px;background:var(--surface);color:var(--ink);cursor:grab;text-align:left;font:inherit;user-select:none}
+.bwr:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.bwr b{font:800 22px var(--f-body);font-variant-numeric:tabular-nums;letter-spacing:.02em;min-width:3ch}
+.bwr[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2.5px var(--accent) inset;background:var(--accent-soft)}
+.bwr.bwdrag{opacity:.45}
+.bwr[data-st="cleaning"],.bwr[data-st="paused"]{--bwbc:#7C3AED}.bwr[data-st="insp"]{--bwbc:#CA8A04}.bwr[data-st="vacant"]{--bwbc:#16A34A}
+.bwr[data-st="returned"]{--bwbc:#EA580C}.bwr[data-st="dnd"],.bwr[data-st="refused"]{--bwbc:#334155}.bwr[data-st="verify"]{--bwbc:#DC2626}
+.bwtags{display:flex;gap:4px;flex-wrap:wrap}
+.bwt{font-style:normal;font:800 11.5px var(--f-body);padding:3px 7px;border-radius:7px;background:var(--surface-2);color:var(--ink-2);white-space:nowrap;letter-spacing:.02em}
+.bwt.co{background:var(--bwco-bg);color:var(--bwco)}.bwt.so{background:var(--bwso-bg);color:var(--bwso)}.bwt.vac{background:var(--bwvac-bg);color:var(--bwvac)}
+.bwt.late{background:var(--bwlate-bg);color:var(--bwlate)}.bwt.ext{background:var(--bwext-bg);color:var(--bwext)}.bwt.ver{background:var(--bwver-bg);color:var(--bwver)}
+.bwt.st{background:var(--ink);color:var(--surface)}.bwt.st[data-st="cleaning"],.bwt.st[data-st="paused"]{background:#7C3AED;color:#fff}.bwt.st[data-st="insp"]{background:#FACC15;color:#422006}
+.bwt.st[data-st="vacant"]{background:#16A34A;color:#fff}.bwt.st[data-st="returned"]{background:#EA580C;color:#fff}
+.bwcols{display:flex;gap:12px;overflow-x:auto;padding-bottom:10px;align-items:flex-start;scroll-snap-type:x proximity}
+.bwcol{flex:0 0 204px;scroll-snap-align:start}
+.bwch{display:flex;align-items:center;gap:10px}
+.bwch b{display:block;font:800 16px var(--f-body);color:var(--ink);line-height:1.15}
+.bwch small{font-size:12.5px;color:var(--ink-2)}
+.bwcnt{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0 8px}
+.bwcnt span{font-size:12px;color:var(--ink-3);flex-basis:100%}
+.bwlist{display:flex;flex-direction:column;gap:8px}
+.bwdrophere{min-height:56px;border:2px dashed var(--line);border-radius:12px;display:grid;place-items:center;color:var(--ink-3);font:600 13.5px var(--f-body)}
+.bwover{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+.bwover .bwdrophere,.bwfree.bwover{background:var(--accent-soft)}.bwover .bwdrophere{border-color:var(--accent);color:var(--accent)}
+.bwempty,.bwnocol{padding:20px 12px;color:var(--ink-2);font-size:15px;text-align:center}
+.bwnocol{border:2px dashed var(--line);border-radius:18px;flex:1;align-self:stretch;display:grid;place-items:center}
+.bwbar{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:12px;margin:16px -20px 0;padding:12px 20px;background:#141B2D;color:#fff;box-shadow:0 -6px 20px rgba(15,23,42,.18)}
+.bwbl{flex:1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.bwbsel{font:800 16px var(--f-body)}
+.bwbto{font-size:14px;color:#CBD5E1;margin-left:6px}
+.bwbhint{font-size:15px;color:#CBD5E1}
+.bwbn{min-height:46px;padding:0 16px;border-radius:12px;border:0;background:rgba(255,255,255,.12);color:#fff;font:700 15px var(--f-body);cursor:pointer}
+.bwbn:hover{background:var(--accent)}
+.bwbn.ghost{background:transparent;border:1.5px solid rgba(255,255,255,.35)}
+.bwbx{width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:20px;cursor:pointer}
+.bwgo{min-height:52px;padding:0 22px;border-radius:14px;border:0;background:#fff;color:#141B2D;font:800 16px var(--f-body);cursor:pointer;white-space:nowrap}
+.bwgo:hover{background:var(--accent-soft)}
+.bw .bdmaster,.bw .bdfdw,.bw .bwinsp{margin-top:14px}
+.bw .bdflow{margin-top:14px}
+.bwigrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:12px}
+.bwi{border:1.5px solid #EAB308;border-left:6px solid #CA8A04;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;background:color-mix(in srgb,#FACC15 12%,var(--surface))}
+.bwit{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bwit b{font:800 24px var(--f-body);font-variant-numeric:tabular-nums}
+.bwi .btn{min-height:48px;font-size:15px}
+.bwtab{width:100%;border-collapse:collapse;margin:8px 0;font-size:15px}
+.bwtab th,.bwtab td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+.bwtab th:not(:first-child),.bwtab td:not(:first-child){text-align:center}
+.bwwarn{background:var(--bwext-bg,#FEF3C7);color:#92400E;padding:10px 12px;border-radius:10px;font-weight:700}
+.bwok{background:var(--ok-soft);color:var(--ok);padding:10px 12px;border-radius:10px;font-weight:700}
+@media (max-width:1400px){.bwsum{grid-template-columns:repeat(4,minmax(0,1fr))}.bwboard{grid-template-columns:330px minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.bwfree,.bwcol{transition:none}}
 /* 1.54.0 Laundry history: today first, Show more by day */
 .lnhist .lnday{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:12px 0 2px;padding:6px 10px;border-radius:10px;background:var(--accent-soft);color:var(--accent)}
 .lnhist .lnday:first-child{margin-top:4px}
@@ -6166,8 +6272,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.54.0';
+const APP_VERSION = '1.55.0';
 const CHANGES = [
+  {v: '1.55.0', d: '2026-11-29', en: ["Board on a computer, for supervisors and managers: a new Assignment view with the day's totals on big cards (rooms, check outs, stayovers, late check outs, extensions pending, to verify, not assigned)", "Who works today: tap names to show or hide each housekeeper's column; it starts from the schedule when there is one", "Unassigned rooms are grouped by building and floor, with Select floor; each housekeeper has a column with C/O, SO and total", "Drag rooms onto a housekeeper, or tap rooms and pick a name in the bar at the bottom; you can also send rooms back to Unassigned", "Complete and review shows the day's split per housekeeper and warns about rooms still unassigned", "Tabs on top: Assignment, Live board, To verify, Inspect, Orders To-do and Map, with counts. Phones keep the same Board as before"],
+    es: ["Board en computadora, para supervisoras y gerentes: nueva vista Asignación con los totales del día en tarjetas grandes (habitaciones, salidas, stayovers, salidas tarde, extensiones pendientes, por verificar, sin asignar)", "¿Quién trabaja hoy?: toca los nombres para mostrar u ocultar la columna de cada camarista; empieza con el horario cuando lo hay", "Las habitaciones sin asignar se agrupan por edificio y piso, con Seleccionar piso; cada camarista tiene su columna con C/O, SO y total", "Arrastra habitaciones a una camarista, o tócalas y elige el nombre en la barra de abajo; también puedes devolverlas a Sin asignar", "Completar y revisar muestra el reparto del día por camarista y avisa si quedan habitaciones sin asignar", "Pestañas arriba: Asignación, Tablero en vivo, Por verificar, Inspeccionar, Pedidos y Mapa, con conteos. En el teléfono el Board queda igual que antes"]},
   {v: '1.54.0', d: '2026-11-29', en: ["Laundry: Last loads now shows today's loads only, under a Today header with the count", "Show more opens the day before, one day at a time, as far back as you need; Show less goes back to today"],
     es: ["Laundry: Últimas tandas ahora muestra solo las tandas de hoy, bajo un encabezado Hoy con el total", "Mostrar más abre el día anterior, un día a la vez, tan atrás como necesites; Mostrar menos vuelve a hoy"]},
   {v: '1.53.0', d: '2026-11-29', en: ["New Rate Audit, next to KPI and only for managers: new bookings checked against the reference rate, with confirmation number, guest, stay, rate code, channel, rate and reference", "Each booking is colored: red below the reference (or an event date sold below event Promo), amber below Promo but above FIT, green at the reference, gray when there's no reference yet", "Flag a booking and add notes so the team can work it, and move it from Open to Sent to revenue, Fixed or Accepted", "Revenue email: builds an English email from the selected bookings for you to send from your company email"],
@@ -8026,10 +8134,12 @@ function bdFlowHtml(){
 }
 function bdRender(){
   const box = $('#bdBody'); if (!box) return;
+  if (typeof BW !== 'undefined' && BW.drag) { BDPend = true; return; }
   const a = document.activeElement;
   if (a && box.contains(a) && (a.tagName === 'SELECT' || a.tagName === 'INPUT')) { BDPend = true; return; }
   BDPend = false;
   if (!BD) { box.innerHTML = `<div class="enghead"><div class="grow"><h2>Board</h2></div></div><div class="small" style="margin-top:12px">…</div>`; return; }
+  if (bwOn()) return bwPaint(box);
   const boss = BD.boss, mine = bdMine(), hm = !boss && BD.strip, fd = !boss && !hm && BD.fd, hk = !boss && !hm && !fd && (S.me.role === 'hk' || mine.length > 0);
   const sub = boss ? L2('Give each housekeeper her rooms. Follow the day in order: check-outs, strip, clean, inspect.', 'Dale a cada housekeeper sus cuartos. Sigue el día en orden: salidas, stripear, limpiar, inspeccionar.')
     : hm ? L2('Strip the vacant check-outs. Tap Stripped when a room is ready to clean.', 'Stripea los check-out vacíos. Toca Stripeado cuando el cuarto quede listo para limpiar.')
@@ -8601,6 +8711,230 @@ function bdaGrid(){
   const dp = $('#bdaDeps'), free = bdaFree().filter(r => !BDA.pick.has(r.room));
   if (dp) { dp.hidden = !free.length; dp.textContent = L2(`Pick the ${free.length} check-outs from Front desk with no housekeeper`, `Elegir las ${free.length} salidas de Front desk sin housekeeper`); }
 }
+/* 1.55.0: the Board on a computer for the HK supervisor and managers, laid out like an assignment table.
+   Hotel and day on top with tabs (Assign, Live board, To verify, Inspect, Orders, Map), the steps of the morning, big numbers,
+   who works today (from the schedule, tap to change), rooms not assigned by building and floor, one column per housekeeper
+   with C/O · SO · total. Drag rooms to a column, or select them and tap a name in the bar below. Same rooms and same sc_board_assign;
+   the phone keeps its own Board */
+var BW = {tab: 'asg', sel: new Set(), drag: false, ids: [], sched: {}, busy: {}};
+function bwDesk(){ return !!(window.matchMedia && window.matchMedia('(min-width:1100px)').matches); }
+function bwOn(){ return !!(BD && BD.boss && bwDesk()); }
+const BW_SHORT = {cleaning: ['Cleaning', 'Limpiando'], paused: ['Paused', 'En pausa'], insp: ['To inspect', 'Por inspeccionar'], vacant: ['Ready ✓', 'Lista ✓'],
+  returned: ['Sent back', 'Devuelto'], dnd: ['DND', 'DND'], refused: ['Refused', 'Rechazó']};
+const BW_AV = ['#F97316', '#3B82F6', '#16A34A', '#D97706', '#8B5CF6', '#DB2777', '#0891B2', '#65A30D'];
+const bwAv = id => { let h = 0; String(id || '').split('').forEach(c => { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return BW_AV[h % BW_AV.length]; };
+const bwFirst = n => String(n || '').trim().split(/\s+/)[0] || '';
+const bwHr = t => { if (!t) return ''; const [h, m] = t.split(':').map(Number); return (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + (h < 12 ? 'AM' : 'PM'); };
+const bwNum = (a, b) => +a.room - +b.room;
+// building and floor: Fundamental 1104 = building 1, floor 1; Highway and Maingate 215 = floor 2
+function bwZone(room){ const n = String(room); return n.length >= 4 ? {k: n.slice(0, 2), b: n[0], f: n[1]} : {k: n[0], b: '', f: n[0]}; }
+const bwZoneName = z => (z.b ? L2('Building ', 'Edificio ') + z.b + ' · ' : '') + L2('Floor ', 'Piso ') + z.f;
+// who works today: what the supervisor picked on this computer, else the schedule, else whoever already has rooms
+const bwKey = () => 'sc.bdwho.' + ((S.hotel && S.hotel.id) || '') + '.' + (BD ? BD.date : '');
+function bwWho(){
+  const team = BD.team || [], ids = new Set(team.map(t => t.id)), saved = ls.get(bwKey(), null);
+  if (Array.isArray(saved)) return saved.filter(id => ids.has(id));
+  const sc = BW.sched[((S.hotel && S.hotel.id) || '') + BD.date];
+  if (sc && sc.on.length) return team.filter(t => sc.on.includes(t.id)).map(t => t.id);
+  const has = new Set((BD.rooms || []).map(r => r.to).filter(Boolean));
+  return team.filter(t => has.has(t.id)).map(t => t.id);
+}
+async function bwSchedLoad(){
+  const h = S.hotel && S.hotel.id, d = BD && BD.date; if (!h || !d) return;
+  const key = h + d; if (key in BW.sched || BW.busy[key]) return;
+  BW.busy[key] = true;
+  const x = new Date(d + 'T12:00:00Z'), mon = new Date(x.getTime() - ((x.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
+  let v = null;
+  try { const g = ((await call('sc_sched', {p_hotel: h, p_week: mon})) || {}).grid || [], rows = g.filter(r => r.date === d && r.staff_id && (!r.hotel || r.hotel === h));
+    if (rows.length) v = {on: rows.filter(r => !r.off && !r.away).map(r => r.staff_id), off: rows.filter(r => r.off || r.away).map(r => r.staff_id)}; } catch {}
+  BW.sched[key] = v; BW.busy[key] = false;
+  if (v && S.tab === 'board' && bwOn() && !Array.isArray(ls.get(bwKey(), null))) bdRender();
+}
+// the columns: everyone who works today, plus anyone who already has rooms
+function bwCols(){
+  const rooms = BD.rooms || [], team = BD.team || [], who = bwWho(), cols = [];
+  team.forEach(t => { if (who.includes(t.id) || rooms.some(r => r.to === t.id)) cols.push({id: t.id, name: t.name}); });
+  rooms.forEach(r => { if (r.to && !cols.some(c => c.id === r.to)) cols.push({id: r.to, name: r.to_name || '—'}); });
+  return cols;
+}
+function bwTag(r){
+  const t = [r.kind === 'so' ? '<i class="bwt so">SO</i>' : '<i class="bwt co">C/O</i>'];
+  if (r.verify) t.push(`<i class="bwt ver">${esc(L2('Verify', 'Verificar'))}</i>`);
+  else if (bdLateOn(r)) t.push(`<i class="bwt late"><span aria-hidden="true">🕑</span> ${esc(bwHr(r.late_at))}</i>`);
+  if (r.ext === 'pending') t.push('<i class="bwt ext">Ext?</i>'); else if (r.ext === 'yes') t.push(`<i class="bwt">${esc(L2('Extended', 'Extendió'))}</i>`);
+  if (r.kind === 'co' && r.status === 'dirty' && r.occ === 'vacant') t.push(`<i class="bwt vac">${esc(L2('Vacant', 'Vacía'))}</i>`);
+  if (BW_SHORT[r.status]) t.push(`<i class="bwt st" data-st="${r.status}">${esc(L2(BW_SHORT[r.status][0], BW_SHORT[r.status][1]))}</i>`);
+  return t.join('');
+}
+function bwChip(r){
+  const on = BW.sel.has(r.id), lab = L2('Room ', 'Cuarto ') + r.room + ' · ' + bdKind(r.kind) + (r.to_name ? ' · ' + r.to_name : '');
+  return `<button type="button" class="bwr" draggable="true" data-bwpick="${esc(r.id)}" data-st="${r.verify ? 'verify' : r.status}" aria-pressed="${on}" aria-label="${esc(lab)}"><b>${esc(r.room)}</b><span class="bwtags">${bwTag(r)}</span></button>`;
+}
+function bwHead(){
+  const rooms = BD.rooms || [], hs = S.hotels || [], h = S.hotel || {};
+  const hotel = hs.length > 1 ? `<select id="bwHotel" aria-label="Hotel">${hs.map(x => `<option value="${esc(x.id)}" ${x.id === h.id ? 'selected' : ''}>${esc(hotelShort(x.id))}</option>`).join('')}</select>` : `<b>${esc(hotelShort(h.id))}</b>`;
+  let day = BD.date; try { day = new Date(BD.date + 'T12:00:00').toLocaleDateString(LANG === 'es' ? 'es-US' : 'en-US', {weekday: 'long', day: 'numeric', month: 'long'}); day = day.charAt(0).toUpperCase() + day.slice(1); } catch {}
+  const nV = rooms.filter(r => r.verify).length, nI = rooms.filter(r => r.status === 'insp').length, oc = +(($('#tabCnt') || {}).textContent || 0) || 0;
+  const tabs = [['asg', 'Assign', 'Asignación', 0, ''], ['live', 'Live board', 'Tablero en vivo', 0, ''], ['verify', 'To verify', 'Por verificar', nV, 'v'],
+    ['insp', 'Inspect', 'Inspeccionar', nI, 'i'], ['orders', 'Orders', 'Órdenes', oc, 'o'], ['map', 'Hotel map', 'Mapa del hotel', 0, '']];
+  const lang = `<div class="seg bwlang" role="group" aria-label="${esc(L2('Language', 'Idioma'))}"><button type="button" data-bwlang="es" aria-pressed="${LANG === 'es'}">ES</button><button type="button" data-bwlang="en" aria-pressed="${LANG === 'en'}">EN</button></div>`;
+  return `<div class="bwhead">
+    <label class="bwhotel"><span class="bwdot" aria-hidden="true"></span><span><small>Hotel</small>${hotel}</span></label>
+    <div class="bwday"><b>${esc(day)}</b><span>${esc(L2(`${rooms.length} rooms on the board`, `${rooms.length} habitaciones en el board`) + (BD.date !== BD.today ? ' · ' + L2('not today', 'no es hoy') : ''))}</span></div>
+    <div class="bwtabs" role="tablist" aria-label="Board">${tabs.map(([k, en, es, n, c]) => `<button type="button" role="tab" data-bwtab="${k}" aria-selected="${BW.tab === k}">${esc(L2(en, es))}${n ? `<i data-c="${c}">${n}</i>` : ''}</button>`).join('')}</div>
+    <div class="bwtools">${lang}<input type="date" id="bdDate" class="bddate" value="${esc(BD.date)}" aria-label="${esc(L2('Day', 'Día'))}"><button class="bdsnd" type="button" id="bdSnd" aria-pressed="${!!S.sound}" aria-label="${esc(S.sound ? L2('Sound on', 'Sonido activado') : L2('Sound off', 'Sonido apagado'))}">${S.sound ? '🔔' : '🔕'}</button></div>
+  </div>${BD.date !== BD.today ? `<div class="bdday"><span>${esc(L2('Showing ', 'Viendo ') + bdDay(BD.date))}</span><button class="linkbtn" type="button" data-bdtoday>${esc(L2('Back to today', 'Volver a hoy'))}</button></div>` : ''}`;
+}
+function bwAsgHtml(){
+  const rooms = BD.rooms || [], team = BD.team || [], who = bwWho(), cols = bwCols(), free = rooms.filter(r => !r.to).sort(bwNum);
+  const n = f => rooms.filter(f).length, co = n(r => r.kind === 'co'), so = n(r => r.kind === 'so');
+  const sc = BW.sched[((S.hotel && S.hotel.id) || '') + BD.date];
+  const steps = [['Summary', 'Resumen', true], ['Who works today', 'Quién trabaja hoy', who.length > 0], ['Hand out rooms', 'Repartir habitaciones', rooms.length > 0 && !free.length], ['Review and finish', 'Completar y revisar', false]];
+  const cur = steps.findIndex(s => !s[2]);
+  const stepH = `<ol class="bwsteps">${steps.map(([en, es, done], i) => `<li data-on="${i === cur}" data-done="${done && i !== cur}"><i aria-hidden="true">${done && i !== cur ? '✓' : i + 1}</i>${esc(L2(en, es))}</li>`).join('')}</ol>`;
+  const cards = [['total', rooms.length, 'Total to clean', 'Total a limpiar'], ['co', co, 'Check-outs (C/O)', 'Salidas (C/O)'], ['so', so, 'Stayovers (SO)', 'Servicios (Stayover)'],
+    ['late', n(r => r.kind === 'co' && !!r.late_at), 'Late check out', 'Late check out'], ['ext', n(r => r.ext === 'pending'), 'Extension to confirm', 'Extensión por confirmar'],
+    ['ver', n(r => r.verify), 'To verify', 'Por verificar'], ['free', free.length, 'Not assigned', 'Sin asignar']];
+  const sum = `<div class="bwsum" role="list">${cards.map(([k, v, en, es]) => `<div class="bwcard" role="listitem" data-k="${k}"${k === 'ver' && v ? ' data-hot' : ''}><b>${v}</b><span>${esc(L2(en, es))}</span></div>`).join('')}</div>`;
+  const whoH = `<div class="bwwho"><h3>${esc(L2('Who works today?', '¿Quién trabaja hoy?'))}</h3><span class="small">${esc(sc ? L2('From the schedule. Tap to remove or add. Each one is a column.', 'Del horario. Toca para quitar o añadir. Cada persona es una columna.') : L2('Tap to add or remove. Each one is a column.', 'Toca para añadir o quitar. Cada persona es una columna.'))}</span>
+    <div class="bwppl">${team.length ? team.map(t => { const on = who.includes(t.id), nr = rooms.filter(r => r.to === t.id).length, off = sc && sc.off.includes(t.id);
+      return `<button type="button" data-bwwho="${esc(t.id)}" aria-pressed="${on || nr > 0}"${nr ? ' data-lock' : ''}><span class="bwav" style="--av:${bwAv(t.id)}">${esc(initials(t.name).slice(0, 1))}</span>${esc(bwFirst(t.name))}${nr ? `<small>${nr}</small>` : off ? `<small class="off">${esc(L2('Off', 'Libre'))}</small>` : ''}</button>`; }).join('')
+      : `<span class="small">${esc(L2('No housekeepers at this hotel yet. Add them in Manager.', 'Todavía no hay housekeepers en este hotel. Agrégalas en Gerente.'))}</span>`}</div></div>`;
+  const zones = new Map(); free.forEach(r => { const z = bwZone(r.room); if (!zones.has(z.k)) zones.set(z.k, {z, rooms: []}); zones.get(z.k).rooms.push(r); });
+  const freeH = `<section class="bwfree" data-bwdrop="" aria-label="${esc(L2('Not assigned', 'Sin asignar'))}">
+      <div class="bwfh"><h3>${esc(L2('Not assigned', 'Sin asignar'))} <span>${free.length}</span></h3><button class="btn sm" type="button" id="bdAssign">＋ ${esc(L2('Add room', 'Añadir habitación'))}</button></div>
+      ${free.length ? [...zones.values()].map(({z, rooms: list}) => { const all = list.every(r => BW.sel.has(r.id));
+        return `<div class="bwzone"><div class="bwzh"><span>${esc(bwZoneName(z))} · ${list.length}</span><button type="button" class="linkbtn" data-bwzone="${esc(z.k)}">${esc(all ? L2('Clear floor', 'Quitar piso') : L2('Select floor', 'Seleccionar piso'))}</button></div><div class="bwgrid">${list.map(bwChip).join('')}</div></div>`; }).join('')
+        : `<div class="bwempty">${esc(rooms.length ? L2('Every room has a housekeeper.', 'Todas las habitaciones tienen housekeeper.') : L2('No rooms on the board yet. They come from the morning report, or tap Add room.', 'Todavía no hay habitaciones en el board. Llegan con el reporte de la mañana, o toca Añadir habitación.'))}</div>`}
+    </section>`;
+  const colsH = cols.length ? cols.map(c => { const mine = rooms.filter(r => r.to === c.id).sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'co' ? -1 : 1) || bwNum(a, b));
+      const nc = mine.filter(r => r.kind === 'co').length, ns = mine.length - nc, done = bdDone(mine);
+      return `<section class="bwcol" data-bwdrop="${esc(c.id)}" aria-label="${esc(c.name)}"><div class="bwch"><span class="bwav" style="--av:${bwAv(c.id)}">${esc(initials(c.name).slice(0, 1))}</span><div><b>${esc(c.name)}</b><small>${esc(L2(`Total ${mine.length} rooms`, `Total ${mine.length} habitaciones`))}</small></div></div>
+        <div class="bwcnt"><i class="bwt co">C/O ${nc}</i><i class="bwt so">SO ${ns}</i>${mine.length ? `<span>${esc(bdCrTxt(bdCrSum(mine)))}${done ? ' · ' + esc(L2(`${done} done`, done > 1 ? `${done} listas` : '1 lista')) : ''}</span>` : ''}</div>
+        <div class="bwlist">${mine.map(bwChip).join('')}<div class="bwdrophere">${esc(L2('Drop here', 'Suelta aquí'))}</div></div></section>`; }).join('')
+    : `<div class="bwnocol">${esc(L2('Tap who works today above. Each housekeeper gets a column to drop rooms in.', 'Toca arriba quién trabaja hoy. Cada housekeeper tiene una columna para soltar habitaciones.'))}</div>`;
+  return stepH + sum + whoH + `<div class="bwboard">${freeH}<div class="bwcols" id="bwCols">${colsH}</div></div>` + bwBarHtml(cols);
+}
+function bwBarHtml(cols){
+  cols = cols || bwCols();
+  const rooms = BD.rooms || [], pick = rooms.filter(r => BW.sel.has(r.id)).sort(bwNum), free = rooms.filter(r => !r.to).length;
+  const left = pick.length
+    ? `<b class="bwbsel">${esc(L2(`${pick.length} selected`, `${pick.length} seleccionadas`))} · ${esc(pick.slice(0, 6).map(r => r.room).join(', ') + (pick.length > 6 ? '…' : ''))}</b><span class="bwbto">${esc(L2('Give to:', 'Asignar a:'))}</span>`
+      + cols.map(c => `<button type="button" class="bwbn" data-bwto="${esc(c.id)}">${esc(bwFirst(c.name))}</button>`).join('')
+      + (pick.some(r => r.to) ? `<button type="button" class="bwbn ghost" data-bwto="">${esc(L2('Not assigned', 'Sin asignar'))}</button>` : '')
+      + `<button type="button" class="bwbx" data-bwclear aria-label="${esc(L2('Clear selection', 'Quitar selección'))}">×</button>`
+    : `<span class="bwbhint">${esc(free ? L2(`${free} not assigned. Tap rooms to select them, or drag them to a column.`, `${free} sin asignar. Toca habitaciones para seleccionarlas, o arrástralas a una columna.`) : L2('Every room has a housekeeper.', 'Todas las habitaciones tienen housekeeper.'))}</span>`;
+  return `<div class="bwbar" id="bwBar"><div class="bwbl">${left}</div><button type="button" class="bwgo" id="bwDone">${esc(L2('Review and finish', 'Completar y revisar'))} →</button></div>`;
+}
+function bwInspHtml(){
+  const list = (BD.rooms || []).filter(r => r.status === 'insp').sort(bwNum);
+  return `<div class="card bwinsp"><div class="bdhead"><h3 class="srh">${esc(L2('To inspect', 'Para inspeccionar'))}</h3><span class="bdsum">${list.length}</span></div>
+    <div class="small">${esc(L2('In room order, to walk the floor once. The housekeeper’s detail shows on each room.', 'En orden de habitación, para recorrer el piso una vez. El detalle de la housekeeper sale en cada habitación.'))}</div>
+    ${list.length ? `<div class="bwigrid">${list.map(r => `<div class="bwi" data-st="insp"><div class="bwit"><b>${esc(r.room)}</b>${bwTag(r)}</div><div class="small">${esc((r.to_name || L2('Not assigned', 'Sin asignar')) + (r.mpr != null ? ' · ' + r.mpr + ' min' : ''))}</div>${bdHkLine(r)}<button class="btn pri" type="button" data-bdinsp="${esc(r.id)}">🔍 ${esc(L2('Inspect', 'Inspeccionar'))}</button></div>`).join('')}</div>`
+      : `<div class="bwempty">${esc(L2('Nothing to inspect right now.', 'No hay nada para inspeccionar ahora.'))}</div>`}</div>`;
+}
+function bwHtml(){
+  const t = BW.tab;
+  let body = '';
+  if (t === 'asg') body = bwAsgHtml();
+  else if (t === 'verify') body = bdOutHtml();
+  else if (t === 'insp') body = bwInspHtml();
+  else body = bdFlowHtml() + (BDView === 'f:out' ? bdOutHtml() : '') + bdMasterHtml();
+  return `<div class="bw" data-tab="${t}">${bwHead()}${body}</div>`;
+}
+function bwPaint(box){
+  const c = $('#bwCols'), sx = c ? c.scrollLeft : 0;
+  box.innerHTML = bwHtml();
+  const n = $('#bwCols'); if (n && sx) n.scrollLeft = sx;
+  bwSchedLoad();
+}
+function bwBar(){ const b = $('#bwBar'); if (b) b.outerHTML = bwBarHtml(); }
+function bwSelPaint(){
+  document.querySelectorAll('#bdBody [data-bwpick]').forEach(b => b.setAttribute('aria-pressed', String(BW.sel.has(b.dataset.bwpick))));
+  document.querySelectorAll('#bdBody [data-bwzone]').forEach(b => { const list = (BD.rooms || []).filter(r => !r.to && bwZone(r.room).k === b.dataset.bwzone);
+    b.textContent = list.length && list.every(r => BW.sel.has(r.id)) ? L2('Clear floor', 'Quitar piso') : L2('Select floor', 'Seleccionar piso'); });
+  bwBar();
+}
+function bwAsk(title, text, yes){
+  return new Promise(res => {
+    openModal(`<div data-noi18n><h2>${esc(title)}</h2><p class="hint">${esc(text)}</p><div class="btnrow" style="margin-top:12px"><button class="btn pri" type="button" id="bwYes">${esc(yes)}</button><button class="btn" type="button" data-close id="bwNo">${esc(L2('No', 'No'))}</button></div></div>`);
+    let done = false; const fin = v => { if (done) return; done = true; res(v); };
+    $('#bwYes').onclick = () => { closeModal(); fin(true); }; $('#bwNo').onclick = () => fin(false);
+    const m = $('#modal'); if (m) { const o = new MutationObserver(() => { if (m.hidden || !m.querySelector('#bwYes')) { o.disconnect(); fin(false); } }); o.observe(m, {attributes: true, childList: true, subtree: true}); }
+  });
+}
+async function bwMove(ids, to){
+  const rooms = (BD.rooms || []).filter(r => ids.includes(r.id) && (r.to || '') !== (to || '')).sort(bwNum);
+  if (!rooms.length) { ids.forEach(i => BW.sel.delete(i)); return bwSelPaint(); }
+  const name = to ? ((bwCols().find(c => c.id === to) || {}).name || '') : L2('Not assigned', 'Sin asignar');
+  const busy = rooms.filter(r => ['cleaning', 'paused'].includes(r.status));
+  if (busy.length && !await bwAsk(L2('Move a room being cleaned?', '¿Mover una habitación que se está limpiando?'),
+      busy.map(r => L2(`${r.to_name || 'Someone'} is cleaning ${r.room}.`, `${r.to_name || 'Alguien'} está limpiando la ${r.room}.`)).join(' ') + ' ' + L2(`Give it to ${name}?`, `¿Pasarla a ${name}?`), L2('Yes, move it', 'Sí, moverla'))) return;
+  try {
+    let d = null;
+    for (let i = 0; i < rooms.length; i += 60) d = await call('sc_board_assign', {p_date: BD.date, p_staff: to || null, p_rooms: rooms.slice(i, i + 60).map(r => ({room: r.room, kind: r.kind}))});
+    rooms.forEach(r => BW.sel.delete(r.id)); ids.forEach(i => BW.sel.delete(i));
+    if (d) bdSet(d, true); pip();
+    toast(esc(to ? L2(`${rooms.length} room${rooms.length > 1 ? 's' : ''} for ${name}: `, `${rooms.length} habitaci${rooms.length > 1 ? 'ones' : 'ón'} para ${name}: `) + rooms.map(r => r.room).join(', ')
+      : L2('Back to Not assigned: ', 'Vuelven a Sin asignar: ') + rooms.map(r => r.room).join(', ')), 'new');
+  } catch (e) { toast(esc(bdErr(e))); bdFetch(true); }
+}
+function bwDone(){
+  const rooms = BD.rooms || [], cols = bwCols(), free = rooms.filter(r => !r.to).length;
+  const rowsH = cols.map(c => { const m = rooms.filter(r => r.to === c.id), nc = m.filter(r => r.kind === 'co').length;
+    return `<tr><td><span class="bwav sm" style="--av:${bwAv(c.id)}">${esc(initials(c.name).slice(0, 1))}</span> ${esc(c.name)}</td><td>${nc}</td><td>${m.length - nc}</td><td><b>${m.length}</b></td><td>${esc(String(bdCrSum(m)))}</td></tr>`; }).join('');
+  const empty = cols.filter(c => !rooms.some(r => r.to === c.id)).map(c => bwFirst(c.name));
+  openModal(`<div data-noi18n><h2>${esc(L2('Today’s split', 'El reparto de hoy'))}</h2>
+    ${cols.length ? `<table class="bwtab"><thead><tr><th>Housekeeper</th><th>C/O</th><th>SO</th><th>Total</th><th>${esc(L2('Credits', 'Créditos'))}</th></tr></thead><tbody>${rowsH}</tbody></table>` : ''}
+    ${free ? `<p class="bwwarn">${esc(L2(`${free} rooms still have no housekeeper.`, `${free} habitaciones todavía no tienen housekeeper.`))}</p>` : `<p class="bwok">✓ ${esc(L2('Every room has a housekeeper.', 'Todas las habitaciones tienen housekeeper.'))}</p>`}
+    ${empty.length ? `<p class="hint">${esc(L2('No rooms yet: ', 'Sin habitaciones todavía: ') + empty.join(', '))}</p>` : ''}
+    <p class="hint">${esc(L2('Each housekeeper already sees their rooms in My rooms on their phone. If you move a room, their list changes within a minute.', 'Cada housekeeper ya ve sus habitaciones en Mis cuartos de su teléfono. Si mueves una habitación, su lista cambia en menos de un minuto.'))}</p>
+    <div class="btnrow" style="margin-top:12px"><button class="btn pri" type="button" id="bwOk">${esc(free ? L2('Keep handing out', 'Seguir repartiendo') : L2('Done', 'Listo'))}</button>${free ? `<button class="btn" type="button" id="bwLive">${esc(L2('Go to the live board', 'Ir al tablero en vivo'))}</button>` : ''}</div></div>`);
+  $('#bwOk').onclick = () => { closeModal(); if (!free) { BW.tab = 'live'; bdRender(); toast(esc(L2('Split done. Follow the day on the live board.', 'Reparto listo. Sigue el día en el tablero en vivo.')), 'new'); } };
+  if ($('#bwLive')) $('#bwLive').onclick = () => { closeModal(); BW.tab = 'live'; bdRender(); };
+}
+$('#view-board').addEventListener('click', e => {
+  if (!bwOn()) return;
+  const tb = e.target.closest('[data-bwtab]');
+  if (tb) { const k = tb.dataset.bwtab; if (k === 'orders' || k === 'map') return setTab(k);
+    BW.tab = k; if (k === 'verify') { BDF = 'verify'; BDQ = ''; } if (k === 'live' && BDView === 'f:out') BDView = 'all'; pip(); return bdRender(); }
+  const p = e.target.closest('[data-bwpick]');
+  if (p) { const id = p.dataset.bwpick; if (BW.sel.has(id)) BW.sel.delete(id); else BW.sel.add(id); pip(); return bwSelPaint(); }
+  const z = e.target.closest('[data-bwzone]');
+  if (z) { const list = (BD.rooms || []).filter(r => !r.to && bwZone(r.room).k === z.dataset.bwzone), all = list.every(r => BW.sel.has(r.id));
+    list.forEach(r => all ? BW.sel.delete(r.id) : BW.sel.add(r.id)); pip(); return bwSelPaint(); }
+  const to = e.target.closest('[data-bwto]'); if (to) return bwMove([...BW.sel], to.dataset.bwto || null);
+  if (e.target.closest('[data-bwclear]')) { BW.sel.clear(); return bwSelPaint(); }
+  const w = e.target.closest('[data-bwwho]');
+  if (w) { const id = w.dataset.bwwho, nr = (BD.rooms || []).filter(r => r.to === id).length, who = bwWho();
+    if (nr) { const nm = bwFirst(((BD.team || []).find(t => t.id === id) || {}).name); return toast(esc(L2(`${nm} has ${nr} room${nr > 1 ? 's' : ''}. Move them to someone else first.`, `${nm} tiene ${nr} habitaci${nr > 1 ? 'ones' : 'ón'}. Pásalas a otra persona primero.`))); }
+    ls.set(bwKey(), who.includes(id) ? who.filter(x => x !== id) : who.concat(id)); pip(); return bdRender(); }
+  if (e.target.closest('#bwDone')) return bwDone();
+  const lg = e.target.closest('[data-bwlang]'); if (lg && lg.dataset.bwlang !== LANG) return setLang(lg.dataset.bwlang);
+});
+$('#view-board').addEventListener('change', e => {
+  if (e.target.id !== 'bwHotel') return;
+  const s = $('#hotelSel'); if (!s) return; s.value = e.target.value; s.dispatchEvent(new Event('change'));
+});
+// drag and drop: drag one room, or a selected room to take every selected room with it
+$('#view-board').addEventListener('dragstart', e => {
+  const c = e.target.closest && e.target.closest('[data-bwpick]'); if (!c || !bwOn()) return;
+  const id = c.dataset.bwpick; BW.ids = BW.sel.has(id) ? [...BW.sel] : [id]; BW.drag = true;
+  try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', BW.ids.join(',')); } catch {}
+  document.querySelectorAll('#bdBody [data-bwpick]').forEach(b => { if (BW.ids.includes(b.dataset.bwpick)) b.classList.add('bwdrag'); });
+});
+$('#view-board').addEventListener('dragover', e => {
+  if (!BW.drag) return; const z = e.target.closest('[data-bwdrop]'); if (!z) return;
+  e.preventDefault(); try { e.dataTransfer.dropEffect = 'move'; } catch {}
+  document.querySelectorAll('#bdBody .bwover').forEach(x => { if (x !== z) x.classList.remove('bwover'); }); z.classList.add('bwover');
+});
+$('#view-board').addEventListener('drop', e => {
+  if (!BW.drag) return; const z = e.target.closest('[data-bwdrop]'); if (!z) return;
+  e.preventDefault(); const ids = BW.ids.slice(); bwDragEnd(); bwMove(ids, z.dataset.bwdrop || null);
+});
+function bwDragEnd(){ BW.drag = false; document.querySelectorAll('#bdBody .bwover,#bdBody .bwdrag').forEach(x => x.classList.remove('bwover', 'bwdrag')); if (BDPend && S.tab === 'board') bdRender(); }
+$('#view-board').addEventListener('dragend', () => { if (BW.drag) bwDragEnd(); });
+if (window.matchMedia) window.matchMedia('(min-width:1100px)').addEventListener('change', () => { if (S.tab === 'board' && BD && BD.boss) bdRender(); });
 $('#view-board').addEventListener('click', e => {
   const a = e.target.closest('[data-bdact]'); if (a) return a.dataset.bdact === 'done' ? bdCheckout(a.dataset.id) : bdAct(a.dataset.id, a.dataset.bdact, null, a);
   const v = e.target.closest('[data-bdv]'); if (v) { BDView = v.dataset.bdv; return bdRender(); }
