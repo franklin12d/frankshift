@@ -2229,6 +2229,17 @@ details.kpmore[open] summary{margin-bottom:8px}
 .hmbig{display:block;max-width:100%;max-height:75vh;margin:0 auto;border-radius:12px}
 .hmpost header b .hmhchip{margin-left:4px;vertical-align:1px}
 .hmfrom{margin:8px 0 0;font-size:12px;color:var(--ink-3);display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+/* 1.54.0 Laundry history: today first, Show more by day */
+.lnhist .lnday{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:12px 0 2px;padding:6px 10px;border-radius:10px;background:var(--accent-soft);color:var(--accent)}
+.lnhist .lnday:first-child{margin-top:4px}
+.lnhist .lnday b{font:700 13px var(--f-body);letter-spacing:.01em}
+.lnhist .lnday span{font-size:12px;font-weight:600;color:var(--accent)}
+.lnhist .lnday + .lnrow{border-top:0}
+.lnhist .lnnone{padding:8px 2px}
+.lnhist .lnmore{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.lnhist .lnmore .btn{min-width:150px;color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.lnhist .lnmore .btn[data-lnless]{color:var(--ink-2);border-color:var(--line);min-width:0}
+.lnhist .lnmore .btn[disabled]{opacity:.6}
 /* 1.53.0 Rate Audit */
 #view-raudit .inner{max-width:1280px}
 .ra-top{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
@@ -5721,6 +5732,7 @@ function setTab(t){
   if (t === 'dayoff') setTimeout(dyShow);
   if (t === 'sched') setTimeout(shShow);
   if (t === 'hkplan') setTimeout(hkShow);
+  try { if (t !== 'laundry') LN.on = false; else if (!LN.on) { LN.on = true; lnHistReset(); } } catch {}
   if (t === 'laundry') setTimeout(() => { lnRender(); lnLoad(); spRender(); spLoad(); lsRender(); lsLoad(true); });
   if (t === 'eng') setTimeout(engShow);
   if (t === 'map') openMap();
@@ -6154,8 +6166,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.53.0';
+const APP_VERSION = '1.54.0';
 const CHANGES = [
+  {v: '1.54.0', d: '2026-11-29', en: ["Laundry: Last loads now shows today's loads only, under a Today header with the count", "Show more opens the day before, one day at a time, as far back as you need; Show less goes back to today"],
+    es: ["Laundry: Últimas tandas ahora muestra solo las tandas de hoy, bajo un encabezado Hoy con el total", "Mostrar más abre el día anterior, un día a la vez, tan atrás como necesites; Mostrar menos vuelve a hoy"]},
   {v: '1.53.0', d: '2026-11-29', en: ["New Rate Audit, next to KPI and only for managers: new bookings checked against the reference rate, with confirmation number, guest, stay, rate code, channel, rate and reference", "Each booking is colored: red below the reference (or an event date sold below event Promo), amber below Promo but above FIT, green at the reference, gray when there's no reference yet", "Flag a booking and add notes so the team can work it, and move it from Open to Sent to revenue, Fixed or Accepted", "Revenue email: builds an English email from the selected bookings for you to send from your company email"],
     es: ["Nuevo Rate Audit, junto a KPI y solo para gerentes: reservas nuevas comparadas con la tarifa de referencia, con número de confirmación, huésped, estadía, código de tarifa, canal, tarifa y referencia", "Cada reserva tiene color: rojo bajo la referencia (o fecha de evento vendida bajo el Promo de evento), ámbar bajo Promo pero sobre FIT, verde en la referencia, gris si aún no hay referencia", "Marca una reserva y agrega notas para que el equipo la trabaje, y pásala de Abierta a Enviada a revenue, Corregida o Aceptada", "Correo a revenue: arma un correo en inglés con las reservas seleccionadas para que lo envíes desde tu correo de la empresa"]},
   {v: '1.52.0', d: '2026-11-28', en: ["Hotel News is now one feed for all 3 hotels: everyone sees the same posts, and each post shows the hotel it was posted from", "A post goes out from the hotel you are signed in to"],
@@ -6497,15 +6511,61 @@ function lnRender(){
     return `<div class="lncard" data-m="${m}" data-st="${st}"${l && lnShared() && l.hotel ? ` data-h="${esc(l.hotel)}"` : ''}><div class="lnhead"><span class="lnico">${LN_ICON}</span><div style="min-width:0"><b>${esc(lnName(m))}</b><span class="lnstate">${esc(stTxt)}</span></div></div>${body}<div class="lnact">${act}</div></div>`;
   }).join('');
   $('#lnHistH').textContent = L2('Last loads', 'Últimas tandas');
-  const h = LN.data.history || [];
-  $('#lnHist').innerHTML = h.length ? h.map(l => {
+  lnHistDraw(now);
+}
+// 1.54.0: Last loads shows today; Show more opens one earlier day at a time (sc_laundry_history)
+const lnDay = ms => new Date(ms).toLocaleDateString('en-CA', {timeZone: TZ});
+function lnHistReset(){ LN.more = []; LN.from = ''; LN.end = false; LN.hbusy = false; }
+lnHistReset();
+function lnHistAll(){
+  const seen = new Set(), out = [];
+  [...((LN.data && LN.data.history) || []), ...LN.more].forEach(l => { if (l && !seen.has(l.id)) { seen.add(l.id); out.push(l); } });
+  return out.sort((a, b) => lnT(b.started_at) - lnT(a.started_at));
+}
+const lnFrom = now => { const t = lnDay(now); return LN.from && LN.from < t ? LN.from : t; };
+const lnShown = now => { const f = lnFrom(now); return lnHistAll().filter(l => lnDay(lnT(l.started_at)) >= f); };
+function lnDayName(k, today){
+  const d = new Date(k + 'T12:00:00Z'), y = new Date(new Date(today + 'T12:00:00Z').getTime() - 864e5).toISOString().slice(0, 10);
+  if (k === today) return L2('Today', 'Hoy'); if (k === y) return L2('Yesterday', 'Ayer');
+  const t = d.toLocaleDateString(LANG === 'es' ? 'es-US' : 'en-US', {weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC'});
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+function lnHistRow(l, now){
     const end = l.ended_at ? (l.ended_how === 'stopped' ? L2('Stopped ', 'Detenida ') : L2('Unloaded ', 'Sacada ')) + fmtTime(lnT(l.ended_at)) + (l.ended_name ? L2(' by ', ' por ') + lnShort(l.ended_name) : '')
       : lnT(l.ends_at) > now ? L2('Running, ends ', 'Corriendo, termina ') + fmtTime(lnT(l.ends_at)) : L2('Ready since ', 'Lista desde ') + fmtTime(lnT(l.ends_at));
     const tags = lnWash(l.machine) ? ' · ' + ([l.soap ? L2('soap', 'jabón') : '', l.bleach ? 'bleach' : ''].filter(Boolean).join(L2(' and ', ' y ')) || L2('no soap or bleach', 'sin jabón ni bleach')) : '';
     const lin = lnLinList(l).join(', ');
     return `<div class="lnrow"><b>${lnHot(l)}${esc(lnName(l.machine) + ' · ' + lnWhen(lnT(l.started_at)))}</b><span>${esc(l.minutes + ' min · ' + (lin ? lin + ' · ' : '') + L2('started by ', 'la puso ') + lnShort(l.by) + tags)}</span><span>${esc(end)}</span></div>`;
-  }).join('') : `<div class="small">${esc(L2('No loads in the last day and a half.', 'No hay tandas en el último día y medio.'))}</div>`;
 }
+function lnHistDraw(now){
+  const box = $('#lnHist'); if (!box || !LN.data) return;
+  now = now || lnNow(); const today = lnDay(now), from = lnFrom(now), groups = [];
+  lnShown(now).forEach(l => { const k = lnDay(lnT(l.started_at)); let g = groups[groups.length - 1]; if (!g || g.k !== k) groups.push(g = {k, rows: []}); g.rows.push(l); });
+  if (!groups.length || groups[0].k !== today) groups.unshift({k: today, rows: []});
+  const cnt = n => n + ' ' + L2(n === 1 ? 'load' : 'loads', n === 1 ? 'tanda' : 'tandas');
+  let html = groups.map(g => `<div class="lnday"><b>${esc(lnDayName(g.k, today))}</b>${g.rows.length ? `<span>${esc(cnt(g.rows.length))}</span>` : ''}</div>`
+    + (g.rows.length ? g.rows.map(l => lnHistRow(l, now)).join('') : `<div class="small lnnone">${esc(L2('No loads yet today.', 'Todavía no hay tandas hoy.'))}</div>`)).join('');
+  const more = LN.end ? `<span class="small">${esc(L2('No older loads.', 'No hay tandas más antiguas.'))}</span>`
+    : `<button type="button" class="btn sm" data-lnmore${LN.hbusy ? ' disabled' : ''}>${esc(LN.hbusy ? L2('Loading…', 'Cargando…') : L2('Show more', 'Mostrar más'))}</button>`;
+  const less = from < today ? `<button type="button" class="btn sm" data-lnless>${esc(L2('Show less', 'Mostrar menos'))}</button>` : '';
+  box.innerHTML = html + `<div class="lnmore">${more}${less}</div>`;
+}
+async function lnHistMore(){
+  if (LN.hbusy || LN.end || !LN.data) return;
+  const now = lnNow(), shown = lnShown(now);
+  const before = shown.length ? shown[shown.length - 1].started_at : new Date(now).toISOString();
+  LN.hbusy = true; lnHistDraw(now);
+  try {
+    const r = (await call('sc_laundry_history', {p_before: before})) || [];
+    if (!r.length) LN.end = true;
+    else { LN.more = LN.more.concat(r); const k = lnDay(lnT(r[r.length - 1].started_at)); if (!LN.from || k < LN.from) LN.from = k; }
+  } catch (e) { toast(esc(e.message)); }
+  finally { LN.hbusy = false; lnHistDraw(lnNow()); }
+}
+$('#view-laundry').addEventListener('click', e => {
+  if (e.target.closest('[data-lnmore]')) lnHistMore();
+  else if (e.target.closest('[data-lnless]')) { lnHistReset(); lnHistDraw(lnNow()); $('#lnHistH').scrollIntoView({block: 'nearest'}); }
+});
 function lnMenu(){
   const el = $('#lnSt'); if (!el) return;
   const cur = Object.values(lnCur()), run = cur.filter(l => lnState(l) === 'run').length, ready = cur.filter(l => lnState(l) === 'ready').length;
