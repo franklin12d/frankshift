@@ -2147,6 +2147,86 @@ details.kpmore[open] summary{margin-bottom:8px}
 .shsum .ok{color:var(--ok)}.shsum .maybe{color:var(--high)}.shsum .no{color:var(--urgent)}
 .shtabs{margin-bottom:10px}
 .shtabs i{font-style:normal;opacity:.7}
+/* ---- Home ---- */
+#view-home .inner{padding-bottom:90px}
+.hmhero{position:relative;display:flex;align-items:flex-end;gap:12px;padding:18px 18px 16px;border-radius:20px;background:var(--grad);color:#fff;overflow:hidden;box-shadow:0 10px 28px color-mix(in srgb,var(--accent) 30%,transparent)}
+.hmhero::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--hc)}
+.hmhero::after{content:"";position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.12)}
+.hmhero .grow{flex:1;min-width:0;position:relative;z-index:1}
+.hmhi{font-size:13.5px;opacity:.9;font-weight:600}
+.hmhero h2{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hmdate{display:block;font-size:13px;opacity:.85;margin-top:2px;text-transform:capitalize}
+.hmhchip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:2px 8px 2px 7px;border-radius:999px;background:color-mix(in srgb,var(--hc) 14%,var(--surface));color:var(--hc);white-space:nowrap}
+.hmhchip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--hc)}
+.hmhchip.big{position:relative;z-index:1;font-size:12.5px;padding:5px 11px 5px 9px;background:#fff;color:var(--hc);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.hmcard .hmhead{display:flex;align-items:center;gap:8px;margin-bottom:10px}.hmcard .hmhead .srh{margin:0;flex:1}
+.hmcard .hmhead .linkbtn{color:var(--accent);padding:2px 0}
+.hmmute{color:var(--ink-3);font-size:12.5px}
+.hmtoday{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;padding:12px 14px;border-radius:14px;background:var(--surface-2);margin-bottom:10px}
+.hmtoday.on{background:var(--accent-soft)}
+.hmtl{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);width:100%}
+.hmtoday b{font-size:20px;font-weight:800;letter-spacing:-.01em}
+.hmstrip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.hmd{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1px;padding:8px 2px;border-radius:12px;border:1px solid var(--line);min-width:0}
+.hmd span{font-size:11.5px;font-weight:700;color:var(--ink-2);text-transform:capitalize;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.hmd small{font-size:11px;color:var(--ink-3)}
+.hmd b{font-size:11.5px;font-weight:700;line-height:1.25;margin-top:3px;word-break:break-word}
+.hmd.on{border-color:color-mix(in srgb,var(--accent) 40%,var(--line));background:color-mix(in srgb,var(--accent-soft) 55%,var(--surface))}
+.hmd.on b{color:var(--accent)}
+.hmd.rest b{color:var(--ink-3);font-weight:600}
+.hmd.none{opacity:.6}
+@media (max-width:520px){.hmstrip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.hmkpi{display:grid;grid-template-columns:1.35fr repeat(3,minmax(0,1fr));gap:8px}
+.hmocc{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:var(--accent-soft)}
+.hmocc svg{width:56px;height:56px;flex:none}
+.hmocc circle{fill:none;stroke-width:7}.hmocc .bg{stroke:color-mix(in srgb,var(--accent) 16%,transparent)}.hmocc .fg{stroke:var(--accent);stroke-linecap:round}
+.hmocc b{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hmocc span{font-size:12px;color:var(--ink-2);font-weight:600}
+.hmtile{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;padding:10px;border-radius:14px;background:var(--surface-2);min-width:0}
+.hmtile b{font-size:22px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hmtile > span:last-child{font-size:12px;color:var(--ink-2);font-weight:600}
+.hmti{width:22px;height:22px;color:var(--accent)}.hmti svg{width:100%;height:100%}
+.hmfoot{margin:8px 0 0;font-size:11.5px;color:var(--ink-3)}
+@media (max-width:620px){.hmkpi{grid-template-columns:repeat(3,minmax(0,1fr))}.hmocc{grid-column:1/-1}}
+.hmgo{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
+.hmgob{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border:0;border-radius:16px;background:var(--surface);box-shadow:var(--shadow);font:700 13px var(--f-body);color:var(--ink);cursor:pointer}
+.hmgob:active{transform:scale(.97)}
+.hmgi{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}.hmgi svg{width:22px;height:22px}
+.hmcomp{border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:12px;background:var(--surface-2)}
+.hmcomp textarea{width:100%;border:0;background:transparent;resize:vertical;font:inherit;color:inherit;min-height:48px;outline:none}
+.hmcrow{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.hmcrow .grow{flex:1}
+.hmchip{border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:4px 10px;font:600 12.5px var(--f-body);cursor:pointer}
+.hmchip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.hmchip.hot.on{background:color-mix(in srgb,var(--hc) 14%,var(--surface));border-color:var(--hc);color:var(--hc)}
+.hmprev{display:flex;align-items:center;gap:10px;margin:6px 0}.hmprev img{width:72px;height:72px;object-fit:cover;border-radius:10px}
+.hmpost{padding:12px 0;border-top:1px solid var(--line)}
+.hmpost:first-child{border-top:0;padding-top:2px}
+.hmpost.pin{background:linear-gradient(90deg,color-mix(in srgb,var(--accent-soft) 70%,transparent),transparent);border-radius:12px;padding:12px 10px;margin:0 -10px 4px;border-top:0}
+.hmpost header{display:flex;align-items:center;gap:10px}.hmpost header .grow{flex:1;min-width:0}
+.hmpost header b{display:block;font-size:14px}
+.hmav{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:12.5px;flex:none;background:var(--grad)}
+.hmav.sm{width:28px;height:28px;font-size:11px}
+.hmmeta{font-size:12px;color:var(--ink-3)}
+.hmpinb{font-size:11.5px;font-weight:700;color:var(--accent);white-space:nowrap}
+.hmnew{font-size:11px;font-weight:800;color:#fff;background:var(--accent-2,var(--accent));border-radius:999px;padding:2px 7px}
+.hmmore{font-size:18px;line-height:1}
+.hmbody{margin:8px 0 0;font-size:15px;line-height:1.45;white-space:normal;word-break:break-word}
+.hmph{margin-top:10px}.hmph img{display:block;max-width:100%;max-height:420px;border-radius:14px;cursor:zoom-in}
+.hmphl{height:160px;border-radius:14px;background:var(--surface-2);display:grid;place-items:center;color:var(--ink-3);font-size:12.5px}
+.hmpost footer{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px}
+.hmre,.hmcm{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 9px;font:600 13px var(--f-body);color:var(--ink-2);cursor:pointer;min-height:32px}
+.hmre.z{opacity:.55}.hmre.z:hover{opacity:1}
+.hmre.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);opacity:1}
+.hmre i,.hmcm i{font-style:normal;font-variant-numeric:tabular-nums}
+.hmcm{margin-left:auto}
+@media (max-width:420px){.hmcm span{display:none}}
+.hmolder{display:block;margin:6px auto 0}
+.hmdq{background:var(--surface-2);border-radius:10px;padding:8px 10px}
+.hmwho{display:flex;flex-direction:column;gap:3px;font-size:13px;margin:6px 0 10px;color:var(--ink-2)}
+.hmcoms{display:flex;flex-direction:column;gap:10px;max-height:46vh;overflow-y:auto;margin:6px 0}
+.hmcom{display:flex;gap:8px;align-items:flex-start;font-size:14px}.hmcom .grow{flex:1;min-width:0}
+.hmcform{display:flex;gap:6px}.hmcform input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;background:var(--surface);color:inherit}
+.hmbig{display:block;max-width:100%;max-height:75vh;margin:0 auto;border-radius:12px}
 </style>
 </head>
 <body>
@@ -2164,6 +2244,7 @@ details.kpmore[open] summary{margin-bottom:8px}
   </header>
   <div class="ticker" id="ticker" aria-label="Date and time" data-noi18n><div class="tk-track"><span class="tk-i"><b class="tk-d"></b><i></i><b class="tk-t"></b><i></i><span class="tk-s"></span><i></i></span><span class="tk-i"><b class="tk-d"></b><i></i><b class="tk-t"></b><i></i><span class="tk-s"></span><i></i></span><span class="tk-i"><b class="tk-d"></b><i></i><b class="tk-t"></b><i></i><span class="tk-s"></span><i></i></span><span class="tk-i"><b class="tk-d"></b><i></i><b class="tk-t"></b><i></i><span class="tk-s"></span><i></i></span></div></div>
   <nav class="tabs" role="tablist" id="tabs" data-title="Menu">
+    <button role="tab" data-tab="home" aria-selected="false" id="hmTab"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg><span class="cnt" id="hmCnt" hidden></span></span><span class="tl" data-noi18n>Home</span></button>
     <button role="tab" data-tab="chat" aria-selected="true"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span><span class="tl">Chat</span></button>
     <button role="tab" data-tab="passon" aria-selected="false"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></svg><span class="cnt" id="poCnt"></span></span><span class="tl">Pass-on</span></button>
     <button role="tab" data-tab="srep" aria-selected="false" id="srTab"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg></span><span class="tl">Shift Report</span></button>
@@ -2244,6 +2325,7 @@ details.kpmore[open] summary{margin-bottom:8px}
 
   <section class="view" id="view-srep" hidden data-noi18n aria-label="Shift Report"><div class="inner" id="srBody"></div></section>
   <section class="view" id="view-punch" hidden data-noi18n aria-label="Missing Punch"><div class="inner" id="mpBody"></div></section>
+  <section class="view" id="view-home" hidden data-noi18n aria-label="Home"><div class="inner" id="hmBody"></div></section>
   <section class="view" id="view-dayoff" hidden data-noi18n aria-label="Day off request"><div class="inner" id="dyBody"></div></section>
   <section class="view" id="view-sched" hidden data-noi18n aria-label="Schedules"><div class="inner" id="shBody"></div></section>
   <section class="view" id="view-hkplan" hidden data-noi18n aria-label="HK Game Plan"><div class="inner" id="hkBody"></div></section>
@@ -5284,6 +5366,7 @@ function enterApp(){
   $('#login').hidden = true; $('#app').hidden = false;
   $('#sfRole').innerHTML = ROLES.map(r => `<option value="${r.id}">${r.label}</option>`).join('');
   setSoundIcon(); pushState(); checkAlerts(true); refresh(); startPolling(); maybeAlertWizard();
+  if (!location.hash || location.hash === '#home') setTab('home'); else setTimeout(() => hmLoad(true), 1500);
   if (location.hash === '#orders') setTab('orders');
   if (location.hash === '#passon') setTab('passon');
   if (location.hash === '#lost') setTab('lost');
@@ -5539,8 +5622,9 @@ function setTab(t){
   const inMain = t === 'chat' || t === 'orders', dash = desktop && t === 'orders';
   $('#main').hidden = !inMain || dash; $('#main').dataset.tab = t; $('#view-dash').hidden = !dash;
   if (dash) dashLoad();
-  ['passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi'].forEach(v => $('#view-' + v).hidden = t !== v);
+  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi'].forEach(v => $('#view-' + v).hidden = t !== v);
   if (t === 'kpi') setTimeout(kpiShow);
+  if (t === 'home') setTimeout(hmShow); else if (typeof hmLeave === 'function') hmLeave();
   if (t === 'guests') setTimeout(gqShow); else gqLeave();
   if (t === 'pkgs') setTimeout(pkShow); else pkLeave();
   if (t === 'board') setTimeout(bdShow);
@@ -5983,8 +6067,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.50.0';
+const APP_VERSION = '1.51.0';
 const CHANGES = [
+  {v: '1.51.0', d: '2026-11-28', en: ["New Home, the first page when you open FrankShift: your shifts for today and the next 6 days, and buttons to Day off request, Schedules and Chat", "Today at the hotel: occupancy, check-ins, check-outs and stayovers expected today, from the 4 AM SynXis forecast", "Hotel news: managers post announcements, with a photo if they want, for one hotel or several, and can pin one to the top. Everyone reacts and comments", "Home shows a red number for announcements you haven't seen. No phone alerts for posts"],
+    es: ["Nuevo Inicio, la primera página al abrir FrankShift: tus turnos de hoy y los próximos 6 días, y botones a Day off request, Schedules y Chat", "Hoy en el hotel: ocupación, check-ins, check-outs y stayovers esperados hoy, según el pronóstico de SynXis de las 4 AM", "Noticias del hotel: los gerentes publican anuncios, con foto si quieren, para un hotel o varios, y pueden fijar uno arriba. Todos reaccionan y comentan", "Inicio muestra un número rojo con los anuncios que no has visto. Las publicaciones no mandan avisos al teléfono"]},
   {v: '1.50.0', d: '2026-11-28', en: ['New Schedules: Mine opens on your next shift in large type, with your shifts, hours and days off for the next 7 days', 'Team shows the whole hotel by department, one day or the week, with a filter for each department. Everyone sees the hotels they work at', 'Calendar shows your month with a dot on each day: work, another hotel or off', 'Blackout dates: managers mark the days when attendance is mandatory, with a reason. Day off request refuses them, with or without PTO. Requests already approved stay, flagged for the manager', 'When a published schedule changes your shift, you get one alert with the days that changed'],
     es: ['Nuevo Schedules: Mío abre en tu próximo turno en grande, con tus turnos, horas y días libres de los próximos 7 días', 'Equipo muestra todo el hotel por departamento, un día o la semana, con un filtro por departamento. Cada persona ve los hoteles donde trabaja', 'Calendario muestra tu mes con un punto en cada día: trabajo, otro hotel o libre', 'Días blackout: los gerentes marcan los días de asistencia obligatoria, con la razón. Day off request los rechaza, con o sin PTO. Las solicitudes ya aprobadas se quedan, marcadas para el gerente', 'Cuando un horario publicado cambia tu turno, te llega un aviso con los días que cambiaron']},
   {v: '1.49.0', d: '2026-11-28', en: ['Package log: each carrier now has its logo, Amazon, USPS, UPS, FedEx, DHL and Other, so you pick it with one tap when you log a package', 'The logo also shows next to each package in the list'],
@@ -7120,6 +7206,7 @@ function goHash(h){
   else if (h === '#passon' || h === '#lost' || h === '#map' || h === '#laundry' || h === '#srep' || h === '#punch' || h === '#hkplan') setTab(h.slice(1));
   else if (h === '#team' && isAdmin()) setTab('team');
   else if (h === '#board') setTab('board');
+  else if (h === '#home') setTab('home');
   else if (h === '#sched') setTab('sched');
 }
 
@@ -10776,6 +10863,222 @@ $('#view-sched').addEventListener('click', e => {
       catch (err) { closeModal(); toast(esc(shErr(err))); shFetch(true); } };
   }
 });
+/* ===== Home: my week, today's numbers, quick buttons and the hotel's news feed ===== */
+const HM = {d: null, busy: false, at: 0, hotel: null, more: true, older: [], seen0: null, draft: {body: '', photo: null, hotels: null, pin: false}, sending: false, photos: new Map(), missing: false};
+const HM_EMO = ['👍', '❤️', '🎉', '👏', '😂'];
+const hmErr = e => { const m = String((e && e.message) || e);
+  const E = {NOT_ALLOWED: ['Only managers can do that.', 'Solo los gerentes pueden hacer eso.'], EMPTY: ['Write something first.', 'Escribe algo primero.'],
+    TOO_LONG: ['That is too long.', 'Es demasiado largo.'], BAD_HOTEL: ['You can only post to your own hotels.', 'Solo puedes publicar en tus hoteles.'],
+    BAD_PHOTO: ['That photo could not be used.', 'Esa foto no se pudo usar.'], NOT_FOUND: ['That post was removed.', 'Esa publicación se quitó.'],
+    BAD_EMOJI: ['That reaction is not available.', 'Esa reacción no está disponible.']};
+  for (const k in E) if (m.includes(k)) return L2(E[k][0], E[k][1]);
+  return L2('Could not load. Try again.', 'No se pudo cargar. Intenta de nuevo.'); };
+const hmAdd = (iso, n) => new Date(Date.parse(iso + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+const hmDay = (iso, o) => new Date(iso + 'T12:00:00Z').toLocaleDateString(LOC(), {timeZone: 'UTC', ...(o || {weekday: 'short', month: 'short', day: 'numeric'})});
+function hmClock(m){ const h = Math.floor(m / 60), mi = m % 60; return `${((h + 11) % 12) + 1}:${String(mi).padStart(2, '0')} ${h < 12 ? L2('AM', 'a. m.') : L2('PM', 'p. m.')}`; }
+const hmTime = x => x.start == null ? x.label : hmClock(x.start) + (x.end != null ? ' – ' + hmClock(x.end) : '');
+const hmHot = id => ['MGT', 'FDT', 'HWY'].includes(id) ? `var(--h-${id})` : 'var(--accent)';
+function hmAgo(x){
+  const s = Math.max(0, (Date.now() - Date.parse(x)) / 1000);
+  if (s < 60) return L2('just now', 'ahora');
+  if (s < 3600) return L2(Math.floor(s / 60) + ' min ago', 'hace ' + Math.floor(s / 60) + ' min');
+  if (s < 86400) return L2(Math.floor(s / 3600) + ' h ago', 'hace ' + Math.floor(s / 3600) + ' h');
+  return mpWhen(x);
+}
+// one line per day: work first (same shift on two hotels' sheets shows once), then "at another hotel", then off
+function hmDays(){
+  const d = HM.d; if (!d) return [];
+  const by = {}; (d.shifts || []).forEach(x => (by[x.date] = by[x.date] || []).push(x));
+  return [0, 1, 2, 3, 4, 5, 6].map(i => { const date = hmAdd(d.today, i), xs = by[date] || [], seen = new Set(), work = [];
+    xs.filter(x => !x.off && !x.away).forEach(x => { const k = String(x.label).toUpperCase() + '|' + x.start; if (!seen.has(k)) { seen.add(k); work.push(x); } });
+    return {date, work, away: work.length ? null : xs.find(x => x.away), off: work.length ? null : xs.find(x => x.off), none: !xs.length}; });
+}
+function hmDayWhat(x, long){
+  if (x.work.length) return x.work.map(w => esc(hmTime(w))).join('<br>');
+  if (x.away) return esc(L2('At ', 'En ') + hotelShort(x.away.away));
+  if (x.off) return esc(L2('Off', 'Libre'));
+  return `<span class="hmmute">${esc(long ? L2('No schedule published yet', 'Aún no hay horario publicado') : '—')}</span>`;
+}
+function hmHi(){
+  const h = +new Intl.DateTimeFormat('en-US', {timeZone: TZ, hour: 'numeric', hour12: false}).format(new Date()) % 24;
+  return h < 12 ? L2('Good morning', 'Buenos días') : h < 18 ? L2('Good afternoon', 'Buenas tardes') : L2('Good evening', 'Buenas noches');
+}
+function hmWeekHtml(){
+  const days = hmDays(); if (!days.length) return `<p class="hint">${L2('Loading…', 'Cargando…')}</p>`;
+  const t = days[0], rest = days.slice(1);
+  return `<div class="hmtoday${t.work.length ? ' on' : ''}"><span class="hmtl">${L2('Today', 'Hoy')}</span><b>${hmDayWhat(t, true)}</b>${t.work.length && t.work[0].hotel && t.work[0].hotel !== (S.hotel && S.hotel.id) ? `<span class="hmhchip" style="--hc:${hmHot(t.work[0].hotel)}">${esc(hotelShort(t.work[0].hotel))}</span>` : ''}</div>
+    <div class="hmstrip">${rest.map((x, i) => `<div class="hmd${x.work.length ? ' on' : x.none ? ' none' : ' rest'}"><span>${esc(i === 0 ? L2('Tomorrow', 'Mañana') : hmDay(x.date, {weekday: 'short'}))}</span><small>${esc(hmDay(x.date, {month: 'numeric', day: 'numeric'}))}</small><b>${hmDayWhat(x)}</b></div>`).join('')}</div>`;
+}
+function hmKpiHtml(){
+  const d = HM.d; if (!d) return '';
+  if (!d.kpi_ok) return '';
+  const k = d.kpi;
+  if (!k) return `<div class="card hmcard" data-hm="kpi"><h3 class="srh">${L2('Today at the hotel', 'Hoy en el hotel')}</h3><p class="hint">${L2('Today’s numbers come in with the 4 AM report. Not here yet.', 'Los números de hoy llegan con el reporte de las 4 AM. Todavía no han llegado.')}</p></div>`;
+  const occ = Math.max(0, Math.min(100, +k.occ || 0)), C = 2 * Math.PI * 26;
+  const tile = (n, en, es, ico) => `<div class="hmtile"><span class="hmti">${ico}</span><b>${esc(kpiInt(n))}</b><span>${esc(L2(en, es))}</span></div>`;
+  return `<div class="card hmcard" data-hm="kpi"><div class="hmhead"><h3 class="srh">${L2('Today at the hotel', 'Hoy en el hotel')}</h3>${d.kpi_full ? `<button type="button" class="linkbtn" data-hmgo="kpi">${L2('See KPI', 'Ver KPI')} →</button>` : ''}</div>
+    <div class="hmkpi"><div class="hmocc"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="bg" cx="32" cy="32" r="26"/><circle class="fg" cx="32" cy="32" r="26" stroke-dasharray="${(C * occ / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/></svg><div><b>${esc(kpiPct(k.occ))}</b><span>${L2('Occupancy', 'Ocupación')}</span></div></div>
+      ${tile(k.arr, 'Check-ins', 'Check-ins', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg>')}
+      ${tile(k.dep, 'Check-outs', 'Check-outs', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>')}
+      ${tile(k.stay, 'Stayovers', 'Stayovers', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19v-7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v7M2 15h20M2 19v2M22 19v2M6 10V7a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg>')}</div>
+    <p class="hmfoot">${esc(L2('Expected today, from the 4 AM SynXis forecast', 'Esperados hoy, según el pronóstico de SynXis de las 4 AM'))}</p></div>`;
+}
+const HM_GO = [['dayoff', 'Day off request', 'Pedir día libre', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M9 15.5l2 2 4-4"/></svg>'],
+  ['sched', 'Schedules', 'Schedules', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M7 14h4M7 17.5h7"/><circle cx="17" cy="15.5" r="2.5"/></svg>'],
+  ['chat', 'Chat', 'Chat', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>']];
+function hmGoHtml(){
+  const ok = HM_GO.filter(([t]) => t === 'chat' || (typeof catTabOk === 'function' ? catTabOk(t) : true));
+  return `<div class="hmgo">${ok.map(([t, en, es, ico]) => `<button type="button" class="hmgob" data-hmgo="${t}"><span class="hmgi">${ico}</span><span>${esc(L2(en, es))}</span></button>`).join('')}</div>`;
+}
+/* ---- the feed ---- */
+function hmPostHtml(p){
+  const d = HM.d, multi = (p.hotels || []).length > 1, fresh = HM.seen0 !== null && p.staff_id !== S.me.id && Date.parse(p.at) > HM.seen0;
+  const reacts = HM_EMO.map(e => { const n = +(p.reacts || {})[e] || 0, mine = (p.mine || []).includes(e);
+    return `<button type="button" class="hmre${mine ? ' on' : ''}${n ? '' : ' z'}" data-hmre="${esc(e)}" aria-pressed="${mine}" aria-label="${esc(e)} ${n}">${e}${n ? `<i>${n}</i>` : ''}</button>`; }).join('');
+  const ph = p.photo ? HM.photos.get(p.id) : null;
+  return `<article class="hmpost${p.pinned ? ' pin' : ''}${fresh ? ' fresh' : ''}" data-hmp="${esc(p.id)}">
+    <header><span class="av hmav${avClass(p.staff_id)}">${esc(initials(p.author))}</span><div class="grow"><b>${esc(p.author)}</b>
+      <span class="hmmeta">${esc(hmAgo(p.at))}${p.edited ? ' · ' + esc(L2('edited', 'editado')) : ''}${multi ? ' · ' + p.hotels.map(h => `<span class="hmhchip" style="--hc:${hmHot(h)}">${esc(hotelShort(h))}</span>`).join(' ') : ''}</span></div>
+      ${p.pinned ? `<span class="hmpinb">📌 ${esc(L2('Pinned', 'Fijado'))}</span>` : ''}${fresh ? `<span class="hmnew">${esc(L2('New', 'Nuevo'))}</span>` : ''}
+      ${p.can_edit || p.can_delete ? `<button type="button" class="iconbtn hmmore" data-hmmore aria-label="${esc(L2('Post options', 'Opciones'))}">⋯</button>` : ''}</header>
+    <div class="hmbody">${esc(p.body).replace(/\n/g, '<br>')}</div>
+    ${p.photo ? `<div class="hmph">${ph ? `<img src="${esc(ph)}" alt="${esc(L2('Photo', 'Foto'))}" data-hmzoom>` : `<div class="hmphl">${esc(L2('Loading photo…', 'Cargando foto…'))}</div>`}</div>` : ''}
+    <footer>${reacts}<button type="button" class="hmcm" data-hmcm>💬 ${p.comments ? `<i>${p.comments}</i>` : ''}<span>${esc(L2('Comment', 'Comentar'))}</span></button></footer></article>`;
+}
+function hmComposerHtml(){
+  const d = HM.d; if (!d || !d.can_post) return '';
+  const hs = d.post_hotels || [], dr = HM.draft; if (!dr.hotels) dr.hotels = [d.hotel];
+  return `<form class="hmcomp" id="hmComp"><textarea id="hmText" rows="2" maxlength="2000" placeholder="${esc(L2('Share an announcement with the team…', 'Comparte un anuncio con el equipo…'))}">${esc(dr.body)}</textarea>
+    ${dr.photo ? `<div class="hmprev"><img src="${esc(dr.photo)}" alt=""><button type="button" class="linkbtn" data-hmphdel>${esc(L2('Remove photo', 'Quitar foto'))}</button></div>` : ''}
+    <div class="hmcrow"><button type="button" class="iconbtn" data-hmphoto aria-label="${esc(L2('Add a photo', 'Agregar foto'))}" title="${esc(L2('Add a photo', 'Agregar foto'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+      <button type="button" class="hmchip${dr.pin ? ' on' : ''}" data-hmpin aria-pressed="${dr.pin}">📌 ${esc(L2('Pin', 'Fijar'))}</button>
+      ${hs.length > 1 ? hs.map(h => `<button type="button" class="hmchip hot${dr.hotels.includes(h) ? ' on' : ''}" data-hmhot="${esc(h)}" aria-pressed="${dr.hotels.includes(h)}" style="--hc:${hmHot(h)}">${esc(hotelShort(h))}</button>`).join('') : ''}
+      <span class="grow"></span><button type="submit" class="btn pri sm" ${HM.sending ? 'disabled' : ''}>${esc(L2('Post', 'Publicar'))}</button></div>
+    <input type="file" id="hmFile" accept="image/*" hidden></form>`;
+}
+function hmFeedHtml(){
+  const d = HM.d; if (!d) return '';
+  const posts = (d.posts || []).concat(HM.older);
+  return `<div class="card hmcard hmfeed" data-hm="feed"><div class="hmhead"><h3 class="srh">${L2('Hotel news', 'Noticias del hotel')}</h3><span class="hmmute">${esc(hotelShort(d.hotel))}</span></div>
+    ${hmComposerHtml()}
+    <div id="hmPosts">${posts.length ? posts.map(hmPostHtml).join('') : `<p class="hint">${esc(d.can_post ? L2('No posts yet. Your first announcement will show here for everyone at this hotel.', 'Todavía no hay publicaciones. Tu primer anuncio saldrá aquí para todos en este hotel.') : L2('No announcements yet.', 'Todavía no hay anuncios.'))}</p>`}</div>
+    ${posts.length >= 20 && HM.more ? `<button type="button" class="btn sm hmolder" data-hmolder>${esc(L2('Older posts', 'Publicaciones anteriores'))}</button>` : ''}</div>`;
+}
+function hmRender(){
+  const box = $('#hmBody'); if (!box) return;
+  const d = HM.d, me = S.me || {}, hid = (d && d.hotel) || (S.hotel && S.hotel.id);
+  if (HM.missing) { box.innerHTML = `<div class="card"><p class="hint">${esc(L2('Home is almost ready. Reload the app in a moment.', 'El inicio está casi listo. Recarga la app en un momento.'))}</p></div>`; return; }
+  const keep = $('#hmText') ? $('#hmText').value : null; if (keep !== null) HM.draft.body = keep;
+  box.innerHTML = `<div class="hmhero" style="--hc:${hmHot(hid)}"><div class="grow"><span class="hmhi">${esc(hmHi())},</span><h2>${esc(me.first_name || '')}</h2>
+      <span class="hmdate">${esc(new Date().toLocaleDateString(LOC(), {timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric'}))}</span></div>
+      <span class="hmhchip big" style="--hc:${hmHot(hid)}">${esc(hotelShort(hid))}</span></div>
+    <div class="card hmcard" data-hm="week"><div class="hmhead"><h3 class="srh">${L2('My shifts', 'Mis turnos')}</h3>${typeof catTabOk !== 'function' || catTabOk('sched') ? `<button type="button" class="linkbtn" data-hmgo="sched">${L2('Full schedule', 'Horario completo')} →</button>` : ''}</div>${hmWeekHtml()}</div>
+    ${hmKpiHtml()}${hmGoHtml()}${hmFeedHtml()}`;
+  hmPhotos();
+}
+function hmCnt(){ const c = $('#hmCnt'); if (!c) return; const n = HM.d && S.tab !== 'home' ? +HM.d.unread || 0 : 0; c.hidden = !n; c.textContent = n ? (n > 99 ? '99+' : String(n)) : ''; }
+async function hmLoad(force){
+  if (!S.token || !S.me || HM.busy) return;
+  if (!force && HM.d && Date.now() - HM.at < 60e3 && HM.hotel === (S.hotel && S.hotel.id)) return;
+  HM.busy = true;
+  try { const d = await call('sc_home', {}); if (HM.d && HM.d.hotel !== d.hotel) { HM.older = []; HM.more = true; HM.draft.hotels = null; }
+    HM.d = d; HM.at = Date.now(); HM.hotel = d.hotel; HM.missing = false;
+    if (S.tab === 'home') { if (HM.seen0 === null) HM.seen0 = d.seen ? Date.parse(d.seen) : Date.now() - 14 * 864e5; hmRender(); hmSeen(); } hmCnt(); }
+  catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) { HM.missing = true; if (S.tab === 'home') hmRender(); } else if (S.tab === 'home' && !HM.d) toast(esc(hmErr(e))); }
+  finally { HM.busy = false; }
+}
+let hmSeenT = null;
+function hmSeen(){ clearTimeout(hmSeenT); if (!HM.d || !+HM.d.unread) return;
+  hmSeenT = setTimeout(async () => { if (S.tab !== 'home') return; try { await call('sc_feed_seen', {}); HM.d.unread = 0; hmCnt(); } catch {} }, 2500); }
+function hmShow(){ HM.seen0 = HM.d ? (HM.d.seen ? Date.parse(HM.d.seen) : Date.now() - 14 * 864e5) : null; hmRender(); hmLoad(true); }
+function hmLeave(){ HM.seen0 = null; hmCnt(); }
+async function hmPhotos(){
+  const need = ((HM.d && HM.d.posts) || []).concat(HM.older).filter(p => p.photo && !HM.photos.has(p.id));
+  for (const p of need) { HM.photos.set(p.id, null);
+    try { const u = await call('sc_feed_photo', {p_id: p.id}); if (u) { HM.photos.set(p.id, u); const el = document.querySelector(`[data-hmp="${p.id}"] .hmph`); if (el) el.innerHTML = `<img src="${esc(u)}" alt="${esc(L2('Photo', 'Foto'))}" data-hmzoom>`; } }
+    catch { HM.photos.delete(p.id); } }
+}
+const hmFind = id => ((HM.d && HM.d.posts) || []).concat(HM.older).find(p => p.id === id);
+function hmPut(p){ const a = HM.d.posts, i = a.findIndex(x => x.id === p.id); if (i >= 0) a[i] = p; else { const j = HM.older.findIndex(x => x.id === p.id); if (j >= 0) HM.older[j] = p; }
+  const el = document.querySelector(`[data-hmp="${p.id}"]`); if (el) el.outerHTML = hmPostHtml(p); }
+async function hmSend(){
+  const d = HM.d, dr = HM.draft, body = ($('#hmText').value || '').trim(); dr.body = $('#hmText').value;
+  if (!body) return toast(esc(L2('Write something first.', 'Escribe algo primero.')));
+  if (!dr.hotels.length) return toast(esc(L2('Pick at least one hotel.', 'Elige al menos un hotel.')));
+  HM.sending = true; hmRender();
+  try { const p = await call('sc_feed_post', {p_body: body, p_hotels: dr.hotels, p_photo: dr.photo, p_pinned: dr.pin});
+    if (dr.photo) HM.photos.set(p.id, dr.photo);
+    HM.draft = {body: '', photo: null, hotels: null, pin: false};
+    if ($('#hmText')) $('#hmText').value = '';
+    toast(esc(dr.hotels.length > 1 ? L2('Posted to ', 'Publicado en ') + dr.hotels.map(hotelShort).join(', ') : L2('Posted', 'Publicado')), 'new');
+    HM.sending = false; await hmLoad(true); }
+  catch (e) { HM.sending = false; hmRender(); toast(esc(hmErr(e))); }
+}
+function hmDetailHtml(x){
+  const p = x.post, by = {}; (x.reactors || []).forEach(r => (by[r.emoji] = by[r.emoji] || []).push(r.name));
+  return `<h2>${esc(L2('Comments', 'Comentarios'))}</h2><p class="small hmdq">${esc(p.author)}: ${esc(p.body.length > 140 ? p.body.slice(0, 140) + '…' : p.body)}</p>
+    ${Object.keys(by).length ? `<div class="hmwho">${Object.entries(by).map(([e, ns]) => `<div><span>${e}</span> ${esc(ns.join(', '))}</div>`).join('')}</div>` : ''}
+    <div class="hmcoms">${(x.comments || []).length ? x.comments.map(c => `<div class="hmcom"><span class="av hmav sm${avClass(c.staff_id)}">${esc(initials(c.author))}</span><div class="grow"><b>${esc(c.author)}</b> <span class="hmmeta">${esc(hmAgo(c.at))}</span><div>${esc(c.body).replace(/\n/g, '<br>')}</div></div>${c.can_delete ? `<button type="button" class="linkbtn" data-hmcdel="${esc(c.id)}">${esc(L2('Delete', 'Borrar'))}</button>` : ''}</div>`).join('') : `<p class="hint">${esc(L2('No comments yet.', 'Todavía no hay comentarios.'))}</p>`}</div>
+    <form class="hmcform" id="hmCForm" data-p="${esc(p.id)}"><input id="hmCText" maxlength="500" autocomplete="off" placeholder="${esc(L2('Write a comment', 'Escribe un comentario'))}"><button class="btn pri sm" type="submit">${esc(L2('Send', 'Enviar'))}</button></form>
+    <div class="btnrow" style="margin-top:12px"><button class="btn" data-close>${esc(L2('Close', 'Cerrar'))}</button></div>`;
+}
+async function hmDetail(id){
+  openModal(`<h2>${esc(L2('Comments', 'Comentarios'))}</h2><p class="lead">${esc(L2('Loading…', 'Cargando…'))}</p>`);
+  try { const x = await call('sc_feed_detail', {p_id: id}); openModal(hmDetailHtml(x)); hmPut(x.post); }
+  catch (e) { openModal(`<p class="err">${esc(hmErr(e))}</p><button class="btn" data-close>${esc(L2('Close', 'Cerrar'))}</button>`); }
+}
+function hmMore(id){
+  const p = hmFind(id); if (!p) return;
+  openModal(`<h2>${esc(L2('Post', 'Publicación'))}</h2><div class="list">
+    ${p.can_edit ? `<button type="button" class="btn" data-hmact="edit">${esc(L2('Edit text', 'Editar texto'))}</button><button type="button" class="btn" data-hmact="pin">${esc(p.pinned ? L2('Unpin', 'Desfijar') : L2('Pin to the top', 'Fijar arriba'))}</button>` : ''}
+    ${p.can_delete ? `<button type="button" class="btn danger" data-hmact="del">${esc(L2('Delete post', 'Borrar publicación'))}</button>` : ''}</div>
+    <div class="btnrow" style="margin-top:12px"><button class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div>`);
+  $('#modalBody').dataset.hmpid = id;
+}
+document.addEventListener('click', async e => {
+  if (!e.target.closest) return;
+  const inHome = e.target.closest('#view-home'), inModal = e.target.closest('#modalBody');
+  if (!inHome && !inModal) return;
+  const go = e.target.closest('[data-hmgo]'); if (go && inHome) { setTab(go.dataset.hmgo); return; }
+  const post = e.target.closest('[data-hmp]'), id = post && post.dataset.hmp;
+  const re = e.target.closest('[data-hmre]');
+  if (re && id && inHome) { re.disabled = true; try { hmPut(await call('sc_feed_react', {p_id: id, p_emoji: re.dataset.hmre})); } catch (err) { re.disabled = false; toast(esc(hmErr(err))); } return; }
+  if (e.target.closest('[data-hmcm]') && id) return hmDetail(id);
+  if (e.target.closest('[data-hmmore]') && id) return hmMore(id);
+  const z = e.target.closest('[data-hmzoom]'); if (z && inHome) { openModal(`<img class="hmbig" src="${esc(z.getAttribute('src'))}" alt=""><div class="btnrow" style="margin-top:12px"><button class="btn" data-close>${esc(L2('Close', 'Cerrar'))}</button></div>`); return; }
+  if (e.target.closest('[data-hmolder]')) { const all = HM.d.posts.concat(HM.older).filter(p => !p.pinned), last = all[all.length - 1]; if (!last) return;
+    try { const more = await call('sc_feed', {p_before: last.at}); HM.older = HM.older.concat(more); HM.more = more.length >= 20; hmRender(); } catch (err) { toast(esc(hmErr(err))); } return; }
+  if (e.target.closest('[data-hmphoto]')) { const f = $('#hmFile'); f.value = ''; f.click(); return; }
+  if (e.target.closest('[data-hmphdel]')) { HM.draft.photo = null; hmRender(); return; }
+  if (e.target.closest('[data-hmpin]')) { HM.draft.pin = !HM.draft.pin; hmRender(); return; }
+  const hc = e.target.closest('[data-hmhot]');
+  if (hc) { const h = hc.dataset.hmhot, a = HM.draft.hotels; if (a.includes(h)) { if (a.length > 1) a.splice(a.indexOf(h), 1); } else a.push(h); hmRender(); return; }
+  const cd = e.target.closest('[data-hmcdel]');
+  if (cd && inModal) { cd.disabled = true; try { const x = await call('sc_feed_comment_delete', {p_comment: cd.dataset.hmcdel}); openModal(hmDetailHtml(x)); hmPut(x.post); } catch (err) { toast(esc(hmErr(err))); } return; }
+  const act = e.target.closest('[data-hmact]');
+  if (act && inModal) { const pid = $('#modalBody').dataset.hmpid, p = hmFind(pid); if (!p) return closeModal(); const a = act.dataset.hmact;
+    if (a === 'pin') { try { hmPut(await call('sc_feed_edit', {p_id: pid, p_body: null, p_pinned: !p.pinned})); closeModal(); hmLoad(true); } catch (err) { toast(esc(hmErr(err))); } return; }
+    if (a === 'del') { openModal(`<h2>${esc(L2('Delete this post?', '¿Borrar esta publicación?'))}</h2><p class="small">${esc(L2('It disappears for everyone, with its comments.', 'Desaparece para todos, con sus comentarios.'))}</p><div class="btnrow" style="margin-top:12px"><button class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button><button class="btn danger" data-hmact="del2">${esc(L2('Delete', 'Borrar'))}</button></div>`); $('#modalBody').dataset.hmpid = pid; return; }
+    if (a === 'del2') { try { await call('sc_feed_delete', {p_id: pid}); closeModal(); toast(esc(L2('Post deleted', 'Publicación borrada'))); HM.older = HM.older.filter(x => x.id !== pid); hmLoad(true); } catch (err) { toast(esc(hmErr(err))); } return; }
+    if (a === 'edit') { openModal(`<h2>${esc(L2('Edit post', 'Editar publicación'))}</h2><form id="hmEForm"><textarea id="hmEText" rows="5" maxlength="2000" style="width:100%">${esc(p.body)}</textarea><div class="btnrow" style="margin-top:12px"><button type="button" class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button><button class="btn pri" type="submit">${esc(L2('Save', 'Guardar'))}</button></div></form>`); $('#modalBody').dataset.hmpid = pid; return; }
+  }
+});
+document.addEventListener('submit', async e => {
+  if (e.target.id === 'hmComp') { e.preventDefault(); hmSend(); return; }
+  if (e.target.id === 'hmCForm') { e.preventDefault(); const t = $('#hmCText'), v = t.value.trim(), pid = e.target.dataset.p; if (!v) return; t.disabled = true;
+    try { const x = await call('sc_feed_comment', {p_id: pid, p_body: v}); openModal(hmDetailHtml(x)); hmPut(x.post); setTimeout(() => { const n = $('#hmCText'); if (n) n.focus(); }, 30); } catch (err) { t.disabled = false; toast(esc(hmErr(err))); } return; }
+  if (e.target.id === 'hmEForm') { e.preventDefault(); const pid = $('#modalBody').dataset.hmpid;
+    try { hmPut(await call('sc_feed_edit', {p_id: pid, p_body: $('#hmEText').value, p_pinned: null})); closeModal(); toast(esc(L2('Post saved', 'Publicación guardada')), 'new'); } catch (err) { toast(esc(hmErr(err))); } }
+});
+document.addEventListener('change', async e => {
+  if (e.target.id !== 'hmFile') return; const f = e.target.files[0]; if (!f) return;
+  try { HM.draft.body = $('#hmText').value; HM.draft.photo = await shrink(f, 1280, .72); hmRender(); } catch (err) { toast(esc(err.message)); }
+});
+// the unread count on Home, and a fresh Home when the hotel changes or the phone wakes up
+setInterval(() => { if (S.me && S.hotel && HM.hotel && HM.hotel !== S.hotel.id && document.visibilityState === 'visible') hmLoad(true); }, 30e3);
+setInterval(() => { if (S.me && document.visibilityState === 'visible' && (S.tab === 'home' || Date.now() - HM.at > 290e3)) hmLoad(true); }, 120e3);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.me) hmLoad(S.tab === 'home'); });
+{ const t = document.querySelector('#hmTab .tl'); if (t) t.textContent = L2('Home', 'Inicio'); }
 /* ---- the Menu's categories: Operations, Front Office and Housekeeping (1.19.0). 'res' stays the Front Office key so saved choices keep working ---- */
 // 1.29.0: a 'Me' group with what each person asks for themselves
 const MCATS = [['ops', 'Operations', 'Operations'], ['res', 'Front Office', 'Front Office'], ['hk', 'Housekeeping', 'Housekeeping'], ['me', 'Me', 'Me']];
@@ -10840,7 +11143,7 @@ function mnDef(){ const tabs = {}; MCATS.forEach(([g]) => { tabs[g] = []; }); do
 function mnMerge(sv){
   const d = mnDef(); if (!sv || typeof sv !== 'object') return d;
   const keep = (want, all) => Array.isArray(want) ? want.filter((k, i) => all.includes(k) && want.indexOf(k) === i).concat(all.filter(k => !want.includes(k))) : all;
-  const out = {groups: keep(sv.groups, d.groups), tabs: {}}; d.groups.forEach(g => { out.tabs[g] = keep(sv.tabs && sv.tabs[g], d.tabs[g]); }); return out;
+  const out = {groups: keep(sv.groups, d.groups), tabs: {}}; d.groups.forEach(g => { { const a = keep(sv.tabs && sv.tabs[g], d.tabs[g]); if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('home') && a.includes('home')) { a.splice(a.indexOf('home'), 1); a.unshift('home'); } out.tabs[g] = a; } }); return out;
 }
 const mnCur = () => MN.on && MN.draft ? MN.draft : mnMerge(ls.get(mnKey(), null));
 const mnColl = () => { const a = ls.get(mnCKey(), []); return new Set(Array.isArray(a) ? a : []); };
