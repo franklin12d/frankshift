@@ -2568,6 +2568,24 @@ details.kpmore[open] summary{margin-bottom:8px}
   .ra-t td.ph{display:block;grid-column:2/4;font-size:13px;line-height:1.5}
   .ra-t td.ph .ra-st{margin-top:4px}
 }
+/* 1.60.0 reminders from the pass-on (Home card + compose hint) */
+.rmhint{margin:6px 2px 0;font-size:13px;color:var(--accent);line-height:1.4}.rmhint b{font-weight:700;text-transform:capitalize}
+.rmcard.on{box-shadow:inset 4px 0 0 #F97316,var(--shadow)}
+.rmcnt{min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:#F97316;color:#fff;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.rmlist{display:flex;flex-direction:column;gap:6px}
+.rmrow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,#F97316 10%,var(--surface))}
+.rmrow.late{background:color-mix(in srgb,#F97316 22%,var(--surface))}
+.rmrow.done{background:var(--surface-2);color:var(--ink-3)}.rmrow.done .rmtxt span{text-decoration:line-through}
+.rmtxt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+.rmtxt span{font-size:14px;font-weight:600;line-height:1.35;word-break:break-word}
+.rmtxt small{font-size:11.5px;color:var(--ink-3)}.rmtxt small i{font-style:normal;font-weight:700;color:#C2410C}
+.rmok{color:var(--ok);font-weight:800;font-size:16px;padding:0 6px}
+.rmnext{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:5px}
+.rmnext .hmtl{margin-bottom:2px}
+.rmday{display:flex;gap:8px;align-items:baseline;font-size:13px;min-width:0}.rmday b{flex:none;font-weight:700;text-transform:capitalize;min-width:92px}
+.rmday span{color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.rmnext .linkbtn{align-self:flex-start;color:var(--accent);padding:2px 0}
+.rmtime{font-style:normal;font-weight:800;color:#C2410C;margin-right:2px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -2656,7 +2674,8 @@ details.kpmore[open] summary{margin-bottom:8px}
     <form class="card" id="poForm">
       <h2>New pass-on</h2>
       <p class="hint">One point per line. Anyone can comment on a point or set an alarm on it.</p>
-      <div class="field"><textarea id="poText" rows="4" maxlength="1000" aria-label="Pass-on" placeholder="305 late checkout at 2 PM&#10;Guest in 210 waiting for a refund&#10;Call Spectrum about the Wi-Fi"></textarea></div>
+      <div class="field"><textarea id="poText" rows="4" maxlength="1000" aria-label="Pass-on" placeholder="305 late checkout at 2 PM&#10;Guest in 210 waiting for a refund&#10;Dec 4 at 9am - Group from Baymont arrives (reminder on Home)"></textarea></div>
+      <p class="rmhint" id="poRmHint" hidden data-noi18n></p>
       <div class="btnrow" style="margin-top:8px"><button class="btn pri" type="submit">Post pass-on</button></div>
     </form>
     <div class="potools"><label class="posearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="poSearch" type="search" placeholder="Search room, guest, word or name" aria-label="Search pass-ons" autocomplete="off" enterkeyhint="search"></label><div class="seg" role="group" id="poFilter"><button type="button" data-v="fd">Front desk</button><button type="button" data-v="all">Everyone</button></div></div>
@@ -5835,7 +5854,7 @@ function poCard(x){
     return `<div class="poacts"><button type="button" data-po="comment" data-id="${x.id}" data-pt="${k}" aria-label="Comment">💬${n ? ' ' + n : ''}</button><button type="button" data-po="alarm" data-id="${x.id}" data-pt="${k}" aria-label="Set an alarm">⏰</button></div>`; };
   const extra = pt => cms(pt).map(c => `<div class="pocm"><b>${esc(c.author)}</b> ${esc(c.body)} <span class="small">${esc(poWhen(T(c.created_at)))}</span></div>`).join('')
     + als(pt).map(a => { const due = isOpenAl(a) && a.due_at <= Date.now(), mine = S.me && (a.staff_id === S.me.id || S.me.role === 'mgr');
-      return `<div class="poal ${isOpenAl(a) ? (due ? 'ring' : '') : 'off'}">⏰ <span>${esc(poWhen(a.due_at))}</span>${a.note ? ` · <span>${esc(a.note)}</span>` : ''} · <span>${esc(a.author)}</span>`
+      return `<div class="poal ${isOpenAl(a) ? (due ? 'ring' : '') : 'off'}">${a.auto ? '📅' : '⏰'} <span data-noi18n>${esc(a.auto && a.remind_on ? L2('Reminder ', 'Recordatorio ') + rmDay(a.remind_on) + (a.remind_time ? ' · ' + rmClock(a.remind_time) : '') : poWhen(a.due_at))}</span>${a.note ? ` · <span>${esc(a.note)}</span>` : ''} · <span>${esc(a.author)}</span>`
         + (isOpenAl(a) ? `<button type="button" data-al="done" data-aid="${a.id}">Done</button>${mine ? `<button type="button" data-al="cancel" data-aid="${a.id}">Cancel</button>` : ''}`
           : ` · <span>${a.status === 'done' ? 'Done' : 'Cancelled'}</span> <span>${esc(a.closed_by || '')}</span>`) + `</div>`; }).join('');
   const gen = extra(null), open = poIsOpen(x);
@@ -5914,7 +5933,7 @@ function poText(x, head){
   if (head !== false) L.push(`${tr('Shift pass-on')}${S.hotel ? ' · ' + S.hotel.name : ''}`);
   L.push(`${poDay(x.created_at)}, ${fmtTime(x.created_at)} · ${x.author}`);
   const more = pt => { x.comments.filter(c => (c.point ?? null) === pt).forEach(c => L.push(`${pt === null ? '' : '   '}- ${c.author}: ${c.body}`));
-    x.alarms.filter(a => (a.point ?? null) === pt && isOpenAl(a)).forEach(a => L.push(`${pt === null ? '' : '   '}⏰ ${poWhen(a.due_at)}${a.note ? ' · ' + a.note : ''}`)); };
+    x.alarms.filter(a => (a.point ?? null) === pt && isOpenAl(a)).forEach(a => L.push(`${pt === null ? '' : '   '}${a.auto && a.remind_on ? '📅 ' + rmDay(a.remind_on) + (a.remind_time ? ' ' + rmClock(a.remind_time) : '') : '⏰ ' + poWhen(a.due_at)}${a.note ? ' · ' + a.note : ''}`)); };
   pts.forEach((t, i) => { L.push(`${i + 1}. ${t}`); more(i); });
   if (x.comments.some(c => c.point == null) || x.alarms.some(a => a.point == null && isOpenAl(a))) { L.push(tr('Comments') + ':'); more(null); }
   return L.join('\n');
@@ -5941,7 +5960,9 @@ function editMessage(m){
     const btn = $('#meSave'); btn.disabled = true;
     try { const r = await call('sc_message_edit', {p_message: m.id, p_body: v, p_rooms: findRooms(' ' + norm(v) + ' ').map(x => x.room)});
       closeModal(); toast(r && r.changed ? 'Message updated.' : 'Nothing changed.', r && r.changed ? 'new' : '');
-      if (r && r.changed) { refresh(); if (po || S.tab === 'passon') loadPassons(); } }
+      if (r && r.changed) { refresh(); if (po || S.tab === 'passon') loadPassons();
+        if (po) rmSync(m.id, v).then(x => { if (x.n || x.r) { loadPassons(); rmLoad(true); pollAlarms(true); } })
+          .catch(err => toast(esc(L2('The reminders could not be updated: ', 'No se pudieron actualizar los recordatorios: ') + err.message))); } }
     catch (err) { $('#meErr').textContent = tr(MEDERR[err.message] || err.message); btn.disabled = false; } };
 }
 function poFind(id){ return S.po.find(x => x.id === id); }
@@ -5989,7 +6010,7 @@ function renderAlarmBar(){
   $('#poCnt').textContent = due.length || '';
   if (!due.length) { bar.hidden = true; bar.innerHTML = ''; return; }
   const a = due[0];
-  bar.innerHTML = `<span class="ab-ico" aria-hidden="true">⏰</span><div class="grow"><b>Pass-on alarm</b> <span>${esc(a.text || '')}</span>${a.note ? ` · <i>${esc(a.note)}</i>` : ''}
+  bar.innerHTML = `<span class="ab-ico" aria-hidden="true">${a.auto ? '📅' : '⏰'}</span><div class="grow">${a.auto ? `<b data-noi18n>${esc(L2('Reminder for today', 'Recordatorio de hoy'))}</b>` : '<b>Pass-on alarm</b>'} <span>${esc(a.text || '')}</span>${a.note ? ` · <i>${esc(a.note)}</i>` : ''}
     <div class="small"><span>${esc(a.passon_author || '')}</span> · <span>${esc(poWhen(a.passon_at))}</span>${due.length > 1 ? ` · +${due.length - 1}` : ''}</div></div>
     <button type="button" class="btn sm okb" data-al="done" data-aid="${a.id}">Done</button><button type="button" class="btn sm" data-al="snooze" data-aid="${a.id}">10 more min</button><button type="button" class="btn sm" data-al="open">Open</button>`;
   bar.hidden = false;
@@ -6022,15 +6043,142 @@ $('#view-passon').addEventListener('click', e => {
   if (b.dataset.po === 'alarm') return poAlarmModal(x, pt);
 });
 $('#poMore').onclick = () => { S.poDays = Math.min(60, S.poDays + 14); loadPassons(); };
+$('#poText').addEventListener('input', () => rmHint());
 { let poT = 0; $('#poSearch').addEventListener('input', e => { clearTimeout(poT); poT = setTimeout(() => { S.poQ = e.target.value; renderPassons(); }, 120); });
   $('#poSearch').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } else if (e.key === 'Escape') { e.target.value = ''; S.poQ = ''; renderPassons(); } }); }
 $('#poForm').addEventListener('submit', async e => {
   e.preventDefault(); const body = $('#poText').value.trim();
   if (!body) return toast('Write the pass-on first.');
   const btn = e.submitter || $('#poForm button[type=submit]'); btn.disabled = true;
-  try { await call('sc_post', {p_kind: 'handoff', p_body: body, p_rooms: findRooms(' ' + norm(body) + ' ').map(x => x.room), p_orders: [], p_mentions: {}});
-    $('#poText').value = ''; toast('Pass-on posted', 'new'); S.poOpenNext = true; loadPassons(); refresh(); }
+  try { const r = await call('sc_post', {p_kind: 'handoff', p_body: body, p_rooms: findRooms(' ' + norm(body) + ' ').map(x => x.room), p_orders: [], p_mentions: {}});
+    $('#poText').value = ''; rmHint(); let n = 0;
+    if (r && r.message_id) { try { n = (await rmSync(r.message_id, body)).n; }
+      catch (err) { toast(esc(L2('The reminders could not be saved: ', 'No se pudieron guardar los recordatorios: ') + err.message)); } }
+    toast(n ? `<b>${esc(tr('Pass-on posted'))}</b> · 📅 ${esc(L2(n === 1 ? '1 reminder on Home' : n + ' reminders on Home', n === 1 ? '1 recordatorio en el Home' : n + ' recordatorios en el Home'))}` : 'Pass-on posted', 'new');
+    S.poOpenNext = true; loadPassons(); refresh(); if (n) { rmLoad(true); pollAlarms(true); } }
   catch (err) { toast(esc(err.message)); } finally { btn.disabled = false; }
+});
+
+/* ===== 1.60.0: a pass-on point that starts with a date (Dec 4, 12/4, 4 dic...) becomes a reminder on Home that day ===== */
+// Numbers are month/day like SynXis (12/4 = Dec 4); if the first number can't be a month it is day/month (25/12).
+// No year: the closest date; in December "Jan 5" is next January, in January "Dec 30" is last month (no reminder).
+// A day that passed less than 2 months ago is a note about the past, not a reminder.
+const RM_MON = {january: 1, jan: 1, enero: 1, ene: 1, february: 2, feb: 2, febrero: 2, march: 3, mar: 3, marzo: 3, april: 4, apr: 4, abril: 4, abr: 4,
+  may: 5, mayo: 5, june: 6, jun: 6, junio: 6, july: 7, jul: 7, julio: 7, august: 8, aug: 8, agosto: 8, ago: 8,
+  september: 9, sept: 9, sep: 9, septiembre: 9, setiembre: 9, october: 10, oct: 10, octubre: 10, november: 11, nov: 11, noviembre: 11,
+  december: 12, dec: 12, diciembre: 12, dic: 12};
+const RM_MRX = Object.keys(RM_MON).sort((a, b) => b.length - a.length).join('|');
+const RM_WD = 'monday|mon|tuesday|tues|tue|wednesday|wed|thursday|thurs|thur|thu|friday|fri|saturday|sat|sunday|sun|lunes|lun|martes|miercoles|mie|jueves|jue|viernes|vie|sabado|sab|domingo|dom';
+const RM_END = '(?=$|[\\s\\-\\u2013\\u2014:|,.;)])';
+const RM_A = new RegExp(`^(${RM_MRX})(?![a-z])\\.?\\s*(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(?:de(?:l)?\\s+)?(\\d{4}))?${RM_END}`);
+const RM_B = new RegExp(`^(\\d{1,2})(?:st|nd|rd|th|ro)?\\s*(?:de\\s+)?(${RM_MRX})(?![a-z])\\.?(?:,?\\s+(?:de(?:l)?\\s+)?(\\d{4}))?${RM_END}`);
+const RM_C = new RegExp(`^(\\d{1,2})/(\\d{1,2})(?:/(\\d{4}|\\d{2}))?${RM_END}`);
+const RM_W = new RegExp(`^(?:${RM_WD})(?![a-z])\\.?,?\\s+`);
+const rmToday = () => { const p = new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date()); return p.slice(0, 10); };
+const rmIso = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+const rmDays = (a, b) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 864e5);
+const rmNorm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+// the date at the start of a point, and the rest of the line after it: {date, rest}
+function rmParse(line, today){
+  today = today || rmToday();
+  const s0 = rmNorm(String(line || '').trim().replace(/^([-•*·]|\d+[.)])\s+/, ''));
+  const tries = [s0]; const w = s0.match(RM_W); if (w) tries.unshift(s0.slice(w[0].length));
+  for (const s of tries) {
+    let m, mo, d, y = null, x;
+    if ((x = s.match(RM_A))) { mo = RM_MON[x[1]]; d = +x[2]; y = x[3] ? +x[3] : null; }
+    else if ((x = s.match(RM_B))) { d = +x[1]; mo = RM_MON[x[2]]; y = x[3] ? +x[3] : null; }
+    else if ((x = s.match(RM_C))) { mo = +x[1]; d = +x[2]; if (mo > 12 && d <= 12) [mo, d] = [d, mo]; y = x[3] ? (x[3].length === 2 ? 2000 + +x[3] : +x[3]) : null; }
+    else continue;
+    const rest = s.slice(x[0].length), out = z => z ? {date: z, rest} : null;
+    if (!(mo >= 1 && mo <= 12 && d >= 1 && d <= 31)) return null;
+    const ty = +today.slice(0, 4), ok = yy => { const t = new Date(Date.UTC(yy, mo - 1, d)); return t.getUTCMonth() === mo - 1 ? rmIso(yy, mo, d) : null; };
+    if (y !== null) { m = ok(y); if (!m) return null; const k = rmDays(today, m); return out(k >= 0 && k <= 400 ? m : null); }
+    // no year: the closest of last year, this year and next year; a recent past day is a note, an old one means next time
+    const c = [ty - 1, ty, ty + 1].map(ok).filter(Boolean).map(z => [z, rmDays(today, z)]).sort((p, q) => Math.abs(p[1]) - Math.abs(q[1]));
+    if (!c.length) return null;
+    if (c[0][1] < 0 && c[0][1] >= -61) return null;
+    const f = c.filter(z => z[1] >= 0).sort((p, q) => p[1] - q[1])[0];
+    return out(f && f[1] <= 400 ? f[0] : null);
+  }
+  return null;
+}
+const rmDate = (line, today) => { const p = rmParse(line, today); return p ? p.date : null; };
+// a time anywhere after the date: 9am, 9 a.m., 9:30 pm, 21:00, a las 9, at 9, 9 de la noche, noon. Gives "HH:MM" (24 h) or null.
+// A bare hour (a las 3, at 3, 3:30) from 1 to 6 is taken as afternoon; 7 to 11 as morning; 03:30 with a zero stays as written.
+function rmTime(rest){
+  const s = rmNorm(rest), hm = (h, mi) => (h >= 0 && h <= 23 && mi >= 0 && mi <= 59) ? `${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}` : null;
+  const guess = (raw, mi) => { const h = +raw; if (h > 23) return null; if (raw.length === 1 || raw[0] !== '0') { if (h >= 1 && h <= 6) return hm(h + 12, mi); } return hm(h, mi); };
+  let x;
+  if ((x = s.match(/(?:^|[^\d:/.])(\d{1,2})(?::([0-5]\d))?\s*(a\.?\s?m\.?|p\.?\s?m\.?)(?![a-z])/))) {
+    let h = +x[1]; const pm = x[3][0] === 'p'; if (h < 1 || h > 12) return null; if (h === 12) h = 0; return hm(pm ? h + 12 : h, +(x[2] || 0)); }
+  if ((x = s.match(/(?:^|[^\d:/.])(\d{1,2})(?::([0-5]\d))?\s*(?:de|en|in)\s+la\s+(manana|tarde|noche)(?![a-z])/)) || (x = s.match(/(?:^|[^\d:/.])(\d{1,2})(?::([0-5]\d))?\s*in\s+the\s+(morning|afternoon|evening|night)(?![a-z])/))) {
+    let h = +x[1]; if (h < 1 || h > 12) return null; const am = /manana|morning/.test(x[3]);
+    if (am) return hm(h === 12 ? 0 : h, +(x[2] || 0)); return hm(h === 12 ? 12 : h + 12, +(x[2] || 0)); }
+  if (/(?:^|[^a-z])(noon|mediodia)(?![a-z])/.test(s)) return '12:00';
+  if ((x = s.match(/(?:^|[^\d:/.])(\d{1,2}):([0-5]\d)(?![\d:])/))) return guess(x[1], +x[2]);
+  if ((x = s.match(/(?:^|[^a-z])(?:a las|a la|at|@)\s*(\d{1,2})(?![\d:/.,]\d|\d)/))) return guess(x[1], 0);
+  return null;
+}
+// the points of a pass-on that start with a date: [{point, date, time?}]. A Shift Report never makes reminders.
+function rmScan(body, today){
+  if (typeof srIsReport === 'function' && srIsReport(body)) return [];
+  const out = []; poPoints(body).forEach((t, i) => { const p = rmParse(t, today); if (!p) return; const tm = rmTime(p.rest);
+    out.push(tm ? {point: i, date: p.date, time: tm} : {point: i, date: p.date}); });
+  return out.slice(0, 30);
+}
+const rmClock = t => { if (!t) return ''; const [h, mi] = String(t).split(':').map(Number); return `${((h + 11) % 12) + 1}:${String(mi).padStart(2, '0')} ${h < 12 ? L2('AM', 'a. m.') : L2('PM', 'p. m.')}`; };
+const rmDay = (iso, o) => new Date(iso + 'T12:00:00Z').toLocaleDateString(LOC(), {timeZone: 'UTC', ...(o || {weekday: 'short', month: 'short', day: 'numeric'})});
+function rmHintHtml(body){
+  const items = rmScan(body); if (!items.length) return '';
+  const by = new Map(); items.forEach(x => { const k = x.date + ' ' + (x.time || ''); by.set(k, (by.get(k) || 0) + 1); });
+  const parts = [...by].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([k, n]) => { const [d, t] = k.split(' ');
+    return `<b>${esc(rmDay(d))}${t ? ' ' + esc(rmClock(t)) : ''}</b>${n > 1 ? ' · ' + esc(L2(n + ' points', n + ' puntos')) : ''}`; });
+  return `📅 ${esc(L2('Reminder on Home for front desk:', 'Recordatorio en el Home para front desk:'))} ${parts.join(', ')}`;
+}
+function rmHint(){ const h = $('#poRmHint'), t = $('#poText'); if (!h || !t) return; const v = rmHintHtml(t.value); h.innerHTML = v; h.hidden = !v; }
+// save the dated points of a pass-on as reminders (also after an edit: lines that lost their date drop their reminder)
+async function rmSync(mid, body){
+  const items = rmScan(body);
+  try { const r = await call('sc_passon_reminders', {p_message: mid, p_items: items}); return {n: items.length, r}; }
+  catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) return {n: 0, missing: true}; throw e; }
+}
+const RM = {d: null, at: 0, busy: false, showAll: false};
+async function rmLoad(force){
+  if (!S.token || !S.me || RM.busy) return;
+  if (!force && RM.d && Date.now() - RM.at < 60e3) return;
+  RM.busy = true;
+  try { RM.d = await call('sc_reminders', {}); RM.at = Date.now(); if (S.tab === 'home') rmPaint(); }
+  catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) RM.d = null; }
+  finally { RM.busy = false; }
+}
+function rmPaint(){ const box = $('#hmRem'); if (box) box.outerHTML = rmCardHtml(); else if (S.tab === 'home' && typeof hmRender === 'function') hmRender(); }
+function rmRow(a, today){
+  const late = a.remind_on < today, done = a.status === 'done';
+  return `<div class="rmrow${done ? ' done' : ''}${late && !done ? ' late' : ''}" data-rmid="${esc(a.id)}">
+    <button type="button" class="rmtxt" data-rmopen="${esc(a.message_id)}"><span>${a.remind_time ? `<em class="rmtime">${esc(rmClock(a.remind_time))}</em> ` : ''}${esc(a.text || '')}</span>
+      <small>${late && !done ? `<i>${esc(L2('Since ', 'Desde el ') + rmDay(a.remind_on))}</i> · ` : ''}${esc(L2('Pass-on by ', 'Entrega de ') + (a.passon_author || a.author || ''))} · ${esc(a.passon_at ? fmtDate(Date.parse(a.passon_at)) : '')}${done ? ' · ' + esc(L2('Done by ', 'Hecho por ') + (a.closed_by || '')) : ''}</small></button>
+    ${done ? '<span class="rmok" aria-hidden="true">✓</span>' : `<button type="button" class="btn sm okb" data-rmdone="${esc(a.id)}">${esc(L2('Done', 'Hecho'))}</button>`}</div>`;
+}
+function rmCardHtml(){
+  const d = RM.d; if (!d || !Array.isArray(d.items) || !d.items.length) return '<div id="hmRem" hidden></div>';
+  const today = d.today, now = d.items.filter(a => a.remind_on <= today), next = d.items.filter(a => a.remind_on > today);
+  const open = now.filter(a => a.status !== 'done');
+  const by = new Map(); next.forEach(a => { if (!by.has(a.remind_on)) by.set(a.remind_on, []); by.get(a.remind_on).push(a); });
+  const days = [...by], shown = RM.showAll ? days : days.slice(0, 3);
+  return `<div class="card hmcard rmcard${open.length ? ' on' : ''}" id="hmRem" data-hm="rem"><div class="hmhead"><h3 class="srh">📅 ${esc(L2('Reminders', 'Recordatorios'))}</h3>${open.length ? `<span class="rmcnt">${open.length}</span>` : ''}<button type="button" class="linkbtn" data-hmgo="passon">${esc(L2('Pass-on', 'Entregas'))} →</button></div>
+    ${now.length ? `<div class="rmlist">${now.map(a => rmRow(a, today)).join('')}</div>` : `<p class="hint">${esc(L2('Nothing for today.', 'Nada para hoy.'))}</p>`}
+    ${days.length ? `<div class="rmnext"><span class="hmtl">${esc(L2('Coming up', 'Próximos'))}</span>${shown.map(([day, xs]) => `<div class="rmday"><b>${esc(rmDay(day))}</b><span>${xs.slice(0, 2).map(a => (a.remind_time ? esc(rmClock(a.remind_time)) + ' ' : '') + esc(a.text || '')).join(' · ')}${xs.length > 2 ? ' · ' + esc(L2(`+${xs.length - 2} more`, `+${xs.length - 2} más`)) : ''}</span></div>`).join('')}
+      ${days.length > 3 ? `<button type="button" class="linkbtn" data-rmall>${esc(RM.showAll ? L2('Show less', 'Mostrar menos') : L2(`Show ${days.length - 3} more days`, `Mostrar ${days.length - 3} días más`))}</button>` : ''}</div>` : ''}</div>`;
+}
+document.addEventListener('click', async e => {
+  if (!e.target.closest || !e.target.closest('#hmRem')) return;
+  if (e.target.closest('[data-rmall]')) { RM.showAll = !RM.showAll; rmPaint(); return; }
+  const o = e.target.closest('[data-rmopen]'); if (o) { S.poOpen.add(o.dataset.rmopen); S.poShut.delete(o.dataset.rmopen); setTab('passon'); return; }
+  const b = e.target.closest('[data-rmdone]'); if (!b) return;
+  b.disabled = true;
+  try { await call('sc_passon_alarm_update', {p_alarm: b.dataset.rmdone, p_action: 'done', p_minutes: null});
+    toast(esc(L2('Reminder done', 'Recordatorio hecho')), 'new'); await rmLoad(true); pollAlarms(true); }
+  catch (err) { toast(esc(poErr(err))); b.disabled = false; }
 });
 
 /* tabs & wiring */
@@ -6499,8 +6647,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.59.0';
+const APP_VERSION = '1.60.0';
 const CHANGES = [
+  {v: '1.60.0', d: '2026-11-30', en: ["Pass-on: start a point with a date (Dec 4, 12/4, 4 dic) and it becomes a reminder by itself. While you type, the app shows which days it found", "Add a time on the same line (9am, 9:30 pm, 21:00, at 9, a las 9) and it rings at that time. Without a time it rings at 7 AM", "That day it rings like a pass-on alarm for front desk and for whoever wrote it, and it shows on Home under Reminders until someone taps Done", "Home, Reminders: today's reminders (and any left from earlier days), plus what is coming up in the next 2 weeks. Front desk and managers see it. Tap one to open its pass-on", "Editing a pass-on keeps its reminders up to date: take the date off a line and its reminder goes away"],
+    es: ["Entregas: empieza un punto con una fecha (Dec 4, 12/4, 4 dic) y se vuelve un recordatorio solo. Mientras escribes, la app te dice qué días encontró", "Pon una hora en la misma línea (9am, 9:30 pm, 21:00, at 9, a las 9) y suena a esa hora. Sin hora suena a las 7 AM", "Ese día suena como una alarma de entrega para front desk y para quien lo escribió, y sale en el Home en Recordatorios hasta que alguien toca Hecho", "Home, Recordatorios: los de hoy (y los que quedaron de días anteriores), más lo que viene en las próximas 2 semanas. Lo ven front desk y los gerentes. Toca uno para abrir su entrega", "Al editar una entrega sus recordatorios se ajustan: si le quitas la fecha a una línea, su recordatorio se quita"]},
   {v: '1.59.0', d: '2026-11-30', en: ["New positions Breakfast Attendant and Laundry Attendant, with the same permissions as Housekeeper. Pick them in Manager when you add or edit a person", "Board, Who works today: each name shows the person's own position, so a Breakfast Attendant or Laundry Attendant shows as such"],
     es: ["Nuevos puestos Breakfast Attendant y Laundry Attendant, con los mismos permisos que Housekeeper. Elígelos en Gerente al agregar o editar a una persona", "Board, ¿Quién trabaja hoy?: cada nombre muestra el puesto de la persona, así un Breakfast Attendant o Laundry Attendant sale como tal"]},
   {v: '1.58.0', d: '2026-11-30', en: ["Board, Assign on a computer: Who works today has Sort by A-Z, Department or Schedule, with a small header for each group", "Each name shows the person's position underneath, and the shift start time when the schedule has one", "The housekeeper columns follow the same order. The choice is kept on that computer", "In Spanish the app now says Housekeeper instead of Camarista, everywhere"],
@@ -11984,6 +12134,7 @@ function hmRender(){
   box.innerHTML = `<div class="hmhero" style="--hc:${hmHot(hid)}"><div class="grow"><span class="hmhi">${esc(hmHi())},</span><h2>${esc(me.first_name || '')}</h2>
       <span class="hmdate">${esc(new Date().toLocaleDateString(LOC(), {timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric'}))}</span></div>
       <span class="hmhchip big" style="--hc:${hmHot(hid)}">${esc(hotelShort(hid))}</span></div>
+    ${rmCardHtml()}
     <div class="card hmcard" data-hm="week"><div class="hmhead"><h3 class="srh">${L2('My shifts', 'Mis turnos')}</h3>${typeof catTabOk !== 'function' || catTabOk('sched') ? `<button type="button" class="linkbtn" data-hmgo="sched">${L2('Full schedule', 'Horario completo')} →</button>` : ''}</div>${hmWeekHtml()}</div>
     ${hmKpiHtml()}${hmGoHtml()}${hmFeedHtml()}`;
   hmPhotos();
@@ -11991,6 +12142,7 @@ function hmRender(){
 function hmCnt(){ const c = $('#hmCnt'); if (!c) return; const n = HM.d && S.tab !== 'home' ? +HM.d.unread || 0 : 0; c.hidden = !n; c.textContent = n ? (n > 99 ? '99+' : String(n)) : ''; }
 async function hmLoad(force){
   if (!S.token || !S.me || HM.busy) return;
+  rmLoad(force);
   if (!force && HM.d && Date.now() - HM.at < 60e3 && HM.hotel === (S.hotel && S.hotel.id)) return;
   HM.busy = true;
   try { const d = await call('sc_home', {}); if (HM.d && HM.d.hotel !== d.hotel) { HM.older = []; HM.more = true; HM.draft.hotels = null; }
