@@ -1583,6 +1583,10 @@ button.bdstep{cursor:pointer}
 .mpseg i{font-style:normal;margin-left:4px;opacity:.8}
 .mpcard{border:1px solid var(--line);border-left:4px solid var(--high);border-radius:12px;padding:10px 12px;margin-top:8px;display:flex;flex-direction:column;gap:4px;background:var(--surface)}
 .mpcard.fixed{border-left-color:var(--ok)}
+.mpcard.rejected{border-left-color:var(--urgent)}
+.mpno{font-size:14px;color:var(--urgent);white-space:pre-wrap;word-break:break-word}
+.mpbtns{display:flex;gap:8px;flex-wrap:wrap}
+.mpbtns .btn{margin-top:6px}
 .mptop{display:flex;align-items:center;gap:8px}
 .mptop b{flex:1;min-width:0;font-size:15px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mpline{font-size:14px;color:var(--ink-2)}
@@ -7057,8 +7061,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.66.0';
+const APP_VERSION = '1.67.0';
 const CHANGES = [
+  {v: '1.67.0', d: '2026-11-30', en: ['Missing Punch: managers now have Reject next to Mark fixed', 'You can add a reason when you reject. It is optional', 'The person who asked sees Rejected and the reason in My requests. Mark as pending undoes it', 'The 30-day list is now Done and shows fixed and rejected requests'],
+    es: ['Missing Punch: los managers ahora tienen Rechazar junto a Marcar arreglado', 'Al rechazar puedes escribir un motivo. Es opcional', 'Quien pidió la corrección ve Rechazado y el motivo en Mis solicitudes. Volver a pendiente lo deshace', 'La lista de 30 días ahora se llama Resueltos y muestra arreglados y rechazados']},
   {v: '1.66.0', d: '2026-11-30', en: ["Home, My shifts: each shift is outlined in its color from the master schedule: Morning blue, Afternoon green, Night orange, HK Supervisor purple, Housekeeping lavender. Days off stay plain"],
     es: ["Inicio, Mis turnos: cada turno lleva el contorno del color de su turno en el horario: Mañana azul, Tarde verde, Noche naranja, Supervisora de HK morado, Housekeeping lila. Los días libres quedan sin color"]},
   {v: '1.65.0', d: '2026-11-30', en: ["Rate Audit now reads the FIT close-out calendars of the 3 hotels (updated Nov 30): bookings on stop-sell dates, below the $149 FIT special, on 1 Queen only dates or short of a minimum stay get a 📅 line saying which nights", "New 📅 FIT calendar chip shows only those bookings, and the FIT calendar panel lists the closed and special dates from today on for each hotel", "The revenue email adds what the calendar says for each booking"],
@@ -8693,22 +8699,24 @@ let MP = null, MPK = '', MPD = null, MPV = 'open', MPBusy = false;
 const mpBlank = () => ({name: (S.me && S.me.name) || '', date: mpToday(), punch: '', time: '', reason: ''});
 function mpLoad(){ const k = ((S.me && S.me.id) || '') + '.' + ((S.hotel && S.hotel.id) || ''); if (MP && MPK === k) return; MPK = k; MP = mpBlank(); MPD = null; }
 function mpCard(r, mgr){
-  const fixed = r.status === 'fixed';
-  return `<div class="mpcard${fixed ? ' fixed' : ''}"><div class="mptop"><b>${esc(r.name)}</b>
-      <span class="mpst ${fixed ? 'ok' : 'wait'}">${fixed ? L2('Fixed', 'Arreglado') : L2('Pending', 'Pendiente')}</span></div>
+  const fixed = r.status === 'fixed', rej = r.status === 'rejected';
+  const st = fixed ? ['ok', L2('Fixed', 'Arreglado')] : rej ? ['no', L2('Rejected', 'Rechazado')] : ['wait', L2('Pending', 'Pendiente')];
+  return `<div class="mpcard${fixed ? ' fixed' : rej ? ' rejected' : ''}"><div class="mptop"><b>${esc(r.name)}</b>
+      <span class="mpst ${st[0]}">${st[1]}</span></div>
     <div class="mpline">${esc(mpDay(r.work_date))} · <b>${esc(mpKind(r.punch))} ${esc(mpTime(r.punch_time))}</b></div>
     <div class="mpwhy">${esc(r.reason)}</div>
-    <div class="mpmeta">${mgr && r.sent_by && r.sent_by !== r.name ? esc(L2('Sent by ', 'Enviado por ') + r.sent_by) + ' · ' : ''}${esc(L2('Sent ', 'Enviado ') + mpWhen(r.created_at))}${fixed ? ' · ' + esc(L2('Fixed by ', 'Arreglado por ') + (r.fixed_by || '') + ', ' + mpWhen(r.fixed_at)) : ''}</div>
-    ${mgr ? (fixed ? `<button type="button" class="btn mpback" data-mpfix="${r.id}" data-v="0">${L2('Mark as pending', 'Volver a pendiente')}</button>`
-      : `<button type="button" class="btn pri mpfix" data-mpfix="${r.id}" data-v="1">${L2('Mark fixed', 'Marcar arreglado')}</button>`) : ''}</div>`;
+    ${rej && r.reject_note ? `<div class="mpno">${esc(L2('Why it was rejected: ', 'Por qué se rechazó: ') + r.reject_note)}</div>` : ''}
+    <div class="mpmeta">${mgr && r.sent_by && r.sent_by !== r.name ? esc(L2('Sent by ', 'Enviado por ') + r.sent_by) + ' · ' : ''}${esc(L2('Sent ', 'Enviado ') + mpWhen(r.created_at))}${fixed ? ' · ' + esc(L2('Fixed by ', 'Arreglado por ') + (r.fixed_by || '') + ', ' + mpWhen(r.fixed_at)) : ''}${rej ? ' · ' + esc(L2('Rejected by ', 'Rechazado por ') + (r.fixed_by || '') + ', ' + mpWhen(r.fixed_at)) : ''}</div>
+    ${mgr ? (fixed || rej ? `<button type="button" class="btn mpback" data-mpfix="${r.id}" data-v="0">${L2('Mark as pending', 'Volver a pendiente')}</button>`
+      : `<div class="mpbtns"><button type="button" class="btn pri mpfix" data-mpfix="${r.id}" data-v="1">${L2('Mark fixed', 'Marcar arreglado')}</button><button type="button" class="btn mprej" data-mprej="${r.id}">${L2('Reject', 'Rechazar')}</button></div>`) : ''}</div>`;
 }
 function mpTeamHtml(){
   if (!MPD) return `<p class="hint">${L2('Loading…', 'Cargando…')}</p>`;
   const list = MPV === 'open' ? (MPD.open || []) : (MPD.fixed || []);
   const seg = `<div class="mpseg" role="group"><button type="button" data-mpv="open" aria-pressed="${MPV === 'open'}">${L2('Pending', 'Pendientes')} <i>${(MPD.open || []).length}</i></button>
-    <button type="button" data-mpv="fixed" aria-pressed="${MPV === 'fixed'}">${L2('Fixed (30 days)', 'Arreglados (30 días)')}</button></div>`;
+    <button type="button" data-mpv="fixed" aria-pressed="${MPV === 'fixed'}">${L2('Done (30 days)', 'Resueltos (30 días)')}</button></div>`;
   return seg + (list.length ? list.map(r => mpCard(r, true)).join('')
-    : `<p class="hint">${MPV === 'open' ? L2('Nothing pending. All punches are fixed.', 'Nada pendiente. Todos los ponches están arreglados.') : L2('Nothing fixed in the last 30 days.', 'Nada arreglado en los últimos 30 días.')}</p>`);
+    : `<p class="hint">${MPV === 'open' ? L2('Nothing pending. All punches are fixed.', 'Nada pendiente. Todos los ponches están arreglados.') : L2('Nothing fixed or rejected in the last 30 days.', 'Nada arreglado ni rechazado en los últimos 30 días.')}</p>`);
 }
 function mpMineHtml(){
   if (!MPD) return `<p class="hint">${L2('Loading…', 'Cargando…')}</p>`;
@@ -8774,6 +8782,20 @@ function mpReview(){
     const name = MP.name; MP = {...mpBlank(), name}; MPD = d; mpRender(); mpCount();
     toast(L2('Request sent to the managers', 'Solicitud enviada a los managers'), 'new');
     const m = $('#mpMine'); if (m && m.scrollIntoView) m.scrollIntoView({block: 'start'});
+  };
+}
+/* 1.67.0: a manager can reject a request, with an optional reason the person who asked will see */
+function mpReject(id){
+  const r = ((MPD && MPD.open) || []).find(x => x.id === id); if (!r) return;
+  openModal(`<div data-noi18n><h2>${L2('Reject this request?', '¿Rechazar esta solicitud?')}</h2>
+    <p class="hint">${esc(r.name + ' · ' + mpDay(r.work_date) + ' · ' + mpKind(r.punch) + ' ' + mpTime(r.punch_time))}</p>
+    <div class="field"><label for="mpRjNote">${L2('Reason (optional)', 'Motivo (opcional)')}</label><textarea id="mpRjNote" rows="3" maxlength="300" placeholder="${esc(L2('Example: the punch is already in the system', 'Ejemplo: el ponche ya está en el sistema'))}"></textarea>
+      <div class="hint">${L2('They will see Rejected and this reason in My requests.', 'Verá Rechazado y este motivo en Mis solicitudes.')}</div></div>
+    <div class="btnrow" style="margin-top:12px"><button class="btn danger" type="button" id="mpRjGo">${L2('Reject', 'Rechazar')}</button><button class="btn" type="button" data-close>${L2('Cancel', 'Cancelar')}</button></div></div>`);
+  $('#mpRjGo').onclick = async () => {
+    const b = $('#mpRjGo'); b.disabled = true;
+    try { const d = await call('sc_punch_reject', {p_id: id, p_note: ($('#mpRjNote').value || '').trim()}); closeModal(); mpSet(d); toast(L2('Request rejected', 'Solicitud rechazada'), 'new'); }
+    catch (err) { b.disabled = false; toast(esc(err.message)); }
   };
 }
 function mpShow(){ mpLoad(); mpRender(); mpFetch(); }
@@ -9970,6 +9992,7 @@ $('#view-punch').addEventListener('click', async e => {
   if (e.target.closest('#mpReview')) return mpReview();
   const v = e.target.closest('[data-mpv]');
   if (v) { MPV = v.dataset.mpv; const t = $('#mpTeam'); if (t) t.innerHTML = mpTeamHtml(); return; }
+  const rj = e.target.closest('[data-mprej]'); if (rj) return mpReject(rj.dataset.mprej);
   const f = e.target.closest('[data-mpfix]');
   if (f) { f.disabled = true; const fixed = f.dataset.v === '1';
     try { mpSet(await call('sc_punch_status', {p_id: f.dataset.mpfix, p_fixed: fixed}));
