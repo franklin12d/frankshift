@@ -621,9 +621,15 @@ html[data-theme="dark"] body[data-hotel="HWY"]{--hotel:#60A5FA;--hotel-soft:#142
 /* 1.64 all users (managers and sub managers) */
 #uaCard h2 .uacnt{font-weight:600;color:var(--ink-3);font-size:.8em;margin-left:6px}
 .uafil{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}
-.uafil .uarow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.uafil .uarow>span{font-size:12px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;min-width:92px}
-.uafil .seg button b{font-weight:700;margin-left:4px;opacity:.7}
+.uafil .uarow{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0}
+.uafil .uarow>span{font-size:12px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em}
+/* 1.64.1 one row of chips that scrolls sideways, never a big wrapped pill */
+#uaCard .uafil .seg{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;max-width:100%;background:none;border:0;border-radius:0;padding:2px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+#uaCard .uafil .seg::-webkit-scrollbar{display:none}
+#uaCard .uafil .seg button{flex:none;white-space:nowrap;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line);scroll-snap-align:start}
+#uaCard .uafil .seg button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+#uaCard .uafil .seg button b{font-weight:700;margin-left:4px;opacity:.75}
+#uaCard .uafil .seg button[aria-pressed="true"] .uadot{box-shadow:0 0 0 2px #fff}
 .uadot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0;background:var(--hc,var(--accent))}
 .ualist{display:flex;flex-direction:column;gap:8px}
 .uali{--hc:var(--accent);display:flex;gap:10px;align-items:flex-start;padding:10px 10px 10px 14px;border-radius:14px;background:var(--surface-2);border-left:6px solid var(--hc);position:relative}
@@ -632,6 +638,10 @@ html[data-theme="dark"] body[data-hotel="HWY"]{--hotel:#60A5FA;--hotel-soft:#142
 .uali[data-h="FDT"],.uadot[data-h="FDT"],.uahot[data-h="FDT"]{--hc:var(--h-FDT)}
 .uali[data-h="HWY"],.uadot[data-h="HWY"],.uahot[data-h="HWY"]{--hc:var(--h-HWY)}
 .uali .grow{flex:1;min-width:0}
+/* 1.64.1 big round photo, or initials on the role color */
+.uali .av{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;flex:none;color:#fff;font-weight:700;font-size:20px;letter-spacing:.02em;background-size:cover;background-position:center;box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--hc);margin:2px 4px 0 2px}
+.uali{align-items:center}
+@media (min-width:700px){.uali .av{width:72px;height:72px;font-size:24px}}
 .uali .t1{font-weight:700;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .uahot{font-size:11px;font-weight:700;letter-spacing:.03em;padding:2px 8px;border-radius:999px;color:#fff;background:var(--hc)}
 .uahot.also{background:none;color:var(--hc);border:1px solid var(--hc)}
@@ -6944,8 +6954,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.64.0';
+const APP_VERSION = '1.64.1';
 const CHANGES = [
+  {v: '1.64.1', d: '2026-11-30', en: ["All users: each person shows a big round photo (or their initials) with a ring in their hotel's color", "All users on the phone: the Hotel and Department filters are one row of buttons each that you slide sideways"],
+    es: ["Todos los usuarios: cada persona muestra su foto grande y redonda (o sus iniciales) con un aro del color de su hotel", "Todos los usuarios en el celular: los filtros Hotel y Departamento son una fila de botones cada uno que se desliza de lado"]},
   {v: '1.64.0', d: '2026-11-30', en: ["Manager: new All users list for managers and sub managers, with everyone at your hotels in one place", "Filter All users by hotel and by department; each person has a color line for their home hotel (Highway blue, Fundamental green, Maingate red)", "Edit name and Delete buttons on each person. Delete signs them out and takes them off every list; their messages, orders and history stay"],
     es: ["Gerente: nueva lista Todos los usuarios para gerentes y sub gerentes, con todos los de tus hoteles en un solo lugar", "Filtra Todos los usuarios por hotel y por departamento; cada persona tiene una línea del color de su hotel base (Highway azul, Fundamental verde, Maingate rojo)", "Botones Editar nombre y Eliminar en cada persona. Eliminar le cierra la sesión y la saca de todas las listas; sus mensajes, órdenes e historial se quedan"]},
   {v: '1.63.0', d: '2026-11-30', en: ["Laundry: new Waiting to wash list. When the washers have to stop (for example the dryers are full), note the dirty linen: hotel, what it is, how many bags and why it is not in the washer", "Each entry shows how long it has waited: amber after 1 hour, red after 2 so it gets washed before it smells", "A free washer shows why it is stopped and a Wash pending button; To the washer opens the usual Start form with the linen filled in and starts the load in one tap. If not all bags fit, the rest stays on the list", "Last loads shows how long a load waited for a washer"],
