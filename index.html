@@ -647,6 +647,14 @@ html[data-theme="dark"] body[data-hotel="HWY"]{--hotel:#60A5FA;--hotel-soft:#142
 .uahot.also{background:none;color:var(--hc);border:1px solid var(--hc)}
 html[data-theme="dark"] .uahot:not(.also){background:color-mix(in srgb,var(--hc) 70%,#000)}
 .uabtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+/* 1.64.2 tap a person to open their options */
+.uali{flex-wrap:wrap}
+.uali.can{cursor:pointer;padding-right:46px}
+.uachev{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font-size:16px;line-height:1;display:grid;place-items:center;cursor:pointer;transition:transform .15s}
+.uali.open .uachev{transform:rotate(180deg);background:var(--accent);color:#fff;border-color:var(--accent)}
+.uapanel{flex-basis:100%;min-width:0;cursor:auto;margin-top:6px;padding-top:10px;border-top:1px solid var(--line)}
+.uapanel .uapst{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.uapanel .btnrow{flex-wrap:wrap}
 .uaempty{padding:14px 4px;color:var(--ink-3);font-size:14px}
 .loglist{max-height:60vh;overflow:auto;margin-top:6px}
 .logrow{display:flex;gap:10px;padding:8px 2px;border-top:1px solid var(--line);font-size:14px}
@@ -5015,7 +5023,7 @@ function uaRender(){
   const db = [['all', L2('All', 'Todos'), byH.length]].concat(deps.map(x => [x[0], L2(x[1], x[2]), byH.filter(s => stDept(s) === x[0]).length]))
     .map(([k, l, n]) => `<button type="button" data-uad="${k}" aria-pressed="${k === d}">${esc(l)} <b>${n}</b></button>`).join('');
   card.innerHTML = `<h2>${esc(L2('All users', 'Todos los usuarios'))}<span class="uacnt">${list.filter(s => s.active).length} ${esc(L2('active', 'activos'))}</span></h2>
-    <p class="small" style="margin:-4px 0 10px">${esc(L2('Everyone at your hotels. The color line is their home hotel. Only managers and sub managers see this.', 'Todos los de tus hoteles. La línea de color es su hotel base. Solo gerentes y sub gerentes ven esto.'))}</p>
+    <p class="small" style="margin:-4px 0 10px">${esc(L2('Everyone at your hotels. The color line is their home hotel. Tap a person to see their options. Only managers and sub managers see this.', 'Todos los de tus hoteles. La línea de color es su hotel base. Toca a una persona para ver sus opciones. Solo gerentes y sub gerentes ven esto.'))}</p>
     ${UA.err ? `<div class="err" style="margin-bottom:10px">${esc(UA.err)}</div>` : ''}
     <div class="uafil"><div class="uarow"><span>${esc(L2('Hotel', 'Hotel'))}</span><div class="seg" role="group" aria-label="${esc(L2('Filter by hotel', 'Filtrar por hotel'))}">${hb}</div></div>
       <div class="uarow"><span>${esc(L2('Department', 'Departamento'))}</span><div class="seg" role="group" aria-label="${esc(L2('Filter by department', 'Filtrar por departamento'))}">${db}</div></div></div>
@@ -5024,7 +5032,7 @@ function uaRender(){
   card.querySelectorAll('[data-uah]').forEach(b => b.onclick = () => { ls.set('sc.uaHotel', b.dataset.uah); uaRender(); });
   card.querySelectorAll('[data-uad]').forEach(b => b.onclick = () => { ls.set('sc.uaDept', b.dataset.uad); uaRender(); });
   $('#uaSearch').oninput = e => { UA.q = e.target.value; uaSearch(); };
-  uaSearch();
+  uaSearch(); uaPanel();
 }
 function uaSearch(){
   const q = sc_fold_js(UA.q); let n = 0;
@@ -5041,7 +5049,8 @@ function uaRow(s){
     : `<span class="uahot" data-h="${esc(s.home)}">${esc(hotelShort(s.home))}</span>` + others.map(x => `<span class="uahot also" data-h="${esc(x)}">+ ${esc(hotelShort(x))}</span>`).join('');
   const btns = s.can_edit ? `<div class="uabtns"><button type="button" class="btn sm" data-uaname="${s.id}">✏️ ${esc(L2('Edit name', 'Editar nombre'))}</button><button type="button" class="btn sm" data-uadel="${s.id}">🗑️ ${esc(L2('Delete', 'Eliminar'))}</button></div>`
     : s.id === S.me.id ? '' : `<div class="small lockln" style="margin-top:6px">${esc(s.owner || stDept(s) === 'mgmt' ? L2('Only the superuser can change this account.', 'Solo el superusuario puede cambiar esta cuenta.') : L2('Someone in a higher position can change this account.', 'Esta cuenta la cambia alguien de un puesto más alto.'))}</div>`;
-  return `<div class="uali${s.active ? '' : ' off'}" data-h="${esc(s.home)}" data-ua="${s.id}" data-k="${esc(sc_fold_js(nm + ' ' + (s.username || '')))}">
+  const can = uaCanOpen(s);
+  return `<div class="uali${s.active ? '' : ' off'}${can ? ' can' : ''}" data-h="${esc(s.home)}" data-ua="${s.id}" data-k="${esc(sc_fold_js(nm + ' ' + (s.username || '')))}">${can ? `<button type="button" class="uachev" data-uatog aria-expanded="false" aria-label="${esc(L2('Options for ', 'Opciones de ') + nm)}">▾</button>` : ''}
     <span class="av${avClass(s.id)}" style="background:${roleColor(s.role)}">${esc(initials(nm))}</span><div class="grow">
     <div class="t1">${esc(nm)} <span class="uname">${esc(s.username || '')}</span> ${st}</div>
     <div class="t2 posln">${esc(posName(s.position || s.role))}</div>
@@ -5049,6 +5058,64 @@ function uaRow(s){
     <div class="t2">${esc(seen)}</div>${btns}</div></div>`;
 }
 const uaFind = id => (UA.list || []).find(x => x.id === id);
+/* 1.64.2 tap a person to open their options: position, alerts, hotels, start code, Share, Reset PIN, deactivate, photo, menu, KPI, history.
+   The same buttons, handlers and server checks as the hotel's team list; the server changes people at the hotel you are working in */
+UA.open = ls.get('sc.uaOpen', '') || ''; ls.set('sc.uaOpen', '');
+const uaCanOpen = s => !!(s && S.me && (s.can_edit || s.id === S.me.id));
+// the card skips the page translator, so the options get translated here (words already in Spanish stay)
+function uaTr(root){
+  if (LANG !== 'es' || !root) return;
+  const skip = n => { for (let e = n; e && e !== root; e = e.parentElement) if (e.matches(I18N_SKIP)) return true; return false; };
+  trEl(root);
+  const w = document.createTreeWalker(root, 5); let n;
+  while ((n = w.nextNode())) {
+    if (n.nodeType === 3) { if (!skip(n.parentElement)) { const t = tr(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; } }
+    else if (!skip(n)) trEl(n);
+  }
+}
+function uaPanelHtml(s){
+  const a = (S.adminStaff || []).find(x => x.id === s.id);
+  if (a) {
+    const pills = (a.reset_requested && a.active ? '<span class="pill ask">Asked for PIN reset</span>' : '')
+      + (!a.active ? '' : a.locked ? '<span class="pill warn">Locked</span>' : a.pin_set ? '<span class="pill ok">PIN set</span>'
+        : a.code_until ? `<span class="pill ask">${esc(tr('Code until'))} <span data-noi18n>${esc(fmtDate(T(a.code_until)) + ' ' + fmtTime(T(a.code_until)))}</span></span>` : '<span class="pill warn">Not active yet</span>');
+    return (pills ? `<div class="uapst">${pills}</div>` : '') + devPills(a)
+      + (a.phone || a.email ? `<div class="t2" data-noi18n>${esc([a.phone, a.email].filter(Boolean).join(' · '))}</div>` : '') + staffCtl(a);
+  }
+  if (!S.adminStaff) return `<div class="small">${esc(L2('Loading…', 'Cargando…'))}</div>`;
+  const here = S.hotel && S.hotel.id, go = [s.home].concat(uaHotels(s)).find(h => h && h !== here && (S.hotels || []).some(x => x.id === h));
+  if (go) return `<p class="small" style="margin:0 0 8px">${esc(L2(`${s.first_name} works at ${hotelShort(go)}. Their start code, PIN, position and hotels are changed while you work at ${hotelShort(go)}.`,
+      `${s.first_name} trabaja en ${hotelShort(go)}. Su código, PIN, puesto y hoteles se cambian mientras tú trabajas en ${hotelShort(go)}.`))}</p>
+    <button type="button" class="btn sm pri" data-uago="${esc(go)}">${esc(L2('Switch to ', 'Cambiar a ') + hotelShort(go))}</button>`;
+  return `<p class="small" style="margin:0">${esc(L2(`You don't work at this person's hotel. Ask the superuser to add it to your account.`, `No trabajas en el hotel de esta persona. Pídele al superusuario que lo agregue a tu cuenta.`))}</p>`;
+}
+function uaPanel(){
+  document.querySelectorAll('#uaList .uali').forEach(r => {
+    const s = uaFind(r.dataset.ua), open = !!s && r.dataset.ua === UA.open && uaCanOpen(s);
+    r.classList.toggle('open', open);
+    const tg = r.querySelector(':scope > .uachev'); if (tg) tg.setAttribute('aria-expanded', String(open));
+    let p = r.querySelector(':scope > .uapanel');
+    if (!open) { if (p) p.remove(); return; }
+    if (!p) { p = document.createElement('div'); p.className = 'uapanel'; p.dataset.staff = s.id; r.appendChild(p); }
+    p.innerHTML = uaPanelHtml(s); uaTr(p);
+  });
+}
+async function uaGo(h){
+  try { await call('sc_switch_hotel', {p_hotel: h}); ls.set('sc.uaOpen', UA.open); try { history.replaceState(null, '', '#team'); } catch {}
+    toast(esc(L2('Switching to ', 'Cambiando a ') + hotelShort(h) + '…')); setTimeout(() => reloadPage(), 250); }
+  catch (err) { toast(esc(err.message)); }
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest || !e.target.closest('#uaCard')) return;
+  const go = e.target.closest('[data-uago]'); if (go) { uaGo(go.dataset.uago); return; }
+  if (e.target.closest('.uapanel')) return;
+  const tog = e.target.closest('[data-uatog]');
+  if (!tog && e.target.closest('button, a, input, select, label, textarea')) return;
+  const r = e.target.closest('.uali'); if (!r) return;
+  const s = uaFind(r.dataset.ua); if (!uaCanOpen(s)) return;
+  UA.open = UA.open === s.id ? '' : s.id; uaPanel();
+  if (UA.open) { const p = r.querySelector(':scope > .uapanel'); if (p && p.scrollIntoView) setTimeout(() => { try { p.scrollIntoView({block: 'nearest', behavior: 'smooth'}); } catch {} }, 30); }
+});
 function uaNameModal(s){
   openModal(`<div data-noi18n><h2>${esc(L2('Edit name', 'Editar nombre'))}</h2>
     <p class="hint">${esc(L2(`Their user stays ${s.username}, so they sign in the same way.`, `Su usuario sigue siendo ${s.username}, así que entra igual que siempre.`))}</p>
@@ -5118,6 +5185,7 @@ async function loadTeam(){
     teamFiltRender();
     devSummary();
     teamArrange();
+    uaPanel();
   } catch (e) { toast(esc(e.message)); }
 }
 // what a manager may do on each person's row (the server checks the same)
@@ -5229,7 +5297,7 @@ function accessHtml(s){
       ? `<label class="home"><input type="checkbox" checked disabled><span data-noi18n>${esc(hotelShort(h.id))}</span></label>`
       : `<label><input type="checkbox" data-acc="${esc(h.id)}" ${(s.hotels || []).includes(h.id) ? 'checked' : ''}><span data-noi18n>${esc(hotelShort(h.id))}</span></label>`).join('')}</div>`;
 }
-$('#staffList').addEventListener('change', async e => {
+const staffRowChange = async e => {
   if (!e.target.matches('[data-acc]')) return;
   const row = e.target.closest('[data-staff]'); const s = (S.adminStaff || []).find(x => x.id === row.dataset.staff); if (!s) return;
   const list = [...row.querySelectorAll('[data-acc]:checked')].map(x => x.dataset.acc);
@@ -5240,7 +5308,9 @@ $('#staffList').addEventListener('change', async e => {
   } catch (err) { e.target.checked = !e.target.checked;
     const m = {OWNER_ONLY: L2('Only the superuser can change this person.', 'Solo el superusuario puede cambiar a esta persona.'), NOT_ALLOWED: L2('You can only give the hotels you use yourself.', 'Solo puedes dar los hoteles que tú mismo usas.'), NOT_YOURSELF: L2("You can't change your own hotels.", 'No puedes cambiar tus propios hoteles.')}[err.message];
     toast(esc(m || err.message)); }
-});
+};
+$('#staffList').addEventListener('change', staffRowChange);
+$('#uaCard').addEventListener('change', staffRowChange);
 function filterTeam(){
   const q = norm(($('#teamSearch').value || '').trim());
   const rows = [...$('#staffList').querySelectorAll('[data-staff]')];
@@ -5314,7 +5384,7 @@ async function shareInvite(s){
   }
   await copyText(text);
 }
-$('#staffList').addEventListener('click', async e => {
+const staffRowClick = async e => {
   const row = e.target.closest('[data-staff]'); if (!row) return; const s = (S.adminStaff || []).find(x => x.id === row.dataset.staff); if (!s) return;
   if (e.target.matches('[data-menu]')) return menuPerson(s);
   if (e.target.matches('[data-hist]')) return logModal(s);
@@ -5340,7 +5410,9 @@ $('#staffList').addEventListener('click', async e => {
   if (dc.length) { const d = dc.filter(x => x.checked).map(x => x.dataset.dept).sort(); if (d.join() !== (s.depts || []).slice().sort().join()) p.depts = d; }
   if (!Object.keys(p).length) { toast(esc(L2('Nothing changed', 'No hay cambios'))); return; }
   staffSet(s, p, L2('Saved', 'Guardado'));
-});
+};
+$('#staffList').addEventListener('click', staffRowClick);
+$('#uaCard').addEventListener('click', staffRowClick);
 $('#staffForm').addEventListener('submit', async e => {
   e.preventDefault(); $('#sfErr').textContent = '';
   const hotels = [...document.querySelectorAll('#sfHotels [data-sfh]:checked')].map(x => x.dataset.sfh);
@@ -6954,8 +7026,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.64.1';
+const APP_VERSION = '1.64.2';
 const CHANGES = [
+  {v: '1.64.2', d: '2026-11-30', en: ["All users: tap a person to open their options: position, alerts, hotels they can use, start code, Share, Reset PIN, deactivate, photo, menu, KPI and history", "All users: someone from another of your hotels shows a button to switch to that hotel and manage them there"],
+    es: ["Todos los usuarios: toca a una persona para abrir sus opciones: puesto, avisos, hoteles que puede usar, código de entrada, Compartir, reiniciar PIN, dar de baja, foto, menú, KPI e historial", "Todos los usuarios: alguien de otro de tus hoteles muestra un botón para cambiarte a ese hotel y manejarlo allí"]},
   {v: '1.64.1', d: '2026-11-30', en: ["All users: each person shows a big round photo (or their initials) with a ring in their hotel's color", "All users on the phone: the Hotel and Department filters are one row of buttons each that you slide sideways"],
     es: ["Todos los usuarios: cada persona muestra su foto grande y redonda (o sus iniciales) con un aro del color de su hotel", "Todos los usuarios en el celular: los filtros Hotel y Departamento son una fila de botones cada uno que se desliza de lado"]},
   {v: '1.64.0', d: '2026-11-30', en: ["Manager: new All users list for managers and sub managers, with everyone at your hotels in one place", "Filter All users by hotel and by department; each person has a color line for their home hotel (Highway blue, Fundamental green, Maingate red)", "Edit name and Delete buttons on each person. Delete signs them out and takes them off every list; their messages, orders and history stay"],
