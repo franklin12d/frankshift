@@ -618,6 +618,26 @@ html[data-theme="dark"] body[data-hotel="HWY"]{--hotel:#60A5FA;--hotel-soft:#142
 .tfilt .tfseg button b{font-weight:700;margin-left:4px;opacity:.75}
 .tfilt .tfhint{flex-basis:100%;margin:0}
 .posln{color:var(--ink-2)}
+/* 1.64 all users (managers and sub managers) */
+#uaCard h2 .uacnt{font-weight:600;color:var(--ink-3);font-size:.8em;margin-left:6px}
+.uafil{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}
+.uafil .uarow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.uafil .uarow>span{font-size:12px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;min-width:92px}
+.uafil .seg button b{font-weight:700;margin-left:4px;opacity:.7}
+.uadot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0;background:var(--hc,var(--accent))}
+.ualist{display:flex;flex-direction:column;gap:8px}
+.uali{--hc:var(--accent);display:flex;gap:10px;align-items:flex-start;padding:10px 10px 10px 14px;border-radius:14px;background:var(--surface-2);border-left:6px solid var(--hc);position:relative}
+.uali.off{opacity:.62}
+.uali[data-h="MGT"],.uadot[data-h="MGT"],.uahot[data-h="MGT"]{--hc:var(--h-MGT)}
+.uali[data-h="FDT"],.uadot[data-h="FDT"],.uahot[data-h="FDT"]{--hc:var(--h-FDT)}
+.uali[data-h="HWY"],.uadot[data-h="HWY"],.uahot[data-h="HWY"]{--hc:var(--h-HWY)}
+.uali .grow{flex:1;min-width:0}
+.uali .t1{font-weight:700;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.uahot{font-size:11px;font-weight:700;letter-spacing:.03em;padding:2px 8px;border-radius:999px;color:#fff;background:var(--hc)}
+.uahot.also{background:none;color:var(--hc);border:1px solid var(--hc)}
+html[data-theme="dark"] .uahot:not(.also){background:color-mix(in srgb,var(--hc) 70%,#000)}
+.uabtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.uaempty{padding:14px 4px;color:var(--ink-3);font-size:14px}
 .loglist{max-height:60vh;overflow:auto;margin-top:6px}
 .logrow{display:flex;gap:10px;padding:8px 2px;border-top:1px solid var(--line);font-size:14px}
 .logrow .lt{flex:none;width:112px;color:var(--ink-3);font-size:12px;padding-top:2px}
@@ -2821,6 +2841,7 @@ button.bdinsp{border:0;width:100%;text-align:left;cursor:pointer}
   </div></section>
 
   <section class="view" id="view-team" hidden><div class="inner">
+    <div class="card" id="uaCard" data-noi18n hidden></div>
     <div class="card" id="teamRep">
       <h2>Last 7 days</h2>
       <div class="scroll-x"><table class="rep" id="repTable"></table></div>
@@ -4942,9 +4963,125 @@ async function roomHistory(room){
   } catch (e) { $('#roomOut').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
 }
 
+/* 1.64 All users: managers and sub managers see everyone at their hotels, filter by hotel and department, fix a name, delete.
+   Delete is an archive on the server: signed out, can't sign in, gone from every list; messages, orders and history stay */
+const UA = {list: null, q: ''};
+const uaOk = () => !!(S.me && (S.me.role === 'mgr' || S.me.role === 'sub' || S.owner));
+const UA_ERR = {NOT_FOUND: ['That person is not on your list anymore.', 'Esa persona ya no está en tu lista.'],
+  NOT_YOURSELF_USER: ['You cannot change or delete your own account here.', 'Aquí no puedes cambiar ni eliminar tu propia cuenta.'],
+  OWNER_ONLY: ['Only the superuser can change this person.', 'Solo el superusuario puede cambiar a esta persona.'],
+  MANAGER_ONLY: ['Only managers and sub managers can do that.', 'Solo gerentes y sub gerentes pueden hacer eso.'],
+  FIRST_REQUIRED: ['Write the first name.', 'Escribe el nombre.'],
+  NAME_LONG: ['Up to 30 letters for each name.', 'Hasta 30 letras en cada nombre.'],
+  DUPLICATE_NAME: ['Someone at that hotel already has that name.', 'Alguien en ese hotel ya tiene ese nombre.'],
+  REASON_REQUIRED: ['Pick a reason.', 'Elige un motivo.']};
+function uaErr(err){
+  const m = String(err && err.message || '');
+  if (/Could not find the function|PGRST202|sc_staff_(all|rename|delete)/.test(m)) return L2('This part is still being turned on. Try again in a few minutes.', 'Esta parte todavía se está activando. Prueba en unos minutos.');
+  const k = Object.keys(UA_ERR).find(x => m === x || m === ERR[x]);
+  return k ? L2(...UA_ERR[k]) : m;
+}
+const uaHot = () => { const v = ls.get('sc.uaHotel', 'all'); return ['all', 'HWY', 'FDT', 'MGT'].includes(v) ? v : 'all'; };
+const uaDep = () => { const v = ls.get('sc.uaDept', 'all'); return v === 'all' || TEAM_DEPTS.some(d => d[0] === v) ? v : 'all'; };
+const uaHotels = s => [...new Set([s.home, ...(s.hotels || [])].filter(Boolean))];
+const uaAt = (s, h) => h === 'all' || s.all_hotels || uaHotels(s).includes(h);
+const uaInDep = (s, d) => d === 'all' || stDept(s) === d;
+async function uaLoad(){
+  const card = $('#uaCard'); if (!card) return;
+  card.hidden = !uaOk(); if (card.hidden) return;
+  if (!UA.list) card.innerHTML = `<h2>${esc(L2('All users', 'Todos los usuarios'))}</h2><div class="small">…</div>`;
+  try { UA.list = await call('sc_staff_all', {}); UA.err = ''; }
+  catch (err) { UA.list = UA.list || []; UA.err = uaErr(err); }
+  uaRender();
+}
+function uaRender(){
+  const card = $('#uaCard'); if (!card || card.hidden) return;
+  const list = UA.list || [], h = uaHot(), d = uaDep();
+  const hotelIds = ['HWY', 'FDT', 'MGT'].filter(x => list.some(s => uaHotels(s).includes(x)) || (S.hotels || []).some(y => y.id === x));
+  const byH = list.filter(s => uaAt(s, h)), shown = byH.filter(s => uaInDep(s, d));
+  const hb = [['all', L2('All', 'Todos'), list.length]].concat(hotelIds.map(x => [x, hotelShort(x), list.filter(s => uaAt(s, x)).length]))
+    .map(([k, l, n]) => `<button type="button" data-uah="${k}" aria-pressed="${k === h}">${k === 'all' ? '' : `<i class="uadot" data-h="${k}"></i>`}${esc(l)} <b>${n}</b></button>`).join('');
+  const deps = TEAM_DEPTS.filter(x => list.some(s => stDept(s) === x[0]));
+  const db = [['all', L2('All', 'Todos'), byH.length]].concat(deps.map(x => [x[0], L2(x[1], x[2]), byH.filter(s => stDept(s) === x[0]).length]))
+    .map(([k, l, n]) => `<button type="button" data-uad="${k}" aria-pressed="${k === d}">${esc(l)} <b>${n}</b></button>`).join('');
+  card.innerHTML = `<h2>${esc(L2('All users', 'Todos los usuarios'))}<span class="uacnt">${list.filter(s => s.active).length} ${esc(L2('active', 'activos'))}</span></h2>
+    <p class="small" style="margin:-4px 0 10px">${esc(L2('Everyone at your hotels. The color line is their home hotel. Only managers and sub managers see this.', 'Todos los de tus hoteles. La línea de color es su hotel base. Solo gerentes y sub gerentes ven esto.'))}</p>
+    ${UA.err ? `<div class="err" style="margin-bottom:10px">${esc(UA.err)}</div>` : ''}
+    <div class="uafil"><div class="uarow"><span>${esc(L2('Hotel', 'Hotel'))}</span><div class="seg" role="group" aria-label="${esc(L2('Filter by hotel', 'Filtrar por hotel'))}">${hb}</div></div>
+      <div class="uarow"><span>${esc(L2('Department', 'Departamento'))}</span><div class="seg" role="group" aria-label="${esc(L2('Filter by department', 'Filtrar por departamento'))}">${db}</div></div></div>
+    <div class="tsearch"><input id="uaSearch" type="search" placeholder="${esc(L2('Search name or user', 'Buscar nombre o usuario'))}" aria-label="${esc(L2('Search all users', 'Buscar en todos los usuarios'))}" autocomplete="off" value="${esc(UA.q)}"><span class="small" id="uaFound"></span></div>
+    <div class="ualist" id="uaList">${shown.map(uaRow).join('') || `<div class="uaempty">${esc(L2('Nobody here with these filters.', 'Nadie con estos filtros.'))}</div>`}</div>`;
+  card.querySelectorAll('[data-uah]').forEach(b => b.onclick = () => { ls.set('sc.uaHotel', b.dataset.uah); uaRender(); });
+  card.querySelectorAll('[data-uad]').forEach(b => b.onclick = () => { ls.set('sc.uaDept', b.dataset.uad); uaRender(); });
+  $('#uaSearch').oninput = e => { UA.q = e.target.value; uaSearch(); };
+  uaSearch();
+}
+function uaSearch(){
+  const q = sc_fold_js(UA.q); let n = 0;
+  document.querySelectorAll('#uaList .uali').forEach(r => { const hit = !q || r.dataset.k.includes(q); r.hidden = !hit; if (hit) n++; });
+  const fd = $('#uaFound'); if (fd) fd.textContent = q ? n + ' ' + L2('found', n === 1 ? 'encontrado' : 'encontrados') : '';
+}
+const sc_fold_js = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
+function uaRow(s){
+  const nm = (s.first_name + ' ' + (s.last_name || '')).trim(), others = uaHotels(s).filter(x => x !== s.home);
+  const st = !s.active ? `<span class="pill">${esc(L2('Inactive', 'Dado de baja'))}</span>` : !s.pin_set ? `<span class="pill warn">${esc(L2('Not active yet', 'Pendiente'))}</span>` : '';
+  const seen = !s.active ? (s.left_at ? L2('Left ', 'Baja ') + fmtDate(T(s.left_at)) + (s.left_reason ? ' · ' + reasonName(s.left_reason) : '') : '')
+    : s.last_seen ? L2('Last seen ', 'Última vez ') + fmtDate(T(s.last_seen)) + ' ' + fmtTime(T(s.last_seen)) : L2('Never signed in', 'Nunca ha entrado');
+  const hot = s.all_hotels ? `<span class="uahot" data-h="${esc(s.home)}">${esc(L2('All hotels', 'Todos los hoteles'))}</span>`
+    : `<span class="uahot" data-h="${esc(s.home)}">${esc(hotelShort(s.home))}</span>` + others.map(x => `<span class="uahot also" data-h="${esc(x)}">+ ${esc(hotelShort(x))}</span>`).join('');
+  const btns = s.can_edit ? `<div class="uabtns"><button type="button" class="btn sm" data-uaname="${s.id}">✏️ ${esc(L2('Edit name', 'Editar nombre'))}</button><button type="button" class="btn sm" data-uadel="${s.id}">🗑️ ${esc(L2('Delete', 'Eliminar'))}</button></div>`
+    : s.id === S.me.id ? '' : `<div class="small lockln" style="margin-top:6px">${esc(s.owner || stDept(s) === 'mgmt' ? L2('Only the superuser can change this account.', 'Solo el superusuario puede cambiar esta cuenta.') : L2('Someone in a higher position can change this account.', 'Esta cuenta la cambia alguien de un puesto más alto.'))}</div>`;
+  return `<div class="uali${s.active ? '' : ' off'}" data-h="${esc(s.home)}" data-ua="${s.id}" data-k="${esc(sc_fold_js(nm + ' ' + (s.username || '')))}">
+    <span class="av${avClass(s.id)}" style="background:${roleColor(s.role)}">${esc(initials(nm))}</span><div class="grow">
+    <div class="t1">${esc(nm)} <span class="uname">${esc(s.username || '')}</span> ${st}</div>
+    <div class="t2 posln">${esc(posName(s.position || s.role))}</div>
+    <div class="t1" style="margin-top:4px;font-weight:400">${hot}</div>
+    <div class="t2">${esc(seen)}</div>${btns}</div></div>`;
+}
+const uaFind = id => (UA.list || []).find(x => x.id === id);
+function uaNameModal(s){
+  openModal(`<div data-noi18n><h2>${esc(L2('Edit name', 'Editar nombre'))}</h2>
+    <p class="hint">${esc(L2(`Their user stays ${s.username}, so they sign in the same way.`, `Su usuario sigue siendo ${s.username}, así que entra igual que siempre.`))}</p>
+    <div class="grid2"><div class="field"><label for="uaFirst">${esc(L2('First name', 'Nombre'))}</label><input id="uaFirst" maxlength="30" value="${esc(s.first_name)}"></div>
+    <div class="field"><label for="uaLast">${esc(L2('Last name', 'Apellido'))}</label><input id="uaLast" maxlength="30" value="${esc(s.last_name || '')}"></div></div>
+    <div class="err" id="uaErr"></div>
+    <div class="btnrow" style="margin-top:12px"><button class="btn pri" id="uaNameGo">${esc(L2('Save', 'Guardar'))}</button><button class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
+  $('#uaNameGo').onclick = async () => {
+    const f = $('#uaFirst').value.replace(/\s+/g, ' ').trim(), l = $('#uaLast').value.replace(/\s+/g, ' ').trim();
+    if (!f) { $('#uaErr').textContent = L2(...UA_ERR.FIRST_REQUIRED); return; }
+    $('#uaNameGo').disabled = true;
+    try { await call('sc_staff_rename', {p_id: s.id, p_first: f, p_last: l}); closeModal(); toast(esc(L2('Name saved: ', 'Nombre guardado: ') + f + ' ' + l), 'new'); await uaLoad(); if (S.tab === 'team') loadTeamList(); }
+    catch (err) { $('#uaErr').textContent = uaErr(err); $('#uaNameGo').disabled = false; }
+  };
+}
+function uaDelModal(s){
+  const nm = (s.first_name + ' ' + (s.last_name || '')).trim();
+  openModal(`<div data-noi18n><h2>${esc(L2('Delete ', 'Eliminar a ') + nm + '?')}</h2>
+    <p class="hint">${esc(L2('They are signed out right away, cannot sign in again and leave every list. Their messages, orders and history stay, so past reports still make sense.', 'Se cierra su sesión al momento, ya no puede entrar y sale de todas las listas. Sus mensajes, órdenes e historial se quedan, para que los reportes de antes sigan teniendo sentido.'))}</p>
+    ${s.active ? `<div class="field"><label for="uaWhy">${esc(L2('Reason', 'Motivo'))}</label><select id="uaWhy"><option value="">${esc(L2('Pick one', 'Elige uno'))}</option>${REASONS.map(r => `<option value="${r[0]}">${esc(L2(r[1], r[2]))}</option>`).join('')}</select></div>
+    <div class="field"><label for="uaNote">${esc(L2('Note (optional)', 'Nota (opcional)'))}</label><input id="uaNote" maxlength="120"></div>` : ''}
+    <div class="err" id="uaErr"></div>
+    <div class="btnrow" style="margin-top:12px"><button class="btn danger" id="uaDelGo">${esc(L2('Delete', 'Eliminar'))}</button><button class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
+  $('#uaDelGo').onclick = async () => {
+    const reason = s.active ? $('#uaWhy').value : (s.left_reason || 'other');
+    if (!reason) { $('#uaErr').textContent = L2(...UA_ERR.REASON_REQUIRED); return; }
+    $('#uaDelGo').disabled = true;
+    try { await call('sc_staff_delete', {p_id: s.id, p_reason: reason, p_note: s.active ? $('#uaNote').value.trim() : null}); closeModal(); toast(esc(L2(nm + ' was deleted', nm + ' fue eliminado')), 'new'); await uaLoad(); if (S.tab === 'team') loadTeamList(); }
+    catch (err) { $('#uaErr').textContent = uaErr(err); $('#uaDelGo').disabled = false; }
+  };
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-uaname],[data-uadel]'); if (!b || !b.closest('#uaCard')) return;
+  const s = uaFind(b.dataset.uaname || b.dataset.uadel); if (!s) return;
+  if (b.dataset.uaname) uaNameModal(s); else uaDelModal(s);
+});
+// after a change in All users, the hotel's own team list below refreshes too
+function loadTeamList(){ UA.skip = true; loadTeam().finally(() => { UA.skip = false; }); }
+
 /* manager */
 async function loadTeam(){
   if (!isAdmin()) return;
+  if (!UA.skip) uaLoad();
   const mgr = S.me.role === 'mgr';
   $('#teamHotel').textContent = S.hotel ? S.hotel.name : '';
   $('#teamRep').hidden = !mgr;
@@ -5344,6 +5481,7 @@ function logText(r){
     case 'position': return L2('Position: ', 'Puesto: ') + posName(d.from) + ' → ' + posName(d.to);
     case 'deactivated': return L2('Deactivated', 'Dado de baja') + (d.reason ? ' · ' + reasonName(d.reason) : '') + (d.note ? ' · ' + d.note : '');
     case 'reactivated': return L2('Reactivated', 'Reactivado');
+    case 'deleted': return L2('Deleted from FrankShift', 'Eliminado de FrankShift') + (d.reason ? ' · ' + reasonName(d.reason) : '') + (d.note ? ' · ' + d.note : '');
     case 'pin_reset': return L2('PIN reset', 'PIN reiniciado');
     case 'pin_set': return L2('Picked their own PIN', 'Eligió su propio PIN') + (d.digits ? ` (${d.digits} ${L2('digits', 'números')})` : '');
     case 'code': return L2('Start code given', 'Código de entrada dado') + (d.until ? ' · ' + L2('until ', 'hasta el ') + untilTxt(d.until) : '');
@@ -6806,8 +6944,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.63.0';
+const APP_VERSION = '1.64.0';
 const CHANGES = [
+  {v: '1.64.0', d: '2026-11-30', en: ["Manager: new All users list for managers and sub managers, with everyone at your hotels in one place", "Filter All users by hotel and by department; each person has a color line for their home hotel (Highway blue, Fundamental green, Maingate red)", "Edit name and Delete buttons on each person. Delete signs them out and takes them off every list; their messages, orders and history stay"],
+    es: ["Gerente: nueva lista Todos los usuarios para gerentes y sub gerentes, con todos los de tus hoteles en un solo lugar", "Filtra Todos los usuarios por hotel y por departamento; cada persona tiene una línea del color de su hotel base (Highway azul, Fundamental verde, Maingate rojo)", "Botones Editar nombre y Eliminar en cada persona. Eliminar le cierra la sesión y la saca de todas las listas; sus mensajes, órdenes e historial se quedan"]},
   {v: '1.63.0', d: '2026-11-30', en: ["Laundry: new Waiting to wash list. When the washers have to stop (for example the dryers are full), note the dirty linen: hotel, what it is, how many bags and why it is not in the washer", "Each entry shows how long it has waited: amber after 1 hour, red after 2 so it gets washed before it smells", "A free washer shows why it is stopped and a Wash pending button; To the washer opens the usual Start form with the linen filled in and starts the load in one tap. If not all bags fit, the rest stays on the list", "Last loads shows how long a load waited for a washer"],
     es: ["Laundry: nueva lista Pendientes por lavar. Cuando las lavadoras tienen que parar (por ejemplo, las secadoras están llenas), anota el linen sucio: hotel, qué es, cuántas bolsas y por qué no está en la lavadora", "Cada pendiente muestra cuánto lleva esperando: ámbar después de 1 hora, rojo después de 2, para lavarlo antes de que coja mal olor", "Una lavadora libre muestra por qué está parada y el botón Lavar pendiente; A la lavadora abre el mismo formulario de Iniciar con el linen ya puesto y arranca la tanda con un toque. Si no caben todas las bolsas, el resto sigue en la lista", "Últimas tandas muestra cuánto esperó una tanda por lavadora"]},
   {v: '1.62.0', d: '2026-11-30', en: ["HK supervisors no longer see Manager in the menu: their section is called Team, with the same use as before (their team). Managers and sub managers still see Manager", "Today's check-outs: only Front desk (and managers) mark Checked out of the system and set, confirm or remove an Extension", "HK supervisors can ask for an extension (it shows as Extension? and housekeeping does not go in); Front desk confirms it or takes it off"],
