@@ -2701,6 +2701,20 @@ button.bdinsp{border:0;width:100%;text-align:left;cursor:pointer}
 :root[data-theme="dark"] .bdicst{background:#14532D;color:#BBF7D0}
 :root[data-theme="dark"] .bdb.bdby,:root[data-theme="dark"] .bwt.svy{background:#2E1065;color:#DDD6FE}
 :root[data-theme="dark"] .bdicnow.done span{background:#052E16;border-color:#14532D}
+/* 1.64.3 desktop side menu: a tab with live indicators (Laundry) keeps its full name; the indicators go on a line under it and blink like a live status. Phones unchanged */
+@media (min-width:900px){
+  .app:not(.railmin) .tabs button:is(:has(> .lnst:not(:empty)),:has(> .spst:not(:empty))),.app.menu-open:not(.railmin) .tabs button:is(:has(> .lnst:not(:empty)),:has(> .spst:not(:empty))){height:auto!important;min-height:36px!important;flex-wrap:wrap!important;align-content:center!important;column-gap:6px!important;row-gap:4px!important;padding-top:7px!important;padding-bottom:7px!important}
+  .app:not(.railmin) .tabs button:is(:has(> .lnst:not(:empty)),:has(> .spst:not(:empty))) .tic{margin-right:6px}
+  .app:not(.railmin) .tabs button:is(:has(> .lnst:not(:empty)),:has(> .spst:not(:empty))) .tl{flex:1 1 calc(100% - 32px)!important;overflow:visible!important}
+  .app:not(.railmin) .tabs .tl + .lnst:not(:empty),.app:not(.railmin) .tabs .lnst:empty + .spst,.app:not(.railmin) .tabs .tl + .spst{margin-left:32px}
+  .app .tabs .lnst:not(:empty),.app .tabs .spst:not(:empty){display:inline-flex;align-items:center;gap:5px;font-size:11px;line-height:16px;padding:1px 8px}
+  .app .tabs .lnst:not(:empty)::before,.app .tabs .spst:not(:empty)::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none;animation:fsLive 1.2s ease-in-out infinite}
+  .app .tabs .lnst.pend:not(:empty),.app .tabs .lnst.ready:not(:empty),.app .tabs .spst:not(:empty){animation:fsLivePill 1.2s ease-in-out infinite}
+  .app.railmin .tabs .lnst,.app.railmin .tabs .spst{display:none!important}
+}
+@keyframes fsLive{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(.7)}}
+@keyframes fsLivePill{0%,100%{opacity:1}50%{opacity:.6}}
+@media (prefers-reduced-motion:reduce){.app .tabs .lnst::before,.app .tabs .spst::before,.app .tabs .lnst,.app .tabs .spst{animation:none!important}}
 </style>
 </head>
 <body>
@@ -7026,8 +7040,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.64.2';
+const APP_VERSION = '1.64.3';
 const CHANGES = [
+  {v: '1.64.3', d: '2026-11-30', en: ["Computer side menu: Laundry shows its full name again; its indicators (waiting, ready, running, low supply) are on a line under the name and blink like a live status"],
+    es: ["Menú lateral en computadora: Laundry vuelve a verse completo; sus indicadores (pendientes, lista, corriendo, suministro bajo) van en una línea debajo del nombre y parpadean como en vivo"]},
   {v: '1.64.2', d: '2026-11-30', en: ["All users: tap a person to open their options: position, alerts, hotels they can use, start code, Share, Reset PIN, deactivate, photo, menu, KPI and history", "All users: someone from another of your hotels shows a button to switch to that hotel and manage them there"],
     es: ["Todos los usuarios: toca a una persona para abrir sus opciones: puesto, avisos, hoteles que puede usar, código de entrada, Compartir, reiniciar PIN, dar de baja, foto, menú, KPI e historial", "Todos los usuarios: alguien de otro de tus hoteles muestra un botón para cambiarte a ese hotel y manejarlo allí"]},
   {v: '1.64.1', d: '2026-11-30', en: ["All users: each person shows a big round photo (or their initials) with a ring in their hotel's color", "All users on the phone: the Hotel and Department filters are one row of buttons each that you slide sideways"],
