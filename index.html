@@ -2406,7 +2406,14 @@ details.kpmore[open] summary{margin-bottom:8px}
 .bwppl button{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:6px 18px 6px 6px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:700 16px var(--f-body);cursor:pointer}
 .bwppl button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 .bwppl button[aria-pressed="false"] .bwav{background:var(--surface-2);color:var(--ink-2)}
-.bwppl small{font-size:12px;font-weight:800;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.25)}
+.bwppl small{font-size:12px;font-weight:800;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.25);white-space:nowrap}
+.bwppl .bwpn{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;text-align:left;min-width:0}
+.bwppl .bwpn em{font-style:normal;font:600 12.5px var(--f-body);opacity:.8;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.bwppl button[aria-pressed="false"] .bwpn em{color:var(--ink-2);opacity:1}
+.bwgl{align-self:center;font:800 12.5px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);padding:4px 2px 4px 14px;margin-left:6px;border-left:2px solid var(--line);white-space:nowrap}
+.bwgl:first-child{padding-left:0;margin-left:0;border-left:0}
+.bwsort{margin-left:auto;display:flex;align-items:center;gap:8px;font:700 13.5px var(--f-body);color:var(--ink-2)}
+.bwsort .seg button{padding:8px 14px;font-size:14px;min-height:40px}
 .bwppl button[aria-pressed="false"] small{background:var(--surface-2);color:var(--ink-3)}
 .bwav{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--av) 18%,var(--surface));color:var(--av);font:800 17px var(--f-body)}
 .bwav.sm{width:26px;height:26px;font-size:13px;display:inline-grid;vertical-align:middle}
@@ -2954,7 +2961,7 @@ const ES = {
 "Read by": "Leído por",
 "not read yet": "nadie lo ha leído",
 "Everyone at this hotel": "Todos en este hotel",
-"Housekeepers and housemen": "Camaristas y houseman",
+"Housekeepers and housemen": "Housekeepers y houseman",
 "Managers": "Gerentes",
 "Teams": "Equipos",
 "People": "Personas",
@@ -2963,7 +2970,7 @@ const ES = {
 "No messages in the last 3 days. Write the first one below: a guest request or a guest note.": "No hay mensajes en los últimos 3 días. Escribe el primero abajo: un pedido de huésped o una nota.",
 "Front Desk": "Recepción",
 "Front desk": "Recepción",
-"Housekeeper": "Camarista",
+"Housekeeper": "Housekeeper",
 "HK Supervisor": "Supervisora HK",
 "Sub Manager": "Sub gerente",
 "Houseman": "Houseman",
@@ -3438,8 +3445,8 @@ const ES_RX = [
   [/^(.+): not a task$/, "$1: no es tarea"],
   [/^__never__$/, ''], [/^Front Desk · (.+) · User$/, "Recepción · $1 · Usuario"],
   [/^Front Desk · (.+)$/, "Recepción · $1"],
-  [/^Housekeeper · (.+) · User$/, "Camarista · $1 · Usuario"],
-  [/^Housekeeper · (.+)$/, "Camarista · $1"],
+  [/^Housekeeper · (.+) · User$/, "Housekeeper · $1 · Usuario"],
+  [/^Housekeeper · (.+)$/, "Housekeeper · $1"],
   [/^Houseman · (.+) · User$/, "Houseman · $1 · Usuario"],
   [/^Houseman · (.+)$/, "Houseman · $1"],
   [/^Engineering · (.+) · User$/, "Mantenimiento · $1 · Usuario"],
@@ -5349,7 +5356,7 @@ function importModal(){
   openModal(`<div data-noi18n><h2>${esc(L2('Import a list', 'Importar una lista'))}</h2>
     <p class="hint">${esc(L2('One person per row, in this order: first name, last name, position, other hotels, phone. Paste from Excel or Google Sheets, or pick a CSV or Excel file. Nobody is added until every row is right.', 'Una persona por fila, en este orden: nombre, apellido, puesto, otros hoteles, teléfono. Pega desde Excel o Google Sheets, o elige un archivo CSV o Excel. No se agrega a nadie hasta que todas las filas estén bien.'))}</p>
     <div class="btnrow" style="margin-bottom:8px"><button class="btn sm" type="button" id="imFile">${esc(L2('Pick a file', 'Elegir archivo'))}</button><button class="btn sm" type="button" id="imTpl">${esc(L2('Download template', 'Descargar plantilla'))}</button></div>
-    <textarea id="imText" rows="6" class="imtext" spellcheck="false" placeholder="Ana&#9;Pérez&#9;${esc(L2('Housekeeper', 'Camarista'))}&#9;HWY&#9;407 555 1234"></textarea>
+    <textarea id="imText" rows="6" class="imtext" spellcheck="false" placeholder="Ana&#9;Pérez&#9;${esc('Housekeeper')}&#9;HWY&#9;407 555 1234"></textarea>
     <div id="imOut"></div><div class="err" id="imErr"></div>
     <div class="btnrow" style="margin-top:12px"><button class="btn pri" type="button" id="imCheck">${esc(L2('Check the list', 'Revisar la lista'))}</button><button class="btn" type="button" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
   $('#imTpl').onclick = () => {
@@ -6492,8 +6499,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.57.0';
+const APP_VERSION = '1.58.0';
 const CHANGES = [
+  {v: '1.58.0', d: '2026-11-30', en: ["Board, Assign on a computer: Who works today has Sort by A-Z, Department or Schedule, with a small header for each group", "Each name shows the person's position underneath, and the shift start time when the schedule has one", "The housekeeper columns follow the same order. The choice is kept on that computer", "In Spanish the app now says Housekeeper instead of Camarista, everywhere"],
+    es: ["Board, Asignación en computadora: ¿Quién trabaja hoy? tiene Ordenar por A-Z, Departamento u Horario, con un título pequeño para cada grupo", "Debajo de cada nombre sale el puesto de la persona, y la hora de entrada cuando el horario la tiene", "Las columnas de cada housekeeper siguen el mismo orden. La elección se guarda en esa computadora", "En español la app ahora dice Housekeeper en vez de Camarista, en todas partes"]},
   {v: '1.57.0', d: '2026-11-30', en: ["Lost & Found: managers, front office managers and front desk supervisors get an alert when an item on hold reaches 10, 20, 30, 60 and 90 days (one alert per hotel, 9 AM to 8 PM)", "Each item shows its mark (10+, 20+, 30+, 60+ days, and 90+ days · decide in red), and the chips on top show only the items past a mark", "Discard asks how (thrown away, donated, given to staff, owner did not want it, or other with the reason) and takes it off the items on hold", "The record keeps every returned and discarded item with who, when and how, with filters and search. Undo works for 7 days"],
     es: ["Objetos perdidos: los gerentes, sub gerentes y supervisores de recepción reciben un aviso cuando un artículo guardado cumple 10, 20, 30, 60 y 90 días (un aviso por hotel, de 9 AM a 8 PM)", "Cada artículo muestra su marca (10+, 20+, 30+, 60+ días, y 90+ días · decidir en rojo), y los botones de arriba muestran solo los que pasaron una marca", "Descartar pregunta cómo (a la basura, donado, entregado al personal, el dueño no lo quiso, u otro con el motivo) y lo saca de los guardados", "El registro conserva cada artículo devuelto y descartado con quién, cuándo y cómo, con filtros y búsqueda. Deshacer funciona por 7 días"]},
   {v: '1.56.0', d: '2026-11-29', en: ["HK Game Plan opens on Today’s check-outs: one row per check-out with Vacant, Out of the system, Late check out, Extension, DND and the housekeeping status with who and when", "Filters with counts: All, Check-out to confirm, Vacant still in the system, Late check out, Extensions and Supervisor checks. Find a room by number", "Countdown to 11:00, when the check-outs nobody confirmed go to the supervisor of the day (the one in the Room attendants plan)", "Your notepad lists the vacant rooms still in the reservation system: tap one once you check it out. Extensions not confirmed are shown apart, because they are not cleaned while pending", "On a computer: V Vacant, S Out of the system, L Late, E Extension, D DND, and the arrows to move between rooms. On a phone each room is a card", "The productivity chart is still there, in the Room attendants tab"],
@@ -8097,7 +8106,7 @@ const dyAdd = (d, n) => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDa
 const dyDays = (a, b) => (a && b) ? Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000) : 0;
 const dyShort = d => d ? new Date(d + 'T12:00:00').toLocaleDateString(LANG === 'es' ? 'es-US' : 'en-US', {weekday: 'short', month: 'short', day: 'numeric'}) : '';
 const dyN = n => n === 1 ? L2('1 day off', '1 día libre') : L2(n + ' days off', n + ' días libres');
-const DY_ROLES = {fd: ['Front desk', 'Recepción'], hk: ['Housekeeper', 'Camarista'], hm: ['Houseman', 'Houseman'], eng: ['Engineering', 'Mantenimiento'],
+const DY_ROLES = {fd: ['Front desk', 'Recepción'], hk: ['Housekeeper', 'Housekeeper'], hm: ['Houseman', 'Houseman'], eng: ['Engineering', 'Mantenimiento'],
   sup: ['HK supervisor', 'Supervisora HK'], sub: ['Sub manager', 'Sub gerente'], mgr: ['Manager', 'Gerente']};
 const dyRole = r => DY_ROLES[r] ? L2(DY_ROLES[r][0], DY_ROLES[r][1]) : '';
 let DY = null, DYK = '', DYD = null, DYV = 'todo', DYBusy = false, DYN = 0;
@@ -8970,13 +8979,37 @@ async function bwSchedLoad(){
   const x = new Date(d + 'T12:00:00Z'), mon = new Date(x.getTime() - ((x.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
   let v = null;
   try { const g = ((await call('sc_sched', {p_hotel: h, p_week: mon})) || {}).grid || [], rows = g.filter(r => r.date === d && r.staff_id && (!r.hotel || r.hotel === h));
-    if (rows.length) v = {on: rows.filter(r => !r.off && !r.away).map(r => r.staff_id), off: rows.filter(r => r.off || r.away).map(r => r.staff_id)}; } catch {}
+    if (rows.length) { v = {on: rows.filter(r => !r.off && !r.away).map(r => r.staff_id), off: rows.filter(r => r.off || r.away).map(r => r.staff_id), by: {}};
+      rows.forEach(r => { v.by[r.staff_id] = {start: r.start == null ? null : +r.start, label: r.label || '', off: !!(r.off || r.away)}; }); } } catch {}
+  if (!S.positions && !BW.posTried) { BW.posTried = true; try { const p = await call('sc_positions', {}); if (Array.isArray(p) && p.length) S.positions = p; } catch {} }
   BW.sched[key] = v; BW.busy[key] = false;
   if (v && S.tab === 'board' && bwOn() && !Array.isArray(ls.get(bwKey(), null))) bdRender();
 }
+// 1.58.0 Sort by for Who works today (and the columns): A-Z, department, schedule. Saved on this computer
+const BW_SORTS = [['az', 'A-Z', 'A-Z'], ['dept', 'Department', 'Departamento'], ['sched', 'Schedule', 'Horario']];
+function bwSort(){ const v = ls.get('sc.bdwhosort', 'az'); return BW_SORTS.some(x => x[0] === v) ? v : 'az'; }
+const bwSc = () => BW.sched[((S.hotel && S.hotel.id) || '') + (BD ? BD.date : '')];
+const bwMin = m => { if (m == null) return ''; const h = Math.floor(m / 60) % 24, n = m % 60; return (h % 12 || 12) + (n ? ':' + String(n).padStart(2, '0') : '') + (h < 12 ? 'AM' : 'PM'); };
+function bwPos(t){ if (!(S.positions || []).some(x => x.id === t.role) && !ROLES.some(r => r.id === t.role)) return {name: '', dept: 'hk', lv: 1};
+  const p = posOf(t.role); return {name: L2(p.name_en, p.name_es), dept: p.dept || 'hk', lv: +p.level || 1}; }
+function bwShift(t){ const sc = bwSc(), x = sc && sc.by && sc.by[t.id]; if (!x) return {k: 2, start: 1e4, txt: ''};
+  if (x.off) return {k: 3, start: 1e4, txt: L2('Off', 'Libre')};
+  return x.start != null ? {k: 0, start: x.start, txt: bwMin(x.start)} : {k: 1, start: 1e4, txt: x.label}; }
+function bwTeam(){
+  const by = bwSort(), az = (a, b) => a.name.localeCompare(b.name, LANG === 'es' ? 'es' : 'en', {sensitivity: 'base'});
+  const list = (BD.team || []).slice();
+  if (by === 'dept') { const o = d => { const i = DEPT_ORDER.indexOf(d); return i < 0 ? 99 : i; };
+    return list.sort((a, b) => { const p = bwPos(a), q = bwPos(b); return o(p.dept) - o(q.dept) || p.name.localeCompare(q.name) || az(a, b); }); }
+  if (by === 'sched') return list.sort((a, b) => { const x = bwShift(a), y = bwShift(b); return x.k - y.k || x.start - y.start || az(a, b); });
+  return list.sort(az);
+}
+function bwGroup(t){ const by = bwSort();
+  if (by === 'dept') { const p = bwPos(t); return deptName(p.dept); }
+  if (by === 'sched') { const x = bwShift(t); return x.k === 0 ? x.txt : x.k === 1 ? (x.txt || L2('No time', 'Sin hora')) : x.k === 3 ? L2('Off', 'Libre') : L2('Not on the schedule', 'No está en el horario'); }
+  return ''; }
 // the columns: everyone who works today, plus anyone who already has rooms
 function bwCols(){
-  const rooms = BD.rooms || [], team = BD.team || [], who = bwWho(), cols = [];
+  const rooms = BD.rooms || [], team = bwTeam(), who = bwWho(), cols = [];
   team.forEach(t => { if (who.includes(t.id) || rooms.some(r => r.to === t.id)) cols.push({id: t.id, name: t.name}); });
   rooms.forEach(r => { if (r.to && !cols.some(c => c.id === r.to)) cols.push({id: r.to, name: r.to_name || '—'}); });
   return cols;
@@ -9020,9 +9053,14 @@ function bwAsgHtml(){
     ['late', n(r => r.kind === 'co' && !!r.late_at), 'Late check out', 'Late check out'], ['ext', n(r => r.ext === 'pending'), 'Extension to confirm', 'Extensión por confirmar'],
     ['ver', n(r => r.verify), 'To verify', 'Por verificar'], ['free', free.length, 'Not assigned', 'Sin asignar']];
   const sum = `<div class="bwsum" role="list">${cards.map(([k, v, en, es]) => `<div class="bwcard" role="listitem" data-k="${k}"${k === 'ver' && v ? ' data-hot' : ''}><b>${v}</b><span>${esc(L2(en, es))}</span></div>`).join('')}</div>`;
-  const whoH = `<div class="bwwho"><h3>${esc(L2('Who works today?', '¿Quién trabaja hoy?'))}</h3><span class="small">${esc(sc ? L2('From the schedule. Tap to remove or add. Each one is a column.', 'Del horario. Toca para quitar o añadir. Cada persona es una columna.') : L2('Tap to add or remove. Each one is a column.', 'Toca para añadir o quitar. Cada persona es una columna.'))}</span>
-    <div class="bwppl">${team.length ? team.map(t => { const on = who.includes(t.id), nr = rooms.filter(r => r.to === t.id).length, off = sc && sc.off.includes(t.id);
-      return `<button type="button" data-bwwho="${esc(t.id)}" aria-pressed="${on || nr > 0}"${nr ? ' data-lock' : ''}><span class="bwav" style="--av:${bwAv(t.id)}">${esc(initials(t.name).slice(0, 1))}</span>${esc(bwFirst(t.name))}${nr ? `<small>${nr}</small>` : off ? `<small class="off">${esc(L2('Off', 'Libre'))}</small>` : ''}</button>`; }).join('')
+  const sortH = `<div class="bwsort"><span>${esc(L2('Sort by', 'Ordenar por'))}</span><div class="seg" role="group" aria-label="${esc(L2('Sort by', 'Ordenar por'))}">${BW_SORTS.map(([k, en, es]) => `<button type="button" data-bwsort="${k}" aria-pressed="${bwSort() === k}">${esc(L2(en, es))}</button>`).join('')}</div></div>`;
+  let lastG = null;
+  const whoH = `<div class="bwwho"><h3>${esc(L2('Who works today?', '¿Quién trabaja hoy?'))}</h3>${team.length ? sortH : ''}<span class="small" style="flex-basis:100%">${esc(sc ? L2('From the schedule. Tap to remove or add. Each one is a column.', 'Del horario. Toca para quitar o añadir. Cada persona es una columna.') : L2('Tap to add or remove. Each one is a column.', 'Toca para añadir o quitar. Cada persona es una columna.'))}</span>
+    <div class="bwppl">${team.length ? bwTeam().map(t => { const on = who.includes(t.id), nr = rooms.filter(r => r.to === t.id).length, off = sc && sc.off.includes(t.id);
+      const g = bwGroup(t), gh = g && g !== lastG ? `<div class="bwgl">${esc(g)}</div>` : ''; lastG = g;
+      const sh = bwSort() === 'sched' ? '' : (bwShift(t).k === 0 ? bwShift(t).txt : '');
+      const pos = [bwPos(t).name, sh].filter(Boolean).join(' · ');
+      return gh + `<button type="button" data-bwwho="${esc(t.id)}" aria-pressed="${on || nr > 0}"${nr ? ' data-lock' : ''} aria-label="${esc(t.name + (pos ? ', ' + pos : ''))}"><span class="bwav" style="--av:${bwAv(t.id)}">${esc(initials(t.name).slice(0, 1))}</span><span class="bwpn"><span>${esc(bwFirst(t.name))}</span>${pos ? `<em>${esc(pos)}</em>` : ''}</span>${nr ? `<small>${nr}</small>` : off ? `<small class="off">${esc(L2('Off', 'Libre'))}</small>` : ''}</button>`; }).join('')
       : `<span class="small">${esc(L2('No housekeepers at this hotel yet. Add them in Manager.', 'Todavía no hay housekeepers en este hotel. Agrégalas en Gerente.'))}</span>`}</div></div>`;
   const zones = new Map(); free.forEach(r => { const z = bwZone(r.room); if (!zones.has(z.k)) zones.set(z.k, {z, rooms: []}); zones.get(z.k).rooms.push(r); });
   const freeH = `<section class="bwfree" data-bwdrop="" aria-label="${esc(L2('Not assigned', 'Sin asignar'))}">
@@ -9129,6 +9167,7 @@ $('#view-board').addEventListener('click', e => {
     list.forEach(r => all ? BW.sel.delete(r.id) : BW.sel.add(r.id)); pip(); return bwSelPaint(); }
   const to = e.target.closest('[data-bwto]'); if (to) return bwMove([...BW.sel], to.dataset.bwto || null);
   if (e.target.closest('[data-bwclear]')) { BW.sel.clear(); return bwSelPaint(); }
+  const so = e.target.closest('[data-bwsort]'); if (so) { ls.set('sc.bdwhosort', so.dataset.bwsort); pip(); return bdRender(); }
   const w = e.target.closest('[data-bwwho]');
   if (w) { const id = w.dataset.bwwho, nr = (BD.rooms || []).filter(r => r.to === id).length, who = bwWho();
     if (nr) { const nm = bwFirst(((BD.team || []).find(t => t.id === id) || {}).name); return toast(esc(L2(`${nm} has ${nr} room${nr > 1 ? 's' : ''}. Move them to someone else first.`, `${nm} tiene ${nr} habitaci${nr > 1 ? 'ones' : 'ón'}. Pásalas a otra persona primero.`))); }
