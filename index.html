@@ -2586,6 +2586,49 @@ details.kpmore[open] summary{margin-bottom:8px}
 .rmday span{color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .rmnext .linkbtn{align-self:flex-start;color:var(--accent);padding:2px 0}
 .rmtime{font-style:normal;font-weight:800;color:#C2410C;margin-right:2px;white-space:nowrap}
+/* 1.61.0 the supervisor's inspection list + cleaned yesterday */
+.bdpv{display:flex;gap:6px;margin:10px 0 2px;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:4px}
+.bdpv button{flex:1;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--ink-2);font:700 15px var(--f-body);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.bdpv button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.bdpv i{font-style:normal;background:#DC2626;color:#fff;border-radius:999px;min-width:22px;padding:1px 7px;font-size:12.5px}
+.bdinspv{margin-top:12px}
+.bdiclist{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.bdic{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.bdict{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.bdicn{font:800 28px var(--f-mono);letter-spacing:.02em;line-height:1}
+.bdick{font-weight:700;font-size:13.5px;color:var(--ink-2)}
+.bdicst{background:#DCFCE7;color:#166534;font-weight:800;font-size:12.5px;border-radius:999px;padding:3px 10px}
+.bdicw{font-size:14px;color:var(--ink-2)}
+.bdicb2{background:#FEF3C7;border:1.5px solid #FCD34D;border-radius:12px;padding:8px 12px;display:flex;flex-direction:column}
+.bdicb2 small{font-weight:800;color:#92400E;font-size:12px}
+.bdicb2 b{color:#422006}
+.bdicm{font-size:13.5px;font-weight:700;color:#C2410C}
+.bdicbtn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px}
+.bdicbtn .btn{min-height:52px;font-size:16px;font-weight:800;border-radius:12px}
+.btn.bdicret{background:var(--surface);border:1.5px solid #FCA5A5;color:#B91C1C}
+.bdicck{align-self:flex-start;font-size:13px}
+.bdicnow{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.bdicnow span{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;background:var(--surface-2)}
+.bdicnow span[data-st="paused"]{border-color:#FCD34D}
+.bdicnow.done span{background:#F0FDF4;border-color:#BBF7D0}
+.bdb.bdby{background:#EDE9FE;color:#5B21B6;border-color:#DDD6FE}
+.bdb.bdbmine{background:#FEF9C3;color:#713F12}
+.bwt.svy{background:#EDE9FE;color:#5B21B6}
+button.bdinsp{border:0;width:100%;text-align:left;cursor:pointer}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .bdicb2{background:#422006;border-color:#92400E}
+  :root:not([data-theme="light"]) .bdicb2 small{color:#FCD34D}
+  :root:not([data-theme="light"]) .bdicb2 b{color:#FEF3C7}
+  :root:not([data-theme="light"]) .bdicst{background:#14532D;color:#BBF7D0}
+  :root:not([data-theme="light"]) .bdb.bdby,:root:not([data-theme="light"]) .bwt.svy{background:#2E1065;color:#DDD6FE}
+  :root:not([data-theme="light"]) .bdicnow.done span{background:#052E16;border-color:#14532D}
+}
+:root[data-theme="dark"] .bdicb2{background:#422006;border-color:#92400E}
+:root[data-theme="dark"] .bdicb2 small{color:#FCD34D}
+:root[data-theme="dark"] .bdicb2 b{color:#FEF3C7}
+:root[data-theme="dark"] .bdicst{background:#14532D;color:#BBF7D0}
+:root[data-theme="dark"] .bdb.bdby,:root[data-theme="dark"] .bwt.svy{background:#2E1065;color:#DDD6FE}
+:root[data-theme="dark"] .bdicnow.done span{background:#052E16;border-color:#14532D}
 </style>
 </head>
 <body>
@@ -6181,6 +6224,83 @@ document.addEventListener('click', async e => {
   catch (err) { toast(esc(poErr(err))); b.disabled = false; }
 });
 
+/* ===== 1.61.0: the HK supervisor's inspection list, apart from the Board (phone and computer), and a "cleaned yesterday" mark on stayovers ===== */
+// phone view for supervisors and managers: the Board as before, or the rooms waiting for inspection. Remembered on this phone
+let BDPV = ls.get('sc.bdpv', 'board') === 'insp' ? 'insp' : 'board';
+const bdYday = () => { try { const d = new Date(BD.date + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); } catch { return ''; } };
+// stayovers are cleaned every other day: mark the ones cleaned yesterday (done in FrankShift yesterday, or the guest arrived yesterday)
+function bdSvcY(r){
+  if (!r || r.kind !== 'so' || !BD) return '';
+  if (r.svc_y) return 'done';
+  return r.arr && String(r.arr).slice(0, 10) === bdYday() ? 'arr' : '';
+}
+const bdSvcTitle = w => w === 'arr' ? L2('The guest arrived yesterday: the room was cleaned for the arrival', 'El huésped llegó ayer: el cuarto se limpió para su llegada')
+  : L2('This room was cleaned yesterday', 'Este cuarto se limpió ayer');
+const bdSvcBadge = r => { const w = bdSvcY(r); return w ? `<span class="bdb bdby" title="${esc(bdSvcTitle(w))}">🧹 ${esc(L2('Cleaned yesterday', 'Limpia ayer'))}</span>` : ''; };
+const bdSvcTag = r => { const w = bdSvcY(r); return w ? `<i class="bwt svy" title="${esc(bdSvcTitle(w))}">🧹 ${esc(L2('Yesterday', 'Ayer'))}</i>` : ''; };
+// rooms waiting for inspection: the ones whose housekeeper has me as inspector first, then in room order to walk the floor once
+const bdInspMine = r => !!(r.to && BD.insp_by && BD.insp_by[r.to] && S.me && BD.insp_by[r.to].id === S.me.id);
+function bdInspList(){
+  return (BD.rooms || []).filter(r => r.status === 'insp').sort((a, b) => bdInspMine(b) - bdInspMine(a) || (+a.room - +b.room));
+}
+// open orders for that room (what to bring, what went to Engineering)
+function bdRoomOrders(room){
+  const list = (typeof S !== 'undefined' && Array.isArray(S.orders)) ? S.orders : [];
+  return list.filter(o => o && o.room != null && String(o.room) === String(room) && (o.status === 'open' || o.status === 'in_progress'));
+}
+function bdOrdBoxes(room){
+  return bdRoomOrders(room).slice(0, 4).map(o => o.category === 'maintenance'
+      ? `<div class="bdicm">🔧 ${esc(o.summary || '')} · ${esc(o.status === 'in_progress' ? L2('Engineering is on it', 'Ingeniería trabajando') : L2('sent to Engineering', 'enviado a Ingeniería'))}</div>`
+      : `<div class="bdicb2"><small>${esc(L2('Bring', 'Llévale'))}</small><b>${esc(o.summary || '')}</b></div>`).join('');
+}
+function bdInspCard(r){
+  const id = esc(r.id), who = bwFirst(r.to_name) || L2('No housekeeper', 'Sin housekeeper');
+  const when = r.finished_at ? L2(' finished ', ' terminó ') + fmtTime(T(r.finished_at)) : L2(' finished', ' terminó');
+  const mine = bdInspMine(r) ? `<span class="bdb bdbmine">🔍 ${esc(L2('Yours', 'Tuya'))}</span>` : '';
+  const back = r.returns ? `<span class="bdb">${esc(L2('Sent back ', 'Devuelto ') + r.returns + '×')}</span>` : '';
+  return `<div class="bdic" data-st="insp" data-bdid="${id}">
+    <div class="bdict"><b class="bdicn">${esc(r.room)}</b><span class="bdick">${esc(r.kind === 'so' ? 'Stayover' : L2('Check-out', 'Salida'))}</span>${bdSvcBadge(r)}${mine}${back}<span class="grow"></span><span class="bdicst">${esc(L2('Ready', 'Lista'))}</span></div>
+    <div class="bdicw">${esc(who + when + (r.mpr != null ? ' · ' + Math.round(r.mpr) + ' min' : ''))}</div>
+    ${bdHkLine(r)}${bdOrdBoxes(r.room)}
+    <div class="bdicbtn"><button class="btn bdok" type="button" data-bdok="${id}">✓ ${esc(L2('Inspected', 'Inspeccionada'))}</button><button class="btn bdicret" type="button" data-bdret="${id}">${esc(L2('Send back', 'Devolver'))}</button></div>
+    <button class="linkbtn bdicck" type="button" data-bdinsp="${id}">${esc(L2('Check it with the list (score)', 'Revisar con la lista (puntaje)'))}</button>
+  </div>`;
+}
+function bdInspHtml(desk){
+  const rooms = BD.rooms || [], list = bdInspList(), today = BD.date === BD.today;
+  const now = rooms.filter(r => r.status === 'cleaning' || r.status === 'paused').sort((a, b) => +a.room - +b.room);
+  const done = rooms.filter(r => r.status === 'vacant' && r.inspected_at).sort((a, b) => T(b.inspected_at) - T(a.inspected_at));
+  const started = rooms.some(r => r.started_at || r.finished_at);
+  const empty = `<div class="bwempty">${esc(L2('Nothing to inspect right now. Rooms show here as soon as the housekeeper taps Ready on her phone.', 'No hay nada para inspeccionar ahora. Las habitaciones salen aquí en cuanto la housekeeper toca Listo en su teléfono.'))}`
+    + (today && !started && rooms.length ? `<br>${esc(L2('Today no housekeeper has started a room in FrankShift yet.', 'Hoy todavía ninguna housekeeper ha empezado un cuarto en FrankShift.'))}` : '') + `</div>`;
+  return `<div class="card bwinsp bdinspv"><div class="bdhead"><h3 class="srh">${esc(L2('To inspect', 'Para inspeccionar'))}</h3><span class="bdsum">${list.length}</span></div>
+    <div class="small">${esc(L2('In room order, to walk the floor once. Inspected sends it to Ready to sell. Send back returns it to the housekeeper with your note.', 'En orden de habitación, para recorrer el piso una vez. Inspeccionada la pasa a Lista para vender. Devolver se la regresa a la housekeeper con tu nota.'))}</div>
+    ${list.length ? `<div class="${desk ? 'bwigrid' : 'bdiclist'}">${list.map(bdInspCard).join('')}</div>` : empty}
+    ${now.length ? `<h3 class="srh bdsub">${esc(L2('Being cleaned now', 'Limpiando ahora'))} <span class="bdsum">${now.length}</span></h3><div class="bdicnow">${now.map(r => `<span data-st="${r.status}"><b>${esc(r.room)}</b> ${esc(bwFirst(r.to_name))}${r.status === 'paused' ? ' · ' + esc(L2('paused', 'en pausa')) : ''}</span>`).join('')}</div>` : ''}
+    ${done.length ? `<h3 class="srh bdsub">${esc(L2('Inspected today', 'Inspeccionadas hoy'))} <span class="bdsum">${done.length}</span></h3><div class="bdicnow done">${done.slice(0, 20).map(r => `<span><b>${esc(r.room)}</b> ${esc(fmtTime(T(r.inspected_at)))}${r.score != null ? ' · ' + r.score + '%' : ''}</span>`).join('')}${done.length > 20 ? `<span>+${done.length - 20}</span>` : ''}</div>` : ''}
+  </div>`;
+}
+// the phone switch between the Board and the inspection list (supervisors and managers only)
+function bdPvHtml(){
+  const n = (BD.rooms || []).filter(r => r.status === 'insp').length;
+  return `<div class="bdpv" role="group" aria-label="${esc(L2('View', 'Vista'))}"><button type="button" data-bdpv="board" aria-pressed="${BDPV === 'board'}">${esc(L2('Board', 'Board'))}</button>`
+    + `<button type="button" data-bdpv="insp" aria-pressed="${BDPV === 'insp'}">🔍 ${esc(L2('To inspect', 'Inspeccionar'))}${n ? `<i>${n}</i>` : ''}</button></div>`;
+}
+function bdPvSet(v){
+  if (bwOn()) { BW.tab = v === 'insp' ? 'insp' : 'live'; pip(); return bdRender(); }
+  BDPV = v === 'insp' ? 'insp' : 'board'; ls.set('sc.bdpv', BDPV); pip(); bdRender();
+  try { window.scrollTo({top: 0}); } catch {}
+}
+// one tap: Inspected, with every point of the list OK (the checklist link gives a score instead)
+async function bdQuickPass(id, el){
+  const r = (BD.rooms || []).find(x => x.id === id); if (!r) return;
+  if (el) el.disabled = true;
+  try {
+    bdSet(await call('sc_board_inspect', {p_id: id, p_items: Object.fromEntries(BD_CHECK.map(c => [c[0], true])), p_pass: true, p_note: null}), true);
+    fx('done'); toast(esc(L2('Room ', 'Cuarto ') + r.room + ': ' + L2('inspected · Ready to sell', 'inspeccionada · Lista para vender')), 'new');
+  } catch (e) { if (el) el.disabled = false; toast(esc(bdErr(e))); bdFetch(true); }
+}
+
 /* tabs & wiring */
 // the map is its own page, shown inside the app; it loads the first time the tab opens and again after a hotel switch
 function openMap(o){
@@ -6647,8 +6767,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.60.0';
+const APP_VERSION = '1.61.0';
 const CHANGES = [
+  {v: '1.61.0', d: '2026-11-30', en: ["Board for HK supervisors and managers on the phone: a new To inspect view apart from the Board, with a red count. Switch with the Board · To inspect buttons on top", "Each room to inspect is a card: room, Check-out or Stayover, who finished it and when, minutes, the housekeeper's detail and photos, what to bring and what went to Engineering for that room", "Inspected in one tap (Ready to sell), or Send back with your note and photos. Check it with the list still gives a score", "The list also shows the rooms being cleaned now and the ones inspected today. The yellow line on the Master board opens it. On a computer, the Inspect tab shows the same cards", "Stayovers cleaned yesterday carry a 🧹 Cleaned yesterday mark (cleaned in FrankShift yesterday, or the guest arrived yesterday), so housekeeping knows the every-other-day turn"],
+    es: ["Board para supervisoras de HK y gerentes en el teléfono: nueva vista Inspeccionar aparte del Board, con su número en rojo. Cambia con los botones Board · Inspeccionar de arriba", "Cada habitación por inspeccionar es una tarjeta: número, Salida o Stayover, quién la terminó y a qué hora, minutos, el detalle y las fotos de la housekeeper, qué llevarle y qué se mandó a Ingeniería en esa habitación", "Inspeccionada en un toque (Lista para vender), o Devolver con tu nota y fotos. Revisar con la lista sigue dando puntaje", "La lista también muestra las habitaciones que se están limpiando ahora y las inspeccionadas hoy. La línea amarilla del Master board la abre. En la computadora, la pestaña Inspeccionar muestra las mismas tarjetas", "Los stayovers que se limpiaron ayer llevan la marca 🧹 Limpia ayer (limpiados ayer en FrankShift, o el huésped llegó ayer), para saber a cuáles les toca hoy con la regla de un día sí y otro no"]},
   {v: '1.60.0', d: '2026-11-30', en: ["Pass-on: start a point with a date (Dec 4, 12/4, 4 dic) and it becomes a reminder by itself. While you type, the app shows which days it found", "Add a time on the same line (9am, 9:30 pm, 21:00, at 9, a las 9) and it rings at that time. Without a time it rings at 7 AM", "That day it rings like a pass-on alarm for front desk and for whoever wrote it, and it shows on Home under Reminders until someone taps Done", "Home, Reminders: today's reminders (and any left from earlier days), plus what is coming up in the next 2 weeks. Front desk and managers see it. Tap one to open its pass-on", "Editing a pass-on keeps its reminders up to date: take the date off a line and its reminder goes away"],
     es: ["Entregas: empieza un punto con una fecha (Dec 4, 12/4, 4 dic) y se vuelve un recordatorio solo. Mientras escribes, la app te dice qué días encontró", "Pon una hora en la misma línea (9am, 9:30 pm, 21:00, at 9, a las 9) y suena a esa hora. Sin hora suena a las 7 AM", "Ese día suena como una alarma de entrega para front desk y para quien lo escribió, y sale en el Home en Recordatorios hasta que alguien toca Hecho", "Home, Recordatorios: los de hoy (y los que quedaron de días anteriores), más lo que viene en las próximas 2 semanas. Lo ven front desk y los gerentes. Toca uno para abrir su entrega", "Al editar una entrega sus recordatorios se ajustan: si le quitas la fecha a una línea, su recordatorio se quita"]},
   {v: '1.59.0', d: '2026-11-30', en: ["New positions Breakfast Attendant and Laundry Attendant, with the same permissions as Housekeeper. Pick them in Manager when you add or edit a person", "Board, Who works today: each name shows the person's own position, so a Breakfast Attendant or Laundry Attendant shows as such"],
@@ -8507,6 +8629,7 @@ function bdBadges(r){
   if (r.kind === 'co' && r.status === 'dirty') b.push(r.occ === 'vacant' ? `<span class="bdb bdbok">${esc(L2('Vacant', 'Vacía'))}</span>` : (!r.verify ? `<span class="bdb">${esc(L2('Occupied', 'Ocupada'))}</span>` : ''));
   if (r.pms_out && r.kind === 'co') b.push(`<span class="bdb">${esc(L2('Out of system', 'Fuera del sistema'))}</span>`);
   if (r.returns && r.status !== 'returned') b.push(`<span class="bdb">${esc(L2('Sent back ', 'Devuelto ') + r.returns + '×')}</span>`);
+  b.push(bdSvcBadge(r));
   return b.join('');
 }
 function bdFlowHtml(){
@@ -8533,7 +8656,9 @@ function bdRender(){
     : L2('Housekeeping rooms of the day, live.', 'Los cuartos de housekeeping del día, en vivo.');
   const snd = `<button class="bdsnd" type="button" id="bdSnd" aria-pressed="${!!S.sound}" aria-label="${esc(S.sound ? L2('Sound on', 'Sonido activado') : L2('Sound off', 'Sonido apagado'))}">${S.sound ? '🔔' : '🔕'}</button>`;
   let h = `<div class="enghead"><div class="grow"><h2>Board</h2><div class="sub">${esc(sub)}</div></div>${snd}${boss ? `<input type="date" id="bdDate" class="bddate" value="${esc(BD.date)}" aria-label="${esc(L2('Day', 'Día'))}">` : ''}</div>`;
+  if (boss) h += bdPvHtml();
   if (BD.date !== BD.today) h += `<div class="bdday"><span>${esc(L2('Showing ', 'Viendo ') + bdDay(BD.date))}</span><button class="linkbtn" type="button" data-bdtoday>${esc(L2('Back to today', 'Volver a hoy'))}</button></div>`;
+  if (boss && BDPV === 'insp') { box.innerHTML = h + bdInspHtml(false); return; }
   h += bdFlowHtml();
   if (mine.length) h += bdMineHtml(mine);
   else if (hk) h += `<div class="card bdmine"><div class="small">${esc(L2('Your supervisor has not given you rooms yet today. They show here as soon as she does.', 'Tu supervisora todavía no te ha dado cuartos hoy. Salen aquí en cuanto los asigne.'))}</div></div>`;
@@ -8690,7 +8815,7 @@ function bdMasterHtml(){
         return `<div class="bdgrp"><div class="bdgh"><b>${esc(g.name)}</b><span>${esc(L2(`${bdDone(all)} of ${all.length} done`, `${bdDone(all)} de ${all.length} listos`) + ' · ' + bdCrTxt(bdCrSum(all)) + (avg != null ? ' · MPR ' + avg + ' min' : '') + (now ? ' · ' + L2('cleaning ', 'limpiando la ') + now.room : ''))}</span>${bdScore(bdAvgScore(all))}${isel}</div>${g.rooms.map(r => bdRow(r, boss)).join('')}</div>`; }).join('');
   const v = rooms.filter(r => r.verify).length;
   return `<div class="card bdmaster"><div class="bdhead"><h3 class="srh">${esc(boss ? L2('Master board', 'Master board') : L2('All rooms', 'Todos los cuartos'))}</h3>${boss ? `<button class="btn sm" type="button" id="bdStats">📊 ${esc(L2('Scores', 'Puntajes'))}</button><button class="btn pri sm" type="button" id="bdAssign">${esc(L2('Assign rooms', 'Asignar cuartos'))}</button>` : ''}</div>
-    ${cnt('insp') ? `<div class="bdinsp">${esc(L2(`${cnt('insp')} ready to be inspected`, `${cnt('insp')} listos para inspección`))}</div>` : ''}
+    ${cnt('insp') ? `<button type="button" class="bdinsp" data-bdpv="insp">${esc(L2(`${cnt('insp')} ready to be inspected. Tap to see them.`, `${cnt('insp')} listos para inspección. Toca para verlos.`))}</button>` : ''}
     ${boss && v && BDView !== 'f:out' ? `<button type="button" class="bdverify" data-bdflow="out">${esc(L2(`${v} check-outs to verify. Tap to see them.`, `${v} salidas por verificar. Toca para verlas.`))}</button>` : ''}
     ${flow ? `<div class="bdday"><span>${esc(L2('Step: ', 'Paso: ') + L2(flow[1], flow[2]))}</span><button class="linkbtn" type="button" data-bdv="all">${esc(L2('See all', 'Ver todos'))}</button></div>` : rooms.length ? chips : ''}${body}</div>`;
 }
@@ -9172,6 +9297,7 @@ function bwTag(r){
   else if (bdLateOn(r)) t.push(`<i class="bwt late"><span aria-hidden="true">🕑</span> ${esc(bwHr(r.late_at))}</i>`);
   if (r.ext === 'pending') t.push('<i class="bwt ext">Ext?</i>'); else if (r.ext === 'yes') t.push(`<i class="bwt">${esc(L2('Extended', 'Extendió'))}</i>`);
   if (r.kind === 'co' && r.status === 'dirty' && r.occ === 'vacant') t.push(`<i class="bwt vac">${esc(L2('Vacant', 'Vacía'))}</i>`);
+  t.push(bdSvcTag(r));
   if (BW_SHORT[r.status]) t.push(`<i class="bwt st" data-st="${r.status}">${esc(L2(BW_SHORT[r.status][0], BW_SHORT[r.status][1]))}</i>`);
   return t.join('');
 }
@@ -9241,11 +9367,7 @@ function bwBarHtml(cols){
   return `<div class="bwbar" id="bwBar"><div class="bwbl">${left}</div><button type="button" class="bwgo" id="bwDone">${esc(L2('Review and finish', 'Completar y revisar'))} →</button></div>`;
 }
 function bwInspHtml(){
-  const list = (BD.rooms || []).filter(r => r.status === 'insp').sort(bwNum);
-  return `<div class="card bwinsp"><div class="bdhead"><h3 class="srh">${esc(L2('To inspect', 'Para inspeccionar'))}</h3><span class="bdsum">${list.length}</span></div>
-    <div class="small">${esc(L2('In room order, to walk the floor once. The housekeeper’s detail shows on each room.', 'En orden de habitación, para recorrer el piso una vez. El detalle de la housekeeper sale en cada habitación.'))}</div>
-    ${list.length ? `<div class="bwigrid">${list.map(r => `<div class="bwi" data-st="insp"><div class="bwit"><b>${esc(r.room)}</b>${bwTag(r)}</div><div class="small">${esc((r.to_name || L2('Not assigned', 'Sin asignar')) + (r.mpr != null ? ' · ' + r.mpr + ' min' : ''))}</div>${bdHkLine(r)}<button class="btn pri" type="button" data-bdinsp="${esc(r.id)}">🔍 ${esc(L2('Inspect', 'Inspeccionar'))}</button></div>`).join('')}</div>`
-      : `<div class="bwempty">${esc(L2('Nothing to inspect right now.', 'No hay nada para inspeccionar ahora.'))}</div>`}</div>`;
+  return bdInspHtml(true);
 }
 function bwHtml(){
   const t = BW.tab;
@@ -9351,6 +9473,8 @@ function bwDragEnd(){ BW.drag = false; document.querySelectorAll('#bdBody .bwove
 $('#view-board').addEventListener('dragend', () => { if (BW.drag) bwDragEnd(); });
 if (window.matchMedia) window.matchMedia('(min-width:1100px)').addEventListener('change', () => { if (S.tab === 'board' && BD && BD.boss) bdRender(); });
 $('#view-board').addEventListener('click', e => {
+  const pv = e.target.closest('[data-bdpv]'); if (pv) return bdPvSet(pv.dataset.bdpv);
+  const qp = e.target.closest('[data-bdok]'); if (qp) return bdQuickPass(qp.dataset.bdok, qp);
   const a = e.target.closest('[data-bdact]'); if (a) return a.dataset.bdact === 'done' ? bdCheckout(a.dataset.id) : bdAct(a.dataset.id, a.dataset.bdact, null, a);
   const v = e.target.closest('[data-bdv]'); if (v) { BDView = v.dataset.bdv; return bdRender(); }
   const fl = e.target.closest('[data-bdflow]'); if (fl && fl.tagName === 'BUTTON') { BDView = BDView === 'f:' + fl.dataset.bdflow ? 'all' : 'f:' + fl.dataset.bdflow; pip(); return bdRender(); }
