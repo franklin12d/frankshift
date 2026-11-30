@@ -1701,6 +1701,40 @@ button.bdstep{cursor:pointer}
 .lnlins button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .lntag.lin{background:var(--accent-soft);color:var(--ink);border-color:transparent}
 .lnhist .lnrow span{font-size:13px;color:var(--ink-2)}
+/* 1.63.0 Laundry: linen waiting for a washer */
+.lnpend{margin-top:10px;border-left:4px solid var(--line)}
+.lnpend[data-lv="1"]{border-left-color:var(--high)}
+.lnpend[data-lv="2"]{border-left-color:var(--urgent)}
+.lnpend .lnpbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lnpend .lnpbar h2{margin:0}
+.lnpend .lnpsum{font-size:13px;color:var(--ink-2);margin:4px 0 0}
+.lnpend .lnpempty{font-size:13px;color:var(--ink-3);padding:8px 0 2px}
+.lnprow{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-top:1px solid var(--line)}
+.lnprow:first-of-type{border-top:0}
+.lnprow .lnptop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lnprow .lnpbags{font:800 15px var(--f-body);color:var(--ink)}
+.lnage{font:700 12px var(--f-body);padding:2px 9px;border-radius:999px;background:var(--surface-2);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.lnage[data-lv="1"]{background:var(--high-soft);color:var(--high)}
+.lnage[data-lv="2"]{background:var(--urgent-soft);color:var(--urgent)}
+.lnwhy{font:600 12px var(--f-body);padding:2px 9px;border-radius:999px;background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
+.lnprow .lnpmeta{font-size:12.5px;color:var(--ink-2)}
+.lnprow .lnpact{display:flex;gap:8px;flex-wrap:wrap}
+.lnprow .lnpact .btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.lnprow .lnpact .btn.pri{flex:1;min-width:170px}
+.lnprow .lnpact .btn svg{width:16px;height:16px}
+.lnstop{font-size:12.5px;line-height:1.35;padding:6px 8px;border-radius:10px;background:var(--high-soft);color:var(--ink)}
+.lnstop[data-lv="2"]{background:var(--urgent-soft)}
+.lnstop b{color:var(--high)}
+.lnstop[data-lv="2"] b{color:var(--urgent)}
+.lnwhys{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.lnwhys button{min-height:44px;padding:8px 12px;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--surface);font:600 14.5px var(--f-body);color:var(--ink)}
+.lnwhys button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.lnbags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.lnbags button{min-width:48px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font:700 15px var(--f-body);color:var(--ink)}
+.lnbags button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.lnfrom{font-size:13px;color:var(--ink-2);margin:-4px 0 12px}
+.tabs .lnst.pend{background:var(--urgent-soft);color:var(--urgent)}
+.lnhist .lnrow .lnwait{color:var(--high);font-weight:600}
 /* 1.48.0: which hotel a load is for (Maingate / Fundamental) */
 .lnhtog{display:flex;gap:8px;margin-bottom:12px}
 .lnhtog button{--hc:#667085;flex:1;min-height:44px;padding:0 12px;border:2px solid var(--line);border-radius:12px;background:var(--surface);font:700 15px var(--f-body);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px}
@@ -2772,6 +2806,7 @@ button.bdinsp{border:0;width:100%;text-align:left;cursor:pointer}
   <section class="view" id="view-laundry" hidden data-noi18n aria-label="Laundry"><div class="inner">
     <div class="lnshare" id="lnShare" hidden></div>
     <div class="lngrid" id="lnGrid"><div class="small">…</div></div>
+    <div class="card lnpend" id="lnPend" hidden></div>
     <div class="card lnhist"><h2 id="lnHistH">Last loads</h2><div id="lnHist"></div></div>
     <div id="spBox"></div>
     <div class="card" id="lsBox" data-noi18n><div class="lsbar"><h2 id="lsH">Supply requests</h2><button type="button" class="btn pri sm" data-lsask="">Request supply</button></div><div id="lsList"></div></div>
@@ -6771,8 +6806,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.62.0';
+const APP_VERSION = '1.63.0';
 const CHANGES = [
+  {v: '1.63.0', d: '2026-11-30', en: ["Laundry: new Waiting to wash list. When the washers have to stop (for example the dryers are full), note the dirty linen: hotel, what it is, how many bags and why it is not in the washer", "Each entry shows how long it has waited: amber after 1 hour, red after 2 so it gets washed before it smells", "A free washer shows why it is stopped and a Wash pending button; To the washer opens the usual Start form with the linen filled in and starts the load in one tap. If not all bags fit, the rest stays on the list", "Last loads shows how long a load waited for a washer"],
+    es: ["Laundry: nueva lista Pendientes por lavar. Cuando las lavadoras tienen que parar (por ejemplo, las secadoras están llenas), anota el linen sucio: hotel, qué es, cuántas bolsas y por qué no está en la lavadora", "Cada pendiente muestra cuánto lleva esperando: ámbar después de 1 hora, rojo después de 2, para lavarlo antes de que coja mal olor", "Una lavadora libre muestra por qué está parada y el botón Lavar pendiente; A la lavadora abre el mismo formulario de Iniciar con el linen ya puesto y arranca la tanda con un toque. Si no caben todas las bolsas, el resto sigue en la lista", "Últimas tandas muestra cuánto esperó una tanda por lavadora"]},
   {v: '1.62.0', d: '2026-11-30', en: ["HK supervisors no longer see Manager in the menu: their section is called Team, with the same use as before (their team). Managers and sub managers still see Manager", "Today's check-outs: only Front desk (and managers) mark Checked out of the system and set, confirm or remove an Extension", "HK supervisors can ask for an extension (it shows as Extension? and housekeeping does not go in); Front desk confirms it or takes it off"],
     es: ["Las supervisoras de HK ya no ven Gerente en el menú: su sección se llama Equipo, con el mismo uso de antes (su equipo). Gerentes y sub gerentes siguen viendo Gerente", "Salidas de hoy: solo Front desk (y gerentes) marcan Sacada del sistema y ponen, confirman o quitan una Extensión", "Las supervisoras de HK pueden pedir una extensión (sale como ¿Extensión? y housekeeping no entra); Front desk la confirma o la quita"]},
   {v: '1.61.0', d: '2026-11-30', en: ["Board for HK supervisors and managers on the phone: a new To inspect view apart from the Board, with a red count. Switch with the Board · To inspect buttons on top", "Each room to inspect is a card: room, Check-out or Stayover, who finished it and when, minutes, the housekeeper's detail and photos, what to bring and what went to Engineering for that room", "Inspected in one tap (Ready to sell), or Send back with your note and photos. Check it with the list still gives a score", "The list also shows the rooms being cleaned now and the ones inspected today. The yellow line on the Master board opens it. On a computer, the Inspect tab shows the same cards", "Stayovers cleaned yesterday carry a 🧹 Cleaned yesterday mark (cleaned in FrankShift yesterday, or the guest arrived yesterday), so housekeeping knows the every-other-day turn"],
@@ -7094,6 +7131,91 @@ const lnCur = () => Object.fromEntries(((LN.data && LN.data.current) || []).map(
 const lnWhen = ms => { const today = new Date(ms).toLocaleDateString('en-US', {timeZone: TZ}) === new Date().toLocaleDateString('en-US', {timeZone: TZ}); return (today ? '' : fmtDate(ms) + ', ') + fmtTime(ms); };
 function lnTags(l){ const lin = lnLinList(l).map(t => `<span class="lntag lin">${esc(t)}</span>`).join('');
   if (!lnWash(l.machine)) return lin ? '<div class="lntags">' + lin + '</div>' : ''; return '<div class="lntags">' + lin + (l.soap ? `<span class="lntag">${esc(L2('Soap', 'Jabón'))}</span>` : '') + (l.bleach ? '<span class="lntag">Bleach</span>' : '') + (!l.soap && !l.bleach ? `<span class="lntag">${esc(L2('No soap or bleach', 'Sin jabón ni bleach'))}</span>` : '') + '</div>'; }
+// 1.63.0: linen waiting for a washer. Dirty linen should not sit: amber after 1 hour, red after 2 (smell)
+const LN_WHY = [['dryers_full', 'Dryers full: linen waiting to dry', 'Secadoras llenas: linen esperando secarse'],
+  ['washers_busy', 'Both washers busy', 'Las dos lavadoras ocupadas'], ['no_chem', 'No soap or chemicals', 'Falta jabón o químico'],
+  ['machine_down', 'Washer broken', 'Lavadora dañada'], ['other', 'Other reason', 'Otro motivo']];
+const lnWhyName = k => { const x = LN_WHY.find(r => r[0] === k); return x ? L2(x[1], x[2]) : k; };
+const lnPends = () => (LN.data && LN.data.pending) || [];
+const lnAgeMin = (p, now) => Math.max(0, Math.floor(((now || lnNow()) - lnT(p.added_at)) / 60000));
+const lnLv = min => min >= 120 ? 2 : min >= 60 ? 1 : 0;
+const lnDur = min => { const h = Math.floor(min / 60), m = min % 60; return h ? h + ' h' + (m ? ' ' + m + ' min' : '') : m + ' min'; };
+const lnBags = n => n + ' ' + L2(n === 1 ? 'bag' : 'bags', n === 1 ? 'bolsa' : 'bolsas');
+// the reason the system suggests: both dryers occupied -> dryers full; both washers running -> washers busy
+function lnWhyGuess(){
+  const cur = lnCur();
+  if (cur.DA && cur.DB) return 'dryers_full';
+  if (['WA', 'WB'].every(m => lnState(cur[m]) === 'run')) return 'washers_busy';
+  return 'dryers_full';
+}
+// washers that can take a load now: free, or finished (Start closes a finished load)
+const lnFreeW = () => { const cur = lnCur(); return ['WA', 'WB'].filter(m => lnState(cur[m]) !== 'run'); };
+function lnPendDraw(now){
+  const box = $('#lnPend'); if (!box || !LN.data) return;
+  now = now || lnNow(); const ps = lnPends(), tot = ps.reduce((a, p) => a + (+p.bags || 1), 0);
+  const old = ps.length ? lnAgeMin(ps[0], now) : 0, lv = ps.length ? lnLv(old) : 0;
+  box.hidden = false; box.dataset.lv = lv;
+  const sum = ps.length ? L2(lnBags(tot) + ' waiting for a washer. The oldest has waited ', lnBags(tot) + ' esperando lavadora. La más vieja lleva ') + lnDur(old) + (lv === 2 ? L2('. Wash it soon so it does not smell.', '. Lávala pronto para que no coja mal olor.') : '.')
+    : L2('Nothing waiting. If the washers have to stop, note the dirty linen here.', 'Nada esperando. Si las lavadoras tienen que parar, anota aquí el linen sucio.');
+  const rows = ps.map(p => {
+    const a = lnAgeMin(p, now), lin = lnLinList(p).map(t => `<span class="lntag lin">${esc(t)}</span>`).join('');
+    return `<div class="lnprow" data-pid="${esc(p.id)}"><div class="lnptop">${lnHot(p)}<span class="lnpbags">${esc(lnBags(+p.bags || 1))}</span><span class="lnage" data-lnage="${lnT(p.added_at)}" data-lv="${lnLv(a)}">${esc(L2('waiting ', 'esperando ') + lnDur(a))}</span></div>`
+      + `<div class="lntags">${lin}<span class="lnwhy">${esc(lnWhyName(p.reason))}</span></div>`
+      + `<div class="lnpmeta">${esc(L2('Noted by ', 'Anotado por ') + lnShort(p.by) + ' · ' + lnWhen(lnT(p.added_at)))}${p.note ? '<br>' + esc(p.note) : ''}</div>`
+      + `<div class="lnpact"><button type="button" class="btn pri" data-lnpwash="${esc(p.id)}">${LN_PLAY}${esc(L2('To the washer', 'A la lavadora'))}</button><button type="button" class="btn" data-lnpdel="${esc(p.id)}">${esc(L2('Remove', 'Quitar'))}</button></div></div>`;
+  }).join('');
+  box.innerHTML = `<div class="lnpbar"><h2>${esc(L2('Waiting to wash', 'Pendientes por lavar'))}${ps.length ? ' · ' + ps.length : ''}</h2><button type="button" class="btn sm" data-lnpadd>+ ${esc(L2('Note pending linen', 'Anotar pendiente'))}</button></div>`
+    + `<p class="lnpsum">${esc(sum)}</p>` + (rows || '');
+}
+// why a free washer is not running: shown on its card while linen is waiting
+function lnStopNote(now){
+  const ps = lnPends(); if (!ps.length) return '';
+  const tot = ps.reduce((a, p) => a + (+p.bags || 1), 0), a = lnAgeMin(ps[0], now);
+  return `<div class="lnstop" data-lv="${lnLv(a)}"><b>${esc(L2('Stopped: ', 'Parada: ') + lnWhyName(ps[0].reason))}</b><br>${esc(lnBags(tot) + L2(' waiting · ', ' esperando · ') + lnDur(a))}</div>`;
+}
+function lnPendAdd(){
+  const hs = lnPick(), own = LN.data && LN.data.shared ? LN.data.shared[0] : null;
+  let hot = hs.length > 1 ? (hs.includes(own) ? own : hs[0]) : null, why = lnWhyGuess(), bags = 1;
+  openModal(`<div data-noi18n><h2>${esc(L2('Linen waiting to wash', 'Linen pendiente por lavar'))}</h2>
+    <p class="lead">${esc(L2('Note it now; when a washer is free, one tap puts it in.', 'Anótalo ahora; cuando haya lavadora libre, un toque lo pasa a la lavadora.'))}</p>
+    ${hot ? `<p class="lead" id="lnpHotH">${esc(L2('Which hotel is it from?', '¿De qué hotel es?'))}</p>
+    <div class="lnhtog" role="group" aria-labelledby="lnpHotH">${hs.map(h => `<button type="button" data-lnhot="${esc(h)}" data-h="${esc(h)}" aria-pressed="${h === hot}">${esc(lnHotName(h))}</button>`).join('')}</div>` : ''}
+    <p class="lead" id="lnLinH">${esc(L2('What is it?', '¿Qué es?'))}</p>
+    <div class="lnlins" role="group" aria-labelledby="lnLinH">${LN_LIN.map(r => `<button type="button" data-lnlin="${r[0]}" aria-pressed="false">${esc(L2(r[1], r[2]))}</button>`).join('')}</div>
+    <div class="field" id="lnOthF" hidden><label for="lnOth">${esc(L2('Other: what is it?', 'Otro: ¿qué es?'))}</label><input id="lnOth" maxlength="60"></div>
+    <p class="lead" id="lnBagH">${esc(L2('How many bags or carts?', '¿Cuántas bolsas o carros?'))}</p>
+    <div class="lnbags" role="group" aria-labelledby="lnBagH">${[1, 2, 3, 4, 5, 6, 8, 10].map(n => `<button type="button" data-lnbag="${n}" aria-pressed="${n === bags}">${n}</button>`).join('')}</div>
+    <p class="lead" id="lnWhyH">${esc(L2('Why is it not in the washer?', '¿Por qué no está en la lavadora?'))}</p>
+    <div class="lnwhys" role="group" aria-labelledby="lnWhyH">${LN_WHY.map(r => `<button type="button" data-lnwhy="${r[0]}" aria-pressed="${r[0] === why}">${esc(L2(r[1], r[2]))}</button>`).join('')}</div>
+    <div class="field"><label for="lnpNote">${esc(L2('Note (optional)', 'Nota (opcional)'))}</label><input id="lnpNote" maxlength="200"></div>
+    <div class="err" id="lnErr"></div>
+    <div class="btnrow"><button class="btn pri" id="lnpGo">${esc(L2('Save', 'Guardar'))}</button><button class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
+  const pick = (sel, attr, set) => document.querySelectorAll(sel).forEach(b => b.onclick = () => { set(b.dataset[attr]); document.querySelectorAll(sel).forEach(x => x.setAttribute('aria-pressed', x === b)); $('#lnErr').textContent = ''; });
+  pick('[data-lnhot]', 'lnhot', v => hot = v); pick('[data-lnbag]', 'lnbag', v => bags = +v); pick('[data-lnwhy]', 'lnwhy', v => why = v);
+  document.querySelectorAll('[data-lnlin]').forEach(b => b.onclick = () => {
+    b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
+    if (b.dataset.lnlin === 'other') { $('#lnOthF').hidden = b.getAttribute('aria-pressed') !== 'true'; if (!$('#lnOthF').hidden) $('#lnOth').focus(); }
+    $('#lnErr').textContent = '';
+  });
+  $('#lnpGo').onclick = async () => {
+    const linen = [...document.querySelectorAll('[data-lnlin][aria-pressed="true"]')].map(b => b.dataset.lnlin);
+    if (!linen.length) { $('#lnErr').textContent = L2('Pick what it is.', 'Elige qué es.'); return; }
+    const other = linen.includes('other') ? $('#lnOth').value.trim().slice(0, 60) : '';
+    $('#lnpGo').disabled = true;
+    try {
+      const d = await call('sc_laundry_pend_add', Object.assign({p_linen: linen, p_linen_other: other || null, p_bags: bags, p_reason: why, p_note: $('#lnpNote').value.trim().slice(0, 200) || null}, hot ? {p_hotel: hot} : {}));
+      closeModal(); lnSet(d);
+      toast(`<b>${esc(L2('Pending linen noted', 'Pendiente anotado'))}</b> <span>${esc(lnBags(bags) + ' · ' + lnWhyName(why))}</span>`);
+    } catch (e) { $('#lnpGo').disabled = false; $('#lnErr').textContent = e.message; }
+  };
+}
+// 1.63.0: "To the washer": the first free washer, the same Start form with the pending linen already filled in
+function lnPendWash(id){
+  const p = lnPends().find(x => x.id === id); if (!p) { lnLoad(true); return; }
+  const free = lnFreeW();
+  if (!free.length) { toast(`<b>${esc(L2('Both washers are running', 'Las dos lavadoras están corriendo'))}</b> <span>${esc(L2('It stays on the list until one finishes.', 'Sigue en la lista hasta que una termine.'))}</span>`); return; }
+  lnPlay(free[0], p);
+}
 async function lnLoad(quiet){
   if (!S.token || !S.me || LN.busy) return; LN.busy = true;
   try { lnSet(await call('sc_laundry')); } catch (e) { if (!quiet) toast(esc(e.message)); } finally { LN.busy = false; }
@@ -7118,7 +7240,7 @@ function lnRender(){
     const l = cur[m], st = lnState(l), wash = lnWash(m);
     const stTxt = st === 'idle' ? L2('Free', 'Libre') : st === 'run' ? (wash ? L2('Washing', 'Lavando') : L2('Drying', 'Secando')) : L2('Ready to unload', 'Lista para sacar');
     let body = '';
-    if (st === 'idle') body = `<div class="lntime">—</div><div class="lnbar"><i></i></div><div class="lnmeta">${esc(L2('Nothing inside', 'Sin tanda'))}</div>`;
+    if (st === 'idle') body = `<div class="lntime">—</div><div class="lnbar"><i></i></div><div class="lnmeta">${esc(L2('Nothing inside', 'Sin tanda'))}</div>` + (wash ? lnStopNote(now) : '');
     else {
       const st0 = lnT(l.started_at), end = lnT(l.ends_at), pct = Math.min(100, Math.max(0, (now - st0) / Math.max(1, end - st0) * 100));
       body = (st === 'run' ? `<div class="lntime" data-lnends="${end}" role="timer" aria-label="${esc(L2('Time left', 'Tiempo restante'))}">${lnLeft(end - now)}</div>`
@@ -7126,11 +7248,13 @@ function lnRender(){
         + `<div class="lnbar"><i data-lnfrom="${st0}" data-lnto="${end}" style="width:${pct.toFixed(1)}%"></i></div>` + lnHot(l)
         + `<div class="lnmeta">${esc(L2('Started by ', 'La puso ') + lnShort(l.by))}<br>${esc(lnWhen(st0) + ' · ' + l.minutes + ' min')}</div>` + lnTags(l);
     }
-    const act = st === 'idle' ? `<button type="button" class="btn pri" data-lnplay="${m}">${LN_PLAY}${esc(L2('Start', 'Iniciar'))}</button>`
+    const pw = wash && st !== 'run' && lnPends().length ? `<button type="button" class="btn pri" data-lnpwashm="${m}">${LN_PLAY}${esc(L2('Wash pending', 'Lavar pendiente'))}</button>` : '';
+    const act = st === 'idle' ? (pw ? pw + `<button type="button" class="btn" data-lnplay="${m}">${esc(L2('Other load', 'Otra tanda'))}</button>` : `<button type="button" class="btn pri" data-lnplay="${m}">${LN_PLAY}${esc(L2('Start', 'Iniciar'))}</button>`)
       : st === 'run' ? `<button type="button" class="btn" data-lnstop="${esc(l.id)}">${esc(L2('Stop', 'Detener'))}</button>`
       : `<button type="button" class="btn pri" data-lnend="${esc(l.id)}">${esc(L2('Unload', 'Sacar ropa'))}</button><button type="button" class="btn" data-lnplay="${m}" aria-label="${esc(L2('New load in ', 'Nueva tanda en ') + lnName(m))}">${LN_PLAY}${esc(L2('New', 'Nueva'))}</button>`;
     return `<div class="lncard" data-m="${m}" data-st="${st}"${l && lnShared() && l.hotel ? ` data-h="${esc(l.hotel)}"` : ''}><div class="lnhead"><span class="lnico">${LN_ICON}</span><div style="min-width:0"><b>${esc(lnName(m))}</b><span class="lnstate">${esc(stTxt)}</span></div></div>${body}<div class="lnact">${act}</div></div>`;
   }).join('');
+  lnPendDraw(now);
   $('#lnHistH').textContent = L2('Last loads', 'Últimas tandas');
   lnHistDraw(now);
 }
@@ -7156,7 +7280,8 @@ function lnHistRow(l, now){
       : lnT(l.ends_at) > now ? L2('Running, ends ', 'Corriendo, termina ') + fmtTime(lnT(l.ends_at)) : L2('Ready since ', 'Lista desde ') + fmtTime(lnT(l.ends_at));
     const tags = lnWash(l.machine) ? ' · ' + ([l.soap ? L2('soap', 'jabón') : '', l.bleach ? 'bleach' : ''].filter(Boolean).join(L2(' and ', ' y ')) || L2('no soap or bleach', 'sin jabón ni bleach')) : '';
     const lin = lnLinList(l).join(', ');
-    return `<div class="lnrow"><b>${lnHot(l)}${esc(lnName(l.machine) + ' · ' + lnWhen(lnT(l.started_at)))}</b><span>${esc(l.minutes + ' min · ' + (lin ? lin + ' · ' : '') + L2('started by ', 'la puso ') + lnShort(l.by) + tags)}</span><span>${esc(end)}</span></div>`;
+    const wt = l.waited != null ? `<span class="lnwait">${esc(L2('Waited ', 'Esperó ') + lnDur(+l.waited) + L2(' for a washer', ' por lavadora') + (l.why ? ' · ' + lnWhyName(l.why) : ''))}</span>` : '';
+    return `<div class="lnrow"><b>${lnHot(l)}${esc(lnName(l.machine) + ' · ' + lnWhen(lnT(l.started_at)))}</b><span>${esc(l.minutes + ' min · ' + (lin ? lin + ' · ' : '') + L2('started by ', 'la puso ') + lnShort(l.by) + tags)}</span>${wt}<span>${esc(end)}</span></div>`;
 }
 function lnHistDraw(now){
   const box = $('#lnHist'); if (!box || !LN.data) return;
@@ -7190,9 +7315,10 @@ $('#view-laundry').addEventListener('click', e => {
 function lnMenu(){
   const el = $('#lnSt'); if (!el) return;
   const cur = Object.values(lnCur()), run = cur.filter(l => lnState(l) === 'run').length, ready = cur.filter(l => lnState(l) === 'ready').length;
-  const t = ready ? (ready + ' ' + L2(ready > 1 ? 'ready' : 'ready', ready > 1 ? 'listas' : 'lista')) : run ? (run + ' ' + L2('running', run > 1 ? 'corriendo' : 'corriendo')) : '';
+  const pend = lnPends().length;
+  const t = ready ? (ready + ' ' + L2(ready > 1 ? 'ready' : 'ready', ready > 1 ? 'listas' : 'lista')) : pend ? (pend + ' ' + L2('waiting', pend > 1 ? 'pendientes' : 'pendiente')) : run ? (run + ' ' + L2('running', run > 1 ? 'corriendo' : 'corriendo')) : '';
   if (el.textContent !== t) el.textContent = t;
-  el.className = 'lnst' + (ready ? ' ready' : run ? ' run' : '');
+  el.className = 'lnst' + (ready ? ' ready' : pend ? ' pend' : run ? ' run' : '');
 }
 // every second: countdowns, bars, and the bell when a load ends
 function lnTick(){
@@ -7212,6 +7338,7 @@ function lnTick(){
   });
   if (flip) { lnRender(); return; }
   if ($('#view-laundry').hidden) return;
+  if (Math.floor(now / 60000) !== LN.pmin) { LN.pmin = Math.floor(now / 60000); if (lnPends().length) lnRender(); return; }
   document.querySelectorAll('#lnGrid [data-lnends]').forEach(e => { const t = lnLeft(+e.dataset.lnends - now); if (e.textContent !== t) e.textContent = t; });
   document.querySelectorAll('#lnGrid [data-lnfrom]').forEach(e => { const a = +e.dataset.lnfrom, b = +e.dataset.lnto; e.style.width = Math.min(100, Math.max(0, (now - a) / Math.max(1, b - a) * 100)).toFixed(1) + '%'; });
 }
@@ -7222,16 +7349,20 @@ setInterval(() => {
   LN.n++; if (S.tab === 'laundry' || !LN.data || LN.n % 6 === 0) lnLoad(true);
 }, 10000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.token && S.me) lnLoad(true); });
-function lnPlay(m){
+function lnPlay(m, pend){
+  if (pend && !lnWash(m)) return;
   const wash = lnWash(m), mins = ls.get('sc.lnMin', {}), last = ls.get('sc.lnAdd', {soap: true, bleach: false});
   const def = mins[m] || (wash ? 30 : 45), opts = wash ? [25, 30, 35, 40, 45] : [30, 40, 45, 50, 60];
   // a dryer starts with what the last washer load had (from the last 4 hours); a washer starts empty
   const lw = wash ? null : ((LN.data && LN.data.history) || []).find(x => lnWash(x.machine) && lnNow() - lnT(x.started_at) < 4 * 3600e3 && (x.linen || []).length);
-  const lin0 = lw ? lw.linen.slice() : [], oth0 = lw && lw.linen_other || '';
+  const lin0 = pend ? (pend.linen || []).slice() : lw ? lw.linen.slice() : [], oth0 = pend ? pend.linen_other || '' : lw && lw.linen_other || '';
+  const free = pend ? lnFreeW() : [m], pb = pend ? (+pend.bags || 1) : 1; let mm = m, nb = pb;
   // the load is for the user's hotel unless they pick the other one; a dryer starts with the hotel of that washer load
   const hs = lnPick(), own = LN.data && LN.data.shared ? LN.data.shared[0] : null;
-  let hot = hs.length > 1 ? (lw && hs.includes(lw.hotel) ? lw.hotel : hs.includes(own) ? own : hs[0]) : null;
-  openModal(`<div data-noi18n><h2>${esc(lnName(m))}</h2><p class="lead">${esc(L2('How long is the cycle?', '¿Cuánto dura el ciclo?'))}</p>
+  let hot = hs.length > 1 ? (pend && hs.includes(pend.hotel) ? pend.hotel : lw && hs.includes(lw.hotel) ? lw.hotel : hs.includes(own) ? own : hs[0]) : null;
+  openModal(`<div data-noi18n><h2 id="lnMH">${esc(lnName(m))}</h2>${pend ? `<p class="lnfrom">${esc(L2('Pending linen: ', 'Pendiente: ') + lnBags(pb) + ' · ' + L2('waiting ', 'esperando ') + lnDur(lnAgeMin(pend)) + ' · ' + lnWhyName(pend.reason))}</p>`
+    + (free.length > 1 ? `<div class="lnhtog" role="group" aria-label="${esc(L2('Washer', 'Lavadora'))}">${free.map(x => `<button type="button" data-lnmach="${x}" aria-pressed="${x === mm}">${esc(lnName(x))}</button>`).join('')}</div>` : '')
+    + (pb > 1 ? `<p class="lead" id="lnNbH">${esc(L2('How many bags go in now? The rest stays on the list.', '¿Cuántas bolsas entran ahora? El resto sigue en la lista.'))}</p><div class="lnbags" role="group" aria-labelledby="lnNbH">${Array.from({length: pb}, (_, k) => k + 1).map(n => `<button type="button" data-lnnb="${n}" aria-pressed="${n === nb}">${n}</button>`).join('')}</div>` : '') : ''}<p class="lead">${esc(L2('How long is the cycle?', '¿Cuánto dura el ciclo?'))}</p>
     ${hot ? `<p class="lead" id="lnHotH">${esc(L2('Which hotel is this load for?', '¿De qué hotel es esta tanda?'))}</p>
     <div class="lnhtog" role="group" aria-labelledby="lnHotH">${hs.map(h => `<button type="button" data-lnhot="${esc(h)}" data-h="${esc(h)}" aria-pressed="${h === hot}">${esc(lnHotName(h))}</button>`).join('')}</div>` : ''}
     <div class="lnmins" role="group" aria-label="${esc(L2('Minutes', 'Minutos'))}">${opts.map(n => `<button type="button" data-lnmin="${n}" aria-pressed="${n === def}">${n}</button>`).join('')}</div>
@@ -7246,6 +7377,8 @@ function lnPlay(m){
   document.querySelectorAll('[data-lnmin]').forEach(b => b.onclick = () => { $('#lnMin').value = b.dataset.lnmin; sync(); });
   document.querySelectorAll('[data-lnhot]').forEach(b => b.onclick = () => { hot = b.dataset.lnhot; document.querySelectorAll('[data-lnhot]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
   $('#lnMin').addEventListener('input', sync);
+  document.querySelectorAll('[data-lnmach]').forEach(b => b.onclick = () => { mm = b.dataset.lnmach; $('#lnMH').textContent = lnName(mm); document.querySelectorAll('[data-lnmach]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  document.querySelectorAll('[data-lnnb]').forEach(b => b.onclick = () => { nb = +b.dataset.lnnb; document.querySelectorAll('[data-lnnb]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
   document.querySelectorAll('[data-lnlin]').forEach(b => b.onclick = () => {
     b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
     if (b.dataset.lnlin === 'other') { $('#lnOthF').hidden = b.getAttribute('aria-pressed') !== 'true'; if (!$('#lnOthF').hidden) $('#lnOth').focus(); }
@@ -7260,13 +7393,15 @@ function lnPlay(m){
     const soap = wash && $('#lnSoap').checked, bleach = wash && $('#lnBleach').checked;
     $('#lnGo').disabled = true;
     try {
-      const d = await call('sc_laundry_start', Object.assign({p_machine: m, p_minutes: n, p_soap: soap, p_bleach: bleach, p_linen: linen, p_linen_other: other || null}, hot ? {p_hotel: hot} : {}));
-      mins[m] = n; ls.set('sc.lnMin', mins); if (wash) ls.set('sc.lnAdd', {soap, bleach});
+      const d = pend ? await call('sc_laundry_pend_wash', Object.assign({p_id: pend.id, p_machine: mm, p_minutes: n, p_soap: soap, p_bleach: bleach, p_linen: linen, p_linen_other: other || null, p_bags: nb}, hot ? {p_hotel: hot} : {}))
+        : await call('sc_laundry_start', Object.assign({p_machine: m, p_minutes: n, p_soap: soap, p_bleach: bleach, p_linen: linen, p_linen_other: other || null}, hot ? {p_hotel: hot} : {}));
+      m = mm; mins[m] = n; ls.set('sc.lnMin', mins); if (wash) ls.set('sc.lnAdd', {soap, bleach});
       closeModal(); fx('start'); lnSet(d);
       toast(`<b>${esc(lnName(m))}</b> <span>${esc(L2('started, ' + n + ' min.', 'en marcha, ' + n + ' min.') + (hot ? ' · ' + lnHotName(hot) : ''))}</span>`);
     } catch (e) {
       $('#lnGo').disabled = false;
       $('#lnErr').textContent = /MACHINE_BUSY/.test(e.message) ? L2('That machine is still running. Stop it first.', 'Esa máquina todavía está corriendo. Detenla primero.')
+        : /PEND_DONE|NOT_FOUND/.test(e.message) ? L2('Someone already put that linen in a washer.', 'Alguien ya puso ese linen en una lavadora.')
         : /BAD_HOTEL/.test(e.message) ? L2('Loads can only be for Maingate or Fundamental here.', 'Aquí las tandas solo pueden ser de Maingate o Fundamental.') : e.message;
       lnLoad(true);
     }
@@ -7278,7 +7413,17 @@ async function lnEnd(id, stop){
 }
 $('#view-laundry').addEventListener('click', e => {
   const p = e.target.closest('[data-lnplay]'), en = e.target.closest('[data-lnend]'), sp = e.target.closest('[data-lnstop]');
-  if (p) lnPlay(p.dataset.lnplay);
+  const pa = e.target.closest('[data-lnpadd]'), pw = e.target.closest('[data-lnpwash]'), pm = e.target.closest('[data-lnpwashm]'), pd = e.target.closest('[data-lnpdel]');
+  if (pa) lnPendAdd();
+  else if (pw) lnPendWash(pw.dataset.lnpwash);
+  else if (pm) { const o = lnPends()[0]; if (o) lnPlay(pm.dataset.lnpwashm, o); }
+  else if (pd) {
+    const x = lnPends().find(q => q.id === pd.dataset.lnpdel); if (!x) return;
+    openModal(`<div data-noi18n><h2>${esc(L2('Remove from the list?', '¿Quitar de la lista?'))}</h2><p class="lead">${esc(L2('Only if it was noted by mistake or already washed another way. To wash it, use To the washer.', 'Solo si se anotó por error o ya se lavó de otra forma. Para lavarlo, usa A la lavadora.'))}</p>
+      <div class="btnrow"><button class="btn pri" id="lnpDelGo">${esc(L2('Remove', 'Quitar'))}</button><button class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
+    $('#lnpDelGo').onclick = async () => { closeModal(); try { lnSet(await call('sc_laundry_pend_del', {p_id: x.id})); } catch (err) { toast(esc(err.message)); lnLoad(true); } };
+  }
+  else if (p) lnPlay(p.dataset.lnplay);
   else if (en) lnEnd(en.dataset.lnend, false);
   else if (sp) {
     const l = Object.values(lnCur()).find(x => x.id === sp.dataset.lnstop); if (!l) return;
