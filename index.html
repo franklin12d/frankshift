@@ -6499,8 +6499,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.58.0';
+const APP_VERSION = '1.59.0';
 const CHANGES = [
+  {v: '1.59.0', d: '2026-11-30', en: ["New positions Breakfast Attendant and Laundry Attendant, with the same permissions as Housekeeper. Pick them in Manager when you add or edit a person", "Board, Who works today: each name shows the person's own position, so a Breakfast Attendant or Laundry Attendant shows as such"],
+    es: ["Nuevos puestos Breakfast Attendant y Laundry Attendant, con los mismos permisos que Housekeeper. Elígelos en Gerente al agregar o editar a una persona", "Board, ¿Quién trabaja hoy?: cada nombre muestra el puesto de la persona, así un Breakfast Attendant o Laundry Attendant sale como tal"]},
   {v: '1.58.0', d: '2026-11-30', en: ["Board, Assign on a computer: Who works today has Sort by A-Z, Department or Schedule, with a small header for each group", "Each name shows the person's position underneath, and the shift start time when the schedule has one", "The housekeeper columns follow the same order. The choice is kept on that computer", "In Spanish the app now says Housekeeper instead of Camarista, everywhere"],
     es: ["Board, Asignación en computadora: ¿Quién trabaja hoy? tiene Ordenar por A-Z, Departamento u Horario, con un título pequeño para cada grupo", "Debajo de cada nombre sale el puesto de la persona, y la hora de entrada cuando el horario la tiene", "Las columnas de cada housekeeper siguen el mismo orden. La elección se guarda en esa computadora", "En español la app ahora dice Housekeeper en vez de Camarista, en todas partes"]},
   {v: '1.57.0', d: '2026-11-30', en: ["Lost & Found: managers, front office managers and front desk supervisors get an alert when an item on hold reaches 10, 20, 30, 60 and 90 days (one alert per hotel, 9 AM to 8 PM)", "Each item shows its mark (10+, 20+, 30+, 60+ days, and 90+ days · decide in red), and the chips on top show only the items past a mark", "Discard asks how (thrown away, donated, given to staff, owner did not want it, or other with the reason) and takes it off the items on hold", "The record keeps every returned and discarded item with who, when and how, with filters and search. Undo works for 7 days"],
@@ -8990,8 +8992,8 @@ const BW_SORTS = [['az', 'A-Z', 'A-Z'], ['dept', 'Department', 'Departamento'], 
 function bwSort(){ const v = ls.get('sc.bdwhosort', 'az'); return BW_SORTS.some(x => x[0] === v) ? v : 'az'; }
 const bwSc = () => BW.sched[((S.hotel && S.hotel.id) || '') + (BD ? BD.date : '')];
 const bwMin = m => { if (m == null) return ''; const h = Math.floor(m / 60) % 24, n = m % 60; return (h % 12 || 12) + (n ? ':' + String(n).padStart(2, '0') : '') + (h < 12 ? 'AM' : 'PM'); };
-function bwPos(t){ if (!(S.positions || []).some(x => x.id === t.role) && !ROLES.some(r => r.id === t.role)) return {name: '', dept: 'hk', lv: 1};
-  const p = posOf(t.role); return {name: L2(p.name_en, p.name_es), dept: p.dept || 'hk', lv: +p.level || 1}; }
+function bwPos(t){ const id = t.position || t.role; if (!(S.positions || []).some(x => x.id === id) && !ROLES.some(r => r.id === id)) return {name: '', dept: 'hk', lv: 1};
+  const p = posOf(id); return {name: L2(p.name_en, p.name_es), dept: p.dept || 'hk', lv: +p.level || 1}; }
 function bwShift(t){ const sc = bwSc(), x = sc && sc.by && sc.by[t.id]; if (!x) return {k: 2, start: 1e4, txt: ''};
   if (x.off) return {k: 3, start: 1e4, txt: L2('Off', 'Libre')};
   return x.start != null ? {k: 0, start: x.start, txt: bwMin(x.start)} : {k: 1, start: 1e4, txt: x.label}; }
