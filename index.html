@@ -2715,6 +2715,18 @@ button.bdinsp{border:0;width:100%;text-align:left;cursor:pointer}
 @keyframes fsLive{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(.7)}}
 @keyframes fsLivePill{0%,100%{opacity:1}50%{opacity:.6}}
 @media (prefers-reduced-motion:reduce){.app .tabs .lnst::before,.app .tabs .spst::before,.app .tabs .lnst,.app .tabs .spst{animation:none!important}}
+/* 1.65.0 FIT calendar in Rate Audit */
+.ra-fit{display:block;margin-top:4px;font:600 12px/1.35 var(--f-body);color:var(--urgent)}
+.ra-fit.ra-fit-amber{color:var(--high,#D97706)}
+.ra-chip.ra-fitchip b{color:var(--urgent)}
+.ra-fitbox{border:1px solid color-mix(in srgb,var(--urgent) 35%,var(--line));background:color-mix(in srgb,var(--urgent) 7%,var(--surface));border-radius:12px;padding:10px 12px;font-size:13.5px;margin:0 0 12px}
+.ra-fitbox.ra-fit-amber{border-color:color-mix(in srgb,var(--high,#D97706) 35%,var(--line));background:color-mix(in srgb,var(--high,#D97706) 7%,var(--surface))}
+.ra-fitbox b{color:var(--urgent)}.ra-fitbox.ra-fit-amber b{color:var(--high,#D97706)}
+.ra-fitbox ul{margin:6px 0 4px;padding-left:18px}.ra-fitbox li{margin:2px 0;color:var(--ink)}
+.ra-calb{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;padding:8px 0 6px}
+.ra-calh{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--ink-2);line-height:1.5}
+.ra-calh .ra-hc{margin-bottom:6px}
+.ra-calh b{color:var(--ink)}.ra-calh .x b{color:var(--urgent)}
 </style>
 </head>
 <body>
@@ -7042,8 +7054,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.64.4';
+const APP_VERSION = '1.65.0';
 const CHANGES = [
+  {v: '1.65.0', d: '2026-11-30', en: ["Rate Audit now reads the FIT close-out calendars of the 3 hotels (updated Nov 30): bookings on stop-sell dates, below the $149 FIT special, on 1 Queen only dates or short of a minimum stay get a 📅 line saying which nights", "New 📅 FIT calendar chip shows only those bookings, and the FIT calendar panel lists the closed and special dates from today on for each hotel", "The revenue email adds what the calendar says for each booking"],
+    es: ["Rate Audit ahora lee los calendarios de cierre FIT de los 3 hoteles (actualizados el 30 nov): las reservas en fechas cerradas, bajo la especial FIT de $149, en fechas de solo 1 Queen o sin la estadía mínima llevan una línea 📅 que dice qué noches", "Nuevo botón 📅 Calendario FIT para ver solo esas reservas, y un panel Calendario FIT con las fechas cerradas y especiales de hoy en adelante por hotel", "El correo a revenue agrega lo que dice el calendario de cada reserva"]},
   {v: '1.64.4', d: '2026-11-30', en: ["Team (where the users are) is now only for the Manager and the Sub manager. HK Supervisors no longer see it, on the computer or the phone", "Positions: only Management positions can manage people"],
     es: ["Team (donde están los usuarios) ahora es solo para el gerente y el sub gerente. Las supervisoras de Housekeeping ya no lo ven, ni en la computadora ni en el celular", "Puestos: solo los puestos de Gerencia pueden manejar personas"]},
   {v: '1.64.3', d: '2026-11-30', en: ["Computer side menu: Laundry shows its full name again; its indicators (waiting, ready, running, low supply) are on a line under the name and blink like a live status"],
@@ -12777,7 +12791,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
    Rows come from the morning audit (SynXis Created Reservations). Each row is tinted by color, can be flagged, gets notes,
    and moves Open > Sent to revenue > Fixed or Accepted. "Revenue email" builds an English email from the rows. */
 const RA = {d: null, loading: false, missing: false, err: '', at: 0, sel: new Set(), cur: null,
-  f: {hotel: '', color: '', status: 'active', event: '', channel: '', code: '', q: '', bf: '', bt: '', sf: '', st: ''}};
+  f: {hotel: '', color: '', status: 'active', event: '', channel: '', code: '', q: '', bf: '', bt: '', sf: '', st: '', fit: ''}};
 const raAllowed = () => kpiAllowed();
 const RA_ST = {open: ['Open', 'Abierta'], sent_to_revenue: ['Sent to revenue', 'Enviada a revenue'], fixed: ['Fixed', 'Corregida'], accepted: ['Accepted', 'Aceptada']};
 const RA_C = {red: ['Below reference', 'Bajo la referencia'], amber: ['Below Promo, above FIT', 'Bajo Promo, sobre FIT'], green: ['At reference', 'En la referencia'], gray: ['No reference', 'Sin referencia']};
@@ -12788,10 +12802,51 @@ const raD = (d, loc, o) => d ? new Date(Date.parse(d + 'T12:00:00Z')).toLocaleDa
 const raStay = (r, loc) => { if (!r.arrival) return '—'; const ya = r.arrival.slice(0, 4), yd = (r.departure || r.arrival).slice(0, 4);
   return raD(r.arrival, loc, ya !== yd ? {month: 'short', day: 'numeric', year: 'numeric'} : null) + ' – ' + (r.departure ? raD(r.departure, loc, {month: 'short', day: 'numeric', year: 'numeric'}) : '?'); };
 const raAddD = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+/* 1.65.0 FIT close-out calendar inside Rate Audit: the server adds "fit" to each booking whose nights touch a closed (X),
+   1 Queen only (1Q), regular-rate only (R) or special-rate date, or that misses a minimum stay; "fit_cal" carries the upcoming calendar. */
+const RA_FITK = ['X', '1Q', 'R', 'O'];
+function raRanges(ds, loc){
+  const out = []; let a = null, b = null; const yr = String(new Date().getFullYear());
+  (ds || []).slice().sort().forEach(d => { if (b && raAddD(b, 1) === d) b = d; else { if (a) out.push([a, b]); a = b = d; } }); if (a) out.push([a, b]);
+  const one = d => raD(d, loc, d.slice(0, 4) !== yr ? {month: 'short', day: 'numeric', year: 'numeric'} : null);
+  return out.map(([x, y]) => x === y ? one(x) : one(x) + ' – ' + one(y)).join(', ');
+}
+// en: true = English (the revenue email), otherwise the person's language
+function raFitLines(f, en){
+  if (!f) return []; const T = (e, s) => en === true ? e : L2(e, s), loc = en === true ? 'en-US' : undefined, out = [], n = a => (a || []).length;
+  if (n(f.closed)) out.push(T('Closed in the FIT calendar: ', 'Cerrado en el calendario FIT: ') + raRanges(f.closed, loc));
+  if (n(f.low)) out.push(T(`Below the FIT special $${+f.rate}: `, `Bajo la tarifa especial FIT $${+f.rate}: `) + raRanges(f.low, loc) + ' (' + n(f.low) + T(n(f.low) === 1 ? ' night)' : ' nights)', n(f.low) === 1 ? ' noche)' : ' noches)'));
+  if (n(f.one_q)) out.push(T('Only the 1 Queen room is sold: ', 'Solo se vende el cuarto 1 Queen: ') + raRanges(f.one_q, loc) + T(' (check the room type)', ' (revisa el tipo de cuarto)'));
+  if (n(f.regular)) out.push(T('Regular rates only (FIT + $25): ', 'Solo tarifa regular (FIT + $25): ') + raRanges(f.regular, loc));
+  if (f.mlos) out.push(T(`Minimum stay ${f.mlos} nights`, `Estadía mínima de ${f.mlos} noches`));
+  return out;
+}
+const raFitTag = r => r.fit ? `<span class="ra-fit ra-fit-${esc(r.fit.level || 'amber')}">📅 ${esc(raFitLines(r.fit).join(' · '))}</span>` : '';
+function raFitBox(r){
+  if (!r.fit) return '';
+  return `<div class="ra-fitbox ra-fit-${esc(r.fit.level || 'amber')}"><b>📅 ${esc(L2('FIT close-out calendar', 'Calendario de cierre FIT'))}</b>
+    <ul>${raFitLines(r.fit).map(l => `<li>${esc(l)}</li>`).join('')}</ul>
+    ${r.fit.updated ? `<span class="ra-sub">${esc(L2('Calendar updated ', 'Calendario actualizado el ') + raD(r.fit.updated, null, {month: 'short', day: 'numeric', year: 'numeric'}))}</span>` : ''}</div>`;
+}
+// the calendar itself, from today on, per hotel
+function raCalHtml(){
+  const c = RA.cal || {}, ord = ['MGT', 'FDT', 'HWY'], hs = Object.keys(c).filter(h => !RA.f.hotel || h === RA.f.hotel).sort((a, b) => ord.indexOf(a) - ord.indexOf(b));
+  if (!hs.length) return '';
+  const upd = hs.map(h => c[h].updated || '').sort().pop();
+  const key = x => x.s === 'RATE' ? 'RATE:' + (+x.r) : x.s === 'MLOS' ? 'MLOS:' + x.m : x.s;
+  const rank = k => { const i = RA_FITK.indexOf(k); return i >= 0 ? i : k.startsWith('RATE:') ? 10 : 20; };
+  const lab = k => k === 'X' ? L2('Closed (stop sell)', 'Cerrado (stop sell)') : k === '1Q' ? L2('Only 1 Queen', 'Solo 1 Queen') : k === 'R' ? L2('Regular rates only (FIT + $25)', 'Solo tarifa regular (FIT + $25)')
+    : k === 'O' ? L2('Reopened', 'Reabierto') : k.startsWith('RATE:') ? L2('Special rate $', 'Tarifa especial $') + k.slice(5) : L2('Minimum stay ', 'Estadía mínima ') + k.slice(5) + L2(' nights', ' noches');
+  const body = hs.map(h => { const g = {}; (c[h].days || []).forEach(x => { const k = key(x); (g[k] = g[k] || []).push(x.d); });
+    const ks = Object.keys(g).sort((a, b) => rank(a) - rank(b));
+    return `<div class="ra-calh"><span class="ra-hc" style="--hc:${kpHC(h)}">${esc(hotelShort(h))}</span>${ks.length ? ks.map(k => `<div class="${k === 'X' ? 'x' : ''}"><b>${esc(lab(k))}:</b> ${esc(raRanges(g[k]))}</div>`).join('')
+      : `<div class="small">${esc(L2('Nothing closed or special from today on.', 'Nada cerrado ni especial de hoy en adelante.'))}</div>`}</div>`; }).join('');
+  return `<details class="ra-more ra-cal"${RA.calOpen ? ' open' : ''}><summary>📅 ${esc(L2('FIT calendar', 'Calendario FIT'))}${upd ? ' · ' + esc(L2('updated ', 'actualizado ') + raD(upd)) : ''}</summary><div class="ra-calb">${body}</div></details>`;
+}
 async function raLoad(force){
   if (RA.loading || RA.missing || (!force && RA.d && Date.now() - RA.at < 60e3)) return;
   RA.loading = true;
-  try { const r = await call('sc_ra_list', {}); RA.d = (r && r.rows) || []; RA.err = ''; const ids = new Set(RA.d.map(x => x.id)); [...RA.sel].forEach(i => { if (!ids.has(i)) RA.sel.delete(i); }); }
+  try { const r = await call('sc_ra_list', {}); RA.d = (r && r.rows) || []; RA.cal = (r && r.fit_cal) || {}; RA.err = ''; const ids = new Set(RA.d.map(x => x.id)); [...RA.sel].forEach(i => { if (!ids.has(i)) RA.sel.delete(i); }); }
   catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) RA.missing = true; else RA.err = e.message; }
   RA.loading = false; RA.at = Date.now(); if (S.tab === 'raudit') raRender();
 }
@@ -12800,6 +12855,7 @@ function raMatch(r, skip){
   const f = RA.f, q = f.q.trim().toLowerCase();
   if (f.hotel && r.hotel !== f.hotel) return false;
   if (skip !== 'color' && f.color && r.color !== f.color) return false;
+  if (skip !== 'fit' && f.fit && !r.fit) return false;
   if (f.status === 'active' ? !['open', 'sent_to_revenue'].includes(r.status) && !r.flagged : f.status === 'flagged' ? !r.flagged : f.status && r.status !== f.status) return false;
   if (f.event && (r.event || '') !== f.event) return false;
   if (f.channel && (r.channel || '') !== f.channel) return false;
@@ -12840,10 +12896,10 @@ function raRowHtml(r){
     <td class="dk num">${esc(raM(r.avg_rate))}</td>
     <td class="dk num">${esc(raM(r.ref_rate))}<span class="ra-sub">${esc(L2(ref[0], ref[1]))}</span></td>
     <td class="dk num gap">${r.gap_night > 0 ? '−' + esc(raM(r.gap_night)) : '—'}</td>
-    <td class="dk why">${esc(r.reason || L2(RA_C[r.color]?.[0] || '', RA_C[r.color]?.[1] || ''))}${r.last_note ? `<span class="ra-sub">“${esc(r.last_note.slice(0, 80))}”</span>` : ''}</td>
+    <td class="dk why">${esc(r.reason || L2(RA_C[r.color]?.[0] || '', RA_C[r.color]?.[1] || ''))}${raFitTag(r)}${r.last_note ? `<span class="ra-sub">“${esc(r.last_note.slice(0, 80))}”</span>` : ''}</td>
     <td class="dk"><span class="ra-st ${esc(r.status)}">${esc(L2(st[0], st[1]))}</span> ${nn}</td>
     <td class="ph">${esc(raStay(r))} · ${esc(String(r.nights ?? ''))} ${esc(L2('nts', 'noches'))}<br><b>${esc(r.rate_code || '')}</b> ${esc(r.channel || '')} · <b>${esc(raM(r.avg_rate))}</b> ${esc(L2('vs', 'vs'))} ${esc(raM(r.ref_rate))}
-      <span class="ra-sub">${esc(r.event || r.reason || '')}</span><span class="ra-st ${esc(r.status)}">${esc(L2(st[0], st[1]))}</span> ${nn}</td>
+      <span class="ra-sub">${esc(r.event || r.reason || '')}</span>${raFitTag(r)}<span class="ra-st ${esc(r.status)}">${esc(L2(st[0], st[1]))}</span> ${nn}</td>
   </tr>`;
 }
 function raRender(){
@@ -12858,9 +12914,11 @@ function raRender(){
   const chip = (attr, v, cur, label, extra) => `<button type="button" class="ra-chip${extra || ''}" ${attr}="${esc(v)}" aria-pressed="${v === cur}">${label}</button>`;
   const hotelChips = hs.length > 1 ? `<div class="ra-chips">${chip('data-rah', '', f.hotel, esc(L2('All hotels', 'Todos')))}${hs.map(h => chip('data-rah', h, f.hotel, `<i style="--rc:${kpHC(h)}"></i>${esc(hotelShort(h))}`)).join('')}</div>` : '';
   const colorChips = `<div class="ra-chips">${chip('data-rac', '', f.color, esc(L2('All colors', 'Todos los colores')))}${['red', 'amber', 'green', 'gray'].filter(c => cnt(c) || f.color === c).map(c => chip('data-rac', c, f.color, `<i></i>${esc(L2(RA_C[c][0], RA_C[c][1]))} <b>${cnt(c)}</b>`, ' ra-c-' + c)).join('')}</div>`;
+  const fitN = RA.d.filter(r => r.fit && raMatch(r, 'fit')).length;
+  const fitChip = RA.d.some(r => r.fit) || f.fit ? `<div class="ra-chips"><button type="button" class="ra-chip ra-fitchip" data-rafit aria-pressed="${!!f.fit}">📅 ${esc(L2('FIT calendar', 'Calendario FIT'))} <b>${fitN}</b></button></div>` : '';
   const stOpts = [['active', L2('Open and sent', 'Abiertas y enviadas')], ['', L2('Any status', 'Cualquier estado')], ['flagged', L2('Flagged', 'Marcadas')], ...Object.entries(RA_ST).map(([k, v]) => [k, L2(v[0], v[1])])];
   const dates = f.bf || f.bt || f.sf || f.st;
-  const bar = `<div class="ra-bar">${hotelChips}${colorChips}</div>
+  const bar = `<div class="ra-bar">${hotelChips}${colorChips}${fitChip}</div>
     <div class="ra-bar">
       <select data-raf="status" aria-label="${esc(L2('Status', 'Estado'))}">${stOpts.map(([v, l]) => `<option value="${v}"${v === f.status ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>
       <select data-raf="event" aria-label="${esc(L2('Event', 'Evento'))}">${raOpts('event', f.event, L2('Any event', 'Cualquier evento'))}</select>
@@ -12871,7 +12929,7 @@ function raRender(){
     <details class="ra-more"${dates ? ' open' : ''}><summary>${esc(L2('Dates', 'Fechas'))}${dates ? ' •' : ''}</summary><div class="ra-dates">
       <span>${esc(L2('Booked', 'Reservada'))}</span><label>${esc(L2('from', 'desde'))} <input type="date" data-raf="bf" value="${esc(f.bf)}"></label><label>${esc(L2('to', 'hasta'))} <input type="date" data-raf="bt" value="${esc(f.bt)}"></label>
       <span>${esc(L2('Stay', 'Estadía'))}</span><label>${esc(L2('from', 'desde'))} <input type="date" data-raf="sf" value="${esc(f.sf)}"></label><label>${esc(L2('to', 'hasta'))} <input type="date" data-raf="st" value="${esc(f.st)}"></label>
-    </div></details>`;
+    </div></details>${raCalHtml()}`;
   const shownSel = rows.filter(r => RA.sel.has(r.id)).length, allOn = rows.length && shownSel === rows.length;
   const info = `<div class="ra-cnt"><span class="grow">${esc(L2(rows.length + (rows.length === 1 ? ' booking' : ' bookings'), rows.length + (rows.length === 1 ? ' reserva' : ' reservas')))}${RA.sel.size ? esc(L2(' · ' + RA.sel.size + ' selected', ' · ' + RA.sel.size + ' seleccionadas')) : ''}</span>
     ${RA.sel.size ? `<button type="button" class="linkbtn" data-raclr>${esc(L2('Clear selection', 'Quitar selección'))}</button>` : ''}
@@ -12904,6 +12962,7 @@ function raDetHtml(r){
   return `<div class="ra-det ra-c-${esc(r.color)}" data-radet="${esc(r.id)}">
     <div class="kpband" style="--hc:${kpHC(r.hotel)}"><b>${esc(hotelShort(r.hotel))}</b><span class="kpcode">${esc(r.confirmation)}</span>${r.flagged ? `<span class="kprep">⚑ ${esc(L2('Flagged by ', 'Marcada por ') + (r.flagged_by || ''))}</span>` : ''}</div>
     <div class="ra-why"><b>${esc(L2(c[0], c[1]))}</b>${r.reason ? ' · ' + esc(r.reason) : ''}</div>
+    ${raFitBox(r)}
     ${raFacts(r)}
     <div class="ra-acts"><button type="button" class="btn sm${r.flagged ? '' : ' pri'}" data-raflag="${r.flagged ? 0 : 1}">${esc(r.flagged ? L2('Unflag', 'Quitar marca') : L2('⚑ Flag', '⚑ Marcar'))}</button>
       <div class="seg" role="group" aria-label="${esc(L2('Status', 'Estado'))}">${Object.entries(RA_ST).map(([k, v]) => `<button type="button" data-rastat="${k}" aria-pressed="${k === r.status}">${esc(L2(v[0], v[1]))}</button>`).join('')}</div></div>
@@ -12924,18 +12983,18 @@ async function raDo(id, fn, args){
   catch (e) { toast(esc(e.message === 'BAD_NOTE' ? L2('Write a note first.', 'Escribe una nota primero.') : L2('Couldn’t save it. Try again.', 'No se pudo guardar. Intenta de nuevo.'))); }
 }
 // the revenue email: the selected rows, or the red ones shown; English, sent by the manager from their company email
-function raMailRows(){ const sel = (RA.d || []).filter(r => RA.sel.has(r.id)); return sel.length ? sel : raRows().filter(r => r.color === 'red' || r.color === 'amber'); }
+function raMailRows(){ const sel = (RA.d || []).filter(r => RA.sel.has(r.id)); return sel.length ? sel : raRows().filter(r => r.color === 'red' || r.color === 'amber' || (r.fit && r.fit.level === 'red')); }
 function raMailText(rows){
   const en = 'en-US', bd = rows.map(r => r.booked_on).filter(Boolean).sort(), nights = rows.reduce((a, r) => a + (+r.event_nights || +r.nights || 0), 0), gap = rows.reduce((a, r) => a + (+r.gap_total || 0), 0);
   const range = bd.length ? (bd[0] === bd[bd.length - 1] ? raD(bd[0], en) : raD(bd[0], en) + ' to ' + raD(bd[bd.length - 1], en)) : '';
   const codes = Object.entries(rows.reduce((m, r) => { if (r.rate_code) m[r.rate_code] = (m[r.rate_code] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([c, n]) => c + ' (' + n + ')').join(', ');
   const lines = rows.slice().sort((a, b) => (a.hotel + a.arrival).localeCompare(b.hotel + b.arrival)).map(r =>
-    `- ${r.confirmation} | ${hotelShort(r.hotel)} | ${raStay(r, en)} | ${r.rate_code || ''} | ${r.channel || ''} | $${Number(r.avg_rate || 0).toFixed(2)} vs $${Number(r.ref_rate || 0).toFixed(2)}${r.ref_type ? ' ' + r.ref_type : ''}${r.event ? ' | ' + r.event : ''}`);
+    `- ${r.confirmation} | ${hotelShort(r.hotel)} | ${raStay(r, en)} | ${r.rate_code || ''} | ${r.channel || ''} | $${Number(r.avg_rate || 0).toFixed(2)} vs $${Number(r.ref_rate || 0).toFixed(2)}${r.ref_type ? ' ' + r.ref_type : ''}${r.event ? ' | ' + r.event : ''}${r.fit ? ' | ' + raFitLines(r.fit, true).join('; ') : ''}`);
   return `Subject: Rate audit: ${rows.length} booking${rows.length === 1 ? '' : 's'} below the reference rate${range ? ' (booked ' + range + ')' : ''}
 
 Hi,
 
-Our rate audit found ${rows.length} new booking${rows.length === 1 ? '' : 's'} below the reference rate, ${nights} room nights in total${gap ? ', a rough gap of $' + Math.round(gap).toLocaleString(en) : ''}.${codes ? ' Codes most involved: ' + codes + '.' : ''}
+Our rate audit found ${rows.length} new booking${rows.length === 1 ? '' : 's'} below the reference rate, ${nights} room nights in total${gap ? ', a rough gap of $' + Math.round(gap).toLocaleString(en) : ''}.${codes ? ' Codes most involved: ' + codes + '.' : ''}${(fc => fc ? ' ' + fc + (fc === 1 ? ' of them breaks' : ' of them break') + ' the FIT close-out calendar (stop-sell dates or below the special rate).' : '')(rows.filter(r => r.fit && r.fit.level === 'red').length)}
 
 Could you please review the rates and restrictions loaded for these dates and codes, and close or fix the codes that are selling below the reference?
 
@@ -12962,8 +13021,10 @@ function raMail(){
     if (e.target.closest('[data-ramail]')) { raMail(); return; }
     const h = e.target.closest('[data-rah]'); if (h) { RA.f.hotel = h.dataset.rah; raRender(); return; }
     const c = e.target.closest('[data-rac]'); if (c) { RA.f.color = c.dataset.rac; raRender(); return; }
+    if (e.target.closest('[data-rafit]')) { RA.f.fit = RA.f.fit ? '' : '1'; raRender(); return; }
+    const cs = e.target.closest('.ra-cal > summary'); if (cs) { RA.calOpen = !cs.parentElement.open; return; }
     if (e.target.closest('[data-raclr]')) { RA.sel.clear(); raRender(); return; }
-    if (e.target.closest('[data-rareset]')) { RA.f = {hotel: '', color: '', status: 'active', event: '', channel: '', code: '', q: '', bf: '', bt: '', sf: '', st: ''}; raRender(); return; }
+    if (e.target.closest('[data-rareset]')) { RA.f = {hotel: '', color: '', status: 'active', event: '', channel: '', code: '', q: '', bf: '', bt: '', sf: '', st: '', fit: ''}; raRender(); return; }
     if (e.target.closest('input[type=checkbox], td.ck')) { if (e.target.closest('td.ck') && !e.target.matches('input')) { const cb = e.target.closest('td.ck').querySelector('input'); if (cb) cb.click(); } return; }
     const row = e.target.closest('tr[data-raid]'); if (row) raOpen(row.dataset.raid);
   });
