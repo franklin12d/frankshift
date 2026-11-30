@@ -21,6 +21,8 @@ const VIBE = { order: [150, 100, 150], urgent: [300, 100, 300, 100, 300, 100, 30
   sched: [120, 120, 320],
   // a room is ready for inspection on the Board: two quick taps and a medium buzz
   insp: [120, 80, 120, 80, 400],
+  // Lost & Found: an item reached 10, 20, 30, 60 or 90 days on hold, two soft taps
+  lost: [100, 120, 100],
   eng: [90, 70, 90, 70, 90, 220, 650], engUrgent: [90, 70, 90, 70, 90, 220, 650, 300, 90, 70, 90, 70, 90, 220, 900] };
 
 // Each hotel's alerts come with its own colored bell; alerts with no hotel use FrankShift purple.
@@ -54,7 +56,7 @@ self.addEventListener('push', e => {
       badge: 'badge-bell.png',
       timestamp: Date.now(),
       // maintenance alerts open Engineer
-      data: { url: self.registration.scope + (d.kind === 'eng' ? '#eng' : d.hash === '#team' || d.hash === '#passon' || d.hash === '#laundry' || d.hash === '#board' || d.hash === '#sched' ? d.hash : '#orders'),
+      data: { url: self.registration.scope + (d.kind === 'eng' ? '#eng' : d.hash === '#team' || d.hash === '#passon' || d.hash === '#laundry' || d.hash === '#board' || d.hash === '#sched' || d.hash === '#lost' ? d.hash : '#orders'),
         oid: d.oid || null, room: d.room || null, ticket: d.ticket || null, hotel: d.hotel || null, es },
     });
   }));

@@ -327,6 +327,23 @@ body{margin:0}
 #mapFrame{flex:1;width:100%;min-height:0;border:0;display:block;background:var(--surface)}
 .lfopen{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;font-weight:700;color:inherit;cursor:pointer}.lfopen svg{width:22px;height:22px;flex:none;color:var(--brand,#635BFF)}.lfopen .grow{flex:1}.lfopen .chev{font-size:22px;opacity:.5}
 .lfdot{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--brand,#635BFF);color:#fff;font:700 11px/20px system-ui,sans-serif;text-align:center}.lfdot[hidden]{display:none}
+/* 1.57.0 Lost & Found: day marks, Discard with how and why, the record */
+.pill.lf10{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.pill.lf30{background:color-mix(in srgb,#F59E0B 20%,transparent);color:#B45309;border-color:transparent}
+.pill.lf90{background:var(--urgent-soft);color:var(--urgent);border-color:transparent}
+:root[data-theme="dark"] .pill.lf30{color:#FBBF24}
+.pill.lfd{background:color-mix(in srgb,#64748B 18%,transparent);color:inherit;border-color:transparent}
+.lfchips{margin:2px 0 10px}
+.lfchips button[aria-pressed="true"],.lfhow button[aria-checked="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.lfchips b{font-weight:800;margin-left:4px;opacity:.85}
+#view-lost .li.lfold{box-shadow:inset 3px 0 0 var(--urgent)}
+.lfhow{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.lfhow button{border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}
+.lfrecbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+.lfrecbar input{flex:1;min-width:160px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px}
+.lfrecbar .seg button b{font-weight:800;margin-left:4px;opacity:.8}
+.lfmore{display:flex;justify-content:center;margin-top:8px}
+.lfnote{font-style:italic}
 .pill.later{background:color-mix(in srgb,#3B82F6 16%,transparent);color:inherit}
 .nowhen{display:flex;gap:6px;margin-bottom:10px}.nowhen button{flex:1}.nowhen button[aria-pressed=true]{background:var(--brand,#635BFF);color:#fff;border-color:transparent}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
@@ -2666,8 +2683,8 @@ details.kpmore[open] summary{margin-bottom:8px}
       <div class="field"><label for="lfNotes">Notes (optional)</label><input id="lfNotes" maxlength="500" placeholder="Stored in the HK office, shelf 2"></div>
       <button class="btn pri" type="submit">Save item</button>
     </form>
-    <div class="card"><h2>Holding (<span id="lfCount">0</span>)</h2><div class="list" id="lfList"></div></div>
-    <div class="card"><h2>Returned or discarded, last 7 days</h2><div class="list" id="lfDone"></div></div>
+    <div class="card"><h2>Holding (<span id="lfCount">0</span>)</h2><p class="hint" id="lfHint" data-noi18n></p><div class="chips lfchips" id="lfChips" data-noi18n></div><div class="list" id="lfList"></div></div>
+    <div class="card" data-noi18n><h2 id="lfRecH">Record</h2><div class="lfrecbar"><div class="seg" id="lfRecF"></div><input id="lfRecQ" type="search" maxlength="60" autocomplete="off" aria-label="Search the record"></div><div class="list" id="lfDone"></div></div>
   </div></section>
 
   <section class="view mapview" id="view-map" hidden><iframe id="mapFrame" title="Map"></iframe></section>
@@ -4134,20 +4151,102 @@ function renderKills(){
   $('#kCnt').textContent = done.length ? '(' + done.length + ')' : '';
   $('#kills').innerHTML = done.length ? done.map(o => `<div class="kill" role="button" tabindex="0" data-id="${o.id}">${killLine(o)}<span class="t">${fmtTime(o.done_at)}</span></div>`).join('') : '<div class="small">Finished orders show up here.</div>';
 }
-function renderLost(){
-  const held = S.lost.filter(l => l.status === 'held');
-  $('#lfCount').textContent = held.length; $('#lfDot').textContent = held.length || ''; $('#lfDot').hidden = !held.length;
-  $('#lfList').innerHTML = held.length ? held.map(l => {
-    const d = daysOld(l.created_at);
-    return `<div class="li"><div class="grow"><div class="t1">${esc(l.item)} ${d >= 90 ? '<span class="pill warn">90+ days</span>' : ''}</div>
-      <div class="t2">${esc([l.location, l.room ? 'Room ' + l.room : ''].filter(Boolean).join(' · '))}${l.notes ? ' · ' + esc(l.notes) : ''}</div>
-      <div class="t2">Found by ${esc(l.found_by)} · ${fmtDate(l.created_at)} (${d} day${d === 1 ? '' : 's'})</div></div>
-      <div class="btnrow" style="flex-direction:column"><button class="btn sm okb" data-lf="returned" data-id="${l.id}">Returned</button><button class="btn sm" data-lf="discarded" data-id="${l.id}">Discarded</button></div></div>`;
-  }).join('') : '<div class="small">Nothing on hold.</div>';
-  const done = S.lost.filter(l => l.status !== 'held');
-  $('#lfDone').innerHTML = done.length ? done.map(l => `<div class="li"><div class="grow"><div class="t1">${esc(l.item)} <span class="pill ${l.status === 'returned' ? 'ok' : ''}">${esc(l.status)}</span></div>
-      <div class="t2">${esc(l.resolved_by || '')} · ${l.resolved_at ? fmtDate(l.resolved_at) : ''}</div></div><button class="btn sm" data-lf="held" data-id="${l.id}">Undo</button></div>`).join('') : '<div class="small">None.</div>';
+/* 1.57.0 Lost & Found: day marks (10, 20, 30, 60, 90) like the alerts the managers and front desk supervisors get,
+   Discard asks how (and why) and keeps who and when, and the record keeps every returned and discarded item. */
+const LF = {f: 'all', rf: 'all', q: '', hist: null, h: '', at: 0, busy: false, missing: false, more: 30};
+const LF_MARKS = [90, 60, 30, 20, 10];
+const LF_HOW = [['trash', 'Thrown away', 'A la basura'], ['donated', 'Donated', 'Donado'], ['staff', 'Given to staff', 'Entregado al personal'],
+  ['owner_no', 'Owner did not want it', 'El dueño no lo quiso'], ['other', 'Other', 'Otro']];
+const lfNyDay = ms => Math.floor(Date.parse(new Date(ms).toLocaleDateString('en-CA', {timeZone: TZ})) / 86400000);
+const lfDays = ms => Math.max(0, lfNyDay(Date.now()) - lfNyDay(ms));
+const lfMark = d => LF_MARKS.find(m => d >= m) || 0;
+const lfHow = k => { const h = LF_HOW.find(x => x[0] === k); return h ? L2(h[1], h[2]) : ''; };
+const lfDaysTxt = d => d === 1 ? L2('1 day', '1 día') : L2(d + ' days', d + ' días');
+function lfPill(d){
+  const m = lfMark(d); if (!m) return '';
+  return `<span class="pill ${m >= 90 ? 'lf90' : m >= 30 ? 'lf30' : 'lf10'}">${esc(m >= 90 ? L2('90+ days · decide', '90+ días · decidir') : L2(m + '+ days', m + '+ días'))}</span>`;
 }
+function renderLost(){
+  const held = S.lost.filter(l => l.status === 'held').map(l => ({...l, d: lfDays(l.created_at)}));
+  $('#lfCount').textContent = held.length; $('#lfDot').textContent = held.length || ''; $('#lfDot').hidden = !held.length;
+  if ((S.hotel && S.hotel.id || '') !== LF.h) { LF.h = (S.hotel && S.hotel.id) || ''; LF.hist = null; LF.at = 0; LF.f = 'all'; }
+  $('#lfHint').textContent = L2('Managers and front desk supervisors get an alert when an item reaches 10, 20, 30, 60 and 90 days.',
+    'Los gerentes y supervisores de recepción reciben un aviso cuando un artículo cumple 10, 20, 30, 60 y 90 días.');
+  const marks = [10, 20, 30, 60, 90].map(m => [m, held.filter(l => l.d >= m).length]).filter(x => x[1]);
+  if (LF.f !== 'all' && !marks.some(x => String(x[0]) === LF.f)) LF.f = 'all';
+  $('#lfChips').innerHTML = marks.length ? `<button type="button" data-lff="all" aria-pressed="${LF.f === 'all'}">${esc(L2('All', 'Todos'))}<b>${held.length}</b></button>` +
+    marks.map(([m, n]) => `<button type="button" data-lff="${m}" aria-pressed="${LF.f === String(m)}">${esc(L2(m + '+ days', m + '+ días'))}<b>${n}</b></button>`).join('') : '';
+  const show = LF.f === 'all' ? held : held.filter(l => l.d >= +LF.f).sort((a, b) => b.d - a.d);
+  $('#lfList').innerHTML = show.length ? show.map(l => `<div class="li${l.d >= 90 ? ' lfold' : ''}" data-noi18n><div class="grow"><div class="t1">${esc(l.item)} ${lfPill(l.d)}</div>
+      <div class="t2">${esc([l.location, l.room ? L2('Room ', 'Hab. ') + l.room : ''].filter(Boolean).join(' · '))}${l.notes ? ' · ' + esc(l.notes) : ''}</div>
+      <div class="t2">${esc(L2('Found by ', 'Lo encontró ') + (l.found_by || ''))} · ${fmtDate(l.created_at)} (${esc(lfDaysTxt(l.d))})</div></div>
+      <div class="btnrow" style="flex-direction:column"><button class="btn sm okb" data-lf="returned" data-id="${l.id}">${esc(L2('Returned', 'Devuelto'))}</button><button class="btn sm" data-lf="discarded" data-id="${l.id}">${esc(L2('Discard', 'Descartar'))}</button></div></div>`).join('')
+    : `<div class="small" data-noi18n>${esc(L2('Nothing on hold.', 'Nada guardado.'))}</div>`;
+  if (S.tab === 'lost' && !LF.busy && !LF.missing && Date.now() - LF.at > 60000) lfLoadHist();
+  lfRenderRec();
+}
+async function lfLoadHist(){
+  if (!S.token || LF.busy) return; LF.busy = true; const h = LF.h;
+  try { const r = await call('sc_lf_history', {p_days: 365});
+    if (h === LF.h) { LF.hist = (r || []).map(l => ({...l, created_at: T(l.created_at), resolved_at: T(l.resolved_at)})); LF.at = Date.now(); } }
+  catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) LF.missing = true; LF.at = Date.now(); }
+  LF.busy = false; if (S.tab === 'lost') lfRenderRec();
+}
+function lfShow(){ LF.more = 30; LF.at = 0; renderLost(); }
+// the record: the server's full record, or (before the server update) the last 7 days the app already has
+function lfRenderRec(){
+  const all = (LF.hist || S.lost.filter(l => l.status !== 'held')).slice().sort((a, b) => (b.resolved_at || 0) - (a.resolved_at || 0));
+  const n = k => all.filter(l => k === 'all' || l.status === k).length;
+  $('#lfRecH').textContent = LF.hist ? L2('Record', 'Registro') : L2('Returned or discarded, last 7 days', 'Devueltos o descartados, últimos 7 días');
+  $('#lfRecF').innerHTML = [['all', 'All', 'Todos'], ['returned', 'Returned', 'Devueltos'], ['discarded', 'Discarded', 'Descartados']]
+    .map(([k, en, es]) => `<button type="button" data-lfr="${k}" aria-pressed="${LF.rf === k}">${esc(L2(en, es))}<b>${n(k)}</b></button>`).join('');
+  const q = LF.q.trim().toLowerCase();
+  const rows = all.filter(l => (LF.rf === 'all' || l.status === LF.rf) &&
+    (!q || [l.item, l.room, l.location, l.notes, l.found_by, l.resolved_by, l.discard_note, lfHow(l.discard_how)].some(x => String(x || '').toLowerCase().includes(q))));
+  const wk = Date.now() - 7 * 86400000;
+  $('#lfDone').innerHTML = rows.length ? rows.slice(0, LF.more).map(l => {
+    const dis = l.status === 'discarded', held = l.resolved_at ? Math.max(0, lfNyDay(l.resolved_at) - lfNyDay(l.created_at)) : null;
+    const how = dis ? [lfHow(l.discard_how), l.discard_note ? `<span class="lfnote">“${esc(l.discard_note)}”</span>` : ''].filter(Boolean) : [];
+    return `<div class="li"><div class="grow"><div class="t1">${esc(l.item)} <span class="pill ${dis ? 'lfd' : 'ok'}">${esc(dis ? L2('Discarded', 'Descartado') : L2('Returned', 'Devuelto'))}</span></div>
+      ${how.length ? `<div class="t2">${how.map(x => x.startsWith('<') ? x : esc(x)).join(' · ')}</div>` : ''}
+      <div class="t2">${esc(l.resolved_by || '')}${l.resolved_at ? ' · ' + fmtDate(l.resolved_at) : ''}</div>
+      <div class="t2">${esc(L2('Found ', 'Encontrado ') + fmtDate(l.created_at) + (l.found_by ? L2(' by ', ' por ') + l.found_by : '') + (l.room ? ' · ' + L2('room ', 'hab. ') + l.room : '') + (held != null ? ' · ' + L2('held ', 'guardado ') + lfDaysTxt(held) : ''))}</div></div>
+      ${l.resolved_at && l.resolved_at > wk ? `<button class="btn sm" data-lf="held" data-id="${l.id}">${esc(L2('Undo', 'Deshacer'))}</button>` : ''}</div>`;
+  }).join('') + (rows.length > LF.more ? `<div class="lfmore"><button type="button" class="btn sm" data-lfmore>${esc(L2('Show more', 'Mostrar más'))}</button></div>` : '')
+    : `<div class="small">${esc(q ? L2('Nothing matches.', 'No hay coincidencias.') : L2('None.', 'Ninguno.'))}</div>`;
+}
+function lfDiscard(id){
+  const l = S.lost.find(x => x.id === id); if (!l) return;
+  let how = '';
+  openModal(`<div data-noi18n><h2>${esc(L2('Discard · ', 'Descartar · ') + l.item)}</h2>
+    <p class="hint">${esc(L2('It leaves the items on hold. The record keeps it, with your name, the date and how.', 'Sale del inventario de guardados. El registro lo conserva, con tu nombre, la fecha y cómo.'))}</p>
+    <div class="lfhow" role="radiogroup" aria-label="${esc(L2('How', 'Cómo'))}">${LF_HOW.map(h => `<button type="button" role="radio" aria-checked="false" data-lfh="${h[0]}">${esc(L2(h[1], h[2]))}</button>`).join('')}</div>
+    <div class="field"><label for="lfdNote" id="lfdLab">${esc(L2('Note (optional)', 'Nota (opcional)'))}</label><input id="lfdNote" maxlength="300" placeholder="${esc(L2('Bag 3 to Goodwill', 'Bolsa 3 para Goodwill'))}"></div>
+    <p class="err" id="lfdErr"></p>
+    <div class="btnrow"><button type="button" class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button><button type="button" class="btn pri" id="lfdGo" disabled>${esc(L2('Discard', 'Descartar'))}</button></div></div>`);
+  document.querySelectorAll('[data-lfh]').forEach(b => b.onclick = () => {
+    how = b.dataset.lfh; document.querySelectorAll('[data-lfh]').forEach(x => x.setAttribute('aria-checked', x === b));
+    $('#lfdLab').textContent = how === 'other' ? L2('Why (required)', 'Por qué (obligatorio)') : L2('Note (optional)', 'Nota (opcional)');
+    $('#lfdGo').disabled = false; $('#lfdErr').textContent = ''; if (how === 'other') $('#lfdNote').focus();
+  });
+  $('#lfdGo').onclick = async () => {
+    const note = $('#lfdNote').value.trim();
+    if (how === 'other' && !note) { $('#lfdErr').textContent = L2('Write why it was discarded.', 'Escribe por qué se descartó.'); $('#lfdNote').focus(); return; }
+    $('#lfdGo').disabled = true;
+    try { await call('sc_lf_discard', {p_id: id, p_how: how, p_note: note || null}); }
+    catch (e) {
+      if (!/Could not find the function|PGRST202/.test(e.message)) { $('#lfdErr').textContent = e.message; $('#lfdGo').disabled = false; return; }
+      try { await call('sc_lf_update', {p_id: id, p_status: 'discarded'}); } catch (e2) { $('#lfdErr').textContent = e2.message; $('#lfdGo').disabled = false; return; }
+    }
+    closeModal(); toast(`<span data-noi18n>${esc(L2('Discarded: ', 'Descartado: ') + l.item + ' · ' + lfHow(how))}</span>`); LF.at = 0; refresh();
+  };
+}
+document.querySelector('#view-lost').addEventListener('click', e => {
+  const f = e.target.closest('[data-lff]'); if (f) { LF.f = f.dataset.lff; renderLost(); return; }
+  const r = e.target.closest('[data-lfr]'); if (r) { LF.rf = r.dataset.lfr; LF.more = 30; lfRenderRec(); return; }
+  if (e.target.closest('[data-lfmore]')) { LF.more += 30; lfRenderRec(); }
+});
+$('#lfRecQ').addEventListener('input', e => { LF.q = e.target.value; LF.more = 30; lfRenderRec(); });
 function toast(html, cls){
   const el = document.createElement('div'); el.className = 'toast ' + (cls || ''); el.innerHTML = html;
   $('#toasts').prepend(el); setTimeout(() => el.remove(), 6500);
@@ -5956,6 +6055,7 @@ function setTab(t){
   if (t === 'dayoff') setTimeout(dyShow);
   if (t === 'sched') setTimeout(shShow);
   if (t === 'hkplan') setTimeout(hkShow);
+  if (t === 'lost') setTimeout(() => { $('#lfRecQ').placeholder = L2('Search item, room or name', 'Busca artículo, habitación o nombre'); lfShow(); });
   try { if (t !== 'laundry') LN.on = false; else if (!LN.on) { LN.on = true; lnHistReset(); } } catch {}
   if (t === 'laundry') setTimeout(() => { lnRender(); lnLoad(); spRender(); spLoad(); lsRender(); lsLoad(true); });
   if (t === 'eng') setTimeout(engShow);
@@ -5994,8 +6094,10 @@ $('#lfForm').addEventListener('submit', async e => {
   catch (err) { toast(esc(err.message)); }
 });
 document.querySelector('#view-lost').addEventListener('click', async e => {
-  const b = e.target.closest('[data-lf]'); if (!b) return; b.disabled = true;
-  try { await call('sc_lf_update', {p_id: b.dataset.id, p_status: b.dataset.lf}); refresh(); } catch (err) { toast(esc(err.message)); }
+  const b = e.target.closest('[data-lf]'); if (!b) return;
+  if (b.dataset.lf === 'discarded') return lfDiscard(b.dataset.id);
+  b.disabled = true;
+  try { await call('sc_lf_update', {p_id: b.dataset.id, p_status: b.dataset.lf}); LF.at = 0; refresh(); } catch (err) { toast(esc(err.message)); b.disabled = false; }
 });
 $('#roomForm').addEventListener('submit', e => { e.preventDefault(); const r = $('#roomInput').value.trim(); if (r) roomHistory(r); });
 $('#newOrderBtn').onclick = () => newOrder();
@@ -6390,8 +6492,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.56.0';
+const APP_VERSION = '1.57.0';
 const CHANGES = [
+  {v: '1.57.0', d: '2026-11-30', en: ["Lost & Found: managers, front office managers and front desk supervisors get an alert when an item on hold reaches 10, 20, 30, 60 and 90 days (one alert per hotel, 9 AM to 8 PM)", "Each item shows its mark (10+, 20+, 30+, 60+ days, and 90+ days · decide in red), and the chips on top show only the items past a mark", "Discard asks how (thrown away, donated, given to staff, owner did not want it, or other with the reason) and takes it off the items on hold", "The record keeps every returned and discarded item with who, when and how, with filters and search. Undo works for 7 days"],
+    es: ["Objetos perdidos: los gerentes, sub gerentes y supervisores de recepción reciben un aviso cuando un artículo guardado cumple 10, 20, 30, 60 y 90 días (un aviso por hotel, de 9 AM a 8 PM)", "Cada artículo muestra su marca (10+, 20+, 30+, 60+ días, y 90+ días · decidir en rojo), y los botones de arriba muestran solo los que pasaron una marca", "Descartar pregunta cómo (a la basura, donado, entregado al personal, el dueño no lo quiso, u otro con el motivo) y lo saca de los guardados", "El registro conserva cada artículo devuelto y descartado con quién, cuándo y cómo, con filtros y búsqueda. Deshacer funciona por 7 días"]},
   {v: '1.56.0', d: '2026-11-29', en: ["HK Game Plan opens on Today’s check-outs: one row per check-out with Vacant, Out of the system, Late check out, Extension, DND and the housekeeping status with who and when", "Filters with counts: All, Check-out to confirm, Vacant still in the system, Late check out, Extensions and Supervisor checks. Find a room by number", "Countdown to 11:00, when the check-outs nobody confirmed go to the supervisor of the day (the one in the Room attendants plan)", "Your notepad lists the vacant rooms still in the reservation system: tap one once you check it out. Extensions not confirmed are shown apart, because they are not cleaned while pending", "On a computer: V Vacant, S Out of the system, L Late, E Extension, D DND, and the arrows to move between rooms. On a phone each room is a card", "The productivity chart is still there, in the Room attendants tab"],
     es: ["HK Game Plan abre en Salidas de hoy: una fila por salida con Vacía, Sacada del sistema, Late check out, Extensión, DND y el estado de limpieza con quién y a qué hora", "Filtros con contadores: Todas, Por confirmar salida, Vacías sin sacar del sistema, Late check out, Extensiones y Revisa la supervisora. Busca una habitación por número", "Cuenta regresiva a las 11:00, cuando las salidas que nadie confirmó pasan a la supervisora del día (la del Plan de camareras)", "Tu bloc de notas lista las vacías que siguen en el sistema de reservas: toca la que ya sacaste. Las extensiones sin confirmar salen aparte, porque no se limpian mientras estén pendientes", "En computadora: V Vacía, S Sacada del sistema, L Late, E Extensión, D DND, y las flechas para cambiar de habitación. En el teléfono cada habitación es una tarjeta", "El cuadro de productividad sigue ahí, en la pestaña Plan de camareras"]},
   {v: '1.55.0', d: '2026-11-29', en: ["Board on a computer, for supervisors and managers: a new Assignment view with the day's totals on big cards (rooms, check outs, stayovers, late check outs, extensions pending, to verify, not assigned)", "Who works today: tap names to show or hide each housekeeper's column; it starts from the schedule when there is one", "Unassigned rooms are grouped by building and floor, with Select floor; each housekeeper has a column with C/O, SO and total", "Drag rooms onto a housekeeper, or tap rooms and pick a name in the bar at the bottom; you can also send rooms back to Unassigned", "Complete and review shows the day's split per housekeeper and warns about rooms still unassigned", "Tabs on top: Assignment, Live board, To verify, Inspect, Orders To-do and Map, with counts. Phones keep the same Board as before"],
