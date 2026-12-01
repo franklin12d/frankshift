@@ -2746,6 +2746,57 @@ button.bdinsp{border:0;width:100%;text-align:left;cursor:pointer}
 .ra-calh{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--ink-2);line-height:1.5}
 .ra-calh .ra-hc{margin-bottom:6px}
 .ra-calh b{color:var(--ink)}.ra-calh .x b{color:var(--urgent)}
+/* 1.69.0 Live Forecast */
+#view-livefc .inner{max-width:1180px}
+.lv-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 8px}
+.lv-nav{display:flex;align-items:center;gap:8px}.lv-mon{font:700 17px var(--f-display);min-width:150px;text-align:center}
+.lv-chips{display:flex;flex-wrap:wrap;gap:6px}
+.lv-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:6px 12px;font:600 13px var(--f-body);cursor:pointer}
+.lv-chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.lv-chip i,.lv-upd i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--hc)}
+.lv-upd{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--ink-3);margin:0 0 12px}.lv-upd span{display:inline-flex;align-items:center;gap:6px}
+.lv-upd .late{color:var(--high);font-weight:600}
+.lv-sums{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:14px}
+.lv-sum{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--hc);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
+.lv-sh{display:flex;align-items:center;gap:8px;font-size:14px}.lv-sh i{width:10px;height:10px;border-radius:50%;background:var(--hc)}.lv-sh b{color:var(--hc)}
+.lv-sn{font:800 28px var(--f-display);letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums}.lv-sl{font-size:12px;color:var(--ink-3)}
+.lv-sf{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--ink-2);margin-top:8px}
+.lv-ov{display:inline-block;background:var(--urgent-soft);color:var(--urgent);font-weight:700;border-radius:999px;padding:2px 9px;font-size:12px}
+.up{color:var(--ok)}.dn{color:var(--urgent)}
+.lv-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.lv-wd{font:600 11px var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);text-align:center;padding:2px 0}
+.lv-day{display:flex;flex-direction:column;gap:3px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:7px 7px 8px;min-height:104px;cursor:pointer;font:inherit;color:inherit}
+.lv-day:hover{border-color:var(--accent);box-shadow:var(--shadow)}
+.lv-day.today{border:2px solid var(--accent);background:var(--accent-soft)}
+.lv-day.past{background:var(--surface-2)}
+.lv-dn{display:flex;align-items:center;gap:6px;margin-bottom:2px}.lv-n{font:700 14px var(--f-display)}.lv-wk{display:none}
+.lv-tt{font:700 10px var(--f-body);text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin-left:auto}.lv-tt.act{color:var(--ink-3)}
+.lv-l{position:relative;display:flex;align-items:baseline;gap:4px;font-size:12px;line-height:1.25;padding-bottom:3px;overflow:hidden}
+.lv-l .lv-hn{color:var(--hc);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.lv-l .lv-hc{display:none;color:var(--hc);font-weight:700;font-size:11px}
+.lv-l b{font-variant-numeric:tabular-nums}
+.lv-l em{font-style:normal;font-size:10.5px;font-weight:700}
+.lv-bf{position:absolute;left:0;bottom:0;height:2px;background:var(--hc);opacity:.55;border-radius:2px}
+.lv-l.lv-over b{color:var(--urgent)}.lv-l.lv-full b{color:var(--ink)}.lv-l.lv-low b{color:var(--ink-3)}
+.lv-l.act b{font-weight:600}
+.lv-key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11.5px;color:var(--ink-3);margin:12px 0 4px}
+.lv-k.lv-over{color:var(--urgent);font-weight:700}.lv-k.lv-full{color:var(--ink);font-weight:700}
+.lv-det h2{margin:0 0 4px}.lv-det .small{margin:0 0 8px;color:var(--ink-3)}
+.lv-tot{background:var(--grad,var(--accent));color:#fff;border-radius:12px;padding:9px 14px;font-size:13.5px;margin:6px 0 10px}
+.lv-dcs{display:flex;flex-direction:column;gap:10px}
+.lv-dc{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+.lv-dc .kpband{min-height:42px;padding:9px 14px}.lv-dc .kpfacts,.lv-dc .dnone{padding:0 14px 12px}
+.lv-dn2{display:flex;align-items:center;gap:10px;padding:10px 14px 6px}
+.lv-big{font:800 26px var(--f-display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}.lv-big.lv-over{color:var(--urgent)}
+/* phone: an agenda list, one day per row */
+@media (max-width:620px){
+  .lv-cal{grid-template-columns:1fr;gap:6px}.lv-wd,.lv-pad{display:none}
+  .lv-day{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:9px 11px}
+  .lv-dn{width:100%;margin:0}.lv-n{display:none}.lv-wk{display:inline;font:700 13.5px var(--f-display)}
+  .lv-l{font-size:13px;flex:0 0 auto}.lv-l .lv-hn{display:none}.lv-l .lv-hc{display:inline}
+  .lv-mon{min-width:0}.lv-sums{grid-template-columns:1fr}
+}
+html[data-theme="dark"] .lv-day.today{background:color-mix(in srgb,var(--accent) 18%,var(--surface))}
 </style>
 </head>
 <body>
@@ -2781,6 +2832,7 @@ button.bdinsp{border:0;width:100%;text-align:left;cursor:pointer}
     <button role="tab" data-tab="pkgs" aria-selected="false" id="pkTab" class="menuoff"><span class="tic"><span class="cnt" id="pkCnt" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8M7.5 5.5l9 5"/></svg></span><span class="tl">Package log</span></button>
     <button role="tab" data-tab="kpi" aria-selected="false" id="kpTab" class="menuoff"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></span><span class="tl" data-noi18n>KPI</span></button>
     <button role="tab" data-tab="raudit" aria-selected="false" id="raTab" class="menuoff"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/><path d="m10 14 2 2 4-4"/></svg></span><span class="tl" data-noi18n>Rate Audit</span></button>
+    <button role="tab" data-tab="livefc" aria-selected="false" id="lvTab" class="menuoff"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="m7 17 3-3 2 2 5-5"/></svg></span><span class="tl" data-noi18n>Live Forecast</span></button>
     <button role="tab" data-tab="team" aria-selected="false" id="teamTab" hidden><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="cnt" id="teamCnt"></span></span><span class="tl">Manager</span></button>
   </nav>
   <div class="banner" id="pushBanner" hidden><span class="bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="grow" id="pushText"></span><button class="btn sm pri" id="pushBtn">Turn on</button><button class="linkbtn" id="pushLater">Not now</button></div>
@@ -2856,6 +2908,7 @@ button.bdinsp{border:0;width:100%;text-align:left;cursor:pointer}
   <section class="view" id="view-pkgs" hidden data-noi18n aria-label="Package log"><div class="inner" id="pkBody"></div></section>
   <section class="view" id="view-kpi" hidden data-noi18n aria-label="KPI"><div class="inner" id="kpBody"></div></section>
   <section class="view" id="view-raudit" hidden data-noi18n aria-label="Rate Audit"><div class="inner" id="raBody"></div></section>
+  <section class="view" id="view-livefc" hidden data-noi18n aria-label="Live Forecast"><div class="inner" id="lvBody"></div></section>
 
   <section class="view" id="view-lost" hidden><div class="inner">
     <div><button type="button" class="btn sm" id="lfBack">‹ Pass-on</button></div>
@@ -5268,6 +5321,7 @@ function menuSet(d){
   { const gt = $('#gqTab'); if (gt && !perm('guests')) gt.classList.add('menuoff'); } // guest check-in: Front desk and the superuser only
   { const pt = $('#pkTab'); if (pt && !perm('pkgs')) pt.classList.add('menuoff'); } // package log: Front desk, Managers and the superuser
   { const rt = $('#raTab'); if (rt) rt.classList.toggle('menuoff', !kpiAllowed()); }
+  { const lt = $('#lvTab'); if (lt) lt.classList.toggle('menuoff', !kpiAllowed()); }
   { const kt = $('#kpTab'); if (kt) kt.classList.toggle('menuoff', !kpiAllowed()); } // KPI: Managers, the superuser and the people the superuser adds
   if (S.tab && hid.has(S.tab === 'lost' ? 'passon' : S.tab)) setTab('chat');
   try { catPaint(); } catch {}
@@ -5279,8 +5333,9 @@ async function kpiOkFetch(){
   try { const ok = await call('sc_kpi_ok', {}); S.kpiOk = !!ok; ls.set('sc.kpiOk', S.kpiOk); } catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) S.kpiOk = null; else return; }
   const kt = $('#kpTab'); if (kt) kt.classList.toggle('menuoff', !kpiAllowed());
   { const rt = $('#raTab'); if (rt) rt.classList.toggle('menuoff', !kpiAllowed()); }
+  { const lt = $('#lvTab'); if (lt) lt.classList.toggle('menuoff', !kpiAllowed()); }
   try { catPaint(); } catch {}
-  if ((S.tab === 'kpi' || S.tab === 'raudit') && !kpiAllowed()) setTab('chat');
+  if ((S.tab === 'kpi' || S.tab === 'raudit' || S.tab === 'livefc') && !kpiAllowed()) setTab('chat');
 }
 const menuChecks = hidden => `<div class="mnchk">${MENU_SECS.map(([k, en, es]) => `<label><input type="checkbox" data-mn="${k}" ${hidden.includes(k) ? '' : 'checked'}><span>${esc(L2(en, es))}</span></label>`).join('')}</div>`;
 const menuPicked = box => MENU_SECS.map(x => x[0]).filter(k => { const c = box.querySelector(`[data-mn="${k}"]`); return c && !c.checked; });
@@ -6623,9 +6678,10 @@ function setTab(t){
   const inMain = t === 'chat' || t === 'orders', dash = desktop && t === 'orders';
   $('#main').hidden = !inMain || dash; $('#main').dataset.tab = t; $('#view-dash').hidden = !dash;
   if (dash) dashLoad();
-  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit'].forEach(v => $('#view-' + v).hidden = t !== v);
+  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc'].forEach(v => $('#view-' + v).hidden = t !== v);
   if (t === 'kpi') setTimeout(kpiShow);
   if (t === 'raudit') setTimeout(raShow);
+  if (t === 'livefc') setTimeout(lvShow);
   if (t === 'home') setTimeout(hmShow); else if (typeof hmLeave === 'function') hmLeave();
   if (t === 'guests') setTimeout(gqShow); else gqLeave();
   if (t === 'pkgs') setTimeout(pkShow); else pkLeave();
@@ -7073,8 +7129,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.68.0';
+const APP_VERSION = '1.69.0';
 const CHANGES = [
+  {v: '1.69.0', d: '2026-12-01', en: ["New Live Forecast, next to Rate Audit and only for managers: the month as a calendar, each day with the 3 hotels’ occupancy in their own color (Maingate red, Fundamental green, Highway blue)", "Today and later show what’s on the books from the newest SynXis Forecast; days already past show what really happened, from that night’s Statistics report", "Each day shows the rooms picked up since the last report, and days over 100% are marked as oversold", "Tap a day for the detail of each hotel: sold and left to sell, arrivals, departures, stayovers, out of order, ADR, revenue, guaranteed and pick-up", "At the top, the month for each hotel: occupancy, room revenue, pick-up and oversold days. On the phone the month shows as a list"],
+    es: ["Nuevo Live Forecast, junto a Rate Audit y solo para gerentes: el mes como calendario, cada día con la ocupación de los 3 hoteles en su color (Maingate rojo, Fundamental verde, Highway azul)", "Hoy y los días que vienen muestran lo que hay en libros según el Forecast de SynXis más reciente; los días que ya pasaron muestran lo que realmente pasó, del reporte Statistics de esa noche", "Cada día muestra los cuartos ganados desde el reporte anterior, y los días sobre 100% salen marcados como sobreventa", "Toca un día para ver el detalle de cada hotel: vendidos y por vender, llegadas, salidas, continúan, fuera de servicio, ADR, ingreso, garantizadas y pick-up", "Arriba, el mes de cada hotel: ocupación, ingreso de cuartos, pick-up y días sobrevendidos. En el teléfono el mes sale como lista"]},
   {v: '1.68.0', d: '2026-12-01', en: ["Hotel News: a photo opens full screen. Tap or click it to zoom in where you touched, pinch on the phone, drag to move it, or use + and −. X or Esc closes it"],
     es: ["Hotel News: la foto se abre a pantalla completa. Tócala o haz click para acercar donde tocaste, pellizca en el teléfono, arrástrala para moverla o usa + y −. La X o Esc la cierra"]},
   {v: '1.67.0', d: '2026-11-30', en: ['Missing Punch: managers now have Reject next to Mark fixed', 'You can add a reason when you reject. It is optional', 'The person who asked sees Rejected and the reason in My requests. Mark as pending undoes it', 'The 30-day list is now Done and shows fixed and rejected requests'],
@@ -13181,6 +13239,148 @@ function raMail(){
 })();
 setInterval(() => { if (S.me && S.tab === 'raudit' && !document.hidden && $('#modal').hidden) raLoad(true); }, 300e3);
 window.__fsRa = {RA, raLoad, raRender, raMailText};
+/* 1.69.0 Live Forecast (managers, same gate as KPI): the month as a calendar, each day with the 3 hotels' occupancy in their own color.
+   Today and later: on the books from the newest SynXis Forecast run (every 3 hours once the subscription runs 8 times a day).
+   Days already past: what really happened, from that night's Statistics report. Tap a day for the detail and the pick-up.
+   Server: sc_live_fc(p_token, p_month) -> {today, now, month, end, hotels, fc, prev, act, runs}. */
+const LV = {d: null, m: null, at: 0, loading: false, err: '', missing: false, hotel: ''};
+const LV_ORD = ['MGT', 'FDT', 'HWY'];
+const lvAllowed = () => kpiAllowed();
+const lvPct = v => v == null || isNaN(v) ? '—' : (Math.round(+v * 10) / 10).toLocaleString(LOC(), {maximumFractionDigits: 1}) + '%';
+const lvInt = v => v == null || isNaN(v) ? '—' : Math.round(+v).toLocaleString(LOC());
+const lvMoney = v => v == null || isNaN(v) ? '—' : '$' + Number(v).toLocaleString(LOC(), {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const lvMoney0 = v => v == null || isNaN(v) ? '—' : '$' + Number(v).toLocaleString(LOC(), {maximumFractionDigits: 0});
+const lvSign = n => n == null || isNaN(n) ? '' : (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n);
+const lvTime = t => t ? new Date(t).toLocaleString(LOC(), {timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) : '—';
+const lvHour = t => t ? new Date(t).toLocaleTimeString(LOC(), {timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit'}) : '—';
+const lvNext = d => new Date(Date.parse(d + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10);
+const lvAddM = (m, k) => { const d = new Date(Date.parse(m + 'T12:00:00Z')); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + k); return d.toISOString().slice(0, 10); };
+const lvHotels = () => ((LV.d && LV.d.hotels) || []).map(h => h.id).sort((a, b) => LV_ORD.indexOf(a) - LV_ORD.indexOf(b));
+// the day's number for one hotel: an actual (past day with a Statistics report) or what is on the books
+function lvCell(h, day){
+  const D = LV.d; if (!D) return null;
+  const a = (D.act || []).find(x => x.hotel === h && x.day === day);
+  if (a && a.occ != null) return {kind: 'act', occ: +a.occ, sold: a.sold, rentable: a.rentable, ooo: a.ooo, adr: a.adr, rev: a.rev, ly: a.ly, ly_adr: a.ly_adr, ly_rev: a.ly_rev};
+  const f = (D.fc || []).find(x => x.hotel === h && x.day === day);
+  if (!f || !f.v) return null;
+  const v = f.v, occ = v.occ != null ? +v.occ : v.rentable ? v.sold / v.rentable * 100 : null;
+  return {kind: day < D.today ? 'old' : 'otb', occ, ...v, as_of: f.as_of, at: f.at};
+}
+// pick-up for one hotel and day: since the report before, and in the last 24 hours (from the 3-hour runs, or the day-before forecast)
+function lvPick(h, day){
+  const D = LV.d; if (!D) return {};
+  const runs = (D.runs || []).filter(r => r.hotel === h); // newest first
+  const sold = r => r && r.s && r.s[day] != null ? +r.s[day] : null;
+  if (runs.length >= 2) {
+    const L = runs[0], P = runs[1], t0 = Date.parse(L.at), D24 = runs.find(r => t0 - Date.parse(r.at) >= 21 * 3600e3);
+    const a = sold(L);
+    return {last: a != null && sold(P) != null ? a - sold(P) : null, lastAt: P.at, day: a != null && D24 && sold(D24) != null ? a - sold(D24) : null};
+  }
+  const f = (D.fc || []).find(x => x.hotel === h && x.day === day), p = (D.prev || []).find(x => x.hotel === h && x.day === day);
+  if (f && f.v && f.v.sold != null && p && p.sold != null && f.as_of > p.as_of) return {last: f.v.sold - p.sold, lastAt: null, prevAsOf: p.as_of, day: null};
+  return {};
+}
+// the newest run time of each hotel (a 3-hour run, else when its forecast was loaded)
+function lvLastRun(h){
+  const D = LV.d; if (!D) return null;
+  const r = (D.runs || []).find(x => x.hotel === h); if (r) return r.at;
+  const f = (D.fc || []).filter(x => x.hotel === h && x.at).map(x => x.at).sort().pop(); return f || null;
+}
+const lvLevel = o => o == null ? 'none' : o > 100 ? 'over' : o >= 95 ? 'full' : o >= 80 ? 'high' : o >= 60 ? 'mid' : 'low';
+async function lvLoad(force){
+  if (LV.loading || LV.missing || (!force && LV.d && Date.now() - LV.at < 60e3)) return;
+  LV.loading = true; const m = LV.m;
+  try { const r = await call('sc_live_fc', m ? {p_month: m} : {}); if (m === LV.m) { LV.d = r; if (!LV.m) LV.m = r.month; LV.err = ''; } }
+  catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) LV.missing = true; else if (/MANAGER_ONLY/.test(e.message)) { LV.loading = false; setTab('chat'); return; } else LV.err = e.message; }
+  LV.loading = false; LV.at = Date.now(); if (S.tab === 'livefc') lvRender();
+}
+function lvShow(){ if (!lvAllowed()) { setTab('chat'); return; } lvRender(); lvLoad(true); }
+function lvRender(){
+  const box = $('#lvBody'); if (!box) return;
+  const head = `<div class="enghead"><div class="grow"><h2 data-noi18n>Live Forecast</h2><div class="sub">${esc(L2('Occupancy on the books for each day, from each hotel’s SynXis Forecast. Past days show what really happened. Only managers see this.', 'Ocupación en libros de cada día, del Forecast de SynXis de cada hotel. Los días que ya pasaron muestran lo que realmente pasó. Solo lo ven los gerentes.'))}</div></div></div>`;
+  if (LV.missing) { box.innerHTML = head + `<div class="card"><div class="dnone">${esc(L2('Live Forecast isn’t ready on the server yet.', 'Live Forecast todavía no está listo en el servidor.'))}</div></div>`; return; }
+  const D = LV.d;
+  if (!D) { box.innerHTML = head + `<div class="card"><div class="dnone">${esc(LV.err ? L2('Couldn’t load the forecast. Try again in a moment.', 'No se pudo cargar el forecast. Intenta de nuevo en un momento.') : L2('Loading…', 'Cargando…'))}</div></div>`; return; }
+  const hs = lvHotels(), show = LV.hotel && hs.includes(LV.hotel) ? [LV.hotel] : hs, m = D.month, end = D.end, today = D.today;
+  const mName = new Date(Date.parse(m + 'T12:00:00Z')).toLocaleDateString(LOC(), {timeZone: 'UTC', month: 'long', year: 'numeric'});
+  const cur = m.slice(0, 7) === today.slice(0, 7);
+  // month nav + hotel chips
+  const chip = (v, label) => `<button type="button" class="lv-chip" data-lvh="${esc(v)}" aria-pressed="${v === LV.hotel}">${label}</button>`;
+  const bar = `<div class="lv-bar"><div class="lv-nav"><button type="button" class="btn sm" data-lvm="-1" aria-label="${esc(L2('Previous month', 'Mes anterior'))}">‹</button>
+      <b class="lv-mon">${esc(mName.charAt(0).toUpperCase() + mName.slice(1))}</b>
+      <button type="button" class="btn sm" data-lvm="1" aria-label="${esc(L2('Next month', 'Mes siguiente'))}">›</button>
+      ${cur ? '' : `<button type="button" class="btn sm" data-lvm="0">${esc(L2('This month', 'Este mes'))}</button>`}</div>
+    ${hs.length > 1 ? `<div class="lv-chips">${chip('', esc(L2('All', 'Todos')))}${hs.map(h => chip(h, `<i style="--hc:${kpHC(h)}"></i>${esc(hotelShort(h))}`)).join('')}</div>` : ''}</div>`;
+  // when each hotel's numbers are from
+  const upd = `<div class="lv-upd">${hs.map(h => { const t = lvLastRun(h), late = !t || Date.now() - Date.parse(t) > 4.5 * 3600e3;
+    return `<span class="${late ? 'late' : ''}"><i style="--hc:${kpHC(h)}"></i>${esc(hotelShort(h))}: ${esc(t ? lvTime(t) : L2('no report yet', 'sin reporte aún'))}</span>`; }).join('')}</div>`;
+  // the month in numbers for each hotel: actuals so far + on the books for the rest
+  const days = []; for (let d = m; d <= end; d = lvNext(d)) days.push(d);
+  const sum = show.map(h => { let s = 0, r = 0, rev = 0, n = 0, over = 0, pk = 0, pkN = 0, full = 0;
+    days.forEach(d => { const c = lvCell(h, d); if (!c || c.rentable == null) return; n++; s += +c.sold || 0; r += +c.rentable || 0; rev += +c.rev || 0;
+      if (c.kind === 'otb' && c.occ > 100) over++; if (c.kind === 'otb' && c.occ >= 95 && c.occ <= 100) full++;
+      if (d >= today) { const p = lvPick(h, d); if (p.last != null) { pk += p.last; pkN++; } } });
+    if (!n) return '';
+    return `<div class="lv-sum" style="--hc:${kpHC(h)}"><div class="lv-sh"><i></i><b>${esc(hotelShort(h))}</b></div>
+      <div class="lv-sn">${lvPct(r ? s / r * 100 : null)}</div><div class="lv-sl">${esc(L2('Month occupancy (actual + on the books)', 'Ocupación del mes (real + en libros)'))}</div>
+      <div class="lv-sf"><span>${esc(L2('Room revenue', 'Ingreso de cuartos'))} <b>${lvMoney0(rev)}</b></span>
+      ${pkN ? `<span>${esc(L2('Pick-up since last report', 'Pick-up desde el reporte anterior'))} <b class="${pk > 0 ? 'up' : pk < 0 ? 'dn' : ''}">${lvSign(pk)}</b></span>` : ''}
+      ${over ? `<span class="lv-ov">${esc(L2(`Oversold ${over} ${over === 1 ? 'day' : 'days'}`, `Sobrevendido ${over} ${over === 1 ? 'día' : 'días'}`))}</span>` : ''}
+      ${full ? `<span>${esc(L2(`${full} ${full === 1 ? 'day' : 'days'} at 95% or more`, `${full} ${full === 1 ? 'día' : 'días'} al 95% o más`))}</span>` : ''}</div></div>`; }).join('');
+  // the calendar: week starts Sunday, as SynXis and the schedules do
+  const wd = [...Array(7)].map((_, i) => new Date(Date.UTC(2026, 10, 1 + i)).toLocaleDateString(LOC(), {timeZone: 'UTC', weekday: 'short'}));
+  const lead = new Date(Date.parse(m + 'T12:00:00Z')).getUTCDay();
+  const cell = d => { const n = +d.slice(8), isT = d === today, past = d < today;
+    const lines = show.map(h => { const c = lvCell(h, d), lv = lvLevel(c && c.occ), p = !past ? lvPick(h, d) : {};
+      return `<div class="lv-l lv-${lv}${c && c.kind === 'act' ? ' act' : ''}" style="--hc:${kpHC(h)}"><span class="lv-hn">${esc(hotelShort(h))}</span><span class="lv-hc">${esc(h)}</span>
+        <b>${c ? lvPct(c.occ) : '—'}</b>${p.last ? `<em class="${p.last > 0 ? 'up' : 'dn'}" title="${esc(L2('Pick-up since last report', 'Pick-up desde el reporte anterior'))}">${lvSign(p.last)}</em>` : ''}
+        <span class="lv-bf" style="width:${c && c.occ != null ? Math.max(0, Math.min(100, c.occ)) : 0}%"></span></div>`; }).join('');
+    const wk = new Date(Date.parse(d + 'T12:00:00Z')).toLocaleDateString(LOC(), {timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric'});
+    return `<button type="button" class="lv-day${isT ? ' today' : ''}${past ? ' past' : ''}" data-lvd="${d}" aria-label="${esc(wk)}"><span class="lv-dn"><span class="lv-n">${n}</span><span class="lv-wk">${esc(wk)}</span>${isT ? `<span class="lv-tt">${esc(L2('Today', 'Hoy'))}</span>` : past ? `<span class="lv-tt act">${esc(L2('Actual', 'Real'))}</span>` : ''}</span>${lines}</button>`; };
+  const cal = `<div class="lv-cal" role="grid">${wd.map(w => `<div class="lv-wd">${esc(w)}</div>`).join('')}${'<div class="lv-pad"></div>'.repeat(lead)}${days.map(cell).join('')}</div>`;
+  const key = `<div class="lv-key"><span class="lv-k lv-low">${esc(L2('below 60%', 'menos de 60%'))}</span><span class="lv-k lv-mid">60–79%</span><span class="lv-k lv-high">80–94%</span><span class="lv-k lv-full">95–100%</span><span class="lv-k lv-over">${esc(L2('over 100% (oversold)', 'más de 100% (sobreventa)'))}</span><span class="lv-k">${esc(L2('+/− rooms picked up since the last report', '+/− cuartos ganados o perdidos desde el reporte anterior'))}</span></div>`;
+  const anyFc = (D.fc || []).length || (D.act || []).length;
+  box.innerHTML = head + bar + upd + (anyFc ? `<div class="lv-sums">${sum}</div>` + cal + key
+    : `<div class="card"><div class="dnone">${esc(L2('No forecast for this month yet. SynXis sends the Forecast to the end of the current month; a longer range in the subscription fills next month too.', 'Todavía no hay forecast para este mes. SynXis manda el Forecast hasta fin del mes actual; un rango más largo en la suscripción llena también el mes siguiente.'))}</div></div>`);
+}
+function lvDayHtml(d){
+  const D = LV.d, hs = lvHotels(), past = d < D.today;
+  const title = new Date(Date.parse(d + 'T12:00:00Z')).toLocaleDateString(LOC(), {timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'});
+  let ts = 0, tr = 0, trev = 0, any = false;
+  const cards = hs.map(h => { const c = lvCell(h, d), p = lvPick(h, d);
+    if (!c) return `<div class="lv-dc" style="--hc:${kpHC(h)}"><div class="kpband" data-h="${esc(h)}"><b>${esc(hotelShort(h))}</b><span class="kpcode">${esc(h)}</span></div><div class="dnone">${esc(L2('No report for this day.', 'No hay reporte para este día.'))}</div></div>`;
+    any = true; ts += +c.sold || 0; tr += +c.rentable || 0; trev += +c.rev || 0;
+    const f = (l, v) => `<span><i>${esc(l)}</i> ${v}</span>`;
+    const facts = c.kind === 'act'
+      ? [f(L2('Occupied', 'Ocupados'), `${lvInt(c.sold)} ${L2('of', 'de')} ${lvInt(c.rentable)}`), f('OOO', lvInt(c.ooo)), f('ADR', lvMoney(c.adr)), f(L2('Room revenue', 'Ingreso de cuartos'), lvMoney0(c.rev)),
+         f(L2('Last year', 'Año pasado'), lvPct(c.ly)), f(L2('ADR last year', 'ADR año pasado'), lvMoney(c.ly_adr))]
+      : [f(L2('Sold', 'Vendidos'), `${lvInt(c.sold)} ${L2('of', 'de')} ${lvInt(c.rentable)}`), f(L2('Left to sell', 'Quedan por vender'), `<b class="${c.left < 0 ? 'dn' : ''}">${lvInt(c.left)}</b>`),
+         f(L2('Arrivals', 'Llegadas'), lvInt(c.arr)), f(L2('Departures', 'Salidas'), lvInt(c.dep)), f(L2('Stayovers', 'Continúan'), lvInt(c.stay)), f('OOO', lvInt(c.ooo)),
+         f('ADR', lvMoney(c.adr)), f(L2('Room revenue', 'Ingreso de cuartos'), lvMoney0(c.rev)), f(L2('Guaranteed', 'Garantizadas'), lvInt(c.gtd)), f(L2('Not guaranteed', 'No garantizadas'), lvInt(c.nongtd)),
+         ...(c.group ? [f(L2('Group not picked up', 'Grupo sin levantar'), lvInt(c.group))] : []),
+         ...(p.last != null ? [f(L2('Pick-up since last report', 'Pick-up desde el reporte anterior'), `<b class="${p.last > 0 ? 'up' : p.last < 0 ? 'dn' : ''}">${lvSign(p.last)}</b>` + (p.lastAt ? ' · ' + esc(lvHour(p.lastAt)) : p.prevAsOf ? ' · ' + esc(raD(p.prevAsOf)) : ''))] : []),
+         ...(p.day != null ? [f(L2('Pick-up last 24 h', 'Pick-up últimas 24 h'), `<b class="${p.day > 0 ? 'up' : p.day < 0 ? 'dn' : ''}">${lvSign(p.day)}</b>`)] : [])];
+    const src = c.kind === 'act' ? L2('Statistics report (actual)', 'Reporte Statistics (real)') : L2('Forecast ', 'Forecast ') + lvTime(lvLastRun(h) || c.at);
+    return `<div class="lv-dc" style="--hc:${kpHC(h)}"><div class="kpband" data-h="${esc(h)}"><b>${esc(hotelShort(h))}</b><span class="kpcode">${esc(h)}</span><span class="kprep">${esc(src)}</span></div>
+      <div class="lv-dn2"><span class="lv-big lv-${lvLevel(c.occ)}">${lvPct(c.occ)}</span>${c.occ > 100 ? `<span class="lv-ov">${esc(L2(`Oversold by ${-c.left} ${-c.left === 1 ? 'room' : 'rooms'}`, `Sobrevendido por ${-c.left} ${-c.left === 1 ? 'cuarto' : 'cuartos'}`))}</span>` : ''}</div>
+      <div class="kpfacts">${facts.join('')}</div></div>`; }).join('');
+  const tot = any && hs.length > 1 ? `<div class="lv-tot">${esc(L2('3 hotels', '3 hoteles'))}: <b>${lvPct(tr ? ts / tr * 100 : null)}</b> · ${lvInt(ts)} ${esc(L2('of', 'de'))} ${lvInt(tr)} · ${lvMoney0(trev)}</div>` : '';
+  return `<div class="lv-det" data-noi18n data-lvdet="${d}"><h2>${esc(title.charAt(0).toUpperCase() + title.slice(1))}</h2>${past ? `<p class="small">${esc(L2('What really happened, from that night’s Statistics report.', 'Lo que realmente pasó, del reporte Statistics de esa noche.'))}</p>` : ''}${tot}
+    <div class="lv-dcs">${cards}</div><div class="btnrow"><button type="button" class="btn" data-close>${esc(L2('Close', 'Cerrar'))}</button></div></div>`;
+}
+(function lvWire(){
+  const v = $('#view-livefc'); if (!v) return;
+  v.addEventListener('click', e => {
+    const mv = e.target.closest('[data-lvm]'); if (mv) { const k = +mv.dataset.lvm, base = LV.m || (LV.d && LV.d.month);
+      if (!base && !LV.d) return;
+      LV.m = k === 0 ? LV.d.today.slice(0, 8) + '01' : lvAddM(base, k); if (!LV.d || LV.d.month !== LV.m) LV.d = null;
+      lvRender(); lvLoad(true); return; }
+    const h = e.target.closest('[data-lvh]'); if (h) { LV.hotel = h.dataset.lvh; lvRender(); return; }
+    const d = e.target.closest('[data-lvd]'); if (d && LV.d) { openModal(lvDayHtml(d.dataset.lvd)); }
+  });
+})();
+setInterval(() => { if (S.me && S.tab === 'livefc' && !document.hidden && $('#modal').hidden) lvLoad(true); }, 300e3);
+window.__fsLv = {LV, lvLoad, lvRender, lvCell, lvPick, lvDayHtml};
 /* ---- the Menu's categories: Operations, Front Office and Housekeeping (1.19.0). 'res' stays the Front Office key so saved choices keep working ---- */
 // 1.29.0: a 'Me' group with what each person asks for themselves
 const MCATS = [['ops', 'Operations', 'Operations'], ['res', 'Front Office', 'Front Office'], ['hk', 'Housekeeping', 'Housekeeping'], ['me', 'Me', 'Me']];
@@ -13245,7 +13445,7 @@ function mnDef(){ const tabs = {}; MCATS.forEach(([g]) => { tabs[g] = []; }); do
 function mnMerge(sv){
   const d = mnDef(); if (!sv || typeof sv !== 'object') return d;
   const keep = (want, all) => Array.isArray(want) ? want.filter((k, i) => all.includes(k) && want.indexOf(k) === i).concat(all.filter(k => !want.includes(k))) : all;
-  const out = {groups: keep(sv.groups, d.groups), tabs: {}}; d.groups.forEach(g => { { const a = keep(sv.tabs && sv.tabs[g], d.tabs[g]); if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('home') && a.includes('home')) { a.splice(a.indexOf('home'), 1); a.unshift('home'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('raudit') && a.includes('raudit') && a.includes('kpi')) { a.splice(a.indexOf('raudit'), 1); a.splice(a.indexOf('kpi') + 1, 0, 'raudit'); } out.tabs[g] = a; } }); return out;
+  const out = {groups: keep(sv.groups, d.groups), tabs: {}}; d.groups.forEach(g => { { const a = keep(sv.tabs && sv.tabs[g], d.tabs[g]); if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('home') && a.includes('home')) { a.splice(a.indexOf('home'), 1); a.unshift('home'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('raudit') && a.includes('raudit') && a.includes('kpi')) { a.splice(a.indexOf('raudit'), 1); a.splice(a.indexOf('kpi') + 1, 0, 'raudit'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('livefc') && a.includes('livefc')) { const af = a.includes('raudit') ? 'raudit' : a.includes('kpi') ? 'kpi' : ''; if (af) { a.splice(a.indexOf('livefc'), 1); a.splice(a.indexOf(af) + 1, 0, 'livefc'); } } out.tabs[g] = a; } }); return out;
 }
 const mnCur = () => MN.on && MN.draft ? MN.draft : mnMerge(ls.get(mnKey(), null));
 const mnColl = () => { const a = ls.get(mnCKey(), []); return new Set(Array.isArray(a) ? a : []); };
