@@ -2268,6 +2268,18 @@ details.kpmore[open] summary{margin-bottom:8px}
 .hmd.on b{color:var(--accent)}
 .hmd.rest b{color:var(--ink-3);font-weight:600}
 .hmd.none{opacity:.6}
+.hmv{position:fixed;inset:0;z-index:2147483000;background:rgba(8,8,14,.94);display:flex;flex-direction:column}
+.hmvsc{flex:1;overflow:auto;touch-action:pan-x pan-y;overscroll-behavior:contain;cursor:zoom-in;-webkit-overflow-scrolling:touch}
+.hmv.zoomed .hmvsc{cursor:grab}
+.hmvin{min-width:100%;min-height:100%;display:flex;align-items:center;justify-content:center;width:max-content}
+.hmvimg{display:block;flex:none;max-width:none;user-select:none;-webkit-user-drag:none;background:#fff}
+.hmvbar{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:999px;background:rgba(20,20,30,.82);box-shadow:0 4px 18px rgba(0,0,0,.35)}
+.hmvbar button{min-width:44px;height:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.hmvbar button:hover{background:rgba(255,255,255,.22)}
+.hmvx{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(20,20,30,.82);color:#fff;font-size:20px;cursor:pointer}
+.hmvhint{position:absolute;top:calc(18px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:calc(100% - 120px);padding:7px 12px;border-radius:999px;background:rgba(20,20,30,.82);color:#fff;font-size:12.5px;text-align:center;transition:opacity .4s;pointer-events:none}
+.hmvhint.gone{opacity:0}
+body.hmvopen{overflow:hidden}
 .hmtoday.sc{border:2px solid var(--sc);background:color-mix(in srgb,var(--sc) 14%,var(--surface));padding:10px 12px}
 .hmd.on.sc{border:2px solid var(--sc);background:color-mix(in srgb,var(--sc) 12%,var(--surface));padding:7px 1px}
 .hmd.on.sc b{color:var(--ink)}
@@ -7061,8 +7073,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.67.0';
+const APP_VERSION = '1.68.0';
 const CHANGES = [
+  {v: '1.68.0', d: '2026-12-01', en: ["Hotel News: a photo opens full screen. Tap or click it to zoom in where you touched, pinch on the phone, drag to move it, or use + and −. X or Esc closes it"],
+    es: ["Hotel News: la foto se abre a pantalla completa. Tócala o haz click para acercar donde tocaste, pellizca en el teléfono, arrástrala para moverla o usa + y −. La X o Esc la cierra"]},
   {v: '1.67.0', d: '2026-11-30', en: ['Missing Punch: managers now have Reject next to Mark fixed', 'You can add a reason when you reject. It is optional', 'The person who asked sees Rejected and the reason in My requests. Mark as pending undoes it', 'The 30-day list is now Done and shows fixed and rejected requests'],
     es: ['Missing Punch: los managers ahora tienen Rechazar junto a Marcar arreglado', 'Al rechazar puedes escribir un motivo. Es opcional', 'Quien pidió la corrección ve Rechazado y el motivo en Mis solicitudes. Volver a pendiente lo deshace', 'La lista de 30 días ahora se llama Resueltos y muestra arreglados y rechazados']},
   {v: '1.66.0', d: '2026-11-30', en: ["Home, My shifts: each shift is outlined in its color from the master schedule: Morning blue, Afternoon green, Night orange, HK Supervisor purple, Housekeeping lavender. Days off stay plain"],
@@ -12745,6 +12759,75 @@ function hmSeen(){ clearTimeout(hmSeenT); if (!HM.d || !+HM.d.unread) return;
   hmSeenT = setTimeout(async () => { if (S.tab !== 'home') return; try { await call('sc_feed_seen', {}); HM.d.unread = 0; hmCnt(); } catch {} }, 2500); }
 function hmShow(){ HM.seen0 = HM.d ? (HM.d.seen ? Date.parse(HM.d.seen) : Date.now() - 14 * 864e5) : null; hmRender(); hmLoad(true); }
 function hmLeave(){ HM.seen0 = null; hmCnt(); }
+// 1.68.0: full-screen photo viewer for Hotel News. Fits the screen first; tap or click zooms in where you touched,
+// pinch zooms on the phone, drag moves it, + / - / Fit buttons, Esc or X closes.
+const HMV = {z: 1, fitW: 0, max: 6, el: null, pinch: null, drag: null};
+function hmView(src){
+  hmViewClose();
+  const v = document.createElement('div'); v.id = 'hmViewer'; v.className = 'hmv'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true');
+  v.setAttribute('aria-label', L2('Photo', 'Foto'));
+  v.innerHTML = `<div class="hmvsc"><div class="hmvin"><img class="hmvimg" alt="${esc(L2('Photo', 'Foto'))}"></div></div>
+    <div class="hmvbar"><button type="button" data-hmv="out" aria-label="${esc(L2('Zoom out', 'Alejar'))}">−</button><button type="button" data-hmv="fit">${esc(L2('Fit', 'Ajustar'))}</button><button type="button" data-hmv="in" aria-label="${esc(L2('Zoom in', 'Acercar'))}">+</button></div>
+    <button type="button" class="hmvx" data-hmv="close" aria-label="${esc(L2('Close', 'Cerrar'))}">✕</button>
+    <div class="hmvhint">${esc(L2('Tap the photo to zoom in. Pinch or use + and − to zoom.', 'Toca la foto para acercar. Pellizca o usa + y − para el zoom.'))}</div>`;
+  document.body.appendChild(v); document.body.classList.add('hmvopen'); HMV.el = v; HMV.z = 1; HMV.fitW = 0;
+  const img = v.querySelector('.hmvimg');
+  img.onload = () => { hmViewFit(); };
+  img.src = src; if (img.complete && img.naturalWidth) hmViewFit();
+  const sc = v.querySelector('.hmvsc');
+  sc.addEventListener('touchstart', hmViewTouch, {passive: false});
+  sc.addEventListener('touchmove', hmViewTouch, {passive: false});
+  sc.addEventListener('touchend', hmViewTouch, {passive: false});
+  sc.addEventListener('mousedown', e => { if (e.button) return; HMV.drag = {x: e.clientX, y: e.clientY, l: sc.scrollLeft, t: sc.scrollTop, moved: false}; e.preventDefault(); });
+  v.querySelector('.hmvx').focus();
+  setTimeout(() => { const t = v.querySelector('.hmvhint'); if (t) t.classList.add('gone'); }, 3500);
+}
+function hmViewClose(){
+  const v = document.getElementById('hmViewer'); if (v) v.remove();
+  document.body.classList.remove('hmvopen'); HMV.el = null; HMV.pinch = null; HMV.drag = null;
+}
+function hmViewMeasure(){
+  const v = HMV.el; if (!v) return; const img = v.querySelector('.hmvimg'), sc = v.querySelector('.hmvsc');
+  const nw = img.naturalWidth || 1, nh = img.naturalHeight || 1, W = sc.clientWidth || 1, H = sc.clientHeight || 1;
+  HMV.fitW = Math.max(1, Math.min(W, H * nw / nh));
+  HMV.max = Math.max(4, (nw / HMV.fitW) * 2);
+}
+function hmViewFit(){ hmViewMeasure(); hmViewZoom(1); }
+// zoom to z keeping the point (cx, cy) of the screen still
+function hmViewZoom(z, cx, cy){
+  const v = HMV.el; if (!v) return; if (!HMV.fitW) hmViewMeasure(); const img = v.querySelector('.hmvimg'), sc = v.querySelector('.hmvsc');
+  z = Math.min(HMV.max, Math.max(1, z));
+  const r = sc.getBoundingClientRect(); if (cx == null) { cx = r.left + sc.clientWidth / 2; cy = r.top + sc.clientHeight / 2; }
+  const ir = img.getBoundingClientRect(), px = ir.width ? (cx - ir.left) / ir.width : .5, py = ir.height ? (cy - ir.top) / ir.height : .5;
+  HMV.z = z; img.style.width = Math.round(HMV.fitW * z) + 'px';
+  const nr = img.getBoundingClientRect();
+  sc.scrollLeft += (nr.left + px * nr.width) - cx; sc.scrollTop += (nr.top + py * nr.height) - cy;
+  v.classList.toggle('zoomed', z > 1.01);
+}
+function hmViewTouch(e){
+  const sc = e.currentTarget;
+  if (e.type === 'touchstart' && e.touches.length === 2) {
+    const [a, b] = e.touches; HMV.pinch = {d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1, z: HMV.z}; e.preventDefault(); return; }
+  if (e.type === 'touchmove' && HMV.pinch && e.touches.length === 2) {
+    const [a, b] = e.touches, d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    hmViewZoom(HMV.pinch.z * d / HMV.pinch.d, (a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2); HMV.pinch.used = true; e.preventDefault(); return; }
+  if (e.type === 'touchend' && HMV.pinch && e.touches.length < 2) { HMV.pinchEnd = Date.now(); HMV.pinch = null; }
+}
+document.addEventListener('mousemove', e => { const d = HMV.drag; if (!d || !HMV.el) return; const sc = HMV.el.querySelector('.hmvsc');
+  if (Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 5) d.moved = true; sc.scrollLeft = d.l - (e.clientX - d.x); sc.scrollTop = d.t - (e.clientY - d.y); });
+document.addEventListener('mouseup', () => { if (HMV.drag) setTimeout(() => { HMV.drag = null; }, 0); });
+document.addEventListener('keydown', e => { if (!HMV.el) return;
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); hmViewClose(); }
+  else if (e.key === '+' || e.key === '=') hmViewZoom(HMV.z * 1.5); else if (e.key === '-') hmViewZoom(HMV.z / 1.5); else if (e.key === '0') hmViewZoom(1); }, true);
+document.addEventListener('click', e => { const v = HMV.el; if (!v || !v.contains(e.target)) return;
+  const b = e.target.closest('[data-hmv]');
+  if (b) { const a = b.dataset.hmv; if (a === 'close') hmViewClose(); else if (a === 'in') hmViewZoom(HMV.z * 1.5); else if (a === 'out') hmViewZoom(HMV.z / 1.5); else hmViewZoom(1); return; }
+  if (HMV.drag && HMV.drag.moved) return;
+  if (HMV.pinchEnd && Date.now() - HMV.pinchEnd < 400) return;
+  if (e.target.closest('.hmvimg')) { hmViewZoom(HMV.z > 1.01 ? 1 : Math.min(HMV.max, 2.5), e.clientX, e.clientY); return; }
+  if (HMV.z <= 1.01 && !e.target.closest('.hmvbar')) hmViewClose();
+});
+window.addEventListener('resize', () => { if (HMV.el) hmViewFit(); });
 async function hmPhotos(){
   const need = ((HM.d && HM.d.posts) || []).concat(HM.older).filter(p => p.photo && !HM.photos.has(p.id));
   for (const p of need) { HM.photos.set(p.id, null);
@@ -12797,7 +12880,7 @@ document.addEventListener('click', async e => {
   if (re && id && inHome) { re.disabled = true; try { hmPut(await call('sc_feed_react', {p_id: id, p_emoji: re.dataset.hmre})); } catch (err) { re.disabled = false; toast(esc(hmErr(err))); } return; }
   if (e.target.closest('[data-hmcm]') && id) return hmDetail(id);
   if (e.target.closest('[data-hmmore]') && id) return hmMore(id);
-  const z = e.target.closest('[data-hmzoom]'); if (z && inHome) { openModal(`<img class="hmbig" src="${esc(z.getAttribute('src'))}" alt=""><div class="btnrow" style="margin-top:12px"><button class="btn" data-close>${esc(L2('Close', 'Cerrar'))}</button></div>`); return; }
+  const z = e.target.closest('[data-hmzoom]'); if (z && inHome) { hmView(z.getAttribute('src')); return; }
   if (e.target.closest('[data-hmolder]')) { const all = HM.d.posts.concat(HM.older).filter(p => !p.pinned), last = all[all.length - 1]; if (!last) return;
     try { const more = await call('sc_feed', {p_before: last.at}); HM.older = HM.older.concat(more); HM.more = more.length >= 20; hmRender(); } catch (err) { toast(esc(hmErr(err))); } return; }
   if (e.target.closest('[data-hmphoto]')) { const f = $('#hmFile'); f.value = ''; f.click(); return; }
