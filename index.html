@@ -2898,6 +2898,32 @@ html[data-theme="dark"] .lv-day.today{background:color-mix(in srgb,var(--accent)
 .bdflag.on{color:#7C3AED}
 .bdfm .hxbig{width:100%;min-height:52px;font-size:16px;justify-content:center}
 .bdfm h3{margin-top:14px}
+/* 1.74.0 HK Board: comment on a handed-out room, requests to the houseman */
+.bdasgn{display:flex;gap:8px;align-items:flex-start;flex-basis:100%;margin:6px 0 2px;padding:8px 10px;border-radius:10px;background:rgba(124,77,255,.10);border:1px solid rgba(124,77,255,.28);font-size:14px;line-height:1.3}
+.bdasgn b{font-weight:700}
+.bdasgn small{display:block;font-size:12px;color:var(--ink-2)}
+.bdntb.on{background:rgba(124,77,255,.14)}
+.bdnpre{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.bwnt{display:block;width:100%;margin-top:3px;font-size:11px;line-height:1.25;font-weight:600;color:#5b33c7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.hzgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;margin:8px 0 12px}
+.hzi{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line,#e5e7eb);border-radius:12px}
+.hzi.on{border-color:#7c4dff;background:rgba(124,77,255,.08)}
+.hzpm{width:38px;height:38px;border-radius:50%;border:1px solid var(--line,#d1d5db);background:var(--card,#fff);font-size:20px;line-height:1;cursor:pointer;color:inherit}
+.hzn{min-width:22px;text-align:center;font-variant-numeric:tabular-nums}
+.hzurg{display:flex;gap:8px;align-items:center;margin:4px 0 10px;font-size:14px}
+.hzreq{margin-top:12px}
+.hzlist{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.hzr{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;border:1px solid var(--line,#e5e7eb)}
+.hzr[data-st="in_progress"]{background:rgba(16,185,129,.07);border-color:rgba(16,185,129,.35)}
+.hzt b{display:block;font-size:15px;line-height:1.3}
+.hzt small{display:block;font-size:12px;color:var(--ink-2);margin-top:2px}
+.hzb{min-height:46px;white-space:nowrap}
+.hzu{font-style:normal;font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;background:#dc2626;color:#fff;vertical-align:1px}
+.hzmine{display:flex;flex-direction:column;gap:4px;margin:6px 0 2px}
+.hzmine>div{display:flex;gap:8px;align-items:center;font-size:13px;padding:6px 8px;border-radius:9px;background:rgba(0,0,0,.04)}
+.hzmine>div[data-st="in_progress"]{background:rgba(16,185,129,.10)}
+.hzmine>div[data-st="done"]{opacity:.75}
+@media (prefers-color-scheme:dark){.bwnt{color:#c4b5fd}.hzmine>div{background:rgba(255,255,255,.06)}}
 </style>
 </head>
 <body>
@@ -7246,8 +7272,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.73.1';
+const APP_VERSION = '1.74.0';
 const CHANGES = [
+  {v: '1.74.0', d: '2026-12-02', en: ["Board: a housekeeper can ask the houseman for towels, a duvet, sheets and more from her room (🧺 Ask the houseman). The houseman sees every open housekeeping request on his Board with On my way and Delivered, the supervisor sees the same list in the Houseman view, and the housekeeper sees on her room when it is on the way", "Board: when the supervisor hands out a room she can leave a comment (Full service, Extra towels...). The housekeeper sees it on that room", "Board: handing out rooms lists housekeepers only, without Breakfast, Laundry, the houseman or supervisors. Once every room has a housekeeper, the supervisor goes on to the houseman's tasks"],
+    es: ["Board: la housekeeper puede pedirle al houseman toallas, duvet, sábanas y más desde su cuarto (🧺 Pedir al houseman). El houseman ve todos los pedidos abiertos de housekeeping en su Board con Voy y Entregado, la supervisora ve la misma lista en la vista Houseman, y la housekeeper ve en su cuarto cuando va en camino", "Board: al darle un cuarto a una housekeeper, la supervisora puede dejar un comentario (Full service, Extra toallas...). La housekeeper lo ve en ese cuarto", "Board: el reparto de cuartos muestra solo housekeepers, sin Breakfast, Laundry, houseman ni supervisoras. Cuando todos los cuartos tienen housekeeper, la supervisora pasa a las tareas del houseman"]},
   {v: '1.73.1', d: '2026-12-02', en: ["Map: it now moves like Google Maps with the keyboard too. Arrow keys move it, + and − zoom, Shift + arrows turn and tilt the 3D view, and Page Up, Page Down, Home and End jump a screen. On a computer the map takes the keyboard as soon as you open it", "Map: a quick drag keeps the map gliding and slowing down. With two fingers, sliding both up or down tilts the view, pinching zooms right where your fingers are, a clear twist turns it, and a two-finger tap zooms out. The ? button lists every move"],
     es: ["Mapa: ahora también se maneja como Google Maps con el teclado. Las flechas lo mueven, + y − acercan y alejan, Shift + flechas giran e inclinan la vista 3D, y Re Pág, Av Pág, Inicio y Fin saltan una pantalla. En la computadora el mapa toma el teclado apenas lo abres", "Mapa: un arrastre rápido deja el mapa deslizándose hasta frenar. Con dos dedos, deslizar los dos arriba o abajo inclina la vista, pellizcar acerca justo donde están tus dedos, un giro claro lo rota y un toque con dos dedos aleja. El botón ? explica cada movimiento"]},
   {v: '1.73.0', d: '2026-12-02', en: ["Board: each housekeeper now sees only the rooms her supervisor gave her today. If none are handed out yet, her list says so, and the supervisor sees how many rooms are still not assigned, with the button to assign them", "Board: the houseman has a task list, with fixed tasks for every day and tasks just for today. The HK supervisor adds, edits, orders, removes or skips them for the day (Houseman view), and the houseman checks them off", "Board: the HK supervisor can mark a room No Show, and mark Pending check out to ask Front desk if the guest extends. Front desk gets an alert in the chat, and the one who asked gets the answer. Checking a room out of the system is still Front desk's"],
@@ -9299,12 +9327,12 @@ function bdRender(){
   if (boss) h += bdPvHtml();
   if (BD.date !== BD.today) h += `<div class="bdday"><span>${esc(L2('Showing ', 'Viendo ') + bdDay(BD.date))}</span><button class="linkbtn" type="button" data-bdtoday>${esc(L2('Back to today', 'Volver a hoy'))}</button></div>`;
   if (boss && BDPV === 'insp') { box.innerHTML = h + bdInspHtml(false); return; }
-  if (boss && BDPV === 'hm') { box.innerHTML = h + hxBossHtml(false); return; }
+  if (boss && BDPV === 'hm') { box.innerHTML = h + hzReqHtml() + hxBossHtml(false); return; }
   if (boss) h += bdAsgWarn(false);
   h += bdFlowHtml();
   if (mine.length) h += bdMineHtml(mine);
   else if (hk) h += bdHkEmpty();
-  if (hm) h += hxMineHtml() + bdStripHtml();
+  if (hm) h += hzReqHtml() + hxMineHtml() + bdStripHtml();
   if (fd || (boss && BDView === 'f:out')) h += bdOutHtml();
   if (boss || (!hk && !hm && !fd)) h += bdMasterHtml();
   if (fd) h += bdSellHtml();
@@ -9343,11 +9371,12 @@ function bdCard(r){
     ? `<div class="bdnote"><b>${esc(L2('Sent back', 'Devuelto') + (r.returned_by ? ' · ' + r.returned_by : ''))}</b><span>${esc(r.note || '')}</span>${r.photos ? `<button class="btn sm" type="button" data-bdpics="${id}">${esc(L2(`See ${r.photos} photo${r.photos > 1 ? 's' : ''}`, `Ver ${r.photos} foto${r.photos > 1 ? 's' : ''}`))}</button>` : ''}</div>` : '';
   return `<div class="bdcard" data-st="${st}" data-bdid="${id}">
       <div class="bdtop"><b class="bdnum">${esc(r.room)}</b><span class="bdkind">${bdKind(r.kind)}</span>${bdBadges(r)}${bdScore(r.score)}<span class="bdst" data-st="${st}">${esc(bdSt(st))}</span></div>
+      ${bdAsgNoteHtml(r)}${hzRoomReqHtml(r)}
       ${back}
       ${clock ? `<div class="bdclock" data-bdclock="${id}">${bdClock(bdSecs(r))}</div>` : r.mpr != null ? `<div class="bdmpr">MPR <b>${r.mpr} min</b></div>` : ''}
       ${act ? `<div class="bdacts">${act}</div>` : ''}
       ${list.length ? `<div class="bdquick" role="group" aria-label="${esc(L2('Status', 'Estatus'))}">${list.filter(k => k !== st).map(k => `<button class="btn sm" type="button" data-bdq="${k}" data-id="${id}" data-st="${k}">${esc(k === 'ready' ? L2('Back to Ready', 'Volver a Listo') : bdSt(k))}</button>`).join('')}</div>` : ''}
-      <div class="bdrep" role="group" aria-label="${esc(L2('Report for room ', 'Reportar en el cuarto ') + r.room)}"><button class="btn sm" type="button" data-bdrep="eng" data-room="${esc(r.room)}">🔧 ${esc(L2('Maintenance', 'Mantenimiento'))}</button><button class="btn sm" type="button" data-bdrep="lost" data-room="${esc(r.room)}">🧳 ${esc(L2('Lost item', 'Objeto olvidado'))}</button></div>
+      <div class="bdrep" role="group" aria-label="${esc(L2('Report for room ', 'Reportar en el cuarto ') + r.room)}"><button class="btn sm" type="button" data-bdrep="eng" data-room="${esc(r.room)}">🔧 ${esc(L2('Maintenance', 'Mantenimiento'))}</button><button class="btn sm" type="button" data-bdrep="lost" data-room="${esc(r.room)}">🧳 ${esc(L2('Lost item', 'Objeto olvidado'))}</button><button class="btn sm" type="button" data-bdrep="ask" data-room="${esc(r.room)}">🧺 ${esc(L2('Ask the houseman', 'Pedir al houseman'))}</button></div>
     </div>`;
 }
 function bdStripHtml(){
@@ -9478,7 +9507,7 @@ function bdRow(r, boss){
       + `<button class="bdx" type="button" data-bdrm="${id}" aria-label="${esc(L2('Take off the board', 'Quitar del board'))}">×</button>`
     : `<span class="bdst" data-st="${st}">${esc(bdSt(st))}</span>`;
   const note = (st === 'returned' && r.note ? `<div class="bdrnote">↩ ${esc(r.note)}${r.photos ? ` · <button class="linkbtn" type="button" data-bdpics="${id}">${esc(L2(r.photos + (r.photos > 1 ? ' photos' : ' photo'), r.photos + (r.photos > 1 ? ' fotos' : ' foto')))}</button>` : ''}</div>` : '') + bdHkLine(r);
-  return `<div class="bdrow" data-st="${r.verify ? 'verify' : st}" data-bdid="${id}"><b class="bdnum">${esc(r.room)}</b>${boss ? `<select class="bdkind" data-bdkind="${id}" aria-label="${esc(L2('Check-out or Stayover, room ', 'Check-out o Stayover, cuarto ') + r.room)}">${['co', 'so'].map(k => `<option value="${k}" ${r.kind === k ? 'selected' : ''}>${bdKind(k)}</option>`).join('')}</select>` : `<span class="bdkind">${r.kind === 'so' ? 'SO' : 'CO'}</span>`}${bdBadges(r)}${time}${bdScore(r.score)}<span class="grow"></span>${bdFlagBtn(r)}<button class="bdrepi" type="button" data-bdrep="pick" data-room="${esc(r.room)}" aria-label="${esc(L2('Report for room ', 'Reportar en el cuarto ') + r.room)}" title="${esc(L2('Report maintenance or a lost item', 'Reportar mantenimiento u objeto olvidado'))}">🔧</button>${ctl}${note}</div>`;
+  return `<div class="bdrow" data-st="${r.verify ? 'verify' : st}" data-bdid="${id}"><b class="bdnum">${esc(r.room)}</b>${boss ? `<select class="bdkind" data-bdkind="${id}" aria-label="${esc(L2('Check-out or Stayover, room ', 'Check-out o Stayover, cuarto ') + r.room)}">${['co', 'so'].map(k => `<option value="${k}" ${r.kind === k ? 'selected' : ''}>${bdKind(k)}</option>`).join('')}</select>` : `<span class="bdkind">${r.kind === 'so' ? 'SO' : 'CO'}</span>`}${bdBadges(r)}${time}${bdScore(r.score)}<span class="grow"></span>${bdFlagBtn(r)}${boss && r.to ? bdNoteBtn(r) : ''}<button class="bdrepi" type="button" data-bdrep="pick" data-room="${esc(r.room)}" aria-label="${esc(L2('Report for room ', 'Reportar en el cuarto ') + r.room)}" title="${esc(L2('Report maintenance or a lost item', 'Reportar mantenimiento u objeto olvidado'))}">🔧</button>${ctl}${note}${bdAsgNoteHtml(r)}</div>`;
 }
 // the red number on the Board: what waits on this person now
 function bdWaiting(d){
@@ -9552,6 +9581,7 @@ async function bdKindSet(id, kind, el){
 function bdReport(room, what){
   if (what === 'eng') return engNew({room});
   if (what === 'lost') return bdLost(room);
+  if (what === 'ask') return hzAsk(room);
   openModal(`<div data-noi18n><h2>${esc(L2('Room ', 'Cuarto ') + room)}</h2><p class="hint">${esc(L2('What do you want to report?', '¿Qué quieres reportar?'))}</p>
     <div class="bdrpick"><button class="btn" type="button" id="bdrEng">🔧 ${esc(L2('Maintenance problem', 'Problema de mantenimiento'))}</button><button class="btn" type="button" id="bdrLost">🧳 ${esc(L2('Lost item found', 'Objeto olvidado encontrado'))}</button></div>
     <div class="btnrow" style="margin-top:12px"><button class="btn" type="button" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
@@ -9796,7 +9826,7 @@ function bdDeps(){
 }
 /* Assign rooms: pick the housekeeper, Check-out or Stayover, then tap rooms (or type them) */
 function bdAssign(){
-  const team = BD.team || [];
+  const team = bdHkTeam();
   if (!team.length) return toast(esc(L2('No housekeepers at this hotel yet. Add them in Manager.', 'Todavía no hay housekeepers en este hotel. Agrégalas en Gerente.')));
   BDA = {to: BDA && team.some(t => t.id === BDA.to) ? BDA.to : team[0].id, kind: 'co', pick: new Map()};
   openModal(`<div data-noi18n><h2>${esc(L2('Assign rooms', 'Asignar cuartos'))}</h2>
@@ -9807,6 +9837,7 @@ function bdAssign(){
     <button class="btn sm" type="button" id="bdaDeps" hidden></button>
     <div class="bdawrap" id="bdaGrid"></div>
     <div class="bdtype"><input id="bdaType" inputmode="numeric" autocomplete="off" placeholder="${esc(L2('Or type: 101-110, 215', 'O escribe: 101-110, 215'))}" aria-label="${esc(L2('Type rooms', 'Escribe cuartos'))}"><button class="btn" type="button" id="bdaAdd">${esc(L2('Add', 'Agregar'))}</button></div>
+    ${bdHasNote() ? `<div class="field"><label for="bdaNote">${esc(L2('Comment for these rooms (optional)', 'Comentario para estos cuartos (opcional)'))}</label><input id="bdaNote" maxlength="140" autocomplete="off" placeholder="${esc(L2('Full service, extra towels', 'Full service, extra toallas'))}"></div>` : ''}
     <div class="err" id="bdaErr"></div>
     <div class="btnrow" style="margin-top:10px"><button class="btn pri" type="button" id="bdaGo"></button><button class="btn" type="button" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
   bdaGrid();
@@ -9831,8 +9862,9 @@ function bdAssign(){
     if (!BDA.pick.size) { $('#bdaErr').textContent = L2('Tap the rooms to give.', 'Toca los cuartos a dar.'); return; }
     const b = $('#bdaGo'); b.disabled = true;
     const list = [...BDA.pick.entries()].sort((x, y) => +x[0] - +y[0]).map(([room, kind]) => ({room, kind})), who = (BD.team.find(t => t.id === BDA.to) || {}).name || '';
+    const nt = ($('#bdaNote') || {}).value || '', to = BDA.to;
     try { bdSet(await call('sc_board_assign', {p_date: BD.date, p_staff: BDA.to, p_rooms: list})); closeModal();
-      toast(esc(L2(`${list.length} rooms for ${who}`, `${list.length} cuartos para ${who}`)), 'new'); }
+      toast(esc(L2(`${list.length} rooms for ${who}`, `${list.length} cuartos para ${who}`)), 'new'); bdaAfter(list, to, nt); }
     catch (e) { b.disabled = false; $('#bdaErr').textContent = bdErr(e); }
   };
 }
@@ -9894,7 +9926,7 @@ const bwZoneName = z => (z.b ? L2('Building ', 'Edificio ') + z.b + ' · ' : '')
 // who works today: what the supervisor picked on this computer, else the schedule, else whoever already has rooms
 const bwKey = () => 'sc.bdwho.' + ((S.hotel && S.hotel.id) || '') + '.' + (BD ? BD.date : '');
 function bwWho(){
-  const team = BD.team || [], ids = new Set(team.map(t => t.id)), saved = ls.get(bwKey(), null);
+  const team = bdHkTeam(), ids = new Set(team.map(t => t.id)), saved = ls.get(bwKey(), null);
   if (Array.isArray(saved)) return saved.filter(id => ids.has(id));
   const sc = BW.sched[((S.hotel && S.hotel.id) || '') + BD.date];
   if (sc && sc.on.length) return team.filter(t => sc.on.includes(t.id)).map(t => t.id);
@@ -9926,7 +9958,7 @@ function bwShift(t){ const sc = bwSc(), x = sc && sc.by && sc.by[t.id]; if (!x) 
   return x.start != null ? {k: 0, start: x.start, txt: bwMin(x.start)} : {k: 1, start: 1e4, txt: x.label}; }
 function bwTeam(){
   const by = bwSort(), az = (a, b) => a.name.localeCompare(b.name, LANG === 'es' ? 'es' : 'en', {sensitivity: 'base'});
-  const list = (BD.team || []).slice();
+  const list = bdHkTeam().slice();
   if (by === 'dept') { const o = d => { const i = DEPT_ORDER.indexOf(d); return i < 0 ? 99 : i; };
     return list.sort((a, b) => { const p = bwPos(a), q = bwPos(b); return o(p.dept) - o(q.dept) || p.name.localeCompare(q.name) || az(a, b); }); }
   if (by === 'sched') return list.sort((a, b) => { const x = bwShift(a), y = bwShift(b); return x.k - y.k || x.start - y.start || az(a, b); });
@@ -9956,7 +9988,7 @@ function bwTag(r){
 }
 function bwChip(r){
   const on = BW.sel.has(r.id), lab = L2('Room ', 'Cuarto ') + r.room + ' · ' + bdKind(r.kind) + (r.to_name ? ' · ' + r.to_name : '');
-  return `<button type="button" class="bwr" draggable="true" data-bwpick="${esc(r.id)}" data-st="${r.verify ? 'verify' : r.status}" aria-pressed="${on}" aria-label="${esc(lab)}"><b>${esc(r.room)}</b><span class="bwtags">${bwTag(r)}</span></button>`;
+  return `<button type="button" class="bwr" draggable="true" data-bwpick="${esc(r.id)}" data-st="${r.verify ? 'verify' : r.status}" aria-pressed="${on}" aria-label="${esc(lab + (r.asg_note ? ' · ' + r.asg_note : ''))}"${r.asg_note ? ` title="${esc('💬 ' + r.asg_note)}"` : ''}><b>${esc(r.room)}</b><span class="bwtags">${bwTag(r)}</span>${r.to && r.asg_note ? `<span class="bwnt">💬 ${esc(r.asg_note)}</span>` : ''}</button>`;
 }
 function bwHead(){
   const rooms = BD.rooms || [], hs = S.hotels || [], h = S.hotel || {};
@@ -9974,10 +10006,10 @@ function bwHead(){
   </div>${BD.date !== BD.today ? `<div class="bdday"><span>${esc(L2('Showing ', 'Viendo ') + bdDay(BD.date))}</span><button class="linkbtn" type="button" data-bdtoday>${esc(L2('Back to today', 'Volver a hoy'))}</button></div>` : ''}`;
 }
 function bwAsgHtml(){
-  const rooms = BD.rooms || [], team = BD.team || [], who = bwWho(), cols = bwCols(), free = rooms.filter(r => !r.to).sort(bwNum);
+  const rooms = BD.rooms || [], team = bdHkTeam(), who = bwWho(), cols = bwCols(), free = rooms.filter(r => !r.to).sort(bwNum);
   const n = f => rooms.filter(f).length, co = n(r => r.kind === 'co'), so = n(r => r.kind === 'so');
   const sc = BW.sched[((S.hotel && S.hotel.id) || '') + BD.date];
-  const steps = [['Summary', 'Resumen', true], ['Who works today', 'Quién trabaja hoy', who.length > 0], ['Hand out rooms', 'Repartir habitaciones', rooms.length > 0 && !free.length], ['Review and finish', 'Completar y revisar', false]];
+  const steps = [['Summary', 'Resumen', true], ['Who works today', 'Quién trabaja hoy', who.length > 0], ['Hand out rooms', 'Repartir habitaciones', rooms.length > 0 && !free.length], ['Review and finish', 'Completar y revisar', false], ['Houseman tasks', 'Tareas del houseman', false]];
   const cur = steps.findIndex(s => !s[2]);
   const stepH = `<ol class="bwsteps">${steps.map(([en, es, done], i) => `<li data-on="${i === cur}" data-done="${done && i !== cur}"><i aria-hidden="true">${done && i !== cur ? '✓' : i + 1}</i>${esc(L2(en, es))}</li>`).join('')}</ol>`;
   const cards = [['total', rooms.length, 'Total to clean', 'Total a limpiar'], ['co', co, 'Check-outs (C/O)', 'Salidas (C/O)'], ['so', so, 'Stayovers (SO)', 'Servicios (Stayover)'],
@@ -10015,8 +10047,9 @@ function bwBarHtml(cols){
     ? `<b class="bwbsel">${esc(L2(`${pick.length} selected`, `${pick.length} seleccionadas`))} · ${esc(pick.slice(0, 6).map(r => r.room).join(', ') + (pick.length > 6 ? '…' : ''))}</b><span class="bwbto">${esc(L2('Give to:', 'Asignar a:'))}</span>`
       + cols.map(c => `<button type="button" class="bwbn" data-bwto="${esc(c.id)}">${esc(bwFirst(c.name))}</button>`).join('')
       + (pick.some(r => r.to) ? `<button type="button" class="bwbn ghost" data-bwto="">${esc(L2('Not assigned', 'Sin asignar'))}</button>` : '')
+      + (bdHasNote() ? `<button type="button" class="bwbn ghost" data-bwnote>💬 ${esc(L2('Comment', 'Comentario'))}</button>` : '')
       + `<button type="button" class="bwbx" data-bwclear aria-label="${esc(L2('Clear selection', 'Quitar selección'))}">×</button>`
-    : `<span class="bwbhint">${esc(free ? L2(`${free} not assigned. Tap rooms to select them, or drag them to a column.`, `${free} sin asignar. Toca habitaciones para seleccionarlas, o arrástralas a una columna.`) : L2('Every room has a housekeeper.', 'Todas las habitaciones tienen housekeeper.'))}</span>`;
+    : `<span class="bwbhint">${esc(free ? L2(`${free} not assigned. Tap rooms to select them, or drag them to a column.`, `${free} sin asignar. Toca habitaciones para seleccionarlas, o arrástralas a una columna.`) : L2('Every room has a housekeeper.', 'Todas las habitaciones tienen housekeeper.'))}${bdHasNote() ? ' ' + esc(L2('For a comment (full service, extra towels), double-click the room or select it and tap 💬 Comment.', 'Para un comentario (full service, extra toallas), haz doble clic en la habitación o selecciónala y toca 💬 Comentario.')) : ''}</span>`;
   return `<div class="bwbar" id="bwBar"><div class="bwbl">${left}</div><button type="button" class="bwgo" id="bwDone">${esc(L2('Review and finish', 'Completar y revisar'))} →</button></div>`;
 }
 function bwInspHtml(){
@@ -10028,7 +10061,7 @@ function bwHtml(){
   if (t === 'asg') body = bwAsgHtml();
   else if (t === 'verify') body = bdOutHtml();
   else if (t === 'insp') body = bwInspHtml();
-  else if (t === 'hm') body = hxBossHtml(true);
+  else if (t === 'hm') body = hzReqHtml(true) + hxBossHtml(true);
   else body = bdAsgWarn(true) + bdFlowHtml() + (BDView === 'f:out' ? bdOutHtml() : '') + bdMasterHtml();
   return `<div class="bw" data-tab="${t}">${bwHead()}${body}</div>`;
 }
@@ -10079,8 +10112,8 @@ function bwDone(){
     ${free ? `<p class="bwwarn">${esc(L2(`${free} rooms still have no housekeeper.`, `${free} habitaciones todavía no tienen housekeeper.`))}</p>` : `<p class="bwok">✓ ${esc(L2('Every room has a housekeeper.', 'Todas las habitaciones tienen housekeeper.'))}</p>`}
     ${empty.length ? `<p class="hint">${esc(L2('No rooms yet: ', 'Sin habitaciones todavía: ') + empty.join(', '))}</p>` : ''}
     <p class="hint">${esc(L2('Each housekeeper already sees their rooms in My rooms on their phone. If you move a room, their list changes within a minute.', 'Cada housekeeper ya ve sus habitaciones en Mis cuartos de su teléfono. Si mueves una habitación, su lista cambia en menos de un minuto.'))}</p>
-    <div class="btnrow" style="margin-top:12px"><button class="btn pri" type="button" id="bwOk">${esc(free ? L2('Keep handing out', 'Seguir repartiendo') : L2('Done', 'Listo'))}</button>${free ? `<button class="btn" type="button" id="bwLive">${esc(L2('Go to the live board', 'Ir al tablero en vivo'))}</button>` : ''}</div></div>`);
-  $('#bwOk').onclick = () => { closeModal(); if (!free) { BW.tab = 'live'; bdRender(); toast(esc(L2('Split done. Follow the day on the live board.', 'Reparto listo. Sigue el día en el tablero en vivo.')), 'new'); } };
+    <div class="btnrow" style="margin-top:12px"><button class="btn pri" type="button" id="bwOk">${esc(free ? L2('Keep handing out', 'Seguir repartiendo') : L2('Next: houseman tasks', 'Siguiente: tareas del houseman'))}</button>${free ? `<button class="btn" type="button" id="bwLive">${esc(L2('Go to the live board', 'Ir al tablero en vivo'))}</button>` : ''}</div></div>`);
+  $('#bwOk').onclick = () => { closeModal(); if (!free) { BW.tab = 'hm'; bdRender(); toast(esc(L2('Split done. Next: the houseman’s tasks. The live board is in its tab.', 'Reparto listo. Ahora: las tareas del houseman. El tablero en vivo está en su pestaña.')), 'new'); } };
   if ($('#bwLive')) $('#bwLive').onclick = () => { closeModal(); BW.tab = 'live'; bdRender(); };
 }
 $('#view-board').addEventListener('click', e => {
@@ -13898,6 +13931,145 @@ $('#view-board').addEventListener('click', e => {
   const fl = e.target.closest('[data-bdflag]'); if (fl) return bdFlag(fl.dataset.bdflag);
 });
 $('#view-board').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'hxTitle') { e.preventDefault(); hxAdd(); } });
+/* ---- 1.74.0: HK Board after Arian's feedback ----
+   1) Requests: a housekeeper asks the houseman for towels, duvet... from her room (an Orders To-do order, housekeeping), and the houseman
+      sees every open housekeeping request on his Board with Voy / Entregado. The supervisor sees the same list in her Houseman view.
+   2) A comment when a room is handed out (Full service, Extra toallas): the housekeeper sees it on the room.
+   3) Handing out rooms lists housekeepers only: no Breakfast, Laundry, houseman or supervisors.
+   4) Once every room has a housekeeper, the supervisor goes on to the houseman's tasks. */
+BD_ERR.ONE_DAY_ONLY = ['Pick rooms of one day.', 'Elige cuartos de un solo día.'];
+function bdIsHk(t){
+  if (!t || t.role !== 'hk') return false;
+  const id = t.position || t.role, p = (S.positions || []).find(x => x.id === id) || {};
+  return !/breakfast|laundry|desayuno|lavander/i.test([id, p.name_en || '', p.name_es || ''].join(' '));
+}
+function bdHkTeam(){ return ((BD && BD.team) || []).filter(bdIsHk); }
+/* the comment on a handed-out room */
+const BD_NOTE_PRE = [['Full service', 'Full service'], ['Extra towels', 'Extra toallas'], ['Change the sheets', 'Cambio de sábanas'], ['VIP: check every detail', 'VIP: revisar cada detalle']];
+function bdHasNote(){ return !!BD && (BD.rooms || []).some(r => 'asg_note' in r); }
+function bdAsgNoteHtml(r){
+  if (!r || !r.asg_note) return '';
+  return `<div class="bdasgn"><span aria-hidden="true">💬</span><span class="grow"><b>${esc(r.asg_note)}</b>${r.asg_note_by ? `<small>${esc(hxFirst(r.asg_note_by))}</small>` : ''}</span></div>`;
+}
+function bdNoteBtn(r){
+  if (!bdHasNote()) return '';
+  return `<button class="bdrepi bdntb${r.asg_note ? ' on' : ''}" type="button" data-bdnote="${esc(r.id)}" aria-label="${esc(L2('Comment for room ', 'Comentario para el cuarto ') + r.room)}" title="${esc(r.asg_note || L2('Add a comment for the housekeeper', 'Poner un comentario para la housekeeper'))}">💬</button>`;
+}
+function bdNoteEdit(ids){
+  if (!bdHasNote()) return toast(esc(L2('Comments turn on with the database update.', 'Los comentarios se activan con la actualización de la base de datos.')));
+  const rooms = (BD.rooms || []).filter(r => ids.includes(r.id)).sort((a, b) => +a.room - +b.room);
+  if (!rooms.length) return;
+  const same = rooms.every(r => (r.asg_note || '') === (rooms[0].asg_note || '')), cur = same ? rooms[0].asg_note || '' : '';
+  const who = [...new Set(rooms.map(r => r.to_name).filter(Boolean))].map(hxFirst);
+  const ttl = rooms.length === 1 ? L2('Comment · room ', 'Comentario · cuarto ') + rooms[0].room : L2('Comment · rooms ', 'Comentario · cuartos ') + rooms.slice(0, 8).map(r => r.room).join(', ') + (rooms.length > 8 ? '…' : '');
+  openModal(`<div data-noi18n><h2>${esc(ttl)}</h2>
+    <p class="hint">${esc(who.length ? L2('Shows on the room in ' + who.join(', ') + '’s list.', 'Sale en el cuarto, en la lista de ' + who.join(', ') + '.') : L2('Shows on the room in the housekeeper’s list once you give it.', 'Sale en el cuarto, en la lista de la housekeeper, cuando se lo des.'))}</p>
+    <div class="bdnpre">${BD_NOTE_PRE.map(([en, es], i) => `<button type="button" class="btn sm" data-bdnp="${i}">${esc(L2(en, es))}</button>`).join('')}</div>
+    <div class="field"><label for="bdnTx">${esc(L2('Comment', 'Comentario'))}</label><input id="bdnTx" maxlength="140" autocomplete="off" value="${esc(cur)}" placeholder="${esc(L2('Full service, extra towels', 'Full service, extra toallas'))}"></div>
+    ${!same ? `<p class="hint">${esc(L2('These rooms have different comments. Saving puts this one on all of them.', 'Estos cuartos tienen comentarios distintos. Al guardar, todos quedan con este.'))}</p>` : ''}
+    <div class="err" id="bdnErr"></div>
+    <div class="btnrow"><button class="btn pri" type="button" id="bdnSave">${esc(L2('Save', 'Guardar'))}</button>${rooms.some(r => r.asg_note) ? `<button class="btn" type="button" id="bdnDel">${esc(L2('Remove comment', 'Quitar comentario'))}</button>` : ''}<button class="btn" type="button" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
+  const inp = $('#bdnTx'); setTimeout(() => { try { inp.focus(); } catch {} }, 50);
+  document.querySelectorAll('#modal [data-bdnp]').forEach(b => b.onclick = () => {
+    const t = b.textContent.trim(), v = inp.value.trim();
+    if (!v.toLowerCase().includes(t.toLowerCase())) inp.value = (v ? v + ', ' + t : t).slice(0, 140);
+    inp.focus();
+  });
+  const save = async (txt, btn) => {
+    btn.disabled = true; $('#bdnErr').textContent = '';
+    try { bdSet(await call('sc_board_asg_note', {p_ids: rooms.map(r => r.id), p_note: txt}), true); closeModal(); pip();
+      toast(esc(txt ? L2('Comment saved: ', 'Comentario guardado: ') + rooms.map(r => r.room).join(', ') : L2('Comment removed', 'Comentario quitado')), 'new'); }
+    catch (e) { btn.disabled = false; $('#bdnErr').textContent = bdErr(e); }
+  };
+  $('#bdnSave').onclick = () => { const v = inp.value.trim(); if (!v) { $('#bdnErr').textContent = L2('Write the comment, or tap one above.', 'Escribe el comentario, o toca uno de arriba.'); return; } save(v, $('#bdnSave')); };
+  inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('#bdnSave').click(); } };
+  if ($('#bdnDel')) $('#bdnDel').onclick = () => save('', $('#bdnDel'));
+}
+// phone: after giving rooms, the comment typed in Assign rooms goes on them; once nothing is left to hand out, the houseman's tasks come next
+async function bdaAfter(list, to, nt){
+  nt = String(nt || '').trim();
+  if (nt && bdHasNote()) { const set = new Set(list.map(x => String(x.room))), ids = (BD.rooms || []).filter(r => set.has(String(r.room)) && r.to === to).map(r => r.id);
+    if (ids.length) try { bdSet(await call('sc_board_asg_note', {p_ids: ids, p_note: nt}), true); } catch (e) { toast(esc(bdErr(e))); return; } }
+  bdHmNext();
+}
+function bdHmNext(){
+  const rooms = (BD && BD.rooms) || [];
+  if (!BD || !BD.boss || BD.date !== BD.today || !rooms.length || rooms.some(r => !r.to)) return false;
+  if (bwOn()) BW.tab = 'hm'; else BDPV = 'hm';
+  bdRender(); try { window.scrollTo({top: 0}); } catch {}
+  toast(esc(L2('Every room has a housekeeper. Next: the houseman’s tasks.', 'Todos los cuartos tienen housekeeper. Ahora: las tareas del houseman.')), 'new');
+  return true;
+}
+/* requests to the houseman */
+const HZ_ITEMS = [['Towels', 'Toallas'], ['Hand towels', 'Toallas de mano'], ['Bath mats', 'Alfombras de baño'], ['Sheets', 'Sábanas'], ['Pillow cases', 'Fundas'],
+  ['Duvet', 'Duvet'], ['Pillows', 'Almohadas'], ['Blankets', 'Cobijas'], ['Toilet paper', 'Papel higiénico'], ['Amenities', 'Amenities'], ['Trash bags', 'Bolsas de basura']];
+function hzAsk(room){
+  const n = HZ_ITEMS.map(() => 0);
+  const rowH = i => `<div class="hzi"><span class="grow">${esc(L2(HZ_ITEMS[i][0], HZ_ITEMS[i][1]))}</span><button type="button" class="hzpm" data-hzm="${i}" aria-label="${esc(L2('Less ', 'Menos ') + L2(HZ_ITEMS[i][0], HZ_ITEMS[i][1]))}">−</button><b class="hzn" id="hzN${i}">0</b><button type="button" class="hzpm" data-hzp="${i}" aria-label="${esc(L2('More ', 'Más ') + L2(HZ_ITEMS[i][0], HZ_ITEMS[i][1]))}">＋</button></div>`;
+  openModal(`<div data-noi18n><h2>${esc(L2('Ask the houseman · room ', 'Pedir al houseman · cuarto ') + room)}</h2>
+    <p class="hint">${esc(L2('It reaches the houseman and your supervisor right away. Your room shows when it is on the way.', 'Le llega enseguida al houseman y a tu supervisora. En tu cuarto ves cuando va en camino.'))}</p>
+    <div class="hzgrid" id="hzGrid">${HZ_ITEMS.map((x, i) => rowH(i)).join('')}</div>
+    <div class="field"><label for="hzOther">${esc(L2('Something else or a note (optional)', 'Otra cosa o una nota (opcional)'))}</label><input id="hzOther" maxlength="160" autocomplete="off" placeholder="${esc(L2('Crib, iron, extra coffee', 'Cuna, plancha, café extra'))}"></div>
+    <label class="hzurg"><input type="checkbox" id="hzUrg"> ${esc(L2('Urgent: the guest is waiting', 'Urgente: el huésped está esperando'))}</label>
+    <div class="err" id="hzErr"></div>
+    <div class="btnrow"><button class="btn pri" type="button" id="hzGo">${esc(L2('Send request', 'Enviar pedido'))}</button><button class="btn" type="button" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
+  $('#hzGrid').onclick = e => {
+    const p = e.target.closest('[data-hzp],[data-hzm]'); if (!p) return;
+    const i = +(p.dataset.hzp ?? p.dataset.hzm); n[i] = Math.max(0, Math.min(20, n[i] + (p.dataset.hzp != null ? 1 : -1)));
+    const b = $('#hzN' + i); if (b) { b.textContent = n[i]; b.closest('.hzi').classList.toggle('on', n[i] > 0); }
+    $('#hzErr').textContent = '';
+  };
+  $('#hzGo').onclick = async () => {
+    const items = HZ_ITEMS.map((x, i) => n[i] ? n[i] + ' ' + L2(x[0], x[1]).toLowerCase() : '').filter(Boolean), other = $('#hzOther').value.trim();
+    if (!items.length && !other) { $('#hzErr').textContent = L2('Tap + on what you need, or write it.', 'Toca + en lo que necesitas, o escríbelo.'); return; }
+    const b = $('#hzGo'); b.disabled = true;
+    const det = L2('For room ' + room + ': ', 'Para el cuarto ' + room + ': ') + [items.join(', '), other].filter(Boolean).join('. ');
+    try { const r = await call('sc_order_new', {p_category: 'housekeeping', p_room: String(room), p_details: det, p_urgent: $('#hzUrg').checked});
+      closeModal(); S.known.set(r.order_id, 'open'); notify([r.order_id]); fx('done');
+      toast(esc(L2('Request sent to the houseman: ', 'Pedido enviado al houseman: ') + det), 'new'); refresh(); }
+    catch (e) { b.disabled = false; $('#hzErr').textContent = e.message; }
+  };
+}
+// the housekeeper sees her own requests for the room: sent, on the way, delivered (for 30 minutes)
+function hzRoomReqHtml(r){
+  const me = S.me && S.me.id, list = (S.orders || []).filter(o => o.category === 'housekeeping' && String(o.room || '') === String(r.room) && o.created_by === me
+    && (o.status === 'open' || o.status === 'in_progress' || (o.status === 'done' && o.done_at && Date.now() - o.done_at < 30 * 60000)));
+  if (!list.length) return '';
+  return `<div class="hzmine">${list.map(o => { const txt = String(o.details || '').replace(/^(For room|Para el cuarto) \S+: /, '');
+    const st = o.status === 'done' ? '✓ ' + L2('Delivered', 'Entregado') + (o.done_by ? ' · ' + hxFirst(o.done_by) : '') : o.status === 'in_progress' ? '🏃 ' + L2('On the way', 'En camino') + (o.assigned_name ? ' · ' + hxFirst(o.assigned_name) : '') : '⏳ ' + L2('Sent', 'Enviado');
+    return `<div data-st="${o.status}">🧺 <span class="grow">${esc(txt)}</span><b>${esc(st)}</b></div>`; }).join('')}</div>`;
+}
+const hzAgo = ms => { const m = Math.max(0, Math.round((Date.now() - ms) / 60000)); return m < 1 ? L2('now', 'ahora') : m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; };
+function hzReqs(){
+  return (S.orders || []).filter(o => o.category === 'housekeeping' && (o.status === 'open' || o.status === 'in_progress') && !isLater(o))
+    .sort((a, b) => (+b.base_priority || 1) - (+a.base_priority || 1) || (a.created_at || 0) - (b.created_at || 0));
+}
+function hzReqHtml(desk){
+  const list = hzReqs(), mine = S.me && S.me.id;
+  const row = o => { const id = esc(o.id), urg = +o.base_priority >= 4, go = o.status === 'in_progress';
+    const txt = String(o.details || o.summary || '').replace(/^(For room|Para el cuarto) \S+: /, '');
+    const sub = [o.author ? hxFirst(o.author) : '', hzAgo(o.created_at), go ? L2('On the way: ', 'En camino: ') + hxFirst(o.assigned_name) : ''].filter(Boolean).join(' · ');
+    const btn = !go ? `<button class="btn pri hzb" type="button" data-hzgo="${id}" data-act="start">🏃 ${esc(L2('On my way', 'Voy'))}</button>`
+      : `<button class="btn bdready hzb" type="button" data-hzgo="${id}" data-act="done">✓ ${esc(L2('Delivered', 'Entregado'))}</button>`;
+    return `<div class="hzr" data-st="${o.status}"${o.assigned_to === mine && go ? ' data-mine' : ''}><b class="bdnum">${esc(o.room || '—')}</b><div class="hzt grow"><b>${urg ? `<i class="hzu">${esc(L2('Urgent', 'Urgente'))}</i> ` : ''}${esc(txt)}</b><small>${esc(sub)}</small></div>${btn}</div>`; };
+  return `<div class="card hzreq${desk ? ' hxdesk' : ''}"><div class="bdhead"><h3 class="srh">${esc(L2('Requests', 'Pedidos'))}</h3><span class="bdsum">${list.length}</span></div>
+    ${list.length ? `<div class="hzlist">${list.map(row).join('')}</div>` : `<div class="small">${esc(L2('No requests right now. When a housekeeper or the front desk asks for towels, a duvet or anything else, it shows here.', 'No hay pedidos ahora. Cuando una housekeeper o recepción pida toallas, duvet u otra cosa, sale aquí.'))}</div>`}</div>`;
+}
+async function hzGo(id, act, btn){
+  if (btn) btn.disabled = true;
+  await orderAction(id, act);
+  if (act === 'done') toast(esc(L2('Delivered. The request is closed.', 'Entregado. El pedido quedó cerrado.')), 'new');
+  bdRender();
+}
+$('#view-board').addEventListener('click', e => {
+  const g = e.target.closest('[data-hzgo]'); if (g) return hzGo(g.dataset.hzgo, g.dataset.act, g);
+  const nb = e.target.closest('[data-bdnote]'); if (nb) return bdNoteEdit([nb.dataset.bdnote]);
+  if (e.target.closest('[data-bwnote]')) return bdNoteEdit([...BW.sel]);
+});
+$('#view-board').addEventListener('dblclick', e => {
+  const p = e.target.closest('[data-bwpick]'); if (!p || !bwOn() || !bdHasNote()) return;
+  const r = (BD.rooms || []).find(x => x.id === p.dataset.bwpick); if (r && r.to) { BW.sel.delete(r.id); bwSelPaint(); bdNoteEdit([r.id]); }
+});
 /* ---- the Menu's categories: Operations, Front Office and Housekeeping (1.19.0). 'res' stays the Front Office key so saved choices keep working ---- */
 // 1.29.0: a 'Me' group with what each person asks for themselves
 const MCATS = [['ops', 'Operations', 'Operations'], ['res', 'Front Office', 'Front Office'], ['hk', 'Housekeeping', 'Housekeeping'], ['me', 'Me', 'Me']];
