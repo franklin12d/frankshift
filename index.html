@@ -6771,6 +6771,21 @@ function openMap(o){
   if (o) { f.dataset.h = h; f.src = 'mapa.html?h=' + encodeURIComponent(h) + '&t=' + Date.now() + '#o=' + encodeURIComponent(o); return; }
   if (f.dataset.h !== h || !f.getAttribute('src')) { f.dataset.h = h; f.src = 'mapa.html?h=' + encodeURIComponent(h); }
 }
+// 1.73.1: on a computer the map takes the keyboard when its tab opens, and keys pressed on the app around it
+// (not while typing) still reach the map, so arrows, + and - work right away like Google Maps
+function mapFocus(){
+  if (!window.matchMedia('(pointer: fine)').matches) return;
+  const f = $('#mapFrame'), go = () => { if (S.tab === 'map') try { f.contentWindow.focus(); } catch {} };
+  setTimeout(go, 60); f.addEventListener('load', go, {once: true});
+}
+['keydown', 'keyup'].forEach(type => document.addEventListener(type, e => {
+  if (S.tab !== 'map' || e.ctrlKey || e.metaKey || e.altKey) return;
+  const a = e.target; if (a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
+  if (type === 'keydown' && $('#modal') && !$('#modal').hidden) return;
+  let w = null; try { w = $('#mapFrame').contentWindow; } catch {}
+  if (!w || typeof w.fsMapKey !== 'function') return;
+  if (w.fsMapKey({type, key: e.key, shiftKey: e.shiftKey}) && type === 'keydown') { e.preventDefault(); try { w.focus(); } catch {} }
+}));
 function setTab(t){
   if ((S.menuHid || []).includes(t === 'lost' ? 'passon' : t)) t = 'chat';
   S.tab = t; try { const c = catOf(t); if (c !== S.cat) { S.cat = c; ls.set('sc.cat', c); catPaint(); } } catch {}
@@ -6798,7 +6813,7 @@ function setTab(t){
   try { if (t !== 'laundry') LN.on = false; else if (!LN.on) { LN.on = true; lnHistReset(); } } catch {}
   if (t === 'laundry') setTimeout(() => { lnRender(); lnLoad(); spRender(); spLoad(); lsRender(); lsLoad(true); });
   if (t === 'eng') setTimeout(engShow);
-  if (t === 'map') openMap();
+  if (t === 'map') { openMap(); mapFocus(); }
   if (t === 'passon') { loadPassons(); markRead(); }
   if (t === 'team') loadTeam();
   if (t === 'chat') { $('#feed').scrollTop = $('#feed').scrollHeight; markRead(); }
@@ -7231,8 +7246,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.73.0';
+const APP_VERSION = '1.73.1';
 const CHANGES = [
+  {v: '1.73.1', d: '2026-12-02', en: ["Map: it now moves like Google Maps with the keyboard too. Arrow keys move it, + and − zoom, Shift + arrows turn and tilt the 3D view, and Page Up, Page Down, Home and End jump a screen. On a computer the map takes the keyboard as soon as you open it", "Map: a quick drag keeps the map gliding and slowing down. With two fingers, sliding both up or down tilts the view, pinching zooms right where your fingers are, a clear twist turns it, and a two-finger tap zooms out. The ? button lists every move"],
+    es: ["Mapa: ahora también se maneja como Google Maps con el teclado. Las flechas lo mueven, + y − acercan y alejan, Shift + flechas giran e inclinan la vista 3D, y Re Pág, Av Pág, Inicio y Fin saltan una pantalla. En la computadora el mapa toma el teclado apenas lo abres", "Mapa: un arrastre rápido deja el mapa deslizándose hasta frenar. Con dos dedos, deslizar los dos arriba o abajo inclina la vista, pellizcar acerca justo donde están tus dedos, un giro claro lo rota y un toque con dos dedos aleja. El botón ? explica cada movimiento"]},
   {v: '1.73.0', d: '2026-12-02', en: ["Board: each housekeeper now sees only the rooms her supervisor gave her today. If none are handed out yet, her list says so, and the supervisor sees how many rooms are still not assigned, with the button to assign them", "Board: the houseman has a task list, with fixed tasks for every day and tasks just for today. The HK supervisor adds, edits, orders, removes or skips them for the day (Houseman view), and the houseman checks them off", "Board: the HK supervisor can mark a room No Show, and mark Pending check out to ask Front desk if the guest extends. Front desk gets an alert in the chat, and the one who asked gets the answer. Checking a room out of the system is still Front desk's"],
     es: ["Board: cada housekeeper ahora ve solo los cuartos que su supervisora le dio hoy. Si todavía no se han repartido, su lista lo dice, y la supervisora ve cuántos cuartos faltan por asignar, con el botón para asignarlos", "Board: el houseman tiene su lista de tareas, con tareas fijas de todos los días y tareas solo de hoy. La supervisora de HK las agrega, edita, ordena, quita o salta por el día (vista Houseman), y el houseman las marca hechas", "Board: la supervisora de HK puede marcar un cuarto No Show, y marcar Pending check out para preguntarle a Front desk si el huésped extiende. Front desk recibe un aviso en el chat, y quien lo pidió recibe la respuesta. Sacar el cuarto del sistema sigue siendo de Front desk"]},
   {v: '1.72.0', d: '2026-12-02', en: ["FrankShift now uses the Inter font across the whole app, for a cleaner, more professional look. Nothing else changed"],
