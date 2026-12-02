@@ -13,7 +13,8 @@
 <link rel="icon" href="icon-192.png">
 <title>FrankShift</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <style>
 
 /* Layout: chat column + "now serving" order queue on the right (tabs on phones). Rooms shown as key-fob tags. */
@@ -326,7 +327,7 @@ body{margin:0}
 .view.mapview{padding:0;overflow:hidden;display:flex}.view.mapview[hidden]{display:none}
 #mapFrame{flex:1;width:100%;min-height:0;border:0;display:block;background:var(--surface)}
 .lfopen{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;font-weight:700;color:inherit;cursor:pointer}.lfopen svg{width:22px;height:22px;flex:none;color:var(--brand,#635BFF)}.lfopen .grow{flex:1}.lfopen .chev{font-size:22px;opacity:.5}
-.lfdot{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--brand,#635BFF);color:#fff;font:700 11px/20px system-ui,sans-serif;text-align:center}.lfdot[hidden]{display:none}
+.lfdot{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--brand,#635BFF);color:#fff;font:700 11px/20px var(--f-body);text-align:center}.lfdot[hidden]{display:none}
 /* 1.57.0 Lost & Found: day marks, Discard with how and why, the record */
 .pill.lf10{background:var(--accent-soft);color:var(--accent);border-color:transparent}
 .pill.lf30{background:color-mix(in srgb,#F59E0B 20%,transparent);color:#B45309;border-color:transparent}
@@ -818,15 +819,15 @@ table.rep th,table.rep td{padding:6px 6px}
 }
 @media (max-width:360px){ .tabs button{font-size:12.5px;padding-inline:3px} .brand small{display:none} }
 
-/* ===== FrankShift brand (v8): Outfit, violet to blue, dark navy ===== */
+/* ===== FrankShift brand (v8, Inter since 1.72.0): violet to blue, dark navy ===== */
 :root{
   --bg:#F5F6FB; --surface:#FFFFFF; --surface-2:#F2F3F9; --line:#E3E6EF;
   --ink:#0F172A; --ink-2:#475569; --ink-3:#8A94A6;
   --accent:#635BFF; --accent-ink:#FFFFFF; --accent-soft:#EEEDFF; --ok:#059669; --ok-soft:#E3F7EF;
   --r-fd:#3B82F6; --r-mgr:#635BFF; --r-sup:#C026D3; --r-sub:#4338CA;
   --grad:linear-gradient(135deg,#635BFF 0%,#3B82F6 100%);
-  --f-display:"Outfit",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --f-body:"Outfit",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-display:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 :root[data-theme="dark"]{--bg:#0F172A; --surface:#141E33; --surface-2:#1B2640; --line:#26324D;
   --ink:#F1F5F9; --ink-2:#AEB8CB; --ink-3:#7D88A1;
@@ -5692,7 +5693,7 @@ function codesModal(list){
   body.querySelector('[data-all]').onclick = () => copyText(plain);
   body.querySelector('[data-print]').onclick = () => {
     const w = window.open('', '_blank'); if (!w) { copyText(plain); return; }
-    w.document.write(`<!doctype html><meta charset="utf-8"><title>FrankShift</title><style>body{font:14px system-ui,sans-serif;margin:24px}td,th{padding:6px 10px;border-bottom:1px solid #ccc;text-align:left}td.c{font:700 16px monospace}</style><h2>FrankShift · ${esc(hotel)}</h2><p>${esc(url)}<br>${esc(L2(`One use each, until ${until}. Then each person picks their own PIN.`, `Un solo uso cada uno, hasta el ${until}. Después cada persona elige su propio PIN.`))}</p><table><tr><th>${esc(L2('Name', 'Nombre'))}</th><th>${esc(L2('User', 'Usuario'))}</th><th>${esc(L2('Code', 'Código'))}</th></tr>${list.map(x => `<tr><td>${esc(x.first_name + ' ' + (x.last_name || ''))}</td><td>${esc(x.user)}</td><td class="c">${esc(x.code)}</td></tr>`).join('')}</table>`);
+    w.document.write(`<!doctype html><meta charset="utf-8"><title>FrankShift</title><style>body{font:14px Inter,system-ui,sans-serif;margin:24px}td,th{padding:6px 10px;border-bottom:1px solid #ccc;text-align:left}td.c{font:700 16px monospace}</style><h2>FrankShift · ${esc(hotel)}</h2><p>${esc(url)}<br>${esc(L2(`One use each, until ${until}. Then each person picks their own PIN.`, `Un solo uso cada uno, hasta el ${until}. Después cada persona elige su propio PIN.`))}</p><table><tr><th>${esc(L2('Name', 'Nombre'))}</th><th>${esc(L2('User', 'Usuario'))}</th><th>${esc(L2('Code', 'Código'))}</th></tr>${list.map(x => `<tr><td>${esc(x.first_name + ' ' + (x.last_name || ''))}</td><td>${esc(x.user)}</td><td class="c">${esc(x.code)}</td></tr>`).join('')}</table>`);
     w.document.close(); setTimeout(() => { try { w.print(); } catch {} }, 300);
   };
   body.querySelectorAll('[data-one]').forEach(b => b.onclick = async () => {
@@ -7191,8 +7192,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.71.0';
+const APP_VERSION = '1.72.0';
 const CHANGES = [
+  {v: '1.72.0', d: '2026-12-02', en: ["FrankShift now uses the Inter font across the whole app, for a cleaner, more professional look. Nothing else changed"],
+    es: ["FrankShift ahora usa la fuente Inter en toda la app, para un aspecto más limpio y profesional. Nada más cambió"]},
   {v: '1.71.0', d: '2026-12-02', en: ["Rate Audit has a new Pickup report for Revenue, built from the SynXis Forecast that comes in every 3 hours: rooms and revenue on the books, and what was picked up since yesterday's report (or the previous one)", "See it by day or by month, for the 3 hotels together or each one, with ADR on the books, the ADR of the pickup and occupancy. Fridays and Saturdays are shaded", "Event dates show their event. On an event date, a pickup ADR below the Event Promo rate shows in red", "Tap a day to list the audited bookings staying that night"],
     es: ["Rate Audit tiene un nuevo reporte de Pickup para Revenue, con el Forecast de SynXis que llega cada 3 horas: cuartos e ingreso en libros, y lo ganado desde el reporte de ayer (o el anterior)", "Míralo por día o por mes, para los 3 hoteles juntos o cada uno, con el ADR en libros, el ADR del pickup y la ocupación. Viernes y sábados salen sombreados", "Las fechas de evento muestran su evento. En una fecha de evento, un ADR del pickup bajo la tarifa Promo de evento sale en rojo", "Toca un día para ver las reservas auditadas que duermen esa noche"]},
   {v: '1.70.0', d: '2026-12-02', en: ["Rate Audit has a new Channel mix KPI at the top: what share of the room nights or the revenue each channel brings (OTA, FIT / Wholesale, Wyndham, Direct, Walk-in), for the 3 hotels together and for each one", "Pick the window: bookings made in the last 7 or 30 days, or stays in the next 30 or 90 days", "Each channel shows its bookings, nights, revenue, ADR and how its ADR compares with the whole mix, plus a signal when the hotel leans on a channel that sells below average, the first one to close or raise on high-demand dates", "Tap a channel to list its bookings in the audit below"],
