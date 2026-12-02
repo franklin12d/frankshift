@@ -2797,6 +2797,46 @@ button.bdinsp{border:0;width:100%;text-align:left;cursor:pointer}
   .lv-mon{min-width:0}.lv-sums{grid-template-columns:1fr}
 }
 html[data-theme="dark"] .lv-day.today{background:color-mix(in srgb,var(--accent) 18%,var(--surface))}
+/* 1.70.0 Channel mix */
+.mx{margin:0 0 12px}
+.mx>summary{font-size:14px}
+.mx-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px 16px;margin-top:4px}
+.mx-ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px}
+.mx-ctl select{min-height:36px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:500 13.5px var(--f-body);padding:0 10px;max-width:100%}
+.mx-rows{display:flex;flex-direction:column;gap:8px}
+.mx-row{display:grid;grid-template-columns:minmax(150px,220px) 1fr minmax(120px,170px);gap:12px;align-items:center;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;color:var(--ink);font:inherit}
+.mx-row[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.mx-lab{display:flex;flex-direction:column;gap:3px;min-width:0}
+.mx-lab .ra-hc{align-self:flex-start}
+.ra-hc.mx-all{--hc:var(--accent)}
+.mx-track{display:flex;height:26px;border-radius:8px;overflow:hidden;background:var(--surface-2);min-width:0}
+.mx-seg{display:flex;align-items:center;justify-content:center;flex:1 1 0;min-width:3px;background:var(--mc);color:#fff;font:700 11.5px var(--f-body);white-space:nowrap;overflow:hidden}
+.mx-seg+.mx-seg{box-shadow:inset 1px 0 0 rgba(255,255,255,.6)}
+.mx-empty{flex:1}
+.mx-big{font-size:13px;color:var(--ink-2);text-align:right}
+.mx-big b{font:700 18px var(--f-display);margin-right:2px}
+.mx-key{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 2px;font-size:12.5px;color:var(--ink-2)}
+.mx-key span{display:inline-flex;align-items:center;gap:6px}
+.mx-key i,.mx-dot{width:10px;height:10px;border-radius:3px;background:var(--mc);flex:none;display:inline-block}
+.mx-dot{margin-right:7px;vertical-align:-1px}
+.mx-wrap{box-shadow:none}
+.mx-t tr[data-mxg]{cursor:pointer}
+.mx-t tr[data-mxg]:hover td{background:var(--surface-2)}
+.mx-t tr[aria-current="true"] td{background:var(--accent-soft)}
+.mx-t tr.mx-zero td{color:var(--ink-3)}
+.mx-neg{color:var(--urgent)}.mx-pos{color:var(--ok)}
+.mx-sig{display:inline-block;border-radius:999px;padding:3px 9px;font:600 12px var(--f-body);white-space:nowrap}
+.mx-red{background:color-mix(in srgb,var(--urgent) 14%,var(--surface));color:var(--urgent)}
+.mx-amber{background:color-mix(in srgb,var(--high,#D97706) 16%,var(--surface));color:var(--high,#B45309)}
+.mx-green{background:color-mix(in srgb,var(--ok) 14%,var(--surface));color:var(--ok)}
+.mx-note{font-size:12.5px;color:var(--ink-3);margin:8px 2px 0}
+.ra-chip.mx-gchip i{border-radius:3px}
+@media (max-width:899px){
+  .mx-card{padding:12px}
+  .mx-row{grid-template-columns:1fr auto;grid-template-areas:"lab big" "bar bar";gap:6px 10px}
+  .mx-lab{grid-area:lab}.mx-big{grid-area:big}.mx-track{grid-area:bar}
+  .mx-t .mx-sig{white-space:normal}
+}
 </style>
 </head>
 <body>
@@ -7129,8 +7169,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.69.0';
+const APP_VERSION = '1.70.0';
 const CHANGES = [
+  {v: '1.70.0', d: '2026-12-02', en: ["Rate Audit has a new Channel mix KPI at the top: what share of the room nights or the revenue each channel brings (OTA, FIT / Wholesale, Wyndham, Direct, Walk-in), for the 3 hotels together and for each one", "Pick the window: bookings made in the last 7 or 30 days, or stays in the next 30 or 90 days", "Each channel shows its bookings, nights, revenue, ADR and how its ADR compares with the whole mix, plus a signal when the hotel leans on a channel that sells below average, the first one to close or raise on high-demand dates", "Tap a channel to list its bookings in the audit below"],
+    es: ["Rate Audit tiene un nuevo KPI de Mezcla por canal arriba: qué parte de las noches o del ingreso trae cada canal (OTA, FIT / Mayoristas, Wyndham, Directo, Walk-in), para los 3 hoteles juntos y para cada uno", "Elige el periodo: reservas hechas en los últimos 7 o 30 días, o estadías de los próximos 30 o 90 días", "Cada canal muestra reservas, noches, ingreso, ADR y cómo está su ADR frente a toda la mezcla, con una señal cuando el hotel depende de un canal que vende bajo el promedio, el primero a cerrar o subir en fechas de alta demanda", "Toca un canal para ver sus reservas en la auditoría de abajo"]},
   {v: '1.69.0', d: '2026-12-01', en: ["New Live Forecast, next to Rate Audit and only for managers: the month as a calendar, each day with the 3 hotels’ occupancy in their own color (Maingate red, Fundamental green, Highway blue)", "Today and later show what’s on the books from the newest SynXis Forecast; days already past show what really happened, from that night’s Statistics report", "Each day shows the rooms picked up since the last report, and days over 100% are marked as oversold", "Tap a day for the detail of each hotel: sold and left to sell, arrivals, departures, stayovers, out of order, ADR, revenue, guaranteed and pick-up", "At the top, the month for each hotel: occupancy, room revenue, pick-up and oversold days. On the phone the month shows as a list"],
     es: ["Nuevo Live Forecast, junto a Rate Audit y solo para gerentes: el mes como calendario, cada día con la ocupación de los 3 hoteles en su color (Maingate rojo, Fundamental verde, Highway azul)", "Hoy y los días que vienen muestran lo que hay en libros según el Forecast de SynXis más reciente; los días que ya pasaron muestran lo que realmente pasó, del reporte Statistics de esa noche", "Cada día muestra los cuartos ganados desde el reporte anterior, y los días sobre 100% salen marcados como sobreventa", "Toca un día para ver el detalle de cada hotel: vendidos y por vender, llegadas, salidas, continúan, fuera de servicio, ADR, ingreso, garantizadas y pick-up", "Arriba, el mes de cada hotel: ocupación, ingreso de cuartos, pick-up y días sobrevendidos. En el teléfono el mes sale como lista"]},
   {v: '1.68.0', d: '2026-12-01', en: ["Hotel News: a photo opens full screen. Tap or click it to zoom in where you touched, pinch on the phone, drag to move it, or use + and −. X or Esc closes it"],
@@ -12974,7 +13016,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
    Rows come from the morning audit (SynXis Created Reservations). Each row is tinted by color, can be flagged, gets notes,
    and moves Open > Sent to revenue > Fixed or Accepted. "Revenue email" builds an English email from the rows. */
 const RA = {d: null, loading: false, missing: false, err: '', at: 0, sel: new Set(), cur: null,
-  f: {hotel: '', color: '', status: 'active', event: '', channel: '', code: '', q: '', bf: '', bt: '', sf: '', st: '', fit: ''}};
+  f: {hotel: '', color: '', status: 'active', event: '', channel: '', code: '', q: '', bf: '', bt: '', sf: '', st: '', fit: '', grp: ''}};
 const raAllowed = () => kpiAllowed();
 const RA_ST = {open: ['Open', 'Abierta'], sent_to_revenue: ['Sent to revenue', 'Enviada a revenue'], fixed: ['Fixed', 'Corregida'], accepted: ['Accepted', 'Aceptada']};
 const RA_C = {red: ['Below reference', 'Bajo la referencia'], amber: ['Below Promo, above FIT', 'Bajo Promo, sobre FIT'], green: ['At reference', 'En la referencia'], gray: ['No reference', 'Sin referencia']};
@@ -13037,6 +13079,7 @@ function raShow(){ if (!raAllowed()) { setTab('chat'); return; } raRender(); raL
 function raMatch(r, skip){
   const f = RA.f, q = f.q.trim().toLowerCase();
   if (f.hotel && r.hotel !== f.hotel) return false;
+  if (f.grp && raBucket(r) !== f.grp) return false;
   if (skip !== 'color' && f.color && r.color !== f.color) return false;
   if (skip !== 'fit' && f.fit && !r.fit) return false;
   if (f.status === 'active' ? !['open', 'sent_to_revenue'].includes(r.status) && !r.flagged : f.status === 'flagged' ? !r.flagged : f.status && r.status !== f.status) return false;
@@ -13101,7 +13144,8 @@ function raRender(){
   const fitChip = RA.d.some(r => r.fit) || f.fit ? `<div class="ra-chips"><button type="button" class="ra-chip ra-fitchip" data-rafit aria-pressed="${!!f.fit}">📅 ${esc(L2('FIT calendar', 'Calendario FIT'))} <b>${fitN}</b></button></div>` : '';
   const stOpts = [['active', L2('Open and sent', 'Abiertas y enviadas')], ['', L2('Any status', 'Cualquier estado')], ['flagged', L2('Flagged', 'Marcadas')], ...Object.entries(RA_ST).map(([k, v]) => [k, L2(v[0], v[1])])];
   const dates = f.bf || f.bt || f.sf || f.st;
-  const bar = `<div class="ra-bar">${hotelChips}${colorChips}${fitChip}</div>
+  const grpChip = f.grp && MX_N[f.grp] ? `<div class="ra-chips"><button type="button" class="ra-chip mx-gchip" data-mxgx aria-pressed="true"><i style="--rc:${MX_C[f.grp]}"></i>${esc(L2(MX_N[f.grp][0], MX_N[f.grp][1]))} ✕</button></div>` : '';
+  const bar = `<div class="ra-bar">${hotelChips}${colorChips}${fitChip}${grpChip}</div>
     <div class="ra-bar">
       <select data-raf="status" aria-label="${esc(L2('Status', 'Estado'))}">${stOpts.map(([v, l]) => `<option value="${v}"${v === f.status ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>
       <select data-raf="event" aria-label="${esc(L2('Event', 'Evento'))}">${raOpts('event', f.event, L2('Any event', 'Cualquier evento'))}</select>
@@ -13124,7 +13168,7 @@ function raRender(){
     : `<div class="card"><div class="dnone">${esc(L2('Nothing matches these filters.', 'Nada coincide con estos filtros.'))}</div></div>`;
   const legend = `<div class="ra-legend">${['red', 'amber', 'green', 'gray'].map(c => `<span class="ra-c-${c}"><i></i>${esc(L2(RA_C[c][0], RA_C[c][1]))}</span>`).join('')}<span>${esc(L2('Rates before tax, resort fee excluded. Gap is a size indicator, not lost revenue.', 'Tarifas antes de impuestos, sin resort fee. La diferencia indica el tamaño, no ingreso perdido.'))}</span></div>`;
   const keepQ = document.activeElement && document.activeElement.matches && document.activeElement.matches('#raBody [data-raf="q"]') ? document.activeElement.selectionStart : null;
-  box.innerHTML = head + raStats() + bar + info + table + legend;
+  box.innerHTML = head + raStats() + raMixHtml() + bar + info + table + legend;
   if (keepQ !== null) { const q = box.querySelector('[data-raf="q"]'); if (q) { q.focus(); try { q.setSelectionRange(keepQ, keepQ); } catch {} } }
 }
 function raFacts(r){
@@ -13207,7 +13251,7 @@ function raMail(){
     if (e.target.closest('[data-rafit]')) { RA.f.fit = RA.f.fit ? '' : '1'; raRender(); return; }
     const cs = e.target.closest('.ra-cal > summary'); if (cs) { RA.calOpen = !cs.parentElement.open; return; }
     if (e.target.closest('[data-raclr]')) { RA.sel.clear(); raRender(); return; }
-    if (e.target.closest('[data-rareset]')) { RA.f = {hotel: '', color: '', status: 'active', event: '', channel: '', code: '', q: '', bf: '', bt: '', sf: '', st: '', fit: ''}; raRender(); return; }
+    if (e.target.closest('[data-rareset]')) { RA.f = {hotel: '', color: '', status: 'active', event: '', channel: '', code: '', q: '', bf: '', bt: '', sf: '', st: '', fit: '', grp: ''}; raRender(); return; }
     if (e.target.closest('input[type=checkbox], td.ck')) { if (e.target.closest('td.ck') && !e.target.matches('input')) { const cb = e.target.closest('td.ck').querySelector('input'); if (cb) cb.click(); } return; }
     const row = e.target.closest('tr[data-raid]'); if (row) raOpen(row.dataset.raid);
   });
@@ -13381,6 +13425,116 @@ function lvDayHtml(d){
 })();
 setInterval(() => { if (S.me && S.tab === 'livefc' && !document.hidden && $('#modal').hidden) lvLoad(true); }, 300e3);
 window.__fsLv = {LV, lvLoad, lvRender, lvCell, lvPick, lvDayHtml};
+/* 1.70.0 Channel mix KPI inside Rate Audit (managers only, same rows as the audit, no server change).
+   Each booking goes to one group: OTA, FIT (wholesale / tour operators), Wyndham (wyndhamhotels.com, app, metasearch,
+   call center, Rewards points), Direct (made at the hotel in the PMS), Walk-in (PMS, booked the day it arrives), Other.
+   Shares by room nights or by revenue, for a booking window or a stay window, all hotels and each hotel. */
+const MX_G = ['ota', 'fit', 'wyn', 'dir', 'walk', 'oth'];
+const MX_N = {ota: ['OTA', 'OTA'], fit: ['FIT / Wholesale', 'FIT / Mayoristas'], wyn: ['Wyndham', 'Wyndham'], dir: ['Direct (hotel)', 'Directo (hotel)'], walk: ['Walk-in', 'Walk-in'], oth: ['Other', 'Otros']};
+const MX_C = {ota: '#7C3AED', fit: '#D97706', wyn: '#0891B2', dir: '#DB2777', walk: '#475569', oth: '#A1A1AA'};
+const MX_P = {b7: ['Booked, last 7 days', 'Reservadas, últimos 7 días'], b30: ['Booked, last 30 days', 'Reservadas, últimos 30 días'], ball: ['Booked, everything loaded', 'Reservadas, todo lo cargado'],
+  s30: ['Staying, next 30 days', 'Estadías, próximos 30 días'], s90: ['Staying, next 90 days', 'Estadías, próximos 90 días']};
+RA.mix = {p: 'b7', m: 'n', open: true};
+function raBucket(r){
+  const c = String(r.channel || '').toLowerCase(), k = String(r.rate_code || '').toUpperCase();
+  if (/walk[\s-]?in/.test(c)) return 'walk';
+  if (/\bpms\b|property hub|front desk|hotel direct|direct to (the )?hotel|recepci/.test(c)) return r.arrival && r.booked_on && r.arrival <= r.booked_on ? 'walk' : 'dir';
+  if (/wholesale|mayorist|tour oper|hotelbeds|webbeds|bonotel|\btbo\b|w2m|travco|dida|juniper|\bfit\b/.test(c)) return 'fit';
+  if (/wyndham|brand site|rewards|call cent|\bvoice\b|central res/.test(c) || /^(SRB|SWR|SDI)/.test(k)) return 'wyn';
+  if (/booking|expedia|hotels\.com|priceline|agoda|trip\.com|ctrip|hopper|orbitz|travelocity|airbnb|vrbo|despegar|kayak/.test(c) || /^(SBK|CCRP|SDO|SOAC|SMA|SOQ|SFS|SS\d|SWH)/.test(k)) return 'ota';
+  return 'oth';
+}
+const mxPts = r => !(+r.avg_rate > 0) && /^SRB/i.test(r.rate_code || '');
+// the window: booked from the newest booking day back, or stay nights from today on
+function mxWin(){
+  const p = RA.mix.p, d = RA.d || [];
+  if (p[0] === 'b') { const newest = d.reduce((m, r) => (r.booked_on || '') > m ? r.booked_on : m, '');
+    if (!newest) return null; const from = p === 'ball' ? d.reduce((m, r) => r.booked_on && r.booked_on < m ? r.booked_on : m, newest) : raAddD(newest, p === 'b7' ? -6 : -29);
+    return {k: 'b', from, to: newest}; }
+  const t = new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 10); return {k: 's', from: t, to: raAddD(t, (p === 's30' ? 30 : 90) - 1)};
+}
+// nights and revenue of one booking inside the window (stay windows count only the nights that fall in it)
+function mxPart(r, w){
+  const n = +r.nights || 0, rate = +r.avg_rate || 0;
+  if (w.k === 'b') return r.booked_on && r.booked_on >= w.from && r.booked_on <= w.to ? {n, rev: +r.total > 0 ? +r.total : rate * n} : null;
+  if (!r.arrival) return null; const dep = r.departure || raAddD(r.arrival, n || 1);
+  const a = r.arrival > w.from ? r.arrival : w.from, b = dep <= w.to ? raAddD(dep, -1) : w.to; if (a > b) return null;
+  const m = Math.round((Date.parse(b) - Date.parse(a)) / 864e5) + 1; return {n: m, rev: rate * m};
+}
+function mxAgg(hotel, w){
+  const g = {}; MX_G.forEach(k => g[k] = {b: 0, n: 0, rev: 0, pn: 0, pts: 0, src: {}, sr: 0, sf: 0}); let N = 0, R = 0, PN = 0;
+  (RA.d || []).forEach(r => { if (hotel && r.hotel !== hotel) return; const p = mxPart(r, w); if (!p || !p.n) return;
+    const k = raBucket(r), x = g[k], pts = mxPts(r); x.b++; x.n += p.n; x.rev += p.rev; N += p.n; R += p.rev;
+    if (pts) x.pts += p.n; else { x.pn += p.n; PN += p.n; if (+r.ref_rate > 0) { x.sr += p.rev; x.sf += +r.ref_rate * p.n; } }
+    const s = r.channel || r.rate_code || '—'; x.src[s] = (x.src[s] || 0) + p.n; });
+  return {g, N, R, adr: PN ? R / PN : 0};
+}
+const mxPct = (v, t) => t ? Math.round(v / t * 1000) / 10 : 0;
+const mxP = v => v.toLocaleString(LOC(), {maximumFractionDigits: 1}) + '%';
+// what a channel sold at against the reference rate of the same nights (Event Promo, FIT floor...), 1 = at reference
+const mxRef = x => x.sf ? x.sr / x.sf : 0;
+// the advice for one group: the hotel leans on a channel that sells well under the reference, or one that pays less than the mix
+function mxSig(x, a){
+  if (!x.n || !a.N || x.n < 3) return ['', ''];
+  const sh = x.n / a.N, adr = x.pn ? x.rev / x.pn : 0, idx = a.adr && adr ? adr / a.adr : 0, rf = mxRef(x);
+  if (sh >= .5 && rf && rf < .9) return ['red', L2('Close or raise first on high-demand dates', 'Cerrar o subir primero en fechas de alta demanda')];
+  if ((rf && rf < .9) || (idx && idx < .9)) return ['amber', L2('Sells under the reference', 'Vende bajo la referencia')];
+  if (rf >= 1) return ['green', L2('At or above the reference: keep open', 'En la referencia o más: mantener abierto')];
+  if (idx >= 1.05) return ['green', L2('Pays more than the mix: keep open', 'Paga más que la mezcla: mantener abierto')];
+  return ['', ''];
+}
+function mxBar(a, hotel, cur){
+  const m = RA.mix.m, tot = m === 'r' ? a.R : a.N;
+  const segs = MX_G.filter(k => (m === 'r' ? a.g[k].rev : a.g[k].n) > 0).map(k => { const v = m === 'r' ? a.g[k].rev : a.g[k].n, p = mxPct(v, tot);
+    return `<span class="mx-seg" style="--mc:${MX_C[k]};flex-grow:${v}" title="${esc(L2(MX_N[k][0], MX_N[k][1]) + ' ' + mxP(p))}">${p >= 9 ? esc(mxP(p)) : ''}</span>`; }).join('');
+  const lab = hotel ? `<span class="ra-hc" style="--hc:${kpHC(hotel)}">${esc(hotelShort(hotel))}</span>` : `<span class="ra-hc mx-all">${esc(L2('3 hotels', '3 hoteles'))}</span>`;
+  const big = MX_G.filter(k => (m === 'r' ? a.g[k].rev : a.g[k].n) > 0).sort((x, y) => (m === 'r' ? a.g[y].rev - a.g[x].rev : a.g[y].n - a.g[x].n))[0];
+  const sub = a.N ? esc(L2(`${a.N} room nights · ${raM0(a.R)} · ADR ${raM(a.adr)}`, `${a.N} noches · ${raM0(a.R)} · ADR ${raM(a.adr)}`)) : esc(L2('No bookings in this window', 'Sin reservas en este periodo'));
+  return `<button type="button" class="mx-row" data-rah="${esc(hotel || '')}" aria-pressed="${(hotel || '') === cur}">
+    <span class="mx-lab">${lab}<span class="ra-sub">${sub}</span></span>
+    <span class="mx-track">${segs || '<span class="mx-empty"></span>'}</span>
+    <span class="mx-big">${big ? `<b style="color:${MX_C[big]}">${esc(mxP(mxPct(m === 'r' ? a.g[big].rev : a.g[big].n, tot)))}</b> ${esc(L2(MX_N[big][0], MX_N[big][1]))}` : ''}</span></button>`;
+}
+function raMixHtml(){
+  if (!RA.d || !RA.d.length) return '';
+  const w = mxWin(); if (!w) return '';
+  const mx = RA.mix, f = RA.f, hs = [...new Set(RA.d.map(r => r.hotel))].sort((a, b) => ['MGT', 'FDT', 'HWY'].indexOf(a) - ['MGT', 'FDT', 'HWY'].indexOf(b));
+  const scope = f.hotel || '', A = mxAgg(scope, w);
+  const rows = (hs.length > 1 ? [mxBar(mxAgg('', w), '', scope)] : []).concat(hs.map(h => mxBar(h === scope ? A : mxAgg(h, w), h, scope))).join('');
+  const seg = (v, l) => `<button type="button" class="ra-chip" data-mxm="${v}" aria-pressed="${mx.m === v}">${esc(l)}</button>`;
+  const ctl = `<div class="mx-ctl"><select data-mxp aria-label="${esc(L2('Window', 'Periodo'))}">${Object.entries(MX_P).map(([k, v]) => `<option value="${k}"${k === mx.p ? ' selected' : ''}>${esc(L2(v[0], v[1]))}</option>`).join('')}</select>
+    <div class="ra-chips">${seg('n', L2('Room nights', 'Noches'))}${seg('r', L2('Revenue', 'Ingreso'))}</div>
+    <span class="ra-sub">${esc(raD(w.from) + ' – ' + raD(w.to))}</span></div>`;
+  const th = (l, c) => `<th${c ? ` class="${c}"` : ''}>${esc(l)}</th>`;
+  const body = MX_G.map(k => { const x = A.g[k]; if (!x.b && !['ota', 'fit', 'wyn', 'dir', 'walk'].includes(k)) return '';
+    const adr = x.pn ? x.rev / x.pn : 0, idx = A.adr && adr ? Math.round((adr / A.adr - 1) * 100) : null, sg = mxSig(x, A);
+    const src = Object.entries(x.src).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([s, n]) => s + ' ' + mxP(mxPct(n, x.n))).join(' · ');
+    return `<tr class="${x.b ? '' : 'mx-zero'}" data-mxg="${k}"${f.grp === k ? ' aria-current="true"' : ''}><td><span class="mx-dot" style="--mc:${MX_C[k]}"></span><b>${esc(L2(MX_N[k][0], MX_N[k][1]))}</b>${src ? `<span class="ra-sub">${esc(src)}</span>` : ''}</td>
+      <td class="num">${x.b}</td><td class="num">${x.n}</td><td class="num"><b>${esc(mxP(mxPct(x.n, A.N)))}</b></td><td class="num">${esc(raM0(x.rev))}</td><td class="num"><b>${esc(mxP(mxPct(x.rev, A.R)))}</b></td>
+      <td class="num">${adr ? esc(raM(adr)) : '—'}${x.pts ? `<span class="ra-sub">${esc(L2('+' + x.pts + ' points nights', '+' + x.pts + ' noches con puntos'))}</span>` : ''}</td>
+      <td class="num ${idx == null ? '' : idx < 0 ? 'mx-neg' : 'mx-pos'}">${idx == null ? '—' : (idx > 0 ? '+' : '') + idx + '%'}</td>
+      <td class="num ${!mxRef(x) ? '' : mxRef(x) < .9 ? 'mx-neg' : 'mx-pos'}">${mxRef(x) ? Math.round(mxRef(x) * 100) + '%' : '—'}</td>
+      <td>${sg[0] ? `<span class="mx-sig mx-${sg[0]}">${esc(sg[1])}</span>` : ''}</td></tr>`; }).join('');
+  const table = `<div class="ra-wrap mx-wrap"><table class="ra-t mx-t"><thead><tr>${th(L2('Channel', 'Canal'))}${th(L2('Bookings', 'Reservas'), 'num')}${th(L2('Nights', 'Noches'), 'num')}${th(L2('% nights', '% noches'), 'num')}${th(L2('Revenue', 'Ingreso'), 'num')}${th(L2('% revenue', '% ingreso'), 'num')}${th('ADR', 'num')}${th(L2('vs avg', 'vs prom.'), 'num')}${th(L2('of ref.', 'de la ref.'), 'num')}${th(L2('Signal', 'Señal'))}</tr></thead><tbody>${body}</tbody></table></div>`;
+  const miss = !A.g.dir.b && !A.g.walk.b ? `<div class="mx-note">${esc(L2('Walk-ins and bookings made at the hotel don’t come in the SynXis “Created Reservations” report yet: it only covers Booking Engine, Channel Connect, GDS, IDS and Voice. Adding the PMS channel to that report brings them in.',
+    'Los walk-ins y las reservas hechas en el hotel todavía no llegan en el reporte “Created Reservations” de SynXis: solo trae Booking Engine, Channel Connect, GDS, IDS y Voice. Agregar el canal PMS a ese reporte los trae.'))}</div>` : '';
+  const how = `<div class="mx-note">${esc(L2('Revenue is the rate before tax and resort fee. ADR leaves out points stays. “vs avg” compares each channel’s ADR with the whole mix; “of ref.” is what it sold at against the reference rate of the same nights (Event Promo, FIT floor). Tap a hotel to see its detail, tap a channel to list its bookings below.',
+    'El ingreso es la tarifa antes de impuestos y resort fee. El ADR deja fuera las estadías con puntos. “vs prom.” compara el ADR de cada canal con el de toda la mezcla; “de la ref.” es a cuánto vendió frente a la tarifa de referencia de esas mismas noches (Promo de evento, piso FIT). Toca un hotel para ver su detalle y un canal para ver sus reservas abajo.'))}</div>`;
+  return `<details class="ra-more mx"${mx.open ? ' open' : ''}><summary>📊 ${esc(L2('Channel mix', 'Mezcla por canal'))}${scope ? ' · ' + esc(hotelShort(scope)) : ''}</summary>
+    <div class="mx-card">${ctl}<div class="mx-rows">${rows}</div>
+    <div class="mx-key">${MX_G.filter(k => k !== 'oth' || A.g.oth.b).map(k => `<span><i style="--mc:${MX_C[k]}"></i>${esc(L2(MX_N[k][0], MX_N[k][1]))}</span>`).join('')}</div>
+    ${table}${miss}${how}</div></details>`;
+}
+(function mxWire(){
+  const v = $('#view-raudit'); if (!v) return;
+  v.addEventListener('click', e => {
+    const m = e.target.closest('[data-mxm]'); if (m) { RA.mix.m = m.dataset.mxm; raRender(); return; }
+    const g = e.target.closest('tr[data-mxg]'); if (g) { const k = g.dataset.mxg; RA.f.grp = RA.f.grp === k ? '' : k; raRender(); return; }
+    const s = e.target.closest('.mx > summary'); if (s) { RA.mix.open = !s.parentElement.open; }
+    const x = e.target.closest('[data-mxgx]'); if (x) { RA.f.grp = ''; raRender(); }
+  });
+  v.addEventListener('change', e => { const p = e.target.closest('[data-mxp]'); if (p) { RA.mix.p = p.value; raRender(); } });
+})();
 /* ---- the Menu's categories: Operations, Front Office and Housekeeping (1.19.0). 'res' stays the Front Office key so saved choices keep working ---- */
 // 1.29.0: a 'Me' group with what each person asks for themselves
 const MCATS = [['ops', 'Operations', 'Operations'], ['res', 'Front Office', 'Front Office'], ['hk', 'Housekeeping', 'Housekeeping'], ['me', 'Me', 'Me']];
