@@ -2837,6 +2837,28 @@ html[data-theme="dark"] .lv-day.today{background:color-mix(in srgb,var(--accent)
   .mx-lab{grid-area:lab}.mx-big{grid-area:big}.mx-track{grid-area:bar}
   .mx-t .mx-sig{white-space:normal}
 }
+/* 1.71.0 Revenue pickup */
+.pu{margin:0 0 12px}
+.pu>summary{font-size:14px}
+.pu-card .mx-ctl{gap:8px 14px}
+.pu-card select{min-height:36px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:500 13.5px var(--f-body);padding:0 10px;max-width:100%}
+.pu-when{margin:0 2px 10px}
+.pu-wrap{box-shadow:none;max-height:min(70vh,640px)}
+.pu-t td,.pu-t th{white-space:nowrap}
+.pu-t td:first-child,.pu-t th:first-child{position:sticky;left:0;z-index:1;background:inherit}
+.pu-t th:first-child{z-index:2;background:var(--surface-2)}
+.pu-t tbody tr{background:var(--surface)}
+.pu-t tr[data-pud],.pu-t tr[data-pum]{cursor:pointer}
+.pu-t tr[data-pud]:hover,.pu-t tr[data-pum]:hover{background:var(--surface-2)}
+.pu-t tr.pu-we{background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+.pu-t tr.pu-tot{background:var(--accent-soft)}
+.pu-t tr.pu-tot td{font-weight:700;position:sticky;top:35px;z-index:1}
+.pu-t tr.pu-tot td:first-child{z-index:2}
+.pu-t tr.pu-low{background:color-mix(in srgb,var(--urgent) 9%,var(--surface))}
+.pu-t tr.pu-low td:first-child{box-shadow:inset 4px 0 0 var(--urgent)}
+.pu-ev{color:var(--accent);font-weight:600;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.pu-t .ra-sub{display:block;font-size:11px;font-weight:600}
+@media (max-width:899px){.pu-wrap{max-height:none}.pu-t tr.pu-tot td{position:static}}
 </style>
 </head>
 <body>
@@ -7169,8 +7191,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.70.0';
+const APP_VERSION = '1.71.0';
 const CHANGES = [
+  {v: '1.71.0', d: '2026-12-02', en: ["Rate Audit has a new Pickup report for Revenue, built from the SynXis Forecast that comes in every 3 hours: rooms and revenue on the books, and what was picked up since yesterday's report (or the previous one)", "See it by day or by month, for the 3 hotels together or each one, with ADR on the books, the ADR of the pickup and occupancy. Fridays and Saturdays are shaded", "Event dates show their event. On an event date, a pickup ADR below the Event Promo rate shows in red", "Tap a day to list the audited bookings staying that night"],
+    es: ["Rate Audit tiene un nuevo reporte de Pickup para Revenue, con el Forecast de SynXis que llega cada 3 horas: cuartos e ingreso en libros, y lo ganado desde el reporte de ayer (o el anterior)", "Míralo por día o por mes, para los 3 hoteles juntos o cada uno, con el ADR en libros, el ADR del pickup y la ocupación. Viernes y sábados salen sombreados", "Las fechas de evento muestran su evento. En una fecha de evento, un ADR del pickup bajo la tarifa Promo de evento sale en rojo", "Toca un día para ver las reservas auditadas que duermen esa noche"]},
   {v: '1.70.0', d: '2026-12-02', en: ["Rate Audit has a new Channel mix KPI at the top: what share of the room nights or the revenue each channel brings (OTA, FIT / Wholesale, Wyndham, Direct, Walk-in), for the 3 hotels together and for each one", "Pick the window: bookings made in the last 7 or 30 days, or stays in the next 30 or 90 days", "Each channel shows its bookings, nights, revenue, ADR and how its ADR compares with the whole mix, plus a signal when the hotel leans on a channel that sells below average, the first one to close or raise on high-demand dates", "Tap a channel to list its bookings in the audit below"],
     es: ["Rate Audit tiene un nuevo KPI de Mezcla por canal arriba: qué parte de las noches o del ingreso trae cada canal (OTA, FIT / Mayoristas, Wyndham, Directo, Walk-in), para los 3 hoteles juntos y para cada uno", "Elige el periodo: reservas hechas en los últimos 7 o 30 días, o estadías de los próximos 30 o 90 días", "Cada canal muestra reservas, noches, ingreso, ADR y cómo está su ADR frente a toda la mezcla, con una señal cuando el hotel depende de un canal que vende bajo el promedio, el primero a cerrar o subir en fechas de alta demanda", "Toca un canal para ver sus reservas en la auditoría de abajo"]},
   {v: '1.69.0', d: '2026-12-01', en: ["New Live Forecast, next to Rate Audit and only for managers: the month as a calendar, each day with the 3 hotels’ occupancy in their own color (Maingate red, Fundamental green, Highway blue)", "Today and later show what’s on the books from the newest SynXis Forecast; days already past show what really happened, from that night’s Statistics report", "Each day shows the rooms picked up since the last report, and days over 100% are marked as oversold", "Tap a day for the detail of each hotel: sold and left to sell, arrivals, departures, stayovers, out of order, ADR, revenue, guaranteed and pick-up", "At the top, the month for each hotel: occupancy, room revenue, pick-up and oversold days. On the phone the month shows as a list"],
@@ -13075,7 +13099,7 @@ async function raLoad(force){
   catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) RA.missing = true; else RA.err = e.message; }
   RA.loading = false; RA.at = Date.now(); if (S.tab === 'raudit') raRender();
 }
-function raShow(){ if (!raAllowed()) { setTab('chat'); return; } raRender(); raLoad(true); }
+function raShow(){ if (!raAllowed()) { setTab('chat'); return; } raRender(); raLoad(true); puLoad(true); }
 function raMatch(r, skip){
   const f = RA.f, q = f.q.trim().toLowerCase();
   if (f.hotel && r.hotel !== f.hotel) return false;
@@ -13168,7 +13192,7 @@ function raRender(){
     : `<div class="card"><div class="dnone">${esc(L2('Nothing matches these filters.', 'Nada coincide con estos filtros.'))}</div></div>`;
   const legend = `<div class="ra-legend">${['red', 'amber', 'green', 'gray'].map(c => `<span class="ra-c-${c}"><i></i>${esc(L2(RA_C[c][0], RA_C[c][1]))}</span>`).join('')}<span>${esc(L2('Rates before tax, resort fee excluded. Gap is a size indicator, not lost revenue.', 'Tarifas antes de impuestos, sin resort fee. La diferencia indica el tamaño, no ingreso perdido.'))}</span></div>`;
   const keepQ = document.activeElement && document.activeElement.matches && document.activeElement.matches('#raBody [data-raf="q"]') ? document.activeElement.selectionStart : null;
-  box.innerHTML = head + raStats() + raMixHtml() + bar + info + table + legend;
+  box.innerHTML = head + raStats() + puHtml() + raMixHtml() + bar + info + table + legend;
   if (keepQ !== null) { const q = box.querySelector('[data-raf="q"]'); if (q) { q.focus(); try { q.setSelectionRange(keepQ, keepQ); } catch {} } }
 }
 function raFacts(r){
@@ -13281,7 +13305,7 @@ function raMail(){
     fm.querySelector('[type=submit]').disabled = true; raDo(det.dataset.radet, 'sc_ra_note', {p_id: det.dataset.radet, p_text: t});
   });
 })();
-setInterval(() => { if (S.me && S.tab === 'raudit' && !document.hidden && $('#modal').hidden) raLoad(true); }, 300e3);
+setInterval(() => { if (S.me && S.tab === 'raudit' && !document.hidden && $('#modal').hidden) { raLoad(true); puLoad(true); } }, 300e3);
 window.__fsRa = {RA, raLoad, raRender, raMailText};
 /* 1.69.0 Live Forecast (managers, same gate as KPI): the month as a calendar, each day with the 3 hotels' occupancy in their own color.
    Today and later: on the books from the newest SynXis Forecast run (every 3 hours once the subscription runs 8 times a day).
@@ -13534,6 +13558,87 @@ function raMixHtml(){
     const x = e.target.closest('[data-mxgx]'); if (x) { RA.f.grp = ''; raRender(); }
   });
   v.addEventListener('change', e => { const p = e.target.closest('[data-mxp]'); if (p) { RA.mix.p = p.value; raRender(); } });
+})();
+/* 1.71.0 Revenue pickup inside Rate Audit (managers only), modeled on the Revenue team's pickup report.
+   From the SynXis Forecast runs (every 3 hours): rooms on the books, revenue (rooms x ADR) and their pickup against the run
+   about 24 hours earlier (or the previous report), by day or by month, 3 hotels together or each one. Fri/Sat marked,
+   event dates from the 2027 blackout list. A day picked up below the Event Promo rate is flagged; tapping any day lists the
+   audited bookings staying that night. */
+const PU = {d: null, h: 24, hotel: '', v: 'd', open: true, loading: false, missing: false, err: '', at: 0};
+// event nights (first night, last night): the audit's New Year window plus the 2027 blackout dates
+const PU_EV = [['New Year', 'Año Nuevo', '2027-01-01', '2027-01-02'], ...RV_BLACKOUT.filter(b => b[2])];
+const puEv = d => PU_EV.filter(b => b[2] <= d && b[3] >= d).map(b => L2(b[0], b[1])).join(', ');
+const puEvRate = () => { const x = (RA.d || []).find(r => r.ref_type === 'Event' && +r.ref_rate > 0); return x ? +x.ref_rate : 194.65; };
+async function puLoad(force){
+  if (PU.loading || PU.missing || (!force && PU.d && Date.now() - PU.at < 60e3)) return;
+  PU.loading = true;
+  try { PU.d = await call('sc_ra_pickup', {p_hours: PU.h}); PU.err = ''; }
+  catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) PU.missing = true; else PU.err = e.message; }
+  PU.loading = false; PU.at = Date.now(); if (S.tab === 'raudit') raRender();
+}
+// one line per day (or month), summed over the hotels shown: rooms, revenue, rentable, and the rooms and revenue picked up (only where the earlier run had that day)
+function puRows(){
+  const hs = ((PU.d && PU.d.hotels) || []).filter(h => !PU.hotel || h.id === PU.hotel), m = new Map();
+  hs.forEach(h => (h.days || []).forEach(([d, s, r, t, ps, pr]) => {
+    const k = PU.v === 'm' ? d.slice(0, 7) : d, x = m.get(k) || {k, s: 0, r: 0, t: 0, ps: 0, pr: 0, np: 0, n: 0};
+    x.s += +s || 0; x.r += +r || 0; x.t += +t || 0; x.n++; if (ps != null) { x.ps += (+s || 0) - (+ps || 0); x.pr += (+r || 0) - (+pr || 0); x.np++; }
+    m.set(k, x); }));
+  return [...m.values()].sort((a, b) => a.k < b.k ? -1 : 1);
+}
+const puDow = d => new Date(d + 'T12:00:00').getDay();
+const puDay = d => new Date(d + 'T12:00:00').toLocaleDateString(LOC(), {weekday: 'short', month: 'short', day: 'numeric'});
+const puMon = k => new Date(k + '-15T12:00:00').toLocaleDateString(LOC(), {month: 'long', year: 'numeric'});
+const puN = v => (v > 0 ? '+' : '') + Math.round(v).toLocaleString(LOC());
+const puMs = v => (v > 0 ? '+' : v < 0 ? '−' : '') + raM0(Math.abs(v));
+const puWhen = t => new Date(t).toLocaleString(LOC(), {timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'});
+function puHtml(){
+  if (PU.missing) return '';
+  const head = `<details class="ra-more pu"${PU.open ? ' open' : ''}><summary>📈 ${esc(L2('Pickup', 'Pickup'))}${PU.hotel ? ' · ' + esc(hotelShort(PU.hotel)) : ''}</summary><div class="mx-card pu-card">`;
+  const hs = (PU.d && PU.d.hotels) || [];
+  if (!PU.d || !hs.length) return head + `<div class="mx-note">${esc(PU.err ? L2('Couldn’t load the pickup. Try again in a moment.', 'No se pudo cargar el pickup. Intenta de nuevo en un momento.')
+    : PU.d ? L2('No SynXis Forecast runs yet.', 'Aún no hay corridas del Forecast de SynXis.') : L2('Loading…', 'Cargando…'))}</div></div></details>`;
+  const chip = (attr, v, cur, label) => `<button type="button" class="ra-chip" ${attr}="${esc(v)}" aria-pressed="${String(v) === String(cur)}">${label}</button>`;
+  const ctl = `<div class="mx-ctl"><div class="ra-chips">${chip('data-puh', '', PU.hotel, esc(L2('3 hotels', '3 hoteles')))}${hs.map(h => chip('data-puh', h.id, PU.hotel, `<i style="--rc:${kpHC(h.id)}"></i>${esc(hotelShort(h.id))}`)).join('')}</div>
+    <div class="ra-chips">${chip('data-puv', 'd', PU.v, esc(L2('By day', 'Por día')))}${chip('data-puv', 'm', PU.v, esc(L2('By month', 'Por mes')))}</div>
+    <select data-puc aria-label="${esc(L2('Compare with', 'Comparar con'))}"><option value="24"${PU.h === 24 ? ' selected' : ''}>${esc(L2('vs yesterday’s report', 'vs reporte de ayer'))}</option><option value="3"${PU.h === 3 ? ' selected' : ''}>${esc(L2('vs the previous report', 'vs reporte anterior'))}</option></select></div>`;
+  const sh = hs.filter(h => !PU.hotel || h.id === PU.hotel), cur = sh.map(h => h.cur).sort().pop(), prev = sh.map(h => h.prev).filter(Boolean).sort()[0];
+  const gap = cur && prev ? (Date.parse(cur) - Date.parse(prev)) / 36e5 : 0;
+  const when = `<div class="mx-note pu-when">${esc(L2('Report of ', 'Reporte del ') + (cur ? puWhen(cur) : '—') + (prev ? L2(', pickup since ', ', pickup desde el ') + puWhen(prev) : L2(', no earlier report yet', ', aún no hay reporte anterior')))}${prev && PU.h === 24 && gap < 22 ? esc(L2(' (no report from 24 hours earlier yet)', ' (aún no hay reporte de hace 24 horas)')) : ''}</div>`;
+  const rows = puRows(), evR = puEvRate();
+  const tot = rows.reduce((a, x) => { ['s', 'r', 't', 'ps', 'pr', 'np', 'n'].forEach(k => a[k] += x[k]); return a; }, {s: 0, r: 0, t: 0, ps: 0, pr: 0, np: 0, n: 0});
+  const line = (x, lab, cls, attrs, ev) => {
+    const has = x.np > 0, ps = has ? x.ps : null, pr = has ? x.pr : null, adr = x.s ? x.r / x.s : 0, padr = ps > 0 ? pr / ps : null, occ = x.t ? x.s / x.t * 100 : 0;
+    const low = ev && ps > 0 && padr != null && padr < evR;
+    return `<tr class="${cls}${low ? ' pu-low' : ''}"${attrs}><td>${lab}</td><td class="pu-ev">${ev ? esc(ev) : ''}</td>
+      <td class="num">${Math.round(x.s).toLocaleString(LOC())}</td><td class="num ${ps > 0 ? 'mx-pos' : ps < 0 ? 'mx-neg' : ''}">${has ? esc(puN(ps)) : '—'}</td>
+      <td class="num">${esc(raM0(x.r))}</td><td class="num ${pr > 0 ? 'mx-pos' : pr < 0 ? 'mx-neg' : ''}">${has ? esc(puMs(pr)) : '—'}</td>
+      <td class="num">${adr ? esc(raM(adr)) : '—'}</td><td class="num${low ? ' mx-neg' : ''}">${padr != null ? esc(raM(padr)) : '—'}${low ? `<span class="ra-sub">${esc(L2('below event ', 'bajo evento ') + raM(evR))}</span>` : ''}</td>
+      <td class="num">${occ ? Math.round(occ) + '%' : '—'}</td></tr>`; };
+  const body = rows.map(x => PU.v === 'm'
+    ? line(x, `<b>${esc(puMon(x.k))}</b>`, '', ` data-pum="${x.k}"`, '')
+    : line(x, `<b>${esc(puDay(x.k))}</b>`, [5, 6].includes(puDow(x.k)) ? 'pu-we' : '', ` data-pud="${x.k}"`, puEv(x.k))).join('');
+  const th = (l, c) => `<th${c ? ` class="${c}"` : ''}>${esc(l)}</th>`;
+  const table = `<div class="ra-wrap pu-wrap"><table class="ra-t pu-t"><thead><tr>${th(PU.v === 'm' ? L2('Month', 'Mes') : L2('Day', 'Día'))}${th(L2('Event', 'Evento'))}${th(L2('Rooms OTB', 'Cuartos OTB'), 'num')}${th(L2('Rooms pickup', 'Pickup cuartos'), 'num')}${th(L2('Revenue OTB', 'Ingreso OTB'), 'num')}${th(L2('Revenue pickup', 'Pickup ingreso'), 'num')}${th(L2('ADR OTB', 'ADR OTB'), 'num')}${th(L2('Pickup ADR', 'ADR del pickup'), 'num')}${th(L2('Occ.', 'Ocup.'), 'num')}</tr></thead>
+    <tbody>${line(tot, `<b>${esc(L2('Total', 'Total'))}</b>`, 'pu-tot', '', '')}${body}</tbody></table></div>`;
+  const maxD = sh.reduce((m, h) => { const d = (h.days || []).slice(-1)[0]; return d && d[0] > m ? d[0] : m; }, '');
+  const range = maxD && maxD < raAddD(String(PU.d.today || maxD), 180) ? `<div class="mx-note">${esc(L2('SynXis sends the Forecast only through ', 'SynXis manda el Forecast solo hasta el ') + puDay(maxD) + L2('. Widening the date range of that SynXis report brings the months ahead here.', '. Ampliar el rango de fechas de ese reporte en SynXis trae aquí los meses que siguen.'))}</div>` : '';
+  const how = `<div class="mx-note">${esc(L2('OTB is what’s on the books in the newest SynXis Forecast; pickup is the change since the earlier report. Pickup ADR is the revenue picked up divided by the rooms picked up. Fri and Sat are shaded. On an event date, a pickup ADR below the Event Promo rate shows in red. Tap a day to list the audited bookings staying that night; the audit has bookings made through yesterday.',
+    'OTB es lo que hay en libros según el Forecast de SynXis más reciente; el pickup es el cambio desde el reporte anterior. El ADR del pickup es el ingreso ganado dividido entre los cuartos ganados. Vie y sáb salen sombreados. En una fecha de evento, un ADR del pickup bajo la tarifa Promo de evento sale en rojo. Toca un día para ver las reservas auditadas que duermen esa noche; la auditoría tiene las reservas hechas hasta ayer.'))}</div>`;
+  return head + ctl + when + table + range + how + '</div></details>';
+}
+(function puWire(){
+  const v = $('#view-raudit'); if (!v) return;
+  v.addEventListener('click', e => {
+    const h = e.target.closest('[data-puh]'); if (h) { PU.hotel = h.dataset.puh; raRender(); return; }
+    const w = e.target.closest('[data-puv]'); if (w) { PU.v = w.dataset.puv; raRender(); return; }
+    const s = e.target.closest('.pu > summary'); if (s) { PU.open = !s.parentElement.open; return; }
+    const m = e.target.closest('tr[data-pum]'); if (m) { PU.v = 'd'; raRender(); return; }
+    const d = e.target.closest('tr[data-pud]'); if (d) {
+      const day = d.dataset.pud;
+      RA.f = {hotel: PU.hotel, color: '', status: '', event: '', channel: '', code: '', q: '', bf: '', bt: '', sf: day, st: day, fit: '', grp: ''};
+      raRender(); const t = $('#raBody .ra-cnt'); if (t && t.scrollIntoView) t.scrollIntoView({behavior: 'smooth', block: 'start'}); }
+  });
+  v.addEventListener('change', e => { const c = e.target.closest('[data-puc]'); if (c) { PU.h = +c.value || 24; PU.d = null; raRender(); puLoad(true); } });
 })();
 /* ---- the Menu's categories: Operations, Front Office and Housekeeping (1.19.0). 'res' stays the Front Office key so saved choices keep working ---- */
 // 1.29.0: a 'Me' group with what each person asks for themselves
