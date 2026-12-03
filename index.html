@@ -2953,6 +2953,45 @@ body.hqon{overflow:hidden}
 .hqurg{display:flex;gap:8px;align-items:center;margin:6px 2px 4px;font-size:14px}
 .hqbar{position:fixed;left:0;right:0;bottom:0;z-index:37;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--bg) 70%,transparent)}
 .hqgo{display:block;width:100%;max-width:528px;margin:0 auto;min-height:52px;font-size:16px}
+/* 1.75.0 To-Do: one place for Housekeeping, Maintenance and Front desk requests */
+:root{--td-hk:#7C3AED;--td-mt:#EA580C;--td-fd:#2563EB}
+:root[data-theme="dark"]{--td-hk:#A78BFA;--td-mt:#FB923C;--td-fd:#60A5FA}
+#view-eng.tdin .enghead{display:none}
+#view-eng.tdin .engf:has([data-ef]){display:none}
+.tdhead{display:flex;flex-direction:column;gap:12px;margin:0 0 14px}
+#view-dash > .tdhead{padding:16px 24px 0;margin:0}
+.tdstats{display:flex;gap:10px;align-items:stretch}
+.tdst{flex:1 1 0;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.tdst b{display:flex;align-items:center;gap:8px;font:700 24px/1.15 var(--f-mono);color:var(--ink)}
+.tdst b::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--c)}
+.tdst span{display:block;font-size:12.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tdstats .btn{flex:none;border-radius:14px;padding:0 18px;font-weight:700;min-height:44px}
+.filters.tdchips{padding:0;gap:6px;align-items:center}
+.filters.tdchips button{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;font-size:13px}
+.tdchips .tdd{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.tdchips .tdn{font:600 11.5px var(--f-mono);opacity:.75}
+.tdchips .tdvs{width:1px;height:22px;background:var(--line);margin:0 2px}
+.tdd-housekeeping,.tdc[data-cat="housekeeping"]{--c:var(--td-hk)}
+.tdd-mt,.tdc[data-cat="maintenance"]{--c:var(--td-mt)}
+.tdd-frontdesk,.tdc[data-cat="frontdesk"]{--c:var(--td-fd)}
+#tdList{display:flex;flex-direction:column;gap:10px}
+.tdc .order .cat{color:var(--c);background:color-mix(in srgb,var(--c) 13%,var(--surface));border-radius:6px;padding:1px 7px;font-weight:700}
+.tddone{margin-top:16px}
+.tddone h3{margin:0 0 8px;font-size:14px}
+/* the Menu's groups on a phone: five or six fit in two rows */
+.tabs .mcats[data-n="5"],.tabs .mcats[data-n="6"]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px}
+.app .tabs .mcats[data-n="5"] .mcat,.app .tabs .mcats[data-n="6"] .mcat{flex-direction:column!important;gap:3px!important;padding:6px 1px!important;min-height:52px!important;min-width:0!important}
+.app .tabs .mcats[data-n="5"] .mcat .tl,.app .tabs .mcats[data-n="6"] .mcat .tl{font-size:11.5px!important;letter-spacing:-.2px!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important}
+@media (max-width:899px){
+  .tdstats{flex-wrap:wrap;gap:8px}
+  .tdst{padding:8px 10px}
+  .tdst b{font-size:20px}
+  .tdst span{font-size:11.5px}
+  .tdstats .tdnew{flex:1 0 100%}
+  .tdstats .tdboard{display:none}
+  .filters.tdchips{gap:6px}
+  .filters.tdchips button{padding:6px 10px;font-size:12.5px}
+}
 </style>
 </head>
 <body>
@@ -2972,20 +3011,21 @@ body.hqon{overflow:hidden}
   <nav class="tabs" role="tablist" id="tabs" data-title="Menu">
     <button role="tab" data-tab="home" aria-selected="false" id="hmTab"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg><span class="cnt" id="hmCnt" hidden></span></span><span class="tl" data-noi18n>Home</span></button>
     <button role="tab" data-tab="chat" aria-selected="true"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span><span class="tl">Chat</span></button>
+    <button role="tab" data-tab="todo" aria-selected="false" id="tdTab"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/></svg><span class="cnt" id="tdCnt"></span></span><span class="tl" data-noi18n>To-Do</span></button>
+    <button role="tab" data-tab="map" aria-selected="false"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.1 6.1 9.9 3.9a2 2 0 0 0-1.8 0L3.6 6.2A1 1 0 0 0 3 7.1v12.3a1 1 0 0 0 1.4.9l3.7-1.9a2 2 0 0 1 1.8 0l4.2 2.2a2 2 0 0 0 1.8 0l4.5-2.3a1 1 0 0 0 .6-.9V5.1a1 1 0 0 0-1.4-.9l-3.7 1.9a2 2 0 0 1-1.8 0Z"/><path d="M9 3.6v15M15 5.6v15"/></svg><span class="cnt" id="mapCnt"></span></span><span class="tl">Map</span></button>
+    <button role="tab" data-tab="orders" aria-selected="false" id="ordTab" hidden><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8M13 12h8M13 18h8"/></svg><span class="cnt" id="tabCnt"></span></span><span class="tl">Orders To-do</span></button>
+    <button role="tab" data-tab="eng" aria-selected="false" id="engTab" hidden><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span class="cnt" id="engCnt"></span></span><span class="tl" data-noi18n>Engineer</span></button>
     <button role="tab" data-tab="passon" aria-selected="false"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></svg><span class="cnt" id="poCnt"></span></span><span class="tl">Pass-on</span></button>
     <button role="tab" data-tab="srep" aria-selected="false" id="srTab"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg></span><span class="tl">Shift Report</span></button>
-    <button role="tab" data-tab="orders" aria-selected="false"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8M13 12h8M13 18h8"/></svg><span class="cnt" id="tabCnt"></span></span><span class="tl">Orders To-do</span></button>
-    <button role="tab" data-tab="eng" aria-selected="false" id="engTab"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span class="cnt" id="engCnt"></span></span><span class="tl" data-noi18n>Engineer</span></button>
-    <button role="tab" data-tab="map" aria-selected="false"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.1 6.1 9.9 3.9a2 2 0 0 0-1.8 0L3.6 6.2A1 1 0 0 0 3 7.1v12.3a1 1 0 0 0 1.4.9l3.7-1.9a2 2 0 0 1 1.8 0l4.2 2.2a2 2 0 0 0 1.8 0l4.5-2.3a1 1 0 0 0 .6-.9V5.1a1 1 0 0 0-1.4-.9l-3.7 1.9a2 2 0 0 1-1.8 0Z"/><path d="M9 3.6v15M15 5.6v15"/></svg><span class="cnt" id="mapCnt"></span></span><span class="tl">Map</span></button>
-    <button role="tab" data-tab="laundry" aria-selected="false" id="lnTab"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h.01M11 6h.01"/><circle cx="12" cy="13.5" r="5"/><path class="drum" d="M9.3 14c.9-.8 1.8-.8 2.7 0s1.8.8 2.7 0"/></svg></span><span class="tl">Laundry</span><span class="lnst" id="lnSt" data-noi18n></span></button>
-    <button role="tab" data-tab="punch" aria-selected="false" id="mpTab"><span class="tic"><span class="cnt" id="mpCnt" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4"/><path d="M12 16.5h.01"/><path d="M9 2h6"/></svg></span><span class="tl" data-noi18n>Missing Punch</span></button>
-    <button role="tab" data-tab="dayoff" aria-selected="false" id="dyTab"><span class="tic"><span class="cnt" id="dyCnt" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M9 15.5l2 2 4-4"/></svg></span><span class="tl" data-noi18n>Day off request</span></button>
-    <button role="tab" data-tab="sched" aria-selected="false" id="shTab"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M7 14h4M7 17.5h7"/><circle cx="17" cy="15.5" r="2.5"/></svg></span><span class="tl" data-noi18n>Schedules</span></button>
-    <button role="tab" data-tab="hkplan" aria-selected="false" id="hkTab"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h5"/></svg></span><span class="tl" data-noi18n>HK Game Plan</span></button>
-    <button role="tab" data-tab="board" aria-selected="false" id="boardTab"><span class="tic"><span class="cnt" id="bdCnt" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span><span class="tl" data-noi18n>Board</span></button>
-    <button role="tab" data-tab="resv" aria-selected="false" id="resvTab"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 15l2 2 4-4"/></svg></span><span class="tl">Reservations</span></button>
     <button role="tab" data-tab="guests" aria-selected="false" id="gqTab" class="menuoff"><span class="tic"><span class="cnt" id="gqCnt" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v1M14 20h1M18 18h3v3"/></svg></span><span class="tl">Guest check-in</span></button>
     <button role="tab" data-tab="pkgs" aria-selected="false" id="pkTab" class="menuoff"><span class="tic"><span class="cnt" id="pkCnt" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8M7.5 5.5l9 5"/></svg></span><span class="tl">Package log</span></button>
+    <button role="tab" data-tab="resv" aria-selected="false" id="resvTab"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 15l2 2 4-4"/></svg></span><span class="tl">Reservations</span></button>
+    <button role="tab" data-tab="hkplan" aria-selected="false" id="hkTab"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h5"/></svg></span><span class="tl" data-noi18n>HK Game Plan</span></button>
+    <button role="tab" data-tab="board" aria-selected="false" id="boardTab"><span class="tic"><span class="cnt" id="bdCnt" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span><span class="tl" data-noi18n>Board</span></button>
+    <button role="tab" data-tab="laundry" aria-selected="false" id="lnTab"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h.01M11 6h.01"/><circle cx="12" cy="13.5" r="5"/><path class="drum" d="M9.3 14c.9-.8 1.8-.8 2.7 0s1.8.8 2.7 0"/></svg></span><span class="tl">Laundry</span><span class="lnst" id="lnSt" data-noi18n></span></button>
+    <button role="tab" data-tab="sched" aria-selected="false" id="shTab"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M7 14h4M7 17.5h7"/><circle cx="17" cy="15.5" r="2.5"/></svg></span><span class="tl" data-noi18n>Schedules</span></button>
+    <button role="tab" data-tab="punch" aria-selected="false" id="mpTab"><span class="tic"><span class="cnt" id="mpCnt" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4"/><path d="M12 16.5h.01"/><path d="M9 2h6"/></svg></span><span class="tl" data-noi18n>Missing Punch</span></button>
+    <button role="tab" data-tab="dayoff" aria-selected="false" id="dyTab"><span class="tic"><span class="cnt" id="dyCnt" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M9 15.5l2 2 4-4"/></svg></span><span class="tl" data-noi18n>Day off request</span></button>
     <button role="tab" data-tab="kpi" aria-selected="false" id="kpTab" class="menuoff"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></span><span class="tl" data-noi18n>KPI</span></button>
     <button role="tab" data-tab="raudit" aria-selected="false" id="raTab" class="menuoff"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/><path d="m10 14 2 2 4-4"/></svg></span><span class="tl" data-noi18n>Rate Audit</span></button>
     <button role="tab" data-tab="livefc" aria-selected="false" id="lvTab" class="menuoff"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="m7 17 3-3 2 2 5-5"/></svg></span><span class="tl" data-noi18n>Live Forecast</span></button>
@@ -3111,6 +3151,8 @@ body.hqon{overflow:hidden}
     <div id="engTools" data-noi18n></div>
     <div id="engList"></div>
   </div></section>
+
+  <section class="view" id="view-todo" hidden aria-label="To-Do"><div class="inner" id="tdInner"><div id="tdHead"></div><div id="tdList"></div><div class="card tddone" id="tdDone" hidden></div></div></section>
 
   <section class="view" id="view-team" hidden><div class="inner">
     <div class="card" id="uaCard" data-noi18n hidden></div>
@@ -4536,6 +4578,7 @@ function renderOrders(){
   $('#laterCnt').textContent = later.length ? ' ' + later.length : '';
   const shown = S.filter === 'later' ? later : open.filter(x => S.filter === 'all' || (S.filter === 'mine' ? x.o.assigned_to === S.me.id : x.o.category === S.filter));
   $('#qCount').textContent = open.length; $('#tabCnt').textContent = open.length || '';
+  try { tdRender(); } catch {}
   $('#orders').innerHTML = shown.length ? shown.map(x => orderCard(x.o, x.p)).join('')
     : `<div class="qempty">${S.filter === 'later' ? 'Orders scheduled for another day wait here until their time comes.' : open.length ? 'Nothing here for this filter.' : 'All clear. New requests from the chat land here.'}</div>`;
 }
@@ -5467,13 +5510,14 @@ function staffCtl(s){
         ${depts}${accessHtml(s)}`;
 }
 /* Menu permissions: managers choose which sections each role, or each person, sees. Chat and Manager always show; the superuser always sees everything */
-const MENU_SECS = [['passon', 'Pass-on', 'Entregas'], ['srep', 'Shift Report', 'Shift Report'], ['orders', 'Orders To-do', 'Órdenes pendientes'], ['eng', 'Engineer', 'Engineer'], ['map', 'Map', 'Mapa'],
+const MENU_SECS = [['passon', 'Pass-on', 'Entregas'], ['srep', 'Shift Report', 'Shift Report'], ['orders', 'To-Do: Housekeeping and Front desk', 'To-Do: Housekeeping y Recepción'], ['eng', 'To-Do: Maintenance', 'To-Do: Mantenimiento'], ['map', 'Map', 'Mapa'],
   ['laundry', 'Laundry', 'Laundry'], ['punch', 'Missing Punch', 'Missing Punch'], ['dayoff', 'Day off request', 'Day off request'], ['sched', 'Schedules', 'Schedules'], ['hkplan', 'HK Game Plan', 'HK Game Plan'], ['board', 'Board', 'Board']];
 const MR = {role: 'hk', rules: null};
 function menuSet(d){
   if (!d) return; S.menuHid = d.hidden || []; S.owner = !!d.owner;
   const hid = new Set(S.menuHid);
   document.querySelectorAll('button[data-tab]').forEach(b => b.classList.toggle('menuoff', hid.has(b.dataset.tab)));
+  { const td = $('#tdTab'); if (td) td.classList.toggle('menuoff', hid.has('orders') && hid.has('eng')); } // 1.75.0 To-Do: Housekeeping and Front desk, or Maintenance
   { const gt = $('#gqTab'); if (gt && !perm('guests')) gt.classList.add('menuoff'); } // guest check-in: Front desk and the superuser only
   { const pt = $('#pkTab'); if (pt && !perm('pkgs')) pt.classList.add('menuoff'); } // package log: Front desk, Managers and the superuser
   { const rt = $('#raTab'); if (rt) rt.classList.toggle('menuoff', !kpiAllowed()); }
@@ -7301,8 +7345,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.74.1';
+const APP_VERSION = '1.75.0';
 const CHANGES = [
+  {v: '1.75.0', d: '2026-12-03', en: ["The Menu in clearer groups: Workspace (Home, Chat, To-Do, Map), Shift Log (Pass-on, Shift Report), Front Desk (Guest check-in, Package log, Reservations), Housekeeping (HK Game Plan, Board, Laundry), Me (Schedules, Missing Punch, Day off request) and Management (KPI, Rate Audit, Live Forecast, Manager). Each person sees the same sections as before", "New To-Do joins Orders To-do and Engineer: open, in progress and completed today on top, New task, and All, Housekeeping, Maintenance and Front desk, plus Mine and Scheduled", "Maintenance in To-Do keeps all of Engineer: open orders, History, Search, Frequent and Readings. Alerts and links that opened Engineer now open To-Do on Maintenance", "On a computer, Board view in To-Do opens the operations dashboard", "The Menu starts once in the new order. Reorder menu still lets you change it"],
+    es: ["El Menú en grupos más claros: Workspace (Inicio, Chat, To-Do, Mapa), Shift Log (Entregas, Reporte de turno), Front Desk (Registro de huéspedes, Package log, Reservaciones), Housekeeping (HK Game Plan, Board, Laundry), Me (Schedules, Missing Punch, Day off request) y Management (KPI, Rate Audit, Live Forecast, Gerente). Cada persona ve las mismas secciones que antes", "Nuevo To-Do junta Órdenes pendientes y Engineer: abiertas, en proceso y completadas hoy arriba, Nueva tarea, y Todas, Housekeeping, Mantenimiento y Recepción, más Mías y Programadas", "Mantenimiento en To-Do conserva todo Engineer: órdenes abiertas, Historial, Buscar, Frecuentes y Lecturas. Los avisos y enlaces que abrían Engineer ahora abren To-Do en Mantenimiento", "En la computadora, Tablero en To-Do abre el tablero operativo", "El Menú arranca una vez con el orden nuevo. Ordenar menú te deja cambiarlo"]},
   {v: '1.74.1', d: '2026-12-03', en: ["Board: asking the houseman is now a full screen \"What is missing?\" for the room: In the room or For my cart, one card per item (small, medium and large towels, duvet, sheets, soap, shampoo...) with − and +. In the room goes to the room and the supervisor sees it when she inspects; For my cart reaches the houseman with 🛒 and the room where the cart is"],
     es: ["Board: pedir al houseman ahora es una pantalla completa \"¿Qué falta?\" del cuarto: En la habitación o Para mi carro, una tarjeta por artículo (toallas pequeñas, medianas y grandes, duvet, sábanas, jabón, shampoo...) con − y +. En la habitación va al cuarto y la supervisora lo ve al inspeccionar; Para mi carro le llega al houseman con 🛒 y el cuarto donde está el carro"]},
   {v: '1.74.0', d: '2026-12-02', en: ["Board: a housekeeper can ask the houseman for towels, a duvet, sheets and more from her room (🧺 Ask the houseman). The houseman sees every open housekeeping request on his Board with On my way and Delivered, the supervisor sees the same list in the Houseman view, and the housekeeper sees on her room when it is on the way", "Board: when the supervisor hands out a room she can leave a comment (Full service, Extra towels...). The housekeeper sees it on that room", "Board: handing out rooms lists housekeepers only, without Breakfast, Laundry, the houseman or supervisors. Once every room has a housekeeper, the supervisor goes on to the houseman's tasks"],
@@ -8388,6 +8434,7 @@ function engSegs(){
 function renderEng(){
   const open = engOpen();
   $('#engCnt').textContent = open.length || '';
+  try { tdCount(); if (S.tab === 'eng') tdHeadPaint(); } catch {}
   if (S.tab !== 'eng') return;
   $('#engCount').textContent = open.length;
   $('#engSub').textContent = L2('Maintenance orders', 'Órdenes de mantenimiento') + (S.hotel ? ' · ' + S.hotel.name : '');
@@ -14162,16 +14209,18 @@ $('#view-board').addEventListener('dblclick', e => {
 });
 /* ---- the Menu's categories: Operations, Front Office and Housekeeping (1.19.0). 'res' stays the Front Office key so saved choices keep working ---- */
 // 1.29.0: a 'Me' group with what each person asks for themselves
-const MCATS = [['ops', 'Operations', 'Operations'], ['res', 'Front Office', 'Front Office'], ['hk', 'Housekeeping', 'Housekeeping'], ['me', 'Me', 'Me']];
-const CAT_TABS = {res: ['passon', 'srep', 'orders', 'resv', 'guests', 'pkgs'], hk: ['laundry', 'hkplan', 'board'], me: ['punch', 'dayoff', 'sched']};
+// 1.75.0: six groups (Arian's idea): Workspace, Shift Log, Front Desk, Housekeeping, Me, Management
+const MCATS = [['ops', 'Workspace', 'Workspace'], ['log', 'Shift Log', 'Shift Log'], ['res', 'Front Desk', 'Front Desk'], ['hk', 'Housekeeping', 'Housekeeping'], ['me', 'Me', 'Me'], ['mgmt', 'Management', 'Management']];
+const CAT_TABS = {log: ['passon', 'srep'], res: ['guests', 'pkgs', 'resv'], hk: ['hkplan', 'board', 'laundry'], me: ['sched', 'punch', 'dayoff'], mgmt: ['kpi', 'raudit', 'livefc', 'team']};
 const RES_TABS = CAT_TABS.res;
-const catOf = t => CAT_TABS.res.includes(t) ? 'res' : CAT_TABS.hk.includes(t) ? 'hk' : CAT_TABS.me.includes(t) ? 'me' : 'ops';
+const catOf = t => t === 'lost' ? 'log' : (Object.keys(CAT_TABS).find(k => CAT_TABS[k].includes(t)) || 'ops');
 const catOk = c => MCATS.some(m => m[0] === c) ? c : 'ops';
 S.cat = catOk(ls.get('sc.cat', 'ops'));
 (function catBuild(){
   const tabs = $('#tabs'), first = tabs && tabs.querySelector('button[data-tab]'); if (!first) return;
   const g = document.createElement('div'); g.className = 'mcats'; g.id = 'mCats'; g.setAttribute('role', 'group'); g.setAttribute('data-noi18n', ''); g.setAttribute('aria-label', L2('Category', 'Categoría'));
-  const ico = {ops: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>',
+  const ico = {log: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>', mgmt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>',
+    ops: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>',
     res: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 15l2 2 4-4"/></svg>',
     hk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 19v-7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v7M2 15h20M2 19v2M22 19v2M6 10V7a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg>',
     me: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'};
@@ -14212,7 +14261,7 @@ function catPaint(){
 }
 /* 1.29.0: the Menu's order and folded groups, kept on this device for the signed-in user. Reorder menu: drag a group or a section, or use the arrows, then Save */
 const MN = {on: false, draft: null, d: null, just: false};
-const mnKey = () => 'sc.menu.' + (S.me ? S.me.id : ''), mnCKey = () => 'sc.menuc.' + (S.me ? S.me.id : '');
+const mnKey = () => 'sc.menu2.' + (S.me ? S.me.id : ''), mnCKey = () => 'sc.menuc2.' + (S.me ? S.me.id : '');
 /* phone: the group mover in the edit bar */
 const mnGrpCss = document.createElement('style'); mnGrpCss.textContent = `.mned .mngrp{display:flex;align-items:center;gap:6px;margin:6px 0 2px}.mned .mngrp[hidden]{display:none}
   .mned .mngl{flex:1;font:600 13.5px var(--f-body);color:var(--ink)}
@@ -14332,6 +14381,122 @@ function catSet(c, go){
   const firstIn = k => catTabsOf(k).find(t => catTabOk(t)) || 'chat';
   if (go && catOf(S.tab || 'chat') !== S.cat) { setTab(S.cat === 'ops' ? 'chat' : firstIn(S.cat)); if (!DESK_MQ.matches) menuOpen(true); }
 }
+/* 1.75.0 To-Do: one place for the requests of Housekeeping, Maintenance and Front desk (Arian's idea, Franklin's yes Dec 3).
+   Permissions keep their keys: 'orders' = Housekeeping and Front desk requests, 'eng' = Maintenance. The Maintenance chip is
+   Engineer's own page (Open, History, Search, Frequent, Readings) under the To-Do header; the other chips are one list. */
+var TD = {dep: null, mod: '', dash: false};
+const TD_DEPS = [['all', 'All', 'Todas'], ['housekeeping', 'Housekeeping', 'Housekeeping'], ['mt', 'Maintenance', 'Mantenimiento'], ['frontdesk', 'Front desk', 'Recepción']];
+const tdHid = () => new Set(S.menuHid || []);
+const tdHk = () => !tdHid().has('orders');
+const tdMt = () => !tdHid().has('eng');
+const tdAny = () => tdHk() || tdMt();
+function tdDep(){
+  let d = TD.dep || ls.get('sc.tdDep', '') || (engIsMe() ? 'mt' : 'all');
+  if (!TD_DEPS.some(x => x[0] === d)) d = 'all';
+  if (!tdHk()) d = 'mt'; else if (!tdMt() && d === 'mt') d = 'all';
+  return (TD.dep = d);
+}
+const tdCats = d => d === 'all' ? [...(tdHk() ? ['housekeeping', 'frontdesk'] : []), ...(tdMt() ? ['maintenance'] : [])] : [d === 'mt' ? 'maintenance' : d];
+const tdLive = o => (o.status === 'open' || o.status === 'in_progress') && !isLater(o);
+const tdMod = () => tdDep() === 'mt' ? (ENG.seg === 'open' && ENG.f !== 'all' ? ENG.f : '') : TD.mod;
+// the red number on To-Do: every open request this person can see
+function tdCount(){
+  const b = document.getElementById('tdCnt'); if (!b || !S.me) return;
+  const cats = tdCats('all'), n = (S.orders || []).filter(o => cats.includes(o.category) && tdLive(o)).length, t = n ? String(n) : '';
+  if (b.textContent !== t) b.textContent = t;
+}
+function tdHeadPaint(){
+  const el = document.getElementById('tdHead'); if (!el || !S.me) return;
+  const dep = tdDep(), cats = tdCats(dep), all = S.orders || [], mine = S.me.id, today = dayNY(Date.now());
+  const scope = all.filter(o => cats.includes(o.category));
+  const open = scope.filter(o => o.status === 'open' && !isLater(o)).length, prog = scope.filter(o => o.status === 'in_progress' && !isLater(o)).length;
+  const done = scope.filter(o => o.status === 'done' && o.done_at && dayNY(o.done_at) === today).length;
+  const deps = TD_DEPS.filter(([k]) => k === 'mt' ? tdMt() : k === 'all' ? tdHk() : tdHk());
+  const live = c => all.filter(o => tdCats(c).includes(o.category) && tdLive(o)).length;
+  const nMine = scope.filter(o => tdLive(o) && o.assigned_to === mine).length, nLater = scope.filter(o => isLater(o)).length;
+  const mod = tdMod(), dashOk = DESK_MQ.matches && tdHk(), onDash = TD.dash && dashOk;
+  const stat = (n, en, es, c) => `<div class="tdst" style="--c:${c}"><b>${n}</b><span>${esc(L2(en, es))}</span></div>`;
+  el.className = 'tdhead'; el.setAttribute('data-noi18n', '');
+  el.innerHTML = `<div class="tdstats">${stat(open, 'Open', 'Abiertas', 'var(--accent)')}${stat(prog, 'In progress', 'En proceso', 'var(--high)')}${stat(done, 'Completed today', 'Completadas hoy', 'var(--ok)')}
+      ${dashOk ? `<button type="button" class="btn tdboard" data-tdgo="${onDash ? 'list' : 'dash'}">${onDash ? '☰ ' + esc(L2('List', 'Lista')) : '▦ ' + esc(L2('Board view', 'Tablero'))}</button>` : ''}
+      <button type="button" class="btn pri tdnew" data-tdgo="new">＋ ${esc(L2('New task', 'Nueva tarea'))}</button></div>
+    ${onDash ? '' : `<div class="filters tdchips" role="group" aria-label="${esc(L2('Department', 'Departamento'))}">
+      ${deps.length > 1 ? deps.map(([k, en, es]) => { const n = live(k); return `<button type="button" data-tddep="${k}" aria-pressed="${k === dep}"${k === 'all' ? '' : ` class="tdd-${k}"`}>${k === 'all' ? '' : '<i class="tdd"></i>'}${esc(L2(en, es))}${n ? `<span class="tdn">${n}</span>` : ''}</button>`; }).join('') + '<span class="tdvs" aria-hidden="true"></span>' : ''}
+      <button type="button" data-tdmod="mine" aria-pressed="${mod === 'mine'}">${esc(L2('Mine', 'Mías'))}${nMine ? `<span class="tdn">${nMine}</span>` : ''}</button>
+      <button type="button" data-tdmod="later" aria-pressed="${mod === 'later'}">📅 ${esc(L2('Scheduled', 'Programadas'))}${nLater ? `<span class="tdn">${nLater}</span>` : ''}</button></div>`}`;
+}
+// put the To-Do header on top of the page that shows: the list, Engineer (Maintenance) or the board view
+function tdPlace(v){
+  const el = document.getElementById('tdHead'); if (!el) return;
+  const host = v === 'eng' ? $('#view-eng .inner') : v === 'orders' ? $('#view-dash') : $('#tdInner');
+  if (host && el.parentNode !== host) host.insertBefore(el, host.firstChild);
+}
+const tdCard = o => `<div class="tdc" data-cat="${esc(o.category)}">${o.category === 'maintenance' ? engCard(o) : orderCard(o, prioOf(o))}</div>`;
+function tdRender(){
+  tdCount();
+  if (S.tab !== 'todo' || !S.me) return;
+  tdHeadPaint();
+  const dep = tdDep(), cats = tdCats(dep), mod = TD.mod, mine = S.me.id, all = S.orders || [], today = dayNY(Date.now());
+  const list = mod === 'later' ? all.filter(o => cats.includes(o.category) && isLater(o)).sort((a, b) => a.scheduled_for - b.scheduled_for)
+    : all.filter(o => cats.includes(o.category) && tdLive(o) && (mod !== 'mine' || o.assigned_to === mine)).map(o => ({o, p: prioOf(o)}))
+      .sort((a, b) => b.p.score - a.p.score || startAt(a.o) - startAt(b.o)).map(x => x.o);
+  const empty = mod === 'later' ? L2('Requests scheduled for another day wait here until their time comes.', 'Los pedidos para otro día esperan aquí hasta su hora.')
+    : mod === 'mine' ? L2('Nothing assigned to you right now.', 'Nada asignado a ti ahora.') : L2('All clear. New requests from the chat, the Board and the front desk land here.', 'Todo al día. Los pedidos nuevos del chat, el Board y recepción llegan aquí.');
+  const html = list.length ? list.map(tdCard).join('') : `<div class="qempty">${esc(empty)}</div>`;
+  const box = $('#tdList'); if (box.innerHTML !== html) box.innerHTML = html;
+  const done = all.filter(o => cats.includes(o.category) && (o.status === 'done' || o.status === 'dismissed') && o.done_at && dayNY(o.done_at) === today).sort((a, b) => b.done_at - a.done_at);
+  const dn = $('#tdDone'); dn.hidden = !done.length;
+  dn.innerHTML = done.length ? `<h3>${esc(L2('Completed today', 'Completadas hoy'))} <span class="kcnt">(${done.length})</span></h3>${done.slice(0, 30).map(o => `<div class="kill" role="button" tabindex="0" data-id="${o.id}">${killLine(o)}<span class="t">${fmtTime(o.done_at)}</span></div>`).join('')}` : '';
+}
+// every way in to the old Orders To-do and Engineer now opens To-Do: menu, links, alerts, #orders and #eng
+const tdRawTab = setTab;
+setTab = function(t){
+  if (t === 'eng') { TD.dep = 'mt'; t = 'todo'; }
+  else if (t === 'orders') t = 'todo';
+  if (t !== 'todo') { TD.dash = false; $('#view-todo').hidden = true; $('#view-eng').classList.remove('tdin'); return tdRawTab(t); }
+  if (!S.me || !tdAny()) { $('#view-todo').hidden = true; return tdRawTab('chat'); }
+  const dep = tdDep();
+  if (TD.dash && DESK_MQ.matches && tdHk()) tdRawTab('orders');
+  else { TD.dash = false; tdRawTab(dep === 'mt' ? 'eng' : 'todo'); }
+  const v = S.tab;
+  if (v !== 'todo' && v !== 'eng' && v !== 'orders') { $('#view-todo').hidden = true; return; }
+  document.querySelectorAll('#tabs button[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === 'todo')));
+  try { mnApply(); } catch {} menuSync();
+  $('#view-todo').hidden = v !== 'todo';
+  $('#view-eng').classList.toggle('tdin', v === 'eng');
+  tdPlace(v);
+  if (v === 'todo') tdRender(); else tdHeadPaint();
+};
+function tdClick(e){
+  const g = e.target.closest('[data-tdgo]');
+  if (g) { const a = g.dataset.tdgo;
+    if (a === 'dash' || a === 'list') { TD.dash = a === 'dash'; return setTab('todo'); }
+    if (tdDep() === 'mt') return engNew();
+    newOrder(); const s = $('#noCat'); if (s && (TD.dep === 'housekeeping' || TD.dep === 'frontdesk')) s.value = TD.dep;
+    return; }
+  const d = e.target.closest('[data-tddep]');
+  if (d) { TD.dep = d.dataset.tddep; ls.set('sc.tdDep', TD.dep);
+    if (TD.dep === 'mt') { ENG.f = TD.mod || 'all'; if (TD.mod) { ENG.seg = 'open'; ls.set('sc.engSeg', 'open'); } }
+    return setTab('todo'); }
+  const m = e.target.closest('[data-tdmod]');
+  if (m) { const k = m.dataset.tdmod;
+    if (tdDep() === 'mt') { const on = tdMod() === k; ENG.f = on ? 'all' : k; TD.mod = on ? '' : k; if (ENG.seg !== 'open') engGo('open'); else renderEng(); tdHeadPaint(); }
+    else { TD.mod = TD.mod === k ? '' : k; tdRender(); }
+  }
+}
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#tdHead')) tdClick(e); });
+$('#tdList').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) { const c = e.target.closest('.order'); if (c && !String(getSelection && getSelection()).trim()) orderDetail(c.dataset.id); return; }
+  if (b.dataset.engmap) return engMap(b.dataset.engmap);
+  if (b.dataset.room) return roomHistory(b.dataset.room);
+  if (b.dataset.photos) return showPhotos(b.dataset.photos);
+  if (b.dataset.act === 'more') return moreMenu(b.dataset.id);
+  if (b.dataset.act) { b.disabled = true; orderAction(b.dataset.id, b.dataset.act); }
+});
+$('#tdDone').addEventListener('click', e => { const k = e.target.closest('.kill'); if (k) orderDetail(k.dataset.id); });
+$('#tdDone').addEventListener('keydown', e => { const k = e.target.closest('.kill'); if (k && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); orderDetail(k.dataset.id); } });
+DESK_MQ.addEventListener && DESK_MQ.addEventListener('change', () => { if (S.tab === 'todo' || S.tab === 'eng') tdHeadPaint(); });
 catPaint();
 
 if (S.token && S.me) enterApp(); else showLogin();
