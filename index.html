@@ -3003,6 +3003,45 @@ body.hqon{overflow:hidden}
 @media (min-width:1100px){
   .bw[data-tab="asg"] .bwcols{position:sticky;top:12px;max-height:calc(100vh - 110px);overflow:auto;overscroll-behavior:contain}
 }
+/* 1.75.2 New order: the department as three coloured buttons */
+.tddepb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tddepb button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 6px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--c) 45%,var(--line));background:color-mix(in srgb,var(--c) 8%,var(--surface));color:var(--c);font:700 14px var(--f-body);cursor:pointer;text-align:center;line-height:1.2}
+.tddepb button .tdd{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+.tddepb button[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--c) 35%,transparent)}
+.tddepb button[aria-pressed="true"] .tdd{background:#fff}
+.tddepb button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+@media (max-width:520px){.tddepb{grid-template-columns:1fr;gap:6px}.tddepb button{justify-content:flex-start;min-height:42px;padding:8px 14px}}
+/* 1.75.2 the To-Do summary under To-Do in the side menu (computer only), hidden or shown with its arrow */
+.tabs .tdmini,.tabs #tdTab .tdtog{display:none}
+@media (min-width:900px){
+  .app:not(.railmin) .tabs #tdTab .tdtog{display:grid;place-items:center;position:absolute;right:6px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;color:inherit;cursor:pointer}
+  .app:not(.railmin) .tabs #tdTab .tdtog svg{width:15px;height:15px;transition:transform .15s;transform:rotate(180deg)}
+  .app:not(.railmin) .tabs #tdTab.tdclosed .tdtog svg{transform:none}
+  .app:not(.railmin) .tabs #tdTab .tdtog:hover{background:var(--rail-hover)}
+  .app:not(.railmin) .tabs #tdTab{position:relative;padding-right:36px!important}
+  .app:not(.railmin) .tabs #tdTab .tic .cnt{right:38px!important}
+  .tabs.mnon #tdTab .tdtog{display:none!important}
+  .app:not(.railmin) .tabs .tdmini:not([hidden]){display:block;flex:none;margin:2px 0 8px;padding:6px;border:1px solid var(--rail-line);border-radius:14px;background:rgba(255,255,255,.07)}
+  .tabs .tdmts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  .tabs .tdmini [role=button]{box-sizing:border-box;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+  .tabs .tdmini .tdmt{display:flex;flex-direction:column;align-items:center;gap:2px;justify-content:flex-start;padding:7px 2px 6px;border:1px solid var(--rail-line);border-radius:10px;min-width:0;text-align:center}
+  .tabs .tdmini .tdmt b{display:flex;align-items:center;gap:5px;font:700 18px/1.1 var(--f-mono);color:var(--rail-ink)}
+  .tabs .tdmini .tdmt b::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c);flex:none}
+  .tabs .tdmini .tdmt span{font:600 10.5px/1.15 var(--f-body);color:var(--rail-ink-2);max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  .tabs .tdmini .tdm-open{--c:#DDD6FE}.tabs .tdmini .tdm-prog{--c:#FCD34D}.tabs .tdmini .tdm-done{--c:#6EE7B7}
+  .tabs .tdmini .tdmnew{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:7px;padding:8px;border-radius:10px;background:rgba(255,255,255,.16);color:var(--rail-ink);font:700 13px var(--f-body)}
+  .tabs .tdmini [role=button]:hover{background:var(--rail-hover)}
+  .tabs .tdmini .tdmnew:hover{background:rgba(255,255,255,.24)}
+  .tabs .tdmini [role=button]:focus-visible{outline:2px solid var(--rail-ink);outline-offset:1px}
+  /* 1.75.2 Laundry: its indicators side by side under the name */
+  .app:not(.railmin) .tabs #lnTab .tl + .lnst:not(:empty),.app:not(.railmin) .tabs #lnTab .lnst:empty + .spst,.app:not(.railmin) .tabs #lnTab .tl + .spst{margin-left:32px}
+  .app:not(.railmin) .tabs #lnTab .lnst:not(:empty) + .spst:not(:empty){margin-left:0}
+  .app:not(.railmin) .tabs #lnTab:has(> .lnst:not(:empty)):has(> .spst:not(:empty)) .lnst{margin-left:0!important}
+  .app .tabs #lnTab .lnst:not(:empty),.app .tabs #lnTab .spst:not(:empty){font-size:10.5px;padding:1px 7px;gap:4px}
+  .app:not(.railmin) .tabs #lnTab .lnst:not(:empty){flex:none}
+  .app:not(.railmin) .tabs #lnTab .spst:not(:empty){display:inline-block;flex:1 1 0;max-width:max-content;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .app:not(.railmin) .tabs #lnTab .spst:not(:empty)::before{display:inline-block;vertical-align:1px;margin-right:4px}
+}
 </style>
 </head>
 <body>
@@ -7356,8 +7395,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.75.1';
+const APP_VERSION = '1.75.2';
 const CHANGES = [
+  {v: '1.75.2', d: '2026-12-03', en: ["New order: the department is three coloured buttons, Housekeeping, Maintenance and Front desk, and none is picked until you choose. Maintenance opens its own form with its problems, area and photo; Housekeeping or Front desk takes you back", "On a computer, the side menu shows a To-Do summary under To-Do: open, in progress, done today and New task. Its arrow hides or shows it", "Laundry in the side menu: its indicators sit side by side"],
+    es: ["Nueva orden: el departamento son tres botones de colores, Housekeeping, Mantenimiento y Recepción, y ninguno queda elegido hasta que tocas uno. Mantenimiento abre su propio formulario con sus problemas, área y foto; Housekeeping o Recepción te regresan", "En la computadora, el menú lateral muestra un resumen del To-Do debajo de To-Do: abiertas, en proceso, completadas hoy y Nueva tarea. Su flecha lo oculta o lo muestra", "Laundry en el menú lateral: sus indicadores van uno al lado del otro"]},
   {v: '1.75.1', d: '2026-12-03', en: ["Board: before starting a room (check-out or service), the housekeeper takes at least one photo of how she found it. The supervisor sees Before and After side by side when she inspects. A supervisor can still start a room for her", "Board on the computer: each housekeeper's rooms go in room-number order, and the housekeepers' columns stay in place while you scroll the rooms to hand out"],
     es: ["Board: antes de empezar un cuarto (salida o servicio), la housekeeper toma al menos una foto de cómo lo encontró. La supervisora ve Antes y Después lado a lado al inspeccionar. La supervisora todavía puede empezar un cuarto por ella", "Board en computadora: los cuartos de cada housekeeper van en orden por número, y las columnas de las chicas se quedan fijas mientras bajas por los cuartos para repartir"]},
   {v: '1.75.0', d: '2026-12-03', en: ["The Menu in clearer groups: Workspace (Home, Chat, To-Do, Map), Shift Log (Pass-on, Shift Report), Front Desk (Guest check-in, Package log, Reservations), Housekeeping (HK Game Plan, Board, Laundry), Me (Schedules, Missing Punch, Day off request) and Management (KPI, Rate Audit, Live Forecast, Manager). Each person sees the same sections as before", "New To-Do joins Orders To-do and Engineer: open, in progress and completed today on top, New task, and All, Housekeeping, Maintenance and Front desk, plus Mine and Scheduled", "Maintenance in To-Do keeps all of Engineer: open orders, History, Search, Frequent and Readings. Alerts and links that opened Engineer now open To-Do on Maintenance", "On a computer, Board view in To-Do opens the operations dashboard", "The Menu starts once in the new order. Reorder menu still lets you change it"],
@@ -14529,9 +14570,7 @@ function tdClick(e){
   const g = e.target.closest('[data-tdgo]');
   if (g) { const a = g.dataset.tdgo;
     if (a === 'dash' || a === 'list') { TD.dash = a === 'dash'; return setTab('todo'); }
-    if (tdDep() === 'mt') return engNew();
-    newOrder(); const s = $('#noCat'); if (s && (TD.dep === 'housekeeping' || TD.dep === 'frontdesk')) s.value = TD.dep;
-    return; }
+    return tdNew(); }
   const d = e.target.closest('[data-tddep]');
   if (d) { TD.dep = d.dataset.tddep; ls.set('sc.tdDep', TD.dep);
     if (TD.dep === 'mt') { ENG.f = TD.mod || 'all'; if (TD.mod) { ENG.seg = 'open'; ls.set('sc.engSeg', 'open'); } }
@@ -14555,6 +14594,83 @@ $('#tdList').addEventListener('click', e => {
 $('#tdDone').addEventListener('click', e => { const k = e.target.closest('.kill'); if (k) orderDetail(k.dataset.id); });
 $('#tdDone').addEventListener('keydown', e => { const k = e.target.closest('.kill'); if (k && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); orderDetail(k.dataset.id); } });
 DESK_MQ.addEventListener && DESK_MQ.addEventListener('change', () => { if (S.tab === 'todo' || S.tab === 'eng') tdHeadPaint(); });
+/* 1.75.2 (Franklin, Dec 3): New order picks the department with three coloured buttons (no default, so it doesn't stay on
+   Housekeeping by mistake; Maintenance switches to its own form with its options); To-Do summary under To-Do in the side menu,
+   hidden or shown with its arrow; Laundry indicators side by side (CSS). */
+const TD_DEPC = [['housekeeping', 'Housekeeping', 'Housekeeping'], ['maintenance', 'Maintenance', 'Mantenimiento'], ['frontdesk', 'Front desk', 'Recepción']];
+const tdDepBtns = sel => `<div class="field tddepf" data-noi18n><label>${esc(L2('Department', 'Departamento'))}</label><div class="tddepb" role="group" aria-label="${esc(L2('Department', 'Departamento'))}">`
+  + TD_DEPC.map(([k, en, es]) => `<button type="button" class="tdd-${k === 'maintenance' ? 'mt' : k}" data-ndep="${k}" aria-pressed="${k === sel}"><i class="tdd"></i>${esc(L2(en, es))}</button>`).join('') + '</div></div>';
+const tdVal = id => { const e = document.getElementById(id); return e ? (e.type === 'checkbox' ? e.checked : e.value) : null; };
+const tdPut = (id, v) => { const e = document.getElementById(id); if (!e || v == null || v === '') return; if (e.type === 'checkbox') e.checked = !!v; else e.value = v; };
+// the general form: buttons instead of the dropdown; nothing chosen unless To-Do is already on Housekeeping or Front desk
+const tdRawNew = newOrder;
+newOrder = function(day, dep){
+  tdRawNew(day);
+  const s = $('#noCat'); if (!s) return;
+  const f = s.closest('.field'), grid = f && f.parentNode;
+  s.insertAdjacentHTML('afterbegin', '<option value=""></option>'); s.value = dep === 'housekeeping' || dep === 'frontdesk' ? dep : '';
+  if (f) { f.hidden = true; grid.insertAdjacentHTML('beforebegin', tdDepBtns(s.value)); }
+  const box = $('#modalBody');
+  box.querySelectorAll('[data-ndep]').forEach(b => b.onclick = () => {
+    const k = b.dataset.ndep;
+    if (k === 'maintenance') { const keep = {room: tdVal('noRoom'), det: tdVal('noDet'), urg: tdVal('noUrg'), g: tdVal('noGuest')};
+      engNew(); tdPut('enRoom', keep.room); tdPut('enDet', keep.det); tdPut('enUrg', keep.urg); tdPut('enGuest', keep.g); return; }
+    s.value = k; box.querySelectorAll('[data-ndep]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); $('#noErr').textContent = '';
+  });
+  const sv = $('#noSave');
+  if (sv) sv.addEventListener('click', e => { if (s.value) return; e.stopImmediatePropagation(); $('#noErr').textContent = L2('Pick the department.', 'Elige el departamento.'); }, true);
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('#tdMini [data-tdm]')) { e.preventDefault(); e.target.click(); } });
+};
+// the maintenance form gets the same buttons on top, so Housekeeping or Front desk goes back to the general form
+const tdRawEng = engNew;
+engNew = function(pre){
+  tdRawEng(pre);
+  if (pre && pre.room) return;
+  const h = $('#modalBody h2'); if (!h) return;
+  h.insertAdjacentHTML('afterend', tdDepBtns('maintenance'));
+  $('#modalBody').querySelectorAll('[data-ndep]').forEach(b => b.onclick = () => {
+    const k = b.dataset.ndep; if (k === 'maintenance') return;
+    const keep = {room: $('#enRoomF') && !$('#enRoomF').hidden ? tdVal('enRoom') : '', det: tdVal('enDet'), urg: tdVal('enUrg'), g: tdVal('enGuest')};
+    newOrder(undefined, k); tdPut('noRoom', keep.room); tdPut('noDet', keep.det); tdPut('noUrg', keep.urg); tdPut('noGuest', keep.g);
+  });
+};
+function tdNew(){ const d = tdDep(); if (d === 'mt') return engNew(); newOrder(undefined, d === 'housekeeping' || d === 'frontdesk' ? d : ''); }
+// the To-Do summary under To-Do in the side menu (computer)
+const TDM_KEY = () => 'sc.tdMini.' + (S.me ? S.me.id : '');
+const TDM_CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+function tdMiniPaint(){
+  const tab = $('#tdTab'); if (!tab) return;
+  let tg = tab.querySelector('.tdtog');
+  if (!tg) { tg = document.createElement('span'); tg.className = 'rhtog tdtog'; tg.setAttribute('role', 'button'); tg.tabIndex = 0; tg.setAttribute('data-noi18n', ''); tg.innerHTML = TDM_CHEV; tab.insertBefore(tg, tab.querySelector('.mnmv')); }
+  let el = $('#tdMini');
+  if (!el) { el = document.createElement('div'); el.id = 'tdMini'; el.className = 'tdmini'; el.setAttribute('data-noi18n', ''); tab.after(el); }
+  const closed = !!ls.get(TDM_KEY(), 0);
+  tg.setAttribute('aria-expanded', String(!closed));
+  tg.setAttribute('aria-label', closed ? L2('Show the To-Do summary', 'Mostrar el resumen del To-Do') : L2('Hide the To-Do summary', 'Ocultar el resumen del To-Do'));
+  const off = !S.me || MN.on || closed || tab.hidden || tab.classList.contains('menuoff') || tab.classList.contains('cgoff');
+  if (el.style.order !== tab.style.order) el.style.order = tab.style.order;
+  if (el.hidden !== off) el.hidden = off;
+  tab.classList.toggle('tdclosed', closed);
+  if (off) return;
+  const cats = tdCats('all'), sc = (S.orders || []).filter(o => cats.includes(o.category)), today = dayNY(Date.now());
+  const open = sc.filter(o => o.status === 'open' && !isLater(o)).length, prog = sc.filter(o => o.status === 'in_progress' && !isLater(o)).length;
+  const done = sc.filter(o => o.status === 'done' && o.done_at && dayNY(o.done_at) === today).length;
+  const t = (n, en, es, k) => `<div role="button" tabindex="0" class="tdmt tdm-${k}" data-tdm="${k}" aria-label="${esc(n + ' ' + L2(en, es))}"><b>${n}</b><span>${esc(L2(en, es))}</span></div>`;
+  const html = `<div class="tdmts">${t(open, 'Open', 'Abiertas', 'open')}${t(prog, 'In progress', 'En proceso', 'prog')}${t(done, 'Done today', 'Hechas hoy', 'done')}</div>`
+    + `<div role="button" tabindex="0" class="tdmnew" data-tdm="new">＋ ${esc(L2('New task', 'Nueva tarea'))}</div>`;
+  if (el.innerHTML !== html) el.innerHTML = html;
+}
+const tdRawMn = mnApply;
+mnApply = function(){ tdRawMn(); try { tdMiniPaint(); } catch {} };
+const tdRawCount = tdCount;
+tdCount = function(){ tdRawCount(); try { tdMiniPaint(); } catch {} };
+document.addEventListener('click', e => {
+  if (!e.target.closest) return;
+  const tg = e.target.closest('#tdTab .tdtog');
+  if (tg) { e.preventDefault(); e.stopPropagation(); if (MN.on) return; if (ls.get(TDM_KEY(), 0)) ls.del(TDM_KEY()); else ls.set(TDM_KEY(), 1); tdMiniPaint(); return; }
+  const m = e.target.closest('#tdMini [data-tdm]');
+  if (m) { e.stopPropagation(); if (m.dataset.tdm === 'new') tdNew(); else setTab('todo'); }
+}, true);
 catPaint();
 
 if (S.token && S.me) enterApp(); else showLogin();
