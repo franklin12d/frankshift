@@ -1755,6 +1755,8 @@ button.bdstep{cursor:pointer}
 .lnprow{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-top:1px solid var(--line)}
 .lnprow:first-of-type{border-top:0}
 .lnprow .lnptop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lnpph{display:block;width:112px;height:84px;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--line);cursor:pointer;color:var(--ink-2)}
+.lnpph img{width:100%;height:100%;object-fit:cover;display:block}.lnpph svg{width:22px;height:22px}
 .lnprow .lnpbags{font:800 15px var(--f-body);color:var(--ink)}
 .lnage{font:700 12px var(--f-body);padding:2px 9px;border-radius:999px;background:var(--surface-2);color:var(--ink-2);font-variant-numeric:tabular-nums}
 .lnage[data-lv="1"]{background:var(--high-soft);color:var(--high)}
@@ -7395,8 +7397,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.75.4';
+const APP_VERSION = '1.75.5';
 const CHANGES = [
+  {v: '1.75.5', d: '2026-12-03', en: ["Laundry, Waiting to wash: add a photo when you note pending linen, so everyone sees what is being left. Tap the picture on the list to see it big"],
+    es: ["Laundry, Pendientes por lavar: agrega una foto al anotar linen pendiente, para que se vea lo que está quedando. Toca la foto en la lista para verla grande"]},
   {v: '1.75.4', d: '2026-12-03', en: ["Board: Housekeeping can take Pending check out off when the guest left (the room's housekeeper from My rooms, the supervisor from Board or HK Game Plan). Front desk gets an alert. Extended is still Front desk's."],
     es: ["Board: Housekeeping puede quitar Pending check out cuando el huésped salió (la housekeeper de la habitación desde Mis cuartos, la supervisora desde Board o HK Game Plan). Front desk recibe un aviso. Extendida sigue siendo de Front desk."]},
   {v: '1.75.3', d: '2026-12-03', en: ["Board: before photos are required only on stayovers. On a check-out the before-photos screen still opens, but the housekeeper can start without photos"],
@@ -7794,11 +7798,34 @@ function lnPendDraw(now){
     const a = lnAgeMin(p, now), lin = lnLinList(p).map(t => `<span class="lntag lin">${esc(t)}</span>`).join('');
     return `<div class="lnprow" data-pid="${esc(p.id)}"><div class="lnptop">${lnHot(p)}<span class="lnpbags">${esc(lnBags(+p.bags || 1))}</span><span class="lnage" data-lnage="${lnT(p.added_at)}" data-lv="${lnLv(a)}">${esc(L2('waiting ', 'esperando ') + lnDur(a))}</span></div>`
       + `<div class="lntags">${lin}<span class="lnwhy">${esc(lnWhyName(p.reason))}</span></div>`
+      + (p.photo ? `<button type="button" class="lnpph" data-lnpph="${esc(p.id)}" aria-label="${esc(L2('See the photo', 'Ver la foto'))}">${lnPhImg(p.id)}</button>` : '')
       + `<div class="lnpmeta">${esc(L2('Noted by ', 'Anotado por ') + lnShort(p.by) + ' · ' + lnWhen(lnT(p.added_at)))}${p.note ? '<br>' + esc(p.note) : ''}</div>`
       + `<div class="lnpact"><button type="button" class="btn pri" data-lnpwash="${esc(p.id)}">${LN_PLAY}${esc(L2('To the washer', 'A la lavadora'))}</button><button type="button" class="btn" data-lnpdel="${esc(p.id)}">${esc(L2('Remove', 'Quitar'))}</button></div></div>`;
   }).join('');
   box.innerHTML = `<div class="lnpbar"><h2>${esc(L2('Waiting to wash', 'Pendientes por lavar'))}${ps.length ? ' · ' + ps.length : ''}</h2><button type="button" class="btn sm" data-lnpadd>+ ${esc(L2('Note pending linen', 'Anotar pendiente'))}</button></div>`
     + `<p class="lnpsum">${esc(sum)}</p>` + (rows || '');
+  lnPendPics();
+}
+// 1.75.5: pending photos load one by one after the list draws, and stay cached
+const LNPH = new Map(); let lnphBusy = false;
+function lnPhImg(id){ const d = LNPH.get(id); return d ? `<img src="${esc(d)}" alt="">` : SP_CAM; }
+async function lnPendPics(){
+  if (lnphBusy) return; lnphBusy = true;
+  try {
+    for (const p of lnPends()) {
+      if (!p.photo || LNPH.has(p.id)) continue;
+      try { const r = await call('sc_laundry_pend_photo', {p_id: p.id}); LNPH.set(p.id, r && isPhotoSrc(r.data) ? r.data : ''); }
+      catch { continue; }
+      document.querySelectorAll(`[data-lnpph="${p.id}"]`).forEach(b => b.innerHTML = lnPhImg(p.id));
+    }
+  } finally { lnphBusy = false; }
+}
+async function lnPendPhoto(id){
+  const show = d => openModal(`<div data-noi18n><h2>${esc(L2('Photo', 'Foto'))}</h2>${d ? `<img class="spbig" src="${esc(d)}" alt="">` : `<p class="lead">${esc(L2('Photo not found.', 'No se encontró la foto.'))}</p>`}<div class="btnrow"><button class="btn" data-close>${esc(L2('Close', 'Cerrar'))}</button></div></div>`);
+  if (LNPH.get(id)) return show(LNPH.get(id));
+  openModal(`<div data-noi18n><h2>${esc(L2('Photo', 'Foto'))}</h2><p class="lead">${esc(L2('Loading…', 'Cargando…'))}</p></div>`);
+  try { const r = await call('sc_laundry_pend_photo', {p_id: id}); const d = r && isPhotoSrc(r.data) ? r.data : ''; if (d) LNPH.set(id, d); show(d); }
+  catch (err) { openModal(`<div data-noi18n><p class="err">${esc(err.message)}</p><button class="btn" data-close>${esc(L2('Close', 'Cerrar'))}</button></div>`); }
 }
 // why a free washer is not running: shown on its card while linen is waiting
 function lnStopNote(now){
@@ -7808,7 +7835,7 @@ function lnStopNote(now){
 }
 function lnPendAdd(){
   const hs = lnPick(), own = LN.data && LN.data.shared ? LN.data.shared[0] : null;
-  let hot = hs.length > 1 ? (hs.includes(own) ? own : hs[0]) : null, why = lnWhyGuess(), bags = 1;
+  let hot = hs.length > 1 ? (hs.includes(own) ? own : hs[0]) : null, why = lnWhyGuess(), bags = 1, photo = null;
   openModal(`<div data-noi18n><h2>${esc(L2('Linen waiting to wash', 'Linen pendiente por lavar'))}</h2>
     <p class="lead">${esc(L2('Note it now; when a washer is free, one tap puts it in.', 'Anótalo ahora; cuando haya lavadora libre, un toque lo pasa a la lavadora.'))}</p>
     ${hot ? `<p class="lead" id="lnpHotH">${esc(L2('Which hotel is it from?', '¿De qué hotel es?'))}</p>
@@ -7820,6 +7847,9 @@ function lnPendAdd(){
     <div class="lnbags" role="group" aria-labelledby="lnBagH">${[1, 2, 3, 4, 5, 6, 8, 10].map(n => `<button type="button" data-lnbag="${n}" aria-pressed="${n === bags}">${n}</button>`).join('')}</div>
     <p class="lead" id="lnWhyH">${esc(L2('Why is it not in the washer?', '¿Por qué no está en la lavadora?'))}</p>
     <div class="lnwhys" role="group" aria-labelledby="lnWhyH">${LN_WHY.map(r => `<button type="button" data-lnwhy="${r[0]}" aria-pressed="${r[0] === why}">${esc(L2(r[1], r[2]))}</button>`).join('')}</div>
+    <label class="btn spshot"><input type="file" accept="image/*" capture="environment" id="lnpFile" hidden>${SP_CAM}<span id="lnpShotT">${esc(L2('Add a photo (optional)', 'Agregar foto (opcional)'))}</span></label>
+    <img id="lnpThumb" class="spthumb" alt="" hidden>
+    <div class="btnrow" id="lnpPhRow" hidden><button type="button" class="btn sm" id="lnpNoPh">${esc(L2('Remove photo', 'Quitar foto'))}</button></div>
     <div class="field"><label for="lnpNote">${esc(L2('Note (optional)', 'Nota (opcional)'))}</label><input id="lnpNote" maxlength="200"></div>
     <div class="err" id="lnErr"></div>
     <div class="btnrow"><button class="btn pri" id="lnpGo">${esc(L2('Save', 'Guardar'))}</button><button class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
@@ -7830,16 +7860,21 @@ function lnPendAdd(){
     if (b.dataset.lnlin === 'other') { $('#lnOthF').hidden = b.getAttribute('aria-pressed') !== 'true'; if (!$('#lnOthF').hidden) $('#lnOth').focus(); }
     $('#lnErr').textContent = '';
   });
+  const phPaint = () => { $('#lnpThumb').hidden = !photo; $('#lnpThumb').src = photo || ''; $('#lnpPhRow').hidden = !photo;
+    $('#lnpShotT').textContent = photo ? L2('Retake photo', 'Repetir foto') : L2('Add a photo (optional)', 'Agregar foto (opcional)'); };
+  $('#lnpFile').onchange = async e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+    try { photo = await shrink(f, 1100, .7); phPaint(); $('#lnErr').textContent = ''; } catch (err) { $('#lnErr').textContent = err.message; } };
+  $('#lnpNoPh').onclick = () => { photo = null; phPaint(); };
   $('#lnpGo').onclick = async () => {
     const linen = [...document.querySelectorAll('[data-lnlin][aria-pressed="true"]')].map(b => b.dataset.lnlin);
     if (!linen.length) { $('#lnErr').textContent = L2('Pick what it is.', 'Elige qué es.'); return; }
     const other = linen.includes('other') ? $('#lnOth').value.trim().slice(0, 60) : '';
     $('#lnpGo').disabled = true;
     try {
-      const d = await call('sc_laundry_pend_add', Object.assign({p_linen: linen, p_linen_other: other || null, p_bags: bags, p_reason: why, p_note: $('#lnpNote').value.trim().slice(0, 200) || null}, hot ? {p_hotel: hot} : {}));
+      const d = await call('sc_laundry_pend_add', Object.assign({p_linen: linen, p_linen_other: other || null, p_bags: bags, p_reason: why, p_note: $('#lnpNote').value.trim().slice(0, 200) || null}, hot ? {p_hotel: hot} : {}, photo ? {p_photo: photo} : {}));
       closeModal(); lnSet(d);
       toast(`<b>${esc(L2('Pending linen noted', 'Pendiente anotado'))}</b> <span>${esc(lnBags(bags) + ' · ' + lnWhyName(why))}</span>`);
-    } catch (e) { $('#lnpGo').disabled = false; $('#lnErr').textContent = e.message; }
+    } catch (e) { $('#lnpGo').disabled = false; $('#lnErr').textContent = /BAD_PHOTO|photo could not be saved/i.test(e.message) ? L2('That photo could not be saved. Try another or remove it.', 'Esa foto no se pudo guardar. Prueba otra o quítala.') : e.message; }
   };
 }
 // 1.63.0: "To the washer": the first free washer, the same Start form with the pending linen already filled in
@@ -8046,8 +8081,9 @@ async function lnEnd(id, stop){
 }
 $('#view-laundry').addEventListener('click', e => {
   const p = e.target.closest('[data-lnplay]'), en = e.target.closest('[data-lnend]'), sp = e.target.closest('[data-lnstop]');
-  const pa = e.target.closest('[data-lnpadd]'), pw = e.target.closest('[data-lnpwash]'), pm = e.target.closest('[data-lnpwashm]'), pd = e.target.closest('[data-lnpdel]');
-  if (pa) lnPendAdd();
+  const pa = e.target.closest('[data-lnpadd]'), pw = e.target.closest('[data-lnpwash]'), pm = e.target.closest('[data-lnpwashm]'), pd = e.target.closest('[data-lnpdel]'), ph = e.target.closest('[data-lnpph]');
+  if (ph) lnPendPhoto(ph.dataset.lnpph);
+  else if (pa) lnPendAdd();
   else if (pw) lnPendWash(pw.dataset.lnpwash);
   else if (pm) { const o = lnPends()[0]; if (o) lnPlay(pm.dataset.lnpwashm, o); }
   else if (pd) {
