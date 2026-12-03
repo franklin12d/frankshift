@@ -7395,8 +7395,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.75.2';
+const APP_VERSION = '1.75.3';
 const CHANGES = [
+  {v: '1.75.3', d: '2026-12-03', en: ["Board: before photos are required only on stayovers. On a check-out the before-photos screen still opens, but the housekeeper can start without photos"],
+    es: ["Board: las fotos del antes son obligatorias solo en servicios (stayover). En una salida la pantalla de fotos se abre igual, pero la housekeeper puede empezar sin fotos"]},
   {v: '1.75.2', d: '2026-12-03', en: ["New order: the department is three coloured buttons, Housekeeping, Maintenance and Front desk, and none is picked until you choose. Maintenance opens its own form with its problems, area and photo; Housekeeping or Front desk takes you back", "On a computer, the side menu shows a To-Do summary under To-Do: open, in progress, done today and New task. Its arrow hides or shows it", "Laundry in the side menu: its indicators sit side by side"],
     es: ["Nueva orden: el departamento son tres botones de colores, Housekeeping, Mantenimiento y Recepción, y ninguno queda elegido hasta que tocas uno. Mantenimiento abre su propio formulario con sus problemas, área y foto; Housekeeping o Recepción te regresan", "En la computadora, el menú lateral muestra un resumen del To-Do debajo de To-Do: abiertas, en proceso, completadas hoy y Nueva tarea. Su flecha lo oculta o lo muestra", "Laundry en el menú lateral: sus indicadores van uno al lado del otro"]},
   {v: '1.75.1', d: '2026-12-03', en: ["Board: before starting a room (check-out or service), the housekeeper takes at least one photo of how she found it. The supervisor sees Before and After side by side when she inspects. A supervisor can still start a room for her", "Board on the computer: each housekeeper's rooms go in room-number order, and the housekeepers' columns stay in place while you scroll the rooms to hand out"],
@@ -9371,7 +9373,7 @@ const BD_ST = {dirty: ['To strip', 'Por stripear'], ready: ['Ready to clean', 'L
 const BD_ORDER = ['dirty', 'ready', 'returned', 'cleaning', 'paused', 'insp', 'vacant', 'dnd', 'refused'];
 const bdSt = k => BD_ST[k] ? L2(BD_ST[k][0], BD_ST[k][1]) : k;
 const bdKind = k => k === 'so' ? 'Stayover' : 'Check-out';
-const BD_ERR = {BEFORE_PHOTOS_NEEDED: ['Take at least one photo of how you found the room to start.', 'Toma al menos una foto de cómo encontraste el cuarto para empezar.'], BAD_CREDITS: ['Use numbers: check-out and stayover from 0 to 10, goal from 1 to 100.', 'Usa números: check-out y stayover de 0 a 10, meta de 1 a 100.'], BAD_DATE: ['That date is too far.', 'Esa fecha está muy lejos.'], NOT_YOUR_ROOM: ['That room is not yours.', 'Ese cuarto no es tuyo.'], NOT_READY_TO_CLEAN: ['The room is not Ready to clean yet.', 'El cuarto todavía no está Listo para limpiar.'],
+const BD_ERR = {BEFORE_PHOTOS_NEEDED: ['On a stayover, take at least one photo of how you found the room to start.', 'En un servicio, toma al menos una foto de cómo encontraste el cuarto para empezar.'], BAD_CREDITS: ['Use numbers: check-out and stayover from 0 to 10, goal from 1 to 100.', 'Usa números: check-out y stayover de 0 a 10, meta de 1 a 100.'], BAD_DATE: ['That date is too far.', 'Esa fecha está muy lejos.'], NOT_YOUR_ROOM: ['That room is not yours.', 'Ese cuarto no es tuyo.'], NOT_READY_TO_CLEAN: ['The room is not Ready to clean yet.', 'El cuarto todavía no está Listo para limpiar.'],
   NOT_CLEANING: ['That room is not being cleaned.', 'Ese cuarto no se está limpiando.'], NOT_PAUSED: ['That room is not paused.', 'Ese cuarto no está en pausa.'],
   NOT_DIRTY: ['That room was already stripped.', 'Ese cuarto ya fue stripeado.'], NOT_READY_FOR_INSPECTION: ['That room is not ready to be inspected.', 'Ese cuarto no está listo para inspección.'],
   SUPERVISOR_ONLY: ['Only the HK supervisor or a manager can do that.', 'Solo la supervisora de HK o un gerente puede hacer eso.'],
@@ -9794,11 +9796,13 @@ function bdCheckout(id){
 /* Before photos: a housekeeper takes at least one photo of how she found the room before she starts cleaning or servicing it,
    so the supervisor sees before and after side by side. A supervisor or manager can start a room for her without photos.
    Needs the before-photos migration (rooms carry before_photos); without it, Start works as before. */
-const bdNeedBefore = r => !!(r && r.status === 'ready' && Object.prototype.hasOwnProperty.call(r, 'before_photos') && !(+r.before_photos > 0)
-  && S.me && r.to === S.me.id && !(BD && BD.boss));
+// 'need' on a stayover (at least one photo), 'opt' on a check-out (photos optional), '' when the screen does not apply
+const bdBeforeMode = r => r && r.status === 'ready' && Object.prototype.hasOwnProperty.call(r, 'before_photos') && !(+r.before_photos > 0)
+  && S.me && r.to === S.me.id && !(BD && BD.boss) ? (r.kind === 'so' ? 'need' : 'opt') : '';
+const bdNeedBefore = r => bdBeforeMode(r) === 'need';
 function bdBefore(id){
   const r = (BD.rooms || []).find(x => x.id === id); if (!r) return;
-  const pics = [], MAX = 6;
+  const pics = [], MAX = 6, opt = r.kind !== 'so';
   openModal(`<div data-noi18n><h2>📷 ${esc(L2('Before photos · room ', 'Fotos del antes · cuarto ') + r.room)}</h2>
     <p class="hint">${esc(L2('Before you start, take photos of how you found the room: bed, bathroom, floor. Your supervisor sees them next to the ones of how you left it.',
       'Antes de empezar, toma fotos de cómo encontraste el cuarto: cama, baño, piso. La supervisora las ve junto a las de cómo lo dejaste.'))}</p>
@@ -9806,10 +9810,10 @@ function bdBefore(id){
     <div class="bdrpics" id="bfPics"></div>
     <div class="err" id="bfErr"></div>
     <div class="btnrow" style="margin-top:12px"><button class="btn pri bdbig" type="button" id="bfGo" disabled>▶ ${esc(L2('Start', 'Empezar'))}</button><button class="btn" type="button" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div>
-    <p class="small bfneed" id="bfNeed">${esc(L2('At least 1 photo to start, up to 6.', 'Mínimo 1 foto para empezar, hasta 6.'))}</p></div>`);
+    <p class="small bfneed" id="bfNeed">${esc(opt ? L2('Check-out: photos are optional, up to 6.', 'Salida: las fotos son opcionales, hasta 6.') : L2('Stayover: at least 1 photo to start, up to 6.', 'Servicio: mínimo 1 foto para empezar, hasta 6.'))}</p></div>`);
   const paint = () => {
     $('#bfPics').innerHTML = pics.map((p, i) => `<span><img src="${p}" alt="${esc(L2('Photo ', 'Foto ') + (i + 1))}"><button type="button" class="bdx" data-bfdel="${i}" aria-label="${esc(L2('Remove photo', 'Quitar foto'))}">×</button></span>`).join('');
-    $('#bfGo').disabled = !pics.length; $('#bfCamTxt').textContent = pics.length ? L2('Another photo', 'Otra foto') + ` (${pics.length}/${MAX})` : L2('Take a photo', 'Tomar foto');
+    $('#bfGo').disabled = !pics.length && !opt; $('#bfGo').textContent = '▶ ' + (opt && !pics.length ? L2('Start without photos', 'Empezar sin fotos') : L2('Start', 'Empezar')); $('#bfCamTxt').textContent = pics.length ? L2('Another photo', 'Otra foto') + ` (${pics.length}/${MAX})` : L2('Take a photo', 'Tomar foto');
     $('#bfNeed').hidden = pics.length > 0;
   };
   $('#bfFile').onchange = async e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -9817,10 +9821,12 @@ function bdBefore(id){
     try { pics.push(await shrink(f, 1100, .7)); paint(); $('#bfErr').textContent = ''; } catch { $('#bfErr').textContent = bdErr({message: 'BAD_PHOTO'}); } };
   $('#bfPics').onclick = e => { const x = e.target.closest('[data-bfdel]'); if (x) { pics.splice(+x.dataset.bfdel, 1); paint(); } };
   $('#bfGo').onclick = async () => {
+    if (!pics.length && opt) { closeModal(); return bdAct(id, 'start'); }
     if (!pics.length) { $('#bfErr').textContent = L2('Take at least one photo of the room first.', 'Primero toma al menos una foto del cuarto.'); return; }
     const b = $('#bfGo'); b.disabled = true; $('#bfErr').textContent = L2('Saving photos…', 'Guardando fotos…');
     let ok = 0, last = null;
     for (const p of pics.slice()) { try { await call('sc_board_before_photo_add', {p_id: id, p_data: p}); ok++; pics.shift(); } catch (e) { last = e; break; } }
+    if (!ok && opt) { closeModal(); toast(esc(L2('The photos were not saved; the room starts without them.', 'Las fotos no se guardaron; el cuarto empieza sin ellas.'))); return bdAct(id, 'start'); }
     if (!ok) { b.disabled = false; paint(); $('#bfErr').textContent = bdErr(last || {message: 'BAD_PHOTO'}); return; }
     const x = (BD.rooms || []).find(y => y.id === id); if (x) x.before_photos = (+x.before_photos || 0) + ok;
     closeModal();
@@ -10338,7 +10344,7 @@ if (window.matchMedia) window.matchMedia('(min-width:1100px)').addEventListener(
 $('#view-board').addEventListener('click', e => {
   const pv = e.target.closest('[data-bdpv]'); if (pv) return bdPvSet(pv.dataset.bdpv);
   const qp = e.target.closest('[data-bdok]'); if (qp) return bdQuickPass(qp.dataset.bdok, qp);
-  const a = e.target.closest('[data-bdact]'); if (a) { if (a.dataset.bdact === 'start' && bdNeedBefore((BD.rooms || []).find(x => x.id === a.dataset.id))) return bdBefore(a.dataset.id);
+  const a = e.target.closest('[data-bdact]'); if (a) { if (a.dataset.bdact === 'start' && bdBeforeMode((BD.rooms || []).find(x => x.id === a.dataset.id))) return bdBefore(a.dataset.id);
     return a.dataset.bdact === 'done' ? bdCheckout(a.dataset.id) : bdAct(a.dataset.id, a.dataset.bdact, null, a); }
   const v = e.target.closest('[data-bdv]'); if (v) { BDView = v.dataset.bdv; return bdRender(); }
   const fl = e.target.closest('[data-bdflow]'); if (fl && fl.tagName === 'BUTTON') { BDView = BDView === 'f:' + fl.dataset.bdflow ? 'all' : 'f:' + fl.dataset.bdflow; pip(); return bdRender(); }
