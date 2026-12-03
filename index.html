@@ -7395,8 +7395,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.75.3';
+const APP_VERSION = '1.75.4';
 const CHANGES = [
+  {v: '1.75.4', d: '2026-12-03', en: ["Board: Housekeeping can take Pending check out off when the guest left (the room's housekeeper from My rooms, the supervisor from Board or HK Game Plan). Front desk gets an alert. Extended is still Front desk's."],
+    es: ["Board: Housekeeping puede quitar Pending check out cuando el huésped salió (la housekeeper de la habitación desde Mis cuartos, la supervisora desde Board o HK Game Plan). Front desk recibe un aviso. Extendida sigue siendo de Front desk."]},
   {v: '1.75.3', d: '2026-12-03', en: ["Board: before photos are required only on stayovers. On a check-out the before-photos screen still opens, but the housekeeper can start without photos"],
     es: ["Board: las fotos del antes son obligatorias solo en servicios (stayover). En una salida la pantalla de fotos se abre igual, pero la housekeeper puede empezar sin fotos"]},
   {v: '1.75.2', d: '2026-12-03', en: ["New order: the department is three coloured buttons, Housekeeping, Maintenance and Front desk, and none is picked until you choose. Maintenance opens its own form with its problems, area and photo; Housekeeping or Front desk takes you back", "On a computer, the side menu shows a To-Do summary under To-Do: open, in progress, done today and New task. Its arrow hides or shows it", "Laundry in the side menu: its indicators sit side by side"],
@@ -9380,7 +9382,7 @@ const BD_ERR = {BEFORE_PHOTOS_NEEDED: ['On a stayover, take at least one photo o
   HOUSEMAN_ONLY: ['Only the houseman can mark a room stripped.', 'Solo el houseman puede marcar un cuarto stripeado.'],
   FRONT_DESK_ONLY: ['Only Front desk, the HK supervisor or a manager can do that.', 'Solo Front desk, la supervisora de HK o un gerente puede hacer eso.'],
   DESK_ONLY: ['Only Front desk or a manager can do that.', 'Solo Front desk o un gerente puede hacer eso.'],
-  EXT_REQUEST_ONLY: ['You can ask for the extension. Front desk confirms it or takes it off.', 'Puedes pedir la extensión. Front desk la confirma o la quita.'],
+  EXT_REQUEST_ONLY: ['You can ask for the extension, or take it off if the guest left. Only Front desk confirms it.', 'Puedes pedir la extensión o quitarla si el huésped salió. Solo Front desk la confirma.'],
   STILL_OCCUPIED: ['The guest is still in the room. Mark it Vacant first.', 'El huésped sigue en el cuarto. Márcalo Vacía primero.'],
   EXT_PENDING: ['Front desk is still confirming an extension for this room.', 'Front desk todavía confirma una extensión para este cuarto.'],
   NOT_DEPARTURE: ['That room is not a check-out.', 'Ese cuarto no es un check-out.'], BAD_TIME: ['Pick a time from 11:30 AM to 4:00 PM.', 'Elige una hora de 11:30 AM a 4:00 PM.'],
@@ -9491,7 +9493,8 @@ function bdMineHtml(list){
 function bdCard(r){
   const st = r.status, id = esc(r.id); let act = '';
   const start = L2('Start', 'Empezar'), ready = L2('Ready', 'Listo');
-  if ((st === 'ready' || st === 'dirty') && r.ext === 'pending') act = `<button class="btn" type="button" disabled>${esc(start)}</button><span class="bdwait">${esc(L2('Front desk is confirming an extension. Wait before going in.', 'Front desk está confirmando una extensión. Espera antes de entrar.'))}</span>`;
+  if ((st === 'ready' || st === 'dirty') && r.ext === 'pending') act = `<button class="btn" type="button" disabled>${esc(start)}</button><span class="bdwait">${esc(L2('Front desk is confirming an extension. Wait before going in.', 'Front desk está confirmando una extensión. Espera antes de entrar.'))}</span>`
+    + (bdExtMine(r) ? `<button class="btn bdbig" type="button" data-bdxoff="${id}">🚪 ${esc(L2('Guest left · take off Pending check out', 'El huésped salió · quitar Pending check out'))}</button>` : '');
   else if (st === 'ready') act = `<button class="btn pri bdbig" type="button" data-bdact="start" data-id="${id}">${bdNeedBefore(r) ? '📷 ' + esc(L2('Before photos and start', 'Fotos del antes y empezar')) : '▶ ' + esc(start)}</button>`;
   else if (st === 'returned') act = `<button class="btn pri bdbig" type="button" data-bdact="start" data-id="${id}">▶ ${esc(L2('Fix it', 'Corregir'))}</button>`;
   else if (st === 'dirty') act = `<button class="btn bdbig" type="button" disabled>${esc(start)}</button><span class="bdwait">${esc(bdOut(r)
@@ -9546,6 +9549,8 @@ function bdFdClock(){
 }
 // 1.62: Checked out of the system and Extension are Front desk's (fd, sub, mgr). The HK supervisor only asks for an extension (none -> pending)
 const bdDesk = () => !!(S.me && ['fd', 'sub', 'mgr'].includes(S.me.role));
+// 1.75.x: the room's housekeeper (or the HK supervisor) can take Pending check out off when the guest left. Extended stays Front desk's.
+const bdExtMine = r => !!(S.me && r && !bdDesk() && r.ext === 'pending' && (bdBoss() || r.to === S.me.id));
 const BD_DESK_TIP = () => L2('Front desk marks this', 'Esto lo marca Front desk');
 function bdFdBadges(r){
   const b = [];
@@ -9564,8 +9569,9 @@ function bdFdRow(r){
   const late = co ? `<select class="bdsel${r.late_at ? ' on' : ''}" data-bdlate="${id}" aria-label="${esc(L2('Late check out of ', 'Late check out de la ') + r.room)}" ${open && r.occ !== 'vacant' ? '' : 'disabled'}><option value="">${esc(L2('No late', 'Sin late'))}</option>${BD_LATE.map(t => `<option value="${t}" ${r.late_at === t ? 'selected' : ''}>Late ${bdHM(t)}</option>`).join('')}</select>` : no;
   const extOpts = desk ? [['none', 'No extension', 'Sin extensión'], ['pending', 'Extension?', '¿Extensión?'], ['yes', 'Extended', 'Extendida']]
     : r.ext === 'none' ? [['none', 'No extension', 'Sin extensión'], ['pending', 'Pending check out (ask Front desk)', 'Pending check out (preguntar a Front desk)']]
+    : bdExtMine(r) ? [['pending', 'Pending check out', 'Pending check out'], ['none', 'Guest left · no extension', 'Salió · sin extensión']]
     : [[r.ext, r.ext === 'yes' ? 'Extended' : 'Pending check out', r.ext === 'yes' ? 'Extendida' : 'Pending check out']];
-  const ext = co || r.ext !== 'none' ? `<select class="bdsel${r.ext !== 'none' ? ' on x-' + r.ext : ''}" data-bdext="${id}" aria-label="${esc(L2('Extension of ', 'Extensión de la ') + r.room)}" ${desk || r.ext === 'none' ? '' : `disabled title="${esc(L2('Front desk confirms it or takes it off', 'Front desk la confirma o la quita'))}"`}>${extOpts.map(([k, en, es]) => `<option value="${k}" ${r.ext === k ? 'selected' : ''}>${esc(L2(en, es))}</option>`).join('')}</select>` : no;
+  const ext = co || r.ext !== 'none' ? `<select class="bdsel${r.ext !== 'none' ? ' on x-' + r.ext : ''}" data-bdext="${id}" aria-label="${esc(L2('Extension of ', 'Extensión de la ') + r.room)}" ${desk || r.ext === 'none' || bdExtMine(r) ? '' : `disabled title="${esc(L2('Front desk confirms it or takes it off', 'Front desk la confirma o la quita'))}"`}>${extOpts.map(([k, en, es]) => `<option value="${k}" ${r.ext === k ? 'selected' : ''}>${esc(L2(en, es))}</option>`).join('')}</select>` : no;
   const who = (r.to_name || L2('No housekeeper yet', 'Sin housekeeper')) + (r.vacated_by && r.occ === 'vacant' && co ? ' · ' + L2('Vacant by ', 'Vacía por ') + r.vacated_by + ' ' + fmtTime(T(r.vacated_at)) : '');
   return `<div class="bdfr" data-st="${r.verify ? 'verify' : r.ext === 'pending' ? 'ext' : r.status}" data-bdid="${id}">
     <div class="fc fcr"><b class="bdnum">${esc(r.room)}</b><span class="bdkind">${co ? 'CO' : 'SO'}</span>${bdFdBadges(r)}${bdFlagBtn(r)}</div>
@@ -10350,6 +10356,7 @@ $('#view-board').addEventListener('click', e => {
   const fl = e.target.closest('[data-bdflow]'); if (fl && fl.tagName === 'BUTTON') { BDView = BDView === 'f:' + fl.dataset.bdflow ? 'all' : 'f:' + fl.dataset.bdflow; pip(); return bdRender(); }
   const q = e.target.closest('[data-bdq]'); if (q) return bdAct(q.dataset.id, 'set', q.dataset.bdq, q);
   const vac = e.target.closest('[data-bdvac]'); if (vac) return bdAct(vac.dataset.bdvac, 'vacate', null, vac);
+  const xo = e.target.closest('[data-bdxoff]'); if (xo) return bdAct(xo.dataset.bdxoff, 'ext', 'none', xo);
   const oc = e.target.closest('[data-bdocc]'); if (oc) return bdAct(oc.dataset.bdocc, oc.getAttribute('aria-pressed') === 'true' ? 'occupy' : 'vacate', null, oc);
   const pm = e.target.closest('[data-bdpms]'); if (pm) return bdAct(pm.dataset.bdpms, 'pms', pm.getAttribute('aria-pressed') === 'true' ? 'off' : 'on', pm);
   const rt = e.target.closest('[data-bdret]'); if (rt) return bdReturn(rt.dataset.bdret);
@@ -10781,7 +10788,7 @@ function gpRow(r){
   const desk = bdDesk();
   const pCell = co ? `<button type="button" class="gptg" data-gpp="${id}" aria-pressed="${!!r.pms_out}" ${can && desk ? '' : 'disabled'} aria-label="${esc(L2('Checked out of the system: room ', 'Sacada del sistema: habitación ') + r.room)}">${GP_BOX}<span>${esc(r.pms_out ? L2('Out', 'Sacada') : L2('Missing', 'Falta'))}</span></button>` : no;
   const lCell = co ? `<button type="button" class="gplate${late ? ' on' : ''}" data-gpl="${id}" aria-haspopup="menu" ${can && open && !vac ? '' : 'disabled'} aria-label="${esc('Late check out ' + r.room + ': ' + (late ? bdHM(r.late_at) : L2('none', 'ninguno')))}">${late ? GP_CLK + esc(bdHM(r.late_at)) : esc(L2('Give late', 'Dar late'))}</button>` : no;
-  const eCell = `<button type="button" class="gpext" data-gpe="${id}" data-x="${esc(r.ext)}" aria-haspopup="menu" ${can && (desk || r.ext === 'none') ? '' : 'disabled'} aria-label="${esc(L2('Extension ', 'Extensión ') + r.room + ': ' + gpExtTxt(r.ext))}">${esc(gpExtTxt(r.ext))}</button>`;
+  const eCell = `<button type="button" class="gpext" data-gpe="${id}" data-x="${esc(r.ext)}" aria-haspopup="menu" ${can && (desk || r.ext === 'none' || bdExtMine(r)) ? '' : 'disabled'} aria-label="${esc(L2('Extension ', 'Extensión ') + r.room + ': ' + gpExtTxt(r.ext))}">${esc(gpExtTxt(r.ext))}</button>`;
   const dOn = gpDnd(r), dCan = can && (gpHasDnd() ? (r.dnd === true || !['vacant', 'insp', 'cleaning'].includes(r.status)) : !!(GP.d && GP.d.boss) && ['ready', 'dnd'].includes(r.status) && !r.started_at);
   const dCell = `<button type="button" class="gpdnd" data-gpd="${id}" aria-pressed="${dOn}" ${dCan ? '' : 'disabled'} ${!gpHasDnd() && can && !dCan ? `title="${esc(L2('Front desk can put DND after the database update. Today the housekeeper or the supervisor marks it.', 'Front desk podrá poner DND con la actualización de la base de datos. Hoy lo marca la camarera o la supervisora.'))}"` : ''} aria-label="${esc('DND ' + r.room)}">${esc(dOn ? 'DND' : L2('Put DND', 'Poner DND'))}</button>`;
   const hl = r.verify ? 'verify' : r.ext === 'pending' ? 'ext' : '';
@@ -10894,6 +10901,7 @@ function gpPopOpen(kind, id){
   const it = (v, txt, on, note) => `<button type="button" role="menuitemradio" aria-checked="${on}" data-gpo="${esc(v)}"><span>${esc(txt)}</span>${note ? `<small>${esc(note)}</small>` : ''}</button>`;
   const body = kind === 'late'
     ? it('', L2('No late check out', 'Sin late'), !r.late_at) + BD_LATE.map(t => it(t, bdHM(t), r.late_at === t)).join('')
+    : bdExtMine(r) ? it('pending', 'Pending check out', true) + it('none', L2('Guest left · no extension', 'Salió · sin extensión'), false, L2('Front desk gets an alert. The room can be cleaned.', 'Front desk recibe un aviso. Ya se puede limpiar.'))
     : !bdDesk() ? it('none', L2('No extension', 'No extiende'), r.ext === 'none') + it('pending', L2('Pending check out (ask Front desk)', 'Pending check out (preguntar a Front desk)'), r.ext === 'pending', L2('Front desk gets an alert: is the guest extending? Not cleaned meanwhile.', 'Front desk recibe un aviso: ¿el huésped extiende? Mientras, no se limpia.'))
     : it('none', L2('No extension', 'No extiende'), r.ext === 'none') + it('pending', L2('Pending', 'Pendiente'), r.ext === 'pending', L2('Said they extend, not paid yet. Not cleaned.', 'Dijo que extiende, sin pagar. No se limpia.'))
       + it('yes', L2('Confirmed', 'Confirmada'), r.ext === 'yes', L2('Paid. The room becomes a service (stayover).', 'Pagó. La habitación pasa a servicio (stayover).'));
@@ -14073,6 +14081,7 @@ function bdFlag(id){
     pc = `<button class="btn pri hxbig" type="button" id="bdfPc">⏳ ${esc(L2('Pending check out · ask Front desk', 'Pending check out · preguntar a Front desk'))}</button><p class="hint">${esc(L2('Front desk gets an alert: is the guest extending? Housekeeping does not go in while it is pending.', 'Front desk recibe un aviso: ¿el huésped extiende? Housekeeping no entra mientras esté pendiente.'))}</p>`;
   else if (r.ext === 'pending')
     pc = `<p class="hint">⏳ ${esc(L2('Waiting for Front desk', 'Esperando a Front desk') + (r.ext_req_by ? ' · ' + L2('asked by ', 'lo pidió ') + r.ext_req_by + (r.ext_req_at ? ' ' + hxTime(r.ext_req_at) : '') : ''))}</p>`
+      + (bdExtMine(r) ? `<div class="btnrow"><button class="btn pri" type="button" data-bdfx="none">🚪 ${esc(L2('Guest left · take it off', 'El huésped salió · quitarlo'))}</button></div>` : '')
       + (desk ? `<div class="btnrow"><button class="btn pri" type="button" data-bdfx="yes">${esc(L2('The guest extends', 'Sí extiende'))}</button><button class="btn" type="button" data-bdfx="none">${esc(L2('No extension, leaves today', 'No extiende, sale hoy'))}</button></div>` : '');
   else if (r.ext === 'yes') pc = `<p class="hint">${esc(L2('Extended: it stays as a stayover.', 'Extendida: queda como stayover.'))}</p>`;
   openModal(`<div data-noi18n class="bdfm"><h2>${esc(L2('Room ', 'Cuarto ') + r.room)}</h2>
@@ -14099,6 +14108,10 @@ function bdNews(p, act, st){
   } else if (act === 'ext' && st === 'pending' && p.ext === 'none' && !bdDesk()) {
     bdTell(`@front ⏳ Pending check out · ${H}${rm}: ` + L2('is the guest extending? Answer in Board.', '¿el huésped extiende? Respondan en Board.'), fd, rm)
       .then(ok => toast(esc(H + rm + ': Pending check out' + (ok ? L2(' · Front desk alerted', ' · Front desk avisado') : '')), 'new'));
+  } else if (act === 'ext' && p.ext === 'pending' && st === 'none' && !bdDesk()) {
+    const ask = p.ext_req_staff && p.ext_req_staff !== S.me.id ? [p.ext_req_staff] : [];
+    bdTell(`@front 🚪 ${H}${rm}: ` + L2(`${hxFirst(S.me.first_name || '')} took off Pending check out, the guest left.`, `${hxFirst(S.me.first_name || '')} quitó Pending check out, el huésped salió.`), {staff: ask, groups: ['fd']}, rm)
+      .then(ok => toast(esc(H + rm + ': ' + L2('Pending check out taken off', 'Pending check out quitado') + (ok ? L2(' · Front desk alerted', ' · Front desk avisado') : '')), 'new'));
   } else if (act === 'ext' && p.ext === 'pending' && st !== 'pending' && p.ext_req_staff && p.ext_req_staff !== S.me.id) {
     bdTell(`@${hxFirst(p.ext_req_by)} ${H}${rm}: ` + (st === 'yes' ? L2('the guest extends, it stays as a stayover.', 'el huésped extiende, queda como stayover.') : L2('no extension, the guest leaves today.', 'no extiende, el huésped sale hoy.')), {staff: [p.ext_req_staff], groups: []}, rm);
   }
