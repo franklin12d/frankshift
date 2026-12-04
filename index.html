@@ -3044,6 +3044,123 @@ body.hqon{overflow:hidden}
   .app:not(.railmin) .tabs #lnTab .spst:not(:empty){display:inline-block;flex:1 1 0;max-width:max-content;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .app:not(.railmin) .tabs #lnTab .spst:not(:empty)::before{display:inline-block;vertical-align:1px;margin-right:4px}
 }
+/* 1.76.0 Invoice */
+#view-inv .inner{max-width:1280px}
+.iv-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin:6px 0 12px}
+.iv-h1{font:800 26px var(--f-display);letter-spacing:-.02em;margin:0;color:var(--ink)}
+.iv-lead{margin:2px 0 0;color:var(--ink-3);font-size:13.5px}
+.iv-month{display:flex;align-items:center;gap:8px}
+.iv-month b{font:700 16px var(--f-display);min-width:150px;text-align:center;text-transform:capitalize;color:var(--ink)}
+.iv-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+.iv-tools .grow,.iv-bulk .grow,#modalBody .btnrow .grow{flex:1}
+.iv-hch,.iv-kinds{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.iv-chip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 13px var(--f-body);cursor:pointer}
+.iv-chip i{width:10px;height:10px;border-radius:50%;background:var(--hc)}
+.iv-chip b{color:var(--ink-3);font-weight:700}
+.iv-chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.iv-tabs{margin:0 0 12px}
+.iv-tabs button{font-size:13.5px;padding:7px 14px}
+.iv-n{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:var(--surface-2);color:var(--ink-3);font-size:11.5px}
+.iv-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 12px}
+.iv-stat{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden;cursor:pointer;font:inherit;color:inherit}
+.iv-stat::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--sc,var(--accent))}
+.iv-stat.warn{--sc:var(--high)}.iv-stat.info{--sc:var(--accent)}.iv-stat.ok{--sc:var(--ok)}.iv-stat.tot{--sc:var(--ink-2)}
+.iv-stat[aria-pressed="true"]{border-color:var(--sc);box-shadow:0 0 0 3px color-mix(in srgb,var(--sc) 22%,transparent)}
+.iv-stat .l{font:600 12.5px var(--f-body);color:var(--ink-2)}
+.iv-stat .v{font:700 24px var(--f-display);letter-spacing:-.02em;color:var(--ink);margin-top:2px;font-variant-numeric:tabular-nums}
+.iv-stat .s{font-size:12px;color:var(--ink-3)}
+.iv-kinds{margin:0 0 10px}
+.iv-q{flex:1 1 200px;min-width:160px;min-height:36px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:500 14px var(--f-body);padding:0 12px}
+.iv-bulk{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--accent-soft);border:1px solid var(--accent);border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:13px;color:var(--accent)}
+.iv-wrap{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:auto}
+.iv-t{width:100%;border-collapse:collapse;font-size:13px}
+.iv-t th{position:sticky;top:0;background:var(--surface-2);text-align:left;font:700 11.5px var(--f-body);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:1}
+.iv-t td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink)}
+.iv-t tbody tr{cursor:pointer}
+.iv-t tbody tr:hover{background:var(--surface-2)}
+.iv-t tbody tr[data-ivrow] td:first-child{box-shadow:inset 4px 0 0 var(--hc)}
+.iv-t tr.noinv{background:color-mix(in srgb,var(--high) 7%,var(--surface))}
+.iv-t tr.nogl{background:color-mix(in srgb,var(--urgent) 8%,var(--surface))}
+.iv-t tr.nocode{background:color-mix(in srgb,var(--high) 6%,var(--surface))}
+.iv-t tfoot td{background:var(--surface-2);font-weight:700;border-bottom:0}
+.iv-t .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.iv-t .nw{white-space:nowrap}
+.iv-t .mono,.iv-glr .mono{font-family:var(--f-mono);font-size:12.5px}
+.iv-t .ck{width:34px}
+.iv-t input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:pointer}
+.iv-t .cpt{min-width:180px}
+.iv-t .cpt b{display:block;font-weight:700}
+.iv-t .cpt span,.iv-t .gl span:not(.mono):not(.iv-miss),.iv-t td small,.iv-t .cpt em{display:block;font-size:12px;color:var(--ink-3);font-style:normal}
+.iv-t .gl{min-width:130px}
+.iv-t .gl .mono{display:block}
+.iv-t .st{white-space:nowrap}
+.iv-t .st small{font-size:11px;color:var(--ink-3);margin-top:3px}
+.iv-hc{display:inline-block;font:700 11px var(--f-body);letter-spacing:.03em;color:#fff;background:var(--hc);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.iv-miss{display:inline-block;font:700 11.5px var(--f-body);color:var(--high);background:var(--high-soft);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.iv-t tr.nogl .iv-miss{color:var(--urgent);background:var(--urgent-soft)}
+.iv-nocode{font-size:11px!important;color:var(--high)!important}
+.iv-bs{width:28px;height:28px;border-radius:8px;border:2px solid var(--line);background:var(--surface);color:#fff;font:800 15px var(--f-body);cursor:pointer;display:inline-grid;place-items:center}
+.iv-bs[aria-pressed="true"]{background:var(--ok);border-color:var(--ok)}
+.iv-m3b{border:0;background:none;padding:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.iv-m3{display:inline-block;font:700 11.5px var(--f-body);border-radius:999px;padding:3px 10px;background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+.iv-m3.posted{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.iv-m3.paid{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.iv-m3b small{display:block;font-size:11px;color:var(--ink-3);margin-top:3px}
+.iv-hint{font-size:12.5px;color:var(--ink-3);margin:10px 2px}
+.iv-empty{padding:28px;text-align:center;color:var(--ink-3)}
+.iv-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);margin:0 0 16px;overflow:hidden}
+.iv-card .iv-wrap{border:0;border-radius:0;box-shadow:none;border-top:1px solid var(--line)}
+.iv-cband{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:color-mix(in srgb,var(--hc) 12%,var(--surface));border-bottom:3px solid var(--hc)}
+.iv-cband b{font:800 16px var(--f-display);color:var(--ink)}
+.iv-cband span{margin-left:8px;font:700 12px var(--f-body);color:#fff;background:var(--hc);border-radius:999px;padding:2px 9px}
+.iv-cstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line)}
+.iv-cstats>div{background:var(--surface);padding:10px 16px;display:flex;flex-direction:column;gap:2px}
+.iv-cstats small{font:600 11.5px var(--f-body);color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em}
+.iv-cstats b{font:700 19px var(--f-display);color:var(--ink);font-variant-numeric:tabular-nums}
+.iv-cstats b.neg{color:var(--urgent)}
+.iv-cstats .warn b{color:var(--urgent)}
+.iv-cstats span{font-size:12px;color:var(--ink-3)}
+.iv-bar{display:block;height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin-top:4px}
+.iv-bar i{display:block;height:100%;background:var(--hc);border-radius:99px}
+.iv-link{border:0;background:none;padding:0;color:var(--accent);font:600 12px var(--f-body);cursor:pointer;text-align:left;text-decoration:underline dotted}
+.iv-cats{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px}
+.iv-cat{font-size:12px;color:var(--ink-2);background:var(--surface-2);border-radius:999px;padding:3px 10px}
+.iv-cat b{color:var(--ink);font-weight:700}
+.iv-glt td small{display:block;font-size:11px;color:var(--ink-3)}
+.iv-glt .warnc{color:var(--high);font-weight:700}
+.iv-glt tbody tr{cursor:default}
+.iv-rep{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;color:var(--ink);background:var(--surface-2);border-radius:12px;padding:10px 12px;margin:0 0 12px;cursor:pointer}
+.iv-rep input{width:18px;height:18px;accent-color:var(--accent);margin-top:1px;flex:none}
+.iv-rep[hidden]{display:none}
+.iv-ph{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.iv-stamps{color:var(--ink-3)}
+.iv-del{color:var(--urgent)}
+.iv-gll{display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow:auto;margin:0 0 10px}
+.iv-glr{display:grid;grid-template-columns:110px 1fr auto auto;gap:6px;align-items:center}
+.iv-glr input{min-height:36px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);padding:0 10px;font-size:14px;min-width:0}
+@media (max-width:899px){
+  .iv-stats,.iv-cstats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .iv-month b{min-width:0}
+  .iv-t thead{display:none}
+  .iv-t,.iv-t tbody,.iv-t tfoot{display:block}
+  .iv-t tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .iv-t tbody tr[data-ivrow] td:first-child{box-shadow:none}
+  .iv-t tbody tr[data-ivrow]{box-shadow:inset 4px 0 0 var(--hc)}
+  .iv-t td{border:0;padding:0;display:block}
+  .iv-t td[data-l]::before{content:attr(data-l);display:block;font:700 10.5px var(--f-body);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+  .iv-t td.cpt{grid-column:1/-1;order:-1}
+  .iv-t td.ck{position:absolute;right:12px}
+  .iv-t tbody tr{position:relative}
+  .iv-t .num{text-align:left}
+  .iv-t tfoot tr{display:flex;justify-content:space-between;padding:10px 14px}
+  .iv-t tfoot td{padding:0}
+  .iv-t tfoot td:empty{display:none}
+  .iv-glt thead{display:none}
+  .iv-glt tbody tr{grid-template-columns:repeat(3,1fr)}
+  .iv-glt tbody td:nth-child(2){grid-column:1/-1;order:-1;font-weight:700}
+  .iv-glr{grid-template-columns:90px 1fr auto}
+  .iv-glr [data-ivglhide]{display:none}
+}
 </style>
 </head>
 <body>
@@ -3081,6 +3198,7 @@ body.hqon{overflow:hidden}
     <button role="tab" data-tab="kpi" aria-selected="false" id="kpTab" class="menuoff"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></span><span class="tl" data-noi18n>KPI</span></button>
     <button role="tab" data-tab="raudit" aria-selected="false" id="raTab" class="menuoff"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/><path d="m10 14 2 2 4-4"/></svg></span><span class="tl" data-noi18n>Rate Audit</span></button>
     <button role="tab" data-tab="livefc" aria-selected="false" id="lvTab" class="menuoff"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="m7 17 3-3 2 2 5-5"/></svg></span><span class="tl" data-noi18n>Live Forecast</span></button>
+    <button role="tab" data-tab="inv" aria-selected="false" id="ivTab" class="menuoff"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15l-2.5-1.5L15 22l-2.5-1.5L10 22l-2.5-1.5L5 22V3a1 1 0 0 1 1-1z"/><path d="M9 8h4M9 12h6M9 16h3"/><path d="M15 2v5h5"/></svg></span><span class="tl" data-noi18n>Invoice</span></button>
     <button role="tab" data-tab="team" aria-selected="false" id="teamTab" hidden><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="cnt" id="teamCnt"></span></span><span class="tl">Manager</span></button>
   </nav>
   <div class="banner" id="pushBanner" hidden><span class="bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="grow" id="pushText"></span><button class="btn sm pri" id="pushBtn">Turn on</button><button class="linkbtn" id="pushLater">Not now</button></div>
@@ -3157,6 +3275,7 @@ body.hqon{overflow:hidden}
   <section class="view" id="view-kpi" hidden data-noi18n aria-label="KPI"><div class="inner" id="kpBody"></div></section>
   <section class="view" id="view-raudit" hidden data-noi18n aria-label="Rate Audit"><div class="inner" id="raBody"></div></section>
   <section class="view" id="view-livefc" hidden data-noi18n aria-label="Live Forecast"><div class="inner" id="lvBody"></div></section>
+  <section class="view" id="view-inv" hidden data-noi18n aria-label="Invoice"><div class="inner" id="ivBody"></div></section>
 
   <section class="view" id="view-lost" hidden><div class="inner">
     <div><button type="button" class="btn sm" id="lfBack">‹ Pass-on</button></div>
@@ -5574,6 +5693,7 @@ function menuSet(d){
   { const pt = $('#pkTab'); if (pt && !perm('pkgs')) pt.classList.add('menuoff'); } // package log: Front desk, Managers and the superuser
   { const rt = $('#raTab'); if (rt) rt.classList.toggle('menuoff', !kpiAllowed()); }
   { const lt = $('#lvTab'); if (lt) lt.classList.toggle('menuoff', !kpiAllowed()); }
+  { const it = $('#ivTab'); if (it) it.classList.toggle('menuoff', !ivAllowed()); if (S.tab === 'inv' && !ivAllowed()) setTab('chat'); }
   { const kt = $('#kpTab'); if (kt) kt.classList.toggle('menuoff', !kpiAllowed()); } // KPI: Managers, the superuser and the people the superuser adds
   if (S.tab && hid.has(S.tab === 'lost' ? 'passon' : S.tab)) setTab('chat');
   try { catPaint(); } catch {}
@@ -6946,10 +7066,11 @@ function setTab(t){
   const inMain = t === 'chat' || t === 'orders', dash = desktop && t === 'orders';
   $('#main').hidden = !inMain || dash; $('#main').dataset.tab = t; $('#view-dash').hidden = !dash;
   if (dash) dashLoad();
-  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc'].forEach(v => $('#view-' + v).hidden = t !== v);
+  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc','inv'].forEach(v => $('#view-' + v).hidden = t !== v);
   if (t === 'kpi') setTimeout(kpiShow);
   if (t === 'raudit') setTimeout(raShow);
   if (t === 'livefc') setTimeout(lvShow);
+  if (t === 'inv') setTimeout(ivShow);
   if (t === 'home') setTimeout(hmShow); else if (typeof hmLeave === 'function') hmLeave();
   if (t === 'guests') setTimeout(gqShow); else gqLeave();
   if (t === 'pkgs') setTimeout(pkShow); else pkLeave();
@@ -7397,8 +7518,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.75.5';
+const APP_VERSION = '1.76.0';
 const CHANGES = [
+  {v: '1.76.0', d: '2026-12-04', en: ["New Invoice, in Management and only for Managers and Sub managers: orders, monthly services, labor and commissions of each month, by hotel, with PO, date, concept, department, GL, amount and invoice number", "Tap BS when it is in BirchStreet and M3 to move it to Posted, then Paid: each mark keeps the date, time and who. Select several to mark them at once", "Monthly services can repeat: they show up each month as \"No invoice\" until the invoice is in, so you see what is missing", "Debit cards tab: each card's charges with totals by GL, Comp F&B against its budget, and charges without a GL in red", "By GL tab: the month added up by GL and hotel, to hold against the P&L. GL codes come from a shared list you can edit, and everything downloads as CSV"],
+    es: ["Nuevo Invoice, en Management y solo para Gerentes y Sub gerentes: órdenes, servicios mensuales, labor y comisiones de cada mes, por hotel, con PO, fecha, concepto, departamento, GL, monto y número de invoice", "Toca BS cuando esté en BirchStreet y M3 para pasarlo a Posted y luego Paid: cada marca guarda fecha, hora y quién. Selecciona varias para marcarlas juntas", "Los servicios mensuales se pueden repetir: aparecen cada mes con \"Falta invoice\" hasta que pongas el invoice, así ves lo que falta", "Tab Debit cards: los cargos de cada tarjeta con totales por GL, Comp F&B contra su presupuesto y en rojo los cargos sin GL", "Tab Por GL: el mes sumado por GL y hotel, para compararlo con el P&L. Los códigos GL salen de una lista compartida que puedes editar, y todo se descarga en CSV"]},
   {v: '1.75.5', d: '2026-12-03', en: ["Laundry, Waiting to wash: add a photo when you note pending linen, so everyone sees what is being left. Tap the picture on the list to see it big"],
     es: ["Laundry, Pendientes por lavar: agrega una foto al anotar linen pendiente, para que se vea lo que está quedando. Toca la foto en la lista para verla grande"]},
   {v: '1.75.4', d: '2026-12-03', en: ["Board: Housekeeping can take Pending check out off when the guest left (the room's housekeeper from My rooms, the supervisor from Board or HK Game Plan). Front desk gets an alert. Extended is still Front desk's."],
@@ -14361,11 +14484,312 @@ $('#view-board').addEventListener('dblclick', e => {
   const p = e.target.closest('[data-bwpick]'); if (!p || !bwOn() || !bdHasNote()) return;
   const r = (BD.rooms || []).find(x => x.id === p.dataset.bwpick); if (r && r.to) { BW.sel.delete(r.id); bwSelPaint(); bdNoteEdit([r.id]); }
 });
+/* 1.76.0 Invoice (managers only: Manager, Sub manager and the superuser). Franklin's GM CONTROLS inside FrankShift:
+   orders, monthly services, labor and commissions per hotel and month (PO, date, concept, department, GL, amount, invoice,
+   BS and M3 stamps with date, time and who), debit card charges per card, and the month's totals per GL to hold against the P&L.
+   Monthly services can repeat: they copy themselves into each month and show "No invoice" until the invoice number is in. */
+const IV = {m: null, d: null, loading: false, missing: false, err: '', at: 0, tab: 'rows', sel: new Set(),
+  f: {hotel: '', kind: '', st: '', q: ''}};
+try { IV.tab = ['rows', 'cards', 'gl'].includes(ls.get('sc.ivTab', 'rows')) ? ls.get('sc.ivTab', 'rows') : 'rows'; IV.f.hotel = ls.get('sc.ivHotel', '') || ''; } catch {}
+const ivAllowed = () => !!(S.me && (S.owner || S.me.owner || ['mgr', 'sub'].includes(S.me.role)));
+const IV_KIND = {order: ['Order', 'Orden'], service: ['Monthly service', 'Servicio mensual'], labor: ['Labor', 'Labor'], commission: ['Commission', 'Comisión']};
+const IV_KINDS = {order: ['Orders', 'Órdenes'], service: ['Monthly services', 'Servicios mensuales'], labor: ['Labor', 'Labor'], commission: ['Commissions', 'Comisiones']};
+const IV_DEPT = [['FO', 'Front Office', 'Front Office'], ['HK', 'Housekeeping', 'Housekeeping'], ['LDY', 'Laundry', 'Laundry'], ['ENG', 'Maintenance', 'Mantenimiento'],
+  ['FB', 'F&B / Market', 'F&B / Market'], ['SM', 'Sales & Marketing', 'Ventas y Marketing'], ['AG', 'A&G', 'A&G'], ['UTIL', 'Utilities', 'Utilities'], ['IT', 'IT', 'IT']];
+const IV_ERR = {MANAGER_ONLY: ['Only managers can use Invoice.', 'Solo los gerentes pueden usar Invoice.'], BAD_HOTEL: ["That hotel isn't one of yours.", 'Ese hotel no es tuyo.'],
+  NEED_CONCEPT: ['Write the vendor or the concept.', 'Escribe el proveedor o el concepto.'], BAD_AMOUNT: ['Check the amount.', 'Revisa el monto.'],
+  BAD_PHOTO: ["That photo can't be saved.", 'Esa foto no se puede guardar.'], BAD_CARD: ["That card isn't one of yours.", 'Esa tarjeta no es tuya.'],
+  NOT_FOUND: ['It was deleted or moved. Refresh.', 'Se borró o se movió. Actualiza.'], GL_EXISTS: ['That GL is already on the list.', 'Ese GL ya está en la lista.'],
+  NEED_NAME: ['Write the GL description.', 'Escribe la descripción del GL.']};
+const ivE = e => { const k = Object.keys(IV_ERR).find(x => String(e && e.message || e).includes(x)); return k ? L2(...IV_ERR[k]) : String(e && e.message || e); };
+const ivMonth0 = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`; };
+const ivMonthAdd = (m, n) => { const [y, mo] = m.split('-').map(Number), d = new Date(Date.UTC(y, mo - 1 + n, 1)); return d.toISOString().slice(0, 10); };
+const ivMonthName = (m, o) => new Date(Date.parse(m + 'T12:00:00Z')).toLocaleDateString(LOC(), {timeZone: 'UTC', month: 'long', year: 'numeric', ...(o || {})});
+const ivM = v => v == null || v === '' ? '—' : (Number(v) < 0 ? '−$' : '$') + Math.abs(Number(v)).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const ivD = d => d ? new Date(Date.parse(d + 'T12:00:00Z')).toLocaleDateString(LOC(), {timeZone: 'UTC', month: 'short', day: 'numeric'}) : '—';
+const ivTs = t => t ? new Date(t).toLocaleString(LOC(), {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) : '';
+const ivWho = n => { const p = String(n || '').trim().split(/\s+/); return p.length > 1 ? p[0] + ' ' + p[p.length - 1][0] + '.' : p[0] || ''; };
+const ivGlTxt = (c, n) => c && n ? c + ' · ' + n : c || n || '';
+const ivIsFb = x => x.gl_code === '40170060' || /comp(limentary)?\.?\s*f\s*&\s*b/i.test(x.gl_name || '');
+const ivHotels = () => (IV.d && IV.d.hotels) || [];
+const ivHot = id => ['MGT', 'FDT', 'HWY'].includes(id) ? `var(--h-${id})` : 'var(--accent)';
+async function ivLoad(force){
+  if (IV.loading || IV.missing || (!force && IV.d && IV.d.month === IV.m && Date.now() - IV.at < 60e3)) return;
+  IV.loading = true; const want = IV.m;
+  try { const r = await call('sc_iv_month', {p_month: want}); if (want === IV.m) { IV.d = r; IV.err = ''; const ids = new Set((r.rows || []).map(x => x.id)); [...IV.sel].forEach(i => { if (!ids.has(i)) IV.sel.delete(i); }); } }
+  catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) IV.missing = true; else IV.err = ivE(e); }
+  IV.loading = false; IV.at = Date.now(); if (S.tab === 'inv') ivRender();
+}
+function ivShow(){ if (!ivAllowed()) { setTab('chat'); return; } if (!IV.m) IV.m = ivMonth0(); ivRender(); ivLoad(true); }
+const ivRowsAll = () => ((IV.d && IV.d.rows) || []).filter(r => !IV.f.hotel || r.hotel === IV.f.hotel);
+const ivTxAll = () => ((IV.d && IV.d.tx) || []).filter(t => !IV.f.hotel || t.hotel === IV.f.hotel);
+function ivRowsShown(){
+  const f = IV.f, q = f.q.trim().toLowerCase();
+  return ivRowsAll().filter(r => (!f.kind || r.kind === f.kind)
+    && (!f.st || (f.st === 'noinv' ? !r.invoice : f.st === 'nobs' ? !r.bs_at : f.st === 'm3' ? r.m3 !== 'paid' : f.st === 'paid' ? r.m3 === 'paid' : true))
+    && (!q || [r.po, r.vendor, r.concept, r.invoice, r.gl_code, r.gl_name, r.dept, r.note].some(v => String(v || '').toLowerCase().includes(q))));
+}
+const ivSum = a => a.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+function ivHotelChips(){
+  const hs = ivHotels(); if (hs.length < 2) return '';
+  return `<div class="iv-hch" role="group" aria-label="${esc(L2('Hotel', 'Hotel'))}"><button type="button" class="iv-chip" data-ivh="" aria-pressed="${!IV.f.hotel}">${esc(L2('All hotels', 'Todos'))}</button>${hs.map(h =>
+    `<button type="button" class="iv-chip" data-ivh="${h}" aria-pressed="${IV.f.hotel === h}" style="--hc:${ivHot(h)}"><i></i>${esc(hotelShort(h))}</button>`).join('')}</div>`;
+}
+function ivRender(){
+  const box = $('#ivBody'); if (!box) return;
+  if (!IV.m) IV.m = ivMonth0();
+  const head = `<div class="iv-head"><div><h1 class="iv-h1">Invoice</h1><p class="iv-lead">${esc(L2('What we order and pay each month, ready to hold against the P&L.', 'Lo que pedimos y pagamos cada mes, listo para comparar con el P&L.'))}</p></div>
+    <div class="iv-month"><button type="button" class="btn sm" data-ivm="-1" aria-label="${esc(L2('Previous month', 'Mes anterior'))}">‹</button><b>${esc(ivMonthName(IV.m))}</b><button type="button" class="btn sm" data-ivm="1" aria-label="${esc(L2('Next month', 'Mes siguiente'))}">›</button>${IV.m !== ivMonth0() ? `<button type="button" class="btn sm" data-ivm="0">${esc(L2('This month', 'Este mes'))}</button>` : ''}</div></div>`;
+  if (IV.missing) { box.innerHTML = head + `<div class="card iv-empty">${esc(L2('Invoice turns on with the database update.', 'Invoice se activa con la actualización de la base de datos.'))}</div>`; return; }
+  if (!IV.d || IV.d.month !== IV.m) { box.innerHTML = head + `<div class="card iv-empty">${IV.err ? esc(IV.err) : esc(L2('Loading…', 'Cargando…'))}</div>`; return; }
+  const rows = ivRowsAll(), tx = ivTxAll();
+  const tabs = `<div class="seg iv-tabs" role="tablist">${[['rows', L2('Orders and services', 'Órdenes y servicios'), rows.length], ['cards', L2('Debit cards', 'Debit cards'), tx.length], ['gl', L2('By GL', 'Por GL'), null]].map(([k, l, n]) =>
+    `<button type="button" role="tab" data-ivtab="${k}" aria-pressed="${IV.tab === k}">${esc(l)}${n != null ? ` <span class="iv-n">${n}</span>` : ''}</button>`).join('')}</div>`;
+  const tools = `<div class="iv-tools">${ivHotelChips()}<div class="grow"></div><button type="button" class="btn sm" data-ivcsv>${esc(L2('Download CSV', 'Descargar CSV'))}</button><button type="button" class="btn sm" data-ivgllist>${esc(L2('GL codes', 'Códigos GL'))}</button></div>`;
+  box.innerHTML = head + tools + tabs + (IV.err ? `<p class="err">${esc(IV.err)}</p>` : '') + (IV.tab === 'cards' ? ivCardsHtml() : IV.tab === 'gl' ? ivGlHtml() : ivRowsHtml());
+}
+function ivRowsHtml(){
+  const all = ivRowsAll(), shown = ivRowsShown(), f = IV.f;
+  const noinv = all.filter(r => !r.invoice), nobs = all.filter(r => !r.bs_at), post = all.filter(r => r.m3 === 'none'), pay = all.filter(r => r.m3 === 'posted');
+  const stat = (k, cls, l, v, s) => `<button type="button" class="iv-stat ${cls}" data-ivst="${k}" aria-pressed="${f.st === k}"><span class="l">${esc(l)}</span><span class="v">${v}</span><span class="s">${esc(s)}</span></button>`;
+  const stats = `<div class="iv-stats">${stat('', 'tot', L2('Month total', 'Total del mes'), ivM(ivSum(all)), L2(`${all.length} entries`, `${all.length} partidas`))}
+    ${stat('noinv', noinv.length ? 'warn' : 'ok', L2('No invoice yet', 'Falta invoice'), noinv.length, ivM(ivSum(noinv)))}
+    ${stat('nobs', nobs.length ? 'info' : 'ok', L2('Not sent to BS', 'Sin pasar a BS'), nobs.length, ivM(ivSum(nobs)))}
+    ${stat('m3', post.length + pay.length ? 'info' : 'ok', 'M3', `${post.length} · ${pay.length}`, L2('to post · to pay', 'por postear · por pagar'))}</div>`;
+  const kinds = `<div class="iv-kinds"><button type="button" class="iv-chip" data-ivk="" aria-pressed="${!f.kind}">${esc(L2('All', 'Todas'))}</button>${Object.keys(IV_KINDS).map(k =>
+    `<button type="button" class="iv-chip" data-ivk="${k}" aria-pressed="${f.kind === k}">${esc(L2(...IV_KINDS[k]))} <b>${all.filter(r => r.kind === k).length}</b></button>`).join('')}
+    <input type="search" id="ivQ" class="iv-q" placeholder="${esc(L2('Search PO, vendor, invoice, GL', 'Buscar PO, proveedor, invoice, GL'))}" value="${esc(f.q)}" autocomplete="off" aria-label="${esc(L2('Search', 'Buscar'))}">
+    <button type="button" class="btn pri" data-ivnew>+ ${esc(L2('New', 'Nueva'))}</button></div>`;
+  const sel = [...IV.sel].filter(id => shown.some(r => r.id === id));
+  const bulk = sel.length ? `<div class="iv-bulk"><b>${sel.length} ${esc(L2('selected', 'seleccionadas'))}</b><button type="button" class="btn sm" data-ivbulk="bs_on">✓ BS</button><button type="button" class="btn sm" data-ivbulk="m3_posted">M3 Posted</button><button type="button" class="btn sm" data-ivbulk="m3_paid">M3 Paid</button><button type="button" class="btn sm" data-ivbulk="clear">${esc(L2('Clear', 'Quitar selección'))}</button></div>` : '';
+  if (!shown.length) return stats + kinds + `<div class="card iv-empty">${all.length ? esc(L2('Nothing matches these filters.', 'Nada coincide con estos filtros.')) : esc(L2('Nothing entered this month yet. Tap + New for the first order or monthly service.', 'Todavía no hay nada este mes. Toca + Nueva para la primera orden o servicio mensual.'))}</div>`;
+  const multi = ivHotels().length > 1 && !f.hotel;
+  const tr = r => {
+    const m3 = r.m3 === 'paid' ? `<span class="iv-m3 paid">Paid</span><small>${esc(ivTs(r.m3_paid_at))} · ${esc(ivWho(r.m3_paid_by))}</small>`
+      : r.m3 === 'posted' ? `<span class="iv-m3 posted">Posted</span><small>${esc(ivTs(r.m3_posted_at))} · ${esc(ivWho(r.m3_posted_by))}</small>` : `<span class="iv-m3">${esc(L2('Pending', 'Pendiente'))}</span>`;
+    return `<tr data-ivrow="${r.id}" class="${r.invoice ? '' : 'noinv'}" style="--hc:${ivHot(r.hotel)}">
+      <td class="ck"><input type="checkbox" data-ivsel="${r.id}" ${IV.sel.has(r.id) ? 'checked' : ''} aria-label="${esc(L2('Select', 'Seleccionar'))}"></td>
+      ${multi ? `<td data-l="Hotel"><span class="iv-hc">${esc(hotelShort(r.hotel))}</span></td>` : ''}
+      <td data-l="PO #" class="mono">${esc(r.po || '—')}</td>
+      <td data-l="${esc(L2('Date', 'Fecha'))}" class="nw">${esc(ivD(r.order_date))}</td>
+      <td data-l="${esc(L2('Concept', 'Concepto'))}" class="cpt"><b>${esc(r.vendor || r.concept)}</b>${r.vendor && r.concept ? `<span>${esc(r.concept)}</span>` : ''}<em>${esc(L2(...IV_KIND[r.kind]))}${r.rec_id && r.rec_on !== false ? ' · ' + esc(L2('repeats monthly', 'se repite cada mes')) : ''}${r.photo ? ' · 📎' : ''}</em></td>
+      <td data-l="${esc(L2('Dept', 'Depto'))}">${esc(r.dept || '—')}</td>
+      <td data-l="GL" class="gl">${r.gl_code ? `<span class="mono">${esc(r.gl_code)}</span>` : ''}<span>${esc(r.gl_name || (r.gl_code ? '' : L2('No GL', 'Sin GL')))}</span></td>
+      <td data-l="${esc(L2('Amount', 'Monto'))}" class="num">${esc(ivM(r.amount))}</td>
+      <td data-l="Invoice #">${r.invoice ? `<span class="mono">${esc(r.invoice)}</span>` : `<span class="iv-miss">${esc(L2('No invoice', 'Falta invoice'))}</span>`}</td>
+      <td data-l="BS" class="st"><button type="button" class="iv-bs" data-ivbs="${r.id}" aria-pressed="${!!r.bs_at}" aria-label="${esc(L2('Sent to BS', 'Pasado a BS'))}">${r.bs_at ? '✓' : ''}</button>${r.bs_at ? `<small>${esc(ivTs(r.bs_at))} · ${esc(ivWho(r.bs_by))}</small>` : ''}</td>
+      <td data-l="M3" class="st"><button type="button" class="iv-m3b" data-ivm3="${r.id}" aria-label="M3">${m3}</button></td></tr>`;
+  };
+  const ths = `<tr><th class="ck"><input type="checkbox" data-ivselall ${sel.length && sel.length === shown.length ? 'checked' : ''} aria-label="${esc(L2('Select all', 'Seleccionar todo'))}"></th>${multi ? '<th>Hotel</th>' : ''}<th>PO #</th><th>${esc(L2('Date', 'Fecha'))}</th><th>${esc(L2('Concept', 'Concepto'))}</th><th>${esc(L2('Dept', 'Depto'))}</th><th>GL</th><th class="num">${esc(L2('Amount', 'Monto'))}</th><th>Invoice #</th><th>BS</th><th>M3</th></tr>`;
+  return stats + kinds + bulk + `<div class="iv-wrap"><table class="iv-t"><thead>${ths}</thead><tbody>${shown.map(tr).join('')}</tbody>
+    <tfoot><tr><td colspan="${multi ? 7 : 6}">${esc(L2(`${shown.length} shown`, `${shown.length} mostradas`))}</td><td class="num">${esc(ivM(ivSum(shown)))}</td><td colspan="3"></td></tr></tfoot></table></div>
+    <p class="iv-hint">${esc(L2('Tap BS when it is in BirchStreet, and M3 to move it to Posted, then Paid. Each mark keeps the date, time and who. Tap a row to edit it or add the invoice.', 'Toca BS cuando esté en BirchStreet, y M3 para pasarlo a Posted y luego Paid. Cada marca guarda fecha, hora y quién. Toca una fila para editarla o ponerle el invoice.'))}</p>`;
+}
+function ivCardsHtml(){
+  const cards = ((IV.d && IV.d.cards) || []).filter(c => !IV.f.hotel || c.hotel === IV.f.hotel), tx = ivTxAll();
+  if (!cards.length) return `<div class="card iv-empty">${esc(L2('No debit cards for these hotels.', 'No hay debit cards para estos hoteles.'))}</div>`;
+  return cards.map(c => {
+    const t = tx.filter(x => x.card === c.id), fb = ivSum(t.filter(ivIsFb)), tot = ivSum(t), left = Number(c.fb_budget) - fb, nogl = t.filter(x => !x.gl_code && !x.gl_name).length;
+    const pct = Math.max(0, Math.min(100, c.fb_budget > 0 ? fb / c.fb_budget * 100 : 0));
+    const by = {}; t.forEach(x => { const k = x.gl_name || x.gl_code || L2('No GL', 'Sin GL'); by[k] = (by[k] || 0) + (Number(x.amount) || 0); });
+    const cats = Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span class="iv-cat"><b>${esc(k)}</b> ${esc(ivM(v))}</span>`).join('');
+    return `<section class="iv-card" style="--hc:${ivHot(c.hotel)}"><div class="iv-cband"><div><b>Debit card *${esc(c.last4)}</b><span>${esc(hotelShort(c.hotel))}</span></div><button type="button" class="btn sm" data-ivtxnew="${c.id}">+ ${esc(L2('Charge', 'Cargo'))}</button></div>
+      <div class="iv-cstats"><div><small>${esc(L2('Month total', 'Total del mes'))}</small><b>${esc(ivM(tot))}</b><span>${t.length} ${esc(L2('charges', 'cargos'))}</span></div>
+        <div><small>Comp F&B</small><b>${esc(ivM(fb))}</b><span class="iv-bar"><i style="width:${pct.toFixed(1)}%"></i></span></div>
+        <div><small>${esc(L2('F&B balance left', 'F&B balance remain'))}</small><b class="${left < 0 ? 'neg' : ''}">${esc(ivM(left))}</b><button type="button" class="iv-link" data-ivbud="${c.id}">${esc(L2('of', 'de'))} ${esc(ivM(c.fb_budget))}</button></div>
+        <div class="${nogl ? 'warn' : ''}"><small>${esc(L2('No GL', 'Sin GL'))}</small><b>${nogl}</b><span>${esc(nogl ? L2('to fix', 'por corregir') : L2('all set', 'todo listo'))}</span></div></div>
+      ${cats ? `<div class="iv-cats">${cats}</div>` : ''}
+      ${t.length ? `<div class="iv-wrap"><table class="iv-t iv-tx"><thead><tr><th>${esc(L2('Date', 'Fecha'))}</th><th>${esc(L2('Vendor', 'Proveedor'))}</th><th>Invoice #</th><th class="num">${esc(L2('Amount', 'Monto'))}</th><th>GL</th></tr></thead><tbody>${t.map(x =>
+        `<tr data-ivtx="${x.id}" class="${!x.gl_code && !x.gl_name ? 'nogl' : !x.gl_code ? 'nocode' : ''}"><td data-l="${esc(L2('Date', 'Fecha'))}" class="nw">${esc(ivD(x.date))}</td><td data-l="${esc(L2('Vendor', 'Proveedor'))}" class="cpt"><b>${esc(x.vendor || '—')}</b>${x.note ? `<span>${esc(x.note)}</span>` : ''}${x.photo ? '<em>📎</em>' : ''}</td>
+          <td data-l="Invoice #" class="mono">${esc(x.invoice || '—')}</td><td data-l="${esc(L2('Amount', 'Monto'))}" class="num">${esc(ivM(x.amount))}</td>
+          <td data-l="GL" class="gl">${x.gl_code ? `<span class="mono">${esc(x.gl_code)}</span>` : ''}<span>${x.gl_name ? esc(x.gl_name) : `<span class="iv-miss">${esc(L2('No GL', 'Sin GL'))}</span>`}</span>${x.gl_name && !x.gl_code ? `<span class="iv-nocode">${esc(L2('no code', 'sin código'))}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>`
+        : `<p class="iv-hint">${esc(L2('No charges this month yet.', 'Todavía no hay cargos este mes.'))}</p>`}</section>`;
+  }).join('');
+}
+function ivGlData(){
+  const hs = ivHotels().filter(h => !IV.f.hotel || h === IV.f.hotel), m = new Map();
+  const add = (x, src) => { const k = (x.gl_code || '') + '|' + (x.gl_code ? '' : (x.gl_name || '').toLowerCase());
+    if (!m.has(k)) m.set(k, {code: x.gl_code || '', name: x.gl_name || '', h: {}, tot: 0, n: 0, noinv: 0, src: new Set()});
+    const g = m.get(k), a = Number(x.amount) || 0; if (!g.name && x.gl_name) g.name = x.gl_name; g.h[x.hotel] = (g.h[x.hotel] || 0) + a; g.tot += a; g.n++; g.src.add(src); if (src === 'row' && !x.invoice) g.noinv += a; };
+  ivRowsAll().forEach(r => add(r, 'row')); ivTxAll().forEach(t => add(t, 'card'));
+  const list = [...m.values()].sort((a, b) => (a.code || 'zz').localeCompare(b.code || 'zz') || a.name.localeCompare(b.name));
+  return {hs, list};
+}
+function ivGlHtml(){
+  const {hs, list} = ivGlData(); if (!list.length) return `<div class="card iv-empty">${esc(L2('Nothing entered this month yet.', 'Todavía no hay nada este mes.'))}</div>`;
+  const tot = h => list.reduce((s, g) => s + (h ? g.h[h] || 0 : g.tot), 0);
+  return `<p class="iv-hint">${esc(L2('Orders, services, labor, commissions and debit card charges of the month, added up by GL. Hold it against the P&L: a GL that is short there may be missing an invoice.', 'Órdenes, servicios, labor, comisiones y cargos de debit card del mes, sumados por GL. Compáralo con el P&L: un GL que allá salga corto puede tener un invoice faltando.'))}</p>
+    <div class="iv-wrap"><table class="iv-t iv-glt"><thead><tr><th>GL</th><th>${esc(L2('Description', 'Descripción'))}</th>${hs.map(h => `<th class="num" style="--hc:${ivHot(h)}"><span class="iv-hc">${esc(hotelShort(h))}</span></th>`).join('')}${hs.length > 1 ? `<th class="num">Total</th>` : ''}<th class="num">${esc(L2('No invoice', 'Falta invoice'))}</th></tr></thead>
+    <tbody>${list.map(g => `<tr class="${!g.code && !g.name ? 'nogl' : !g.code ? 'nocode' : ''}"><td class="mono" data-l="GL">${esc(g.code || '—')}</td><td>${esc(g.name || L2('No GL', 'Sin GL'))}<small>${g.n} · ${esc([...g.src].map(s => s === 'card' ? 'debit card' : L2('orders', 'órdenes')).join(' + '))}</small></td>${hs.map(h => `<td class="num" data-l="${esc(hotelShort(h))}">${g.h[h] ? esc(ivM(g.h[h])) : '—'}</td>`).join('')}${hs.length > 1 ? `<td class="num" data-l="Total"><b>${esc(ivM(g.tot))}</b></td>` : ''}<td class="num ${g.noinv ? 'warnc' : ''}" data-l="${esc(L2('No invoice', 'Falta invoice'))}">${g.noinv ? esc(ivM(g.noinv)) : '—'}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td colspan="2">Total</td>${hs.map(h => `<td class="num">${esc(ivM(tot(h)))}</td>`).join('')}${hs.length > 1 ? `<td class="num"><b>${esc(ivM(tot()))}</b></td>` : ''}<td class="num">${esc(ivM(list.reduce((s, g) => s + g.noinv, 0)))}</td></tr></tfoot></table></div>`;
+}
+const ivGlOptions = (code, name) => { const gl = (IV.d && IV.d.gl) || [], cur = gl.find(g => (g.code || '') === (code || '') && g.name === name) || (code && gl.find(g => g.code === code));
+  const extra = !cur && (code || name) ? `<option value="x" selected data-c="${esc(code || '')}" data-n="${esc(name || '')}">${esc(ivGlTxt(code, name))}</option>` : '';
+  return `<option value="">${esc(L2('Choose GL', 'Elige el GL'))}</option>${extra}${gl.map(g => `<option value="${g.id}" data-c="${esc(g.code || '')}" data-n="${esc(g.name)}" ${cur && cur.id === g.id ? 'selected' : ''}>${esc(ivGlTxt(g.code, g.name))}</option>`).join('')}`; };
+const ivGlPicked = sel => { const o = sel.selectedOptions[0]; return o && o.value ? {gl_code: o.dataset.c || '', gl_name: o.dataset.n || ''} : {gl_code: '', gl_name: ''}; };
+function ivPhotoField(id, has){
+  return `<div class="field"><label>${esc(L2('Invoice photo (optional)', 'Foto del invoice (opcional)'))}</label><div class="iv-ph" id="${id}">${has ? `<button type="button" class="btn sm" data-ivphsee>${esc(L2('See photo', 'Ver foto'))}</button><button type="button" class="btn sm" data-ivphdel>${esc(L2('Remove', 'Quitar'))}</button>` : ''}<label class="btn sm">${esc(has ? L2('Replace', 'Cambiar') : L2('Add photo', 'Agregar foto'))}<input type="file" accept="image/*" capture="environment" hidden data-ivphin></label><span class="small" data-ivphst></span></div></div>`;
+}
+function ivPhotoWire(boxId, getPhoto){
+  const st = {photo: null}, box = $('#' + boxId); if (!box) return st;
+  box.addEventListener('change', async e => { const f = e.target.files && e.target.files[0]; if (!f) return; box.querySelector('[data-ivphst]').textContent = L2('Reading…', 'Leyendo…');
+    try { st.photo = await shrink(f, 1400, .72); box.querySelector('[data-ivphst]').textContent = L2('Photo ready, it saves with the rest.', 'Foto lista, se guarda con lo demás.'); } catch (er) { box.querySelector('[data-ivphst]').textContent = er.message; } });
+  box.addEventListener('click', async e => {
+    if (e.target.closest('[data-ivphdel]')) { st.photo = ''; box.querySelector('[data-ivphst]').textContent = L2('The photo comes off when you save.', 'La foto se quita al guardar.'); }
+    if (e.target.closest('[data-ivphsee]')) { try { const r = await getPhoto(); if (r && r.photo) { const w = window.open(''); if (w) w.document.write(`<title>Invoice</title><img src="${r.photo}" style="max-width:100%">`); } } catch (er) { toast(esc(ivE(er))); } }
+  });
+  return st;
+}
+function ivEdit(id, kind){
+  const r = id ? ((IV.d && IV.d.rows) || []).find(x => x.id === id) : null; if (id && !r) return;
+  const hs = ivHotels(), h0 = r ? r.hotel : IV.f.hotel || (hs.includes(S.me.hotel_id) ? S.me.hotel_id : hs[0]), k0 = r ? r.kind : kind || IV.f.kind || 'order';
+  const today = new Date(), dflt = IV.m === ivMonth0() ? `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}` : IV.m;
+  const vendors = [...new Set(((IV.d && IV.d.rows) || []).map(x => x.vendor).filter(Boolean))].sort();
+  openModal(`<h2>${esc(r ? L2('Edit', 'Editar') + ' · ' + (r.vendor || r.concept) : L2('New entry', 'Nueva partida'))}</h2>
+    <p class="lead">${esc(ivMonthName(IV.m))}${r && r.by ? ' · ' + esc(L2('entered by', 'la anotó')) + ' ' + esc(r.by) : ''}</p>
+    ${hs.length > 1 ? `<div class="field"><label>Hotel</label><div class="seg" id="ivfH">${hs.map(h => `<button type="button" data-v="${h}" aria-pressed="${h === h0}">${esc(hotelShort(h))}</button>`).join('')}</div></div>` : ''}
+    <div class="field"><label>${esc(L2('Type', 'Tipo'))}</label><div class="seg" id="ivfK">${Object.keys(IV_KIND).map(k => `<button type="button" data-v="${k}" aria-pressed="${k === k0}">${esc(L2(...IV_KIND[k]))}</button>`).join('')}</div></div>
+    <div class="grid2"><div class="field"><label for="ivfPo">PO #</label><input id="ivfPo" maxlength="40" autocomplete="off"></div>
+      <div class="field"><label for="ivfDt">${esc(L2('Date order placed', 'Fecha de la orden'))}</label><input id="ivfDt" type="date"></div></div>
+    <div class="grid2"><div class="field"><label for="ivfV">${esc(L2('Vendor', 'Proveedor'))}</label><input id="ivfV" maxlength="80" list="ivfVl" autocomplete="off"><datalist id="ivfVl">${vendors.map(v => `<option value="${esc(v)}">`).join('')}</datalist></div>
+      <div class="field"><label for="ivfDp">${esc(L2('Department', 'Departamento'))}</label><select id="ivfDp"><option value="">—</option>${IV_DEPT.map(([v, en, es]) => `<option value="${v}">${esc(L2(en, es))}</option>`).join('')}</select></div></div>
+    <div class="field"><label for="ivfC">${esc(L2('Concept', 'Concepto'))}</label><input id="ivfC" maxlength="160" autocomplete="off" placeholder="${esc(L2('What it is for', 'Para qué es'))}"></div>
+    <div class="grid2"><div class="field"><label for="ivfG">GL</label><select id="ivfG">${ivGlOptions(r && r.gl_code, r && r.gl_name)}</select></div>
+      <div class="field"><label for="ivfA">${esc(L2('Amount', 'Monto'))}</label><input id="ivfA" inputmode="decimal" autocomplete="off" placeholder="0.00"></div></div>
+    <div class="grid2"><div class="field"><label for="ivfI">Invoice #</label><input id="ivfI" maxlength="60" autocomplete="off" placeholder="${esc(L2('Empty until it arrives', 'Vacío hasta que llegue'))}"></div>
+      <div class="field"><label for="ivfId">${esc(L2('Invoice date', 'Fecha del invoice'))}</label><input id="ivfId" type="date"></div></div>
+    <label class="iv-rep" id="ivfRepW"><input type="checkbox" id="ivfRep"> <span>${esc(r && r.rec_id ? L2('Repeats every month (it shows up with "No invoice" each month)', 'Se repite cada mes (aparece con "Falta invoice" cada mes)') : L2('Repeat every month (it shows up with "No invoice" each month until the invoice is in)', 'Repetir cada mes (aparece con "Falta invoice" cada mes hasta que pongas el invoice)'))}</span></label>
+    <div class="field"><label for="ivfN">${esc(L2('Note', 'Nota'))}</label><textarea id="ivfN" maxlength="500" rows="2"></textarea></div>
+    ${ivPhotoField('ivfPh', r && r.photo)}
+    ${r ? `<p class="small iv-stamps">BS: ${r.bs_at ? esc(ivTs(r.bs_at) + ' · ' + r.bs_by) : '—'} · M3: ${r.m3 === 'paid' ? esc('Paid ' + ivTs(r.m3_paid_at) + ' · ' + r.m3_paid_by) : r.m3 === 'posted' ? esc('Posted ' + ivTs(r.m3_posted_at) + ' · ' + r.m3_posted_by) : esc(L2('Pending', 'Pendiente'))}</p>` : ''}
+    <div class="err" id="ivfErr"></div>
+    <div class="btnrow"><button class="btn pri" id="ivfSave">${esc(L2('Save', 'Guardar'))}</button><button class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button>${r ? `<div class="grow"></div><button class="btn iv-del" id="ivfDel">${esc(L2('Delete', 'Borrar'))}</button>` : ''}</div>`);
+  const set = (s, v) => { const el = $(s); if (el) el.value = v == null ? '' : v; };
+  set('#ivfPo', r && r.po); set('#ivfDt', r ? r.order_date : dflt); set('#ivfV', r && r.vendor); set('#ivfDp', r && r.dept); set('#ivfC', r && r.concept);
+  set('#ivfA', r && r.amount != null ? Number(r.amount).toFixed(2) : ''); set('#ivfI', r && r.invoice); set('#ivfId', r && r.invoice_date); set('#ivfN', r && r.note);
+  $('#ivfRep').checked = !!(r ? r.rec_id && r.rec_on !== false : false);
+  const segv = s => { const b = document.querySelector(s + ' button[aria-pressed="true"]'); return b ? b.dataset.v : null; };
+  const repShow = () => { $('#ivfRepW').hidden = (segv('#ivfK') || k0) !== 'service' && !(r && r.rec_id); };
+  ['#ivfH', '#ivfK'].forEach(s => { const g = $(s); if (g) g.onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); repShow(); }; });
+  repShow();
+  const ph = ivPhotoWire('ivfPh', () => call('sc_iv_photo', {p_id: r.id, p_kind: 'row'}));
+  $('#ivfSave').onclick = async () => {
+    const b = $('#ivfSave'), a = $('#ivfA').value.replace(/[$,\s]/g, '');
+    if (a && !/^-?\d+(\.\d{1,2})?$/.test(a)) { $('#ivfErr').textContent = L2('Check the amount.', 'Revisa el monto.'); return; }
+    b.disabled = true; $('#ivfErr').textContent = '';
+    const p = {id: r ? r.id : '', hotel: segv('#ivfH') || h0, kind: segv('#ivfK') || k0, month: IV.m, po: $('#ivfPo').value, order_date: $('#ivfDt').value, vendor: $('#ivfV').value,
+      concept: $('#ivfC').value, dept: $('#ivfDp').value, ...ivGlPicked($('#ivfG')), amount: a, invoice: $('#ivfI').value, invoice_date: $('#ivfId').value, note: $('#ivfN').value,
+      recurring: !r && $('#ivfRep').checked};
+    if (ph.photo !== null) p.photo = ph.photo;
+    if (p.order_date && p.order_date.slice(0, 7) !== IV.m.slice(0, 7)) p.month = p.order_date;
+    try {
+      const saved = await call('sc_iv_save', {p_row: p});
+      if (r && !!(r.rec_id && r.rec_on !== false) !== $('#ivfRep').checked) await call('sc_iv_rec', {p_row: r.id, p_on: $('#ivfRep').checked});
+      closeModal(); toast(`<b>${esc(saved.vendor || saved.concept || '')}</b> <span>${esc(L2('Saved', 'Guardado'))}${saved.month && saved.month.slice(0, 7) !== IV.m.slice(0, 7) ? ' · ' + esc(ivMonthName(saved.month)) : ''}</span>`);
+      ivLoad(true);
+    } catch (e) { b.disabled = false; $('#ivfErr').textContent = ivE(e); }
+  };
+  if (r) $('#ivfDel').onclick = async () => {
+    const stop = r.rec_id && r.rec_on !== false ? confirm(L2('Stop this monthly service for the months to come too? OK stops it; Cancel only deletes this month.', '¿Parar también este servicio para los próximos meses? Aceptar lo para; Cancelar solo borra este mes.')) : false;
+    if (!confirm(L2('Delete this entry from the month?', '¿Borrar esta partida del mes?'))) return;
+    try { await call('sc_iv_del', {p_id: r.id, p_stop: stop}); closeModal(); ivLoad(true); } catch (e) { $('#ivfErr').textContent = ivE(e); }
+  };
+}
+function ivTxEdit(id, cardId){
+  const x = id ? ((IV.d && IV.d.tx) || []).find(t => t.id === id) : null; if (id && !x) return;
+  const cards = ((IV.d && IV.d.cards) || []), c0 = x ? x.card : cardId || (cards[0] && cards[0].id);
+  const today = new Date(), dflt = IV.m === ivMonth0() ? `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}` : IV.m;
+  const vendors = [...new Set(((IV.d && IV.d.tx) || []).map(t => t.vendor).filter(Boolean))].sort();
+  openModal(`<h2>${esc(x ? L2('Edit charge', 'Editar cargo') : L2('New debit card charge', 'Nuevo cargo de debit card'))}</h2><p class="lead">${esc(ivMonthName(IV.m))}${x && x.by ? ' · ' + esc(L2('entered by', 'lo anotó')) + ' ' + esc(x.by) : ''}</p>
+    <div class="field"><label>${esc(L2('Card', 'Tarjeta'))}</label><div class="seg" id="ivtC">${cards.map(c => `<button type="button" data-v="${c.id}" aria-pressed="${c.id === c0}">*${esc(c.last4)} ${esc(hotelShort(c.hotel))}</button>`).join('')}</div></div>
+    <div class="grid2"><div class="field"><label for="ivtD">${esc(L2('Date', 'Fecha'))}</label><input id="ivtD" type="date"></div><div class="field"><label for="ivtA">${esc(L2('Amount', 'Monto'))}</label><input id="ivtA" inputmode="decimal" placeholder="0.00" autocomplete="off"></div></div>
+    <div class="grid2"><div class="field"><label for="ivtV">${esc(L2('Vendor', 'Proveedor'))}</label><input id="ivtV" maxlength="80" list="ivtVl" autocomplete="off"><datalist id="ivtVl">${vendors.map(v => `<option value="${esc(v)}">`).join('')}</datalist></div><div class="field"><label for="ivtI">Invoice #</label><input id="ivtI" maxlength="60" autocomplete="off"></div></div>
+    <div class="field"><label for="ivtG">GL</label><select id="ivtG">${ivGlOptions(x && x.gl_code, x && x.gl_name)}</select></div>
+    <div class="field"><label for="ivtN">${esc(L2('Note', 'Nota'))}</label><input id="ivtN" maxlength="500" autocomplete="off"></div>
+    ${ivPhotoField('ivtPh', x && x.photo)}
+    <div class="err" id="ivtErr"></div>
+    <div class="btnrow"><button class="btn pri" id="ivtSave">${esc(L2('Save', 'Guardar'))}</button><button class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button>${x ? `<div class="grow"></div><button class="btn iv-del" id="ivtDel">${esc(L2('Delete', 'Borrar'))}</button>` : ''}</div>`);
+  $('#ivtD').value = x ? x.date || '' : dflt; $('#ivtA').value = x && x.amount != null ? Number(x.amount).toFixed(2) : ''; $('#ivtV').value = x ? x.vendor || '' : ''; $('#ivtI').value = x ? x.invoice || '' : ''; $('#ivtN').value = x ? x.note || '' : '';
+  const g = $('#ivtC'); g.onclick = e => { const b = e.target.closest('button[data-v]'); if (b) g.querySelectorAll('button').forEach(y => y.setAttribute('aria-pressed', y === b)); };
+  const ph = ivPhotoWire('ivtPh', () => call('sc_iv_photo', {p_id: x.id, p_kind: 'tx'}));
+  $('#ivtSave').onclick = async () => {
+    const a = $('#ivtA').value.replace(/[$,\s]/g, ''); if (!/^-?\d+(\.\d{1,2})?$/.test(a)) { $('#ivtErr').textContent = L2('Write the amount.', 'Escribe el monto.'); return; }
+    const p = {id: x ? x.id : '', card: (g.querySelector('button[aria-pressed="true"]') || {}).dataset.v, date: $('#ivtD').value, month: IV.m, amount: a, vendor: $('#ivtV').value, invoice: $('#ivtI').value, note: $('#ivtN').value, ...ivGlPicked($('#ivtG'))};
+    if (ph.photo !== null) p.photo = ph.photo;
+    $('#ivtSave').disabled = true;
+    try { await call('sc_iv_tx_save', {p_tx: p}); closeModal(); toast(esc(L2('Charge saved', 'Cargo guardado'))); ivLoad(true); } catch (e) { $('#ivtSave').disabled = false; $('#ivtErr').textContent = ivE(e); }
+  };
+  if (x) $('#ivtDel').onclick = async () => { if (!confirm(L2('Delete this charge?', '¿Borrar este cargo?'))) return; try { await call('sc_iv_tx_del', {p_id: x.id}); closeModal(); ivLoad(true); } catch (e) { $('#ivtErr').textContent = ivE(e); } };
+}
+function ivGlList(){
+  const gl = (IV.d && IV.d.gl) || [];
+  openModal(`<h2>${esc(L2('GL codes', 'Códigos GL'))}</h2><p class="lead">${esc(L2('The list every manager picks from. The ones without a code came from your sheet without one: add it when you have it.', 'La lista de la que eligen todos los gerentes. Las que no tienen código vinieron así de tu hoja: pónselo cuando lo tengas.'))}</p>
+    <div class="iv-gll">${gl.map(g => `<div class="iv-glr" data-ivglid="${g.id}"><input class="mono" value="${esc(g.code || '')}" maxlength="20" placeholder="${esc(L2('code', 'código'))}" aria-label="${esc(L2('Code', 'Código'))}"><input value="${esc(g.name)}" maxlength="80" aria-label="${esc(L2('Description', 'Descripción'))}"><button type="button" class="btn sm" data-ivglsave>${esc(L2('Save', 'Guardar'))}</button><button type="button" class="btn sm" data-ivglhide title="${esc(L2('Hide from the list', 'Quitar de la lista'))}">✕</button></div>`).join('')}
+      <div class="iv-glr" data-ivglid=""><input class="mono" maxlength="20" placeholder="${esc(L2('code', 'código'))}" aria-label="${esc(L2('New code', 'Código nuevo'))}"><input maxlength="80" placeholder="${esc(L2('New GL description', 'Descripción del GL nuevo'))}" aria-label="${esc(L2('New description', 'Descripción nueva'))}"><button type="button" class="btn sm pri" data-ivglsave>${esc(L2('Add', 'Agregar'))}</button></div></div>
+    <div class="err" id="ivgErr"></div><div class="btnrow"><button class="btn" data-close>${esc(L2('Close', 'Cerrar'))}</button></div>`);
+  $('#modalBody').onclick = async e => {
+    const row = e.target.closest('.iv-glr'), sv = e.target.closest('[data-ivglsave]'), hd = e.target.closest('[data-ivglhide]'); if (!row || (!sv && !hd)) return;
+    const [ci, ni] = row.querySelectorAll('input'), p = {id: row.dataset.ivglid, code: ci.value, name: ni.value}; if (hd) p.active = false;
+    try { await call('sc_iv_gl_save', {p_gl: p}); await ivLoad(true); $('#modalBody').onclick = null; ivGlList(); toast(esc(hd ? L2('Hidden', 'Quitado') : L2('Saved', 'Guardado'))); } catch (er) { $('#ivgErr').textContent = ivE(er); }
+  };
+}
+function ivCsv(){
+  const q = v => { const s = String(v == null ? '' : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  let head, lines, name;
+  if (IV.tab === 'cards') { const cards = new Map(((IV.d && IV.d.cards) || []).map(c => [c.id, c]));
+    head = ['Card', 'Hotel', 'Invoice', 'Vendor', 'Date', 'Amount', 'GL code', 'GL description', 'Note'];
+    lines = ivTxAll().map(t => ['*' + (cards.get(t.card) || {}).last4, t.hotel, t.invoice, t.vendor, t.date, t.amount, t.gl_code, t.gl_name, t.note]); name = 'debit-cards';
+  } else if (IV.tab === 'gl') { const {hs, list} = ivGlData();
+    head = ['GL code', 'GL description', ...hs, 'Total', 'No invoice']; lines = list.map(g => [g.code, g.name, ...hs.map(h => (g.h[h] || 0).toFixed(2)), g.tot.toFixed(2), g.noinv.toFixed(2)]); name = 'by-gl';
+  } else { head = ['Hotel', 'Type', 'PO #', 'Date order placed', 'Vendor', 'Concept', 'Department', 'GL code', 'GL description', 'Amount', 'Invoice #', 'Invoice date', 'BS', 'BS by', 'M3', 'M3 posted', 'M3 paid', 'Note'];
+    lines = ivRowsShown().map(r => [r.hotel, IV_KIND[r.kind][0], r.po, r.order_date, r.vendor, r.concept, r.dept, r.gl_code, r.gl_name, r.amount, r.invoice, r.invoice_date,
+      r.bs_at ? ivTs(r.bs_at) : '', r.bs_by, r.m3 === 'none' ? '' : r.m3, r.m3_posted_at ? ivTs(r.m3_posted_at) : '', r.m3_paid_at ? ivTs(r.m3_paid_at) : '', r.note]); name = 'invoices'; }
+  const csv = [head, ...lines].map(l => l.map(q).join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], {type: 'text/csv'})); a.download = `frankshift-${name}-${IV.m.slice(0, 7)}${IV.f.hotel ? '-' + IV.f.hotel : ''}.csv`; document.body.appendChild(a); a.click(); a.remove();
+}
+async function ivMark(ids, what){
+  try { const r = await call('sc_iv_mark', {p_ids: ids, p_what: what}); const by = new Map((r.rows || []).map(x => [x.id, x]));
+    if (IV.d) IV.d.rows = IV.d.rows.map(x => by.get(x.id) || x); ivRender(); } catch (e) { toast(esc(ivE(e))); }
+}
+(function ivWire(){
+  const v = $('#view-inv'); if (!v) return;
+  v.addEventListener('click', e => {
+    const t = e.target, at = s => t.closest(s);
+    let b;
+    if ((b = at('[data-ivm]'))) { const n = Number(b.dataset.ivm); IV.m = n ? ivMonthAdd(IV.m, n) : ivMonth0(); IV.sel.clear(); ivRender(); ivLoad(true); return; }
+    if ((b = at('[data-ivtab]'))) { IV.tab = b.dataset.ivtab; ls.set('sc.ivTab', IV.tab); ivRender(); return; }
+    if ((b = at('[data-ivh]'))) { IV.f.hotel = b.dataset.ivh; ls.set('sc.ivHotel', IV.f.hotel); ivRender(); return; }
+    if ((b = at('[data-ivk]'))) { IV.f.kind = b.dataset.ivk; ivRender(); return; }
+    if ((b = at('[data-ivst]'))) { IV.f.st = IV.f.st === b.dataset.ivst ? '' : b.dataset.ivst; ivRender(); return; }
+    if (at('[data-ivnew]')) { ivEdit(null); return; }
+    if (at('[data-ivcsv]')) { ivCsv(); return; }
+    if (at('[data-ivgllist]')) { ivGlList(); return; }
+    if ((b = at('[data-ivtxnew]'))) { ivTxEdit(null, b.dataset.ivtxnew); return; }
+    if ((b = at('[data-ivbud]'))) { const c = IV.d.cards.find(x => x.id === b.dataset.ivbud), v2 = prompt(L2('Monthly Comp F&B budget for this card', 'Presupuesto mensual de Comp F&B para esta tarjeta'), c ? c.fb_budget : '11000');
+      if (v2 != null && /^\d+(\.\d{1,2})?$/.test(v2.replace(/[$,\s]/g, ''))) call('sc_iv_card_save', {p_card: c.id, p_budget: Number(v2.replace(/[$,\s]/g, ''))}).then(() => ivLoad(true)).catch(er => toast(esc(ivE(er)))); return; }
+    if ((b = at('[data-ivbs]'))) { const r = IV.d.rows.find(x => x.id === b.dataset.ivbs); if (!r) return;
+      if (r.bs_at && !confirm(L2('Take the BS mark off?', '¿Quitar la marca de BS?'))) return; ivMark([r.id], r.bs_at ? 'bs_off' : 'bs_on'); return; }
+    if ((b = at('[data-ivm3]'))) { const r = IV.d.rows.find(x => x.id === b.dataset.ivm3); if (!r) return;
+      if (r.m3 === 'paid') { if (confirm(L2('Take Paid off and leave it as Pending in M3?', '¿Quitar Paid y dejarla Pendiente en M3?'))) ivMark([r.id], 'm3_none'); return; }
+      ivMark([r.id], r.m3 === 'posted' ? 'm3_paid' : 'm3_posted'); return; }
+    if ((b = at('[data-ivbulk]'))) { const ids = [...IV.sel]; if (b.dataset.ivbulk === 'clear') { IV.sel.clear(); ivRender(); return; } ivMark(ids, b.dataset.ivbulk); return; }
+    if (at('[data-ivsel],[data-ivselall],td.ck')) return;
+    if ((b = at('tr[data-ivrow]'))) { ivEdit(b.dataset.ivrow); return; }
+    if ((b = at('tr[data-ivtx]'))) { ivTxEdit(b.dataset.ivtx); return; }
+  });
+  v.addEventListener('change', e => {
+    const c = e.target.closest('[data-ivsel]'); if (c) { c.checked ? IV.sel.add(c.dataset.ivsel) : IV.sel.delete(c.dataset.ivsel); ivRender(); return; }
+    if (e.target.closest('[data-ivselall]')) { const ids = ivRowsShown().map(r => r.id); if (e.target.checked) ids.forEach(i => IV.sel.add(i)); else IV.sel.clear(); ivRender(); }
+  });
+  v.addEventListener('input', e => { if (e.target.id !== 'ivQ') return; IV.f.q = e.target.value; clearTimeout(IV.qt);
+    IV.qt = setTimeout(() => { const pos = e.target.selectionStart; ivRender(); const q = $('#ivQ'); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch {} } }, 250); });
+})();
+setInterval(() => { if (S.me && S.tab === 'inv' && !document.hidden && $('#modal').hidden) ivLoad(true); }, 300e3);
 /* ---- the Menu's categories: Operations, Front Office and Housekeeping (1.19.0). 'res' stays the Front Office key so saved choices keep working ---- */
 // 1.29.0: a 'Me' group with what each person asks for themselves
 // 1.75.0: six groups (Arian's idea): Workspace, Shift Log, Front Desk, Housekeeping, Me, Management
 const MCATS = [['ops', 'Workspace', 'Workspace'], ['log', 'Shift Log', 'Shift Log'], ['res', 'Front Desk', 'Front Desk'], ['hk', 'Housekeeping', 'Housekeeping'], ['me', 'Me', 'Me'], ['mgmt', 'Management', 'Management']];
-const CAT_TABS = {log: ['passon', 'srep'], res: ['guests', 'pkgs', 'resv'], hk: ['hkplan', 'board', 'laundry'], me: ['sched', 'punch', 'dayoff'], mgmt: ['kpi', 'raudit', 'livefc', 'team']};
+const CAT_TABS = {log: ['passon', 'srep'], res: ['guests', 'pkgs', 'resv'], hk: ['hkplan', 'board', 'laundry'], me: ['sched', 'punch', 'dayoff'], mgmt: ['kpi', 'raudit', 'livefc', 'inv', 'team']};
 const RES_TABS = CAT_TABS.res;
 const catOf = t => t === 'lost' ? 'log' : (Object.keys(CAT_TABS).find(k => CAT_TABS[k].includes(t)) || 'ops');
 const catOk = c => MCATS.some(m => m[0] === c) ? c : 'ops';
@@ -14427,7 +14851,7 @@ function mnDef(){ const tabs = {}; MCATS.forEach(([g]) => { tabs[g] = []; }); do
 function mnMerge(sv){
   const d = mnDef(); if (!sv || typeof sv !== 'object') return d;
   const keep = (want, all) => Array.isArray(want) ? want.filter((k, i) => all.includes(k) && want.indexOf(k) === i).concat(all.filter(k => !want.includes(k))) : all;
-  const out = {groups: keep(sv.groups, d.groups), tabs: {}}; d.groups.forEach(g => { { const a = keep(sv.tabs && sv.tabs[g], d.tabs[g]); if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('home') && a.includes('home')) { a.splice(a.indexOf('home'), 1); a.unshift('home'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('raudit') && a.includes('raudit') && a.includes('kpi')) { a.splice(a.indexOf('raudit'), 1); a.splice(a.indexOf('kpi') + 1, 0, 'raudit'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('livefc') && a.includes('livefc')) { const af = a.includes('raudit') ? 'raudit' : a.includes('kpi') ? 'kpi' : ''; if (af) { a.splice(a.indexOf('livefc'), 1); a.splice(a.indexOf(af) + 1, 0, 'livefc'); } } out.tabs[g] = a; } }); return out;
+  const out = {groups: keep(sv.groups, d.groups), tabs: {}}; d.groups.forEach(g => { { const a = keep(sv.tabs && sv.tabs[g], d.tabs[g]); if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('home') && a.includes('home')) { a.splice(a.indexOf('home'), 1); a.unshift('home'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('raudit') && a.includes('raudit') && a.includes('kpi')) { a.splice(a.indexOf('raudit'), 1); a.splice(a.indexOf('kpi') + 1, 0, 'raudit'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('livefc') && a.includes('livefc')) { const af = a.includes('raudit') ? 'raudit' : a.includes('kpi') ? 'kpi' : ''; if (af) { a.splice(a.indexOf('livefc'), 1); a.splice(a.indexOf(af) + 1, 0, 'livefc'); } } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('inv') && a.includes('inv')) { const af = ['livefc', 'raudit', 'kpi'].find(x => a.includes(x)); if (af) { a.splice(a.indexOf('inv'), 1); a.splice(a.indexOf(af) + 1, 0, 'inv'); } } out.tabs[g] = a; } }); return out;
 }
 const mnCur = () => MN.on && MN.draft ? MN.draft : mnMerge(ls.get(mnKey(), null));
 const mnColl = () => { const a = ls.get(mnCKey(), []); return new Set(Array.isArray(a) ? a : []); };
