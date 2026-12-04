@@ -3132,6 +3132,18 @@ body.hqon{overflow:hidden}
 .iv-rep{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;color:var(--ink);background:var(--surface-2);border-radius:12px;padding:10px 12px;margin:0 0 12px;cursor:pointer}
 .iv-rep input{width:18px;height:18px;accent-color:var(--accent);margin-top:1px;flex:none}
 .iv-rep[hidden]{display:none}
+.iv-gls{position:relative}
+.iv-gls input{padding-right:38px}
+.iv-glsx{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--ink-3);font-size:20px;line-height:1;width:30px;height:30px;border-radius:8px;cursor:pointer}
+.iv-glsx:hover{background:var(--line);color:var(--ink)}
+.iv-glsl{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;margin:0;padding:4px;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(15,12,40,.18);max-height:min(320px,46vh);overflow:auto}
+.iv-glsl li{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;align-items:baseline;padding:8px 10px;border-radius:10px;cursor:pointer;font-size:14px;color:var(--ink)}
+.iv-glsl li .mono{font-family:var(--f-mono);font-size:12.5px;color:var(--accent);font-weight:600}
+.iv-glsl li .nm{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.iv-glsl li small{grid-column:2;color:var(--ink-3);font-size:12px;overflow-wrap:anywhere}
+.iv-glsl li[aria-selected="true"]{background:var(--accent-soft)}
+.iv-glsl li.iv-glsfree{display:block;color:var(--ink-2);font-style:italic}
+.iv-glsl li.iv-glsnone{display:block;cursor:default;color:var(--ink-3);font-size:13px}
 .iv-ph{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .iv-stamps{color:var(--ink-3)}
 .iv-del{color:var(--urgent)}
@@ -7518,8 +7530,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.76.0';
+const APP_VERSION = '1.76.1';
 const CHANGES = [
+  {v: '1.76.1', d: '2026-12-04', en: ["Invoice: the GL field is now a search. Type the GL number or what it is (plumbing, cleaning, toilet paper, limpieza, basura…) and pick from the suggestions. They come from your GL list and the USALI AD1 Expense Guide, with the department of each account"],
+    es: ["Invoice: el campo GL ahora es un buscador. Escribe el número del GL o qué es (plumbing, cleaning, toilet paper, limpieza, basura…) y elige de las sugerencias. Salen de tu lista de GL y del USALI AD1 Expense Guide, con el departamento de cada cuenta"]},
   {v: '1.76.0', d: '2026-12-04', en: ["New Invoice, in Management and only for Managers and Sub managers: orders, monthly services, labor and commissions of each month, by hotel, with PO, date, concept, department, GL, amount and invoice number", "Tap BS when it is in BirchStreet and M3 to move it to Posted, then Paid: each mark keeps the date, time and who. Select several to mark them at once", "Monthly services can repeat: they show up each month as \"No invoice\" until the invoice is in, so you see what is missing", "Debit cards tab: each card's charges with totals by GL, Comp F&B against its budget, and charges without a GL in red", "By GL tab: the month added up by GL and hotel, to hold against the P&L. GL codes come from a shared list you can edit, and everything downloads as CSV"],
     es: ["Nuevo Invoice, en Management y solo para Gerentes y Sub gerentes: órdenes, servicios mensuales, labor y comisiones de cada mes, por hotel, con PO, fecha, concepto, departamento, GL, monto y número de invoice", "Toca BS cuando esté en BirchStreet y M3 para pasarlo a Posted y luego Paid: cada marca guarda fecha, hora y quién. Selecciona varias para marcarlas juntas", "Los servicios mensuales se pueden repetir: aparecen cada mes con \"Falta invoice\" hasta que pongas el invoice, así ves lo que falta", "Tab Debit cards: los cargos de cada tarjeta con totales por GL, Comp F&B contra su presupuesto y en rojo los cargos sin GL", "Tab Por GL: el mes sumado por GL y hotel, para compararlo con el P&L. Los códigos GL salen de una lista compartida que puedes editar, y todo se descarga en CSV"]},
   {v: '1.75.5', d: '2026-12-03', en: ["Laundry, Waiting to wash: add a photo when you note pending linen, so everyone sees what is being left. Tap the picture on the list to see it big"],
@@ -14623,10 +14637,763 @@ function ivGlHtml(){
     <tbody>${list.map(g => `<tr class="${!g.code && !g.name ? 'nogl' : !g.code ? 'nocode' : ''}"><td class="mono" data-l="GL">${esc(g.code || '—')}</td><td>${esc(g.name || L2('No GL', 'Sin GL'))}<small>${g.n} · ${esc([...g.src].map(s => s === 'card' ? 'debit card' : L2('orders', 'órdenes')).join(' + '))}</small></td>${hs.map(h => `<td class="num" data-l="${esc(hotelShort(h))}">${g.h[h] ? esc(ivM(g.h[h])) : '—'}</td>`).join('')}${hs.length > 1 ? `<td class="num" data-l="Total"><b>${esc(ivM(g.tot))}</b></td>` : ''}<td class="num ${g.noinv ? 'warnc' : ''}" data-l="${esc(L2('No invoice', 'Falta invoice'))}">${g.noinv ? esc(ivM(g.noinv)) : '—'}</td></tr>`).join('')}</tbody>
     <tfoot><tr><td colspan="2">Total</td>${hs.map(h => `<td class="num">${esc(ivM(tot(h)))}</td>`).join('')}${hs.length > 1 ? `<td class="num"><b>${esc(ivM(tot()))}</b></td>` : ''}<td class="num">${esc(ivM(list.reduce((s, g) => s + g.noinv, 0)))}</td></tr></tfoot></table></div>`;
 }
-const ivGlOptions = (code, name) => { const gl = (IV.d && IV.d.gl) || [], cur = gl.find(g => (g.code || '') === (code || '') && g.name === name) || (code && gl.find(g => g.code === code));
-  const extra = !cur && (code || name) ? `<option value="x" selected data-c="${esc(code || '')}" data-n="${esc(name || '')}">${esc(ivGlTxt(code, name))}</option>` : '';
-  return `<option value="">${esc(L2('Choose GL', 'Elige el GL'))}</option>${extra}${gl.map(g => `<option value="${g.id}" data-c="${esc(g.code || '')}" data-n="${esc(g.name)}" ${cur && cur.id === g.id ? 'selected' : ''}>${esc(ivGlTxt(g.code, g.name))}</option>`).join('')}`; };
-const ivGlPicked = sel => { const o = sel.selectedOptions[0]; return o && o.value ? {gl_code: o.dataset.c || '', gl_name: o.dataset.n || ''} : {gl_code: '', gl_name: ''}; };
+/* ---- Invoice: GL search (type a number or words; USALI AD1 Expense Guide + the managers' own GL list) ---- */
+const IV_USALI_RAW = `40161000|Rooms Manager
+40161100|Revenue Manager
+40162000|Front Office/Guest Service Manager
+40162050|Front Desk Supervisor
+40162100|Guest Service Agent
+40162120|Night Audit
+40162200|Bell Service
+40162250|Door Attendant
+40162300|Concierge
+40163000|Housekeeping Manager
+40163100|Room Attendant
+40163150|Housekeeping Supervisor
+40163200|House Attendant
+40163300|Public Area Attendant
+40163400|Night Attendant
+40163500|Inspectors
+40164000|Reservations Manager
+40164100|Reservations Agent
+40165100|Driver
+40166000|Club Floor Manager
+40166100|Breakfast Attendant
+40166150|PM Lounge Attendant
+40168000|Contract Labor
+40168205|CL-FD Supervisor
+40168210|CL-Guest Service Agent
+40168212|CL-Night Audit
+40168300|CL-Housekeeping Manager
+40168310|CL-Room Attendant
+40168320|CL-House Attendant
+40168330|CL-Public Area Attendant
+40168350|CL-Inspectors
+40168500|Bonus/Incentive
+40168510|CL-Driver
+40168610|CL-Breakfast Attendant
+40169000|Vacation
+40169050|Holiday/Sick
+40169070|Severance Pay
+40169100|PTEB
+40170000|Cleaning Supplies
+40170010|Cluster Services
+40170050|Complimentary Services and Gift
+40170060|Complimentary F&B
+40170080|Complimentary Supplies
+40170100|Contract Services
+40170125|Revenue Manager
+40170126|Revenue Manager
+40170150|Corporate Office Reimbursables
+40170200|Decorations
+40170250|Dues and Subscriptions
+40170275|Entertainment In-House
+40170300|Equipment Rental
+40170330|Laundry and Dry Cleaning
+40170400|Licenses and Permits
+40170450|Linen
+40170500|Miscellaneous
+40170550|Operating Supplies
+40170600|Printing and Stationery
+40170650|Telecommunications
+40170700|Training
+40170750|Travel-Meals and Entertainment
+40170800|Travel-Other
+40170850|Uniform Laundry
+40170900|Uniform Costs
+40171000|Complimentary In-Room/Media Entertainment||Cost of providing media services (e.g., cable, music, games, satellite video) to guestrooms.
+40171050|Commissions||Remuneration paid to authorized agents for securing rooms business strictly for the property, such as travel agent commissions. Travel agent commissions are generally ref
+40171055|Franchise fee
+40171100|Commissions and Fees-Group||Payments made to third-party meeting planners who act as a liaison between a hotel and a group in finding suitable meeting and accommodation space for the group, as well 
+40171150|Guest Relocation||Cost of renting accommodations in other properties when a decision is made to move a guest (usually on arrival) to another property because of a lack of available rooms. 
+40171200|Guest Supplies||Cost of consumable supplies and amenities provided for guests in the guestroom, such as soaps, shampoos, lotions, toilet tissue, shoeshine mitts, shower caps, and writing
+40171250|Guest Transportation||Cost associated with transporting guests to and from the property, such as as fuel costs, costs of washing and cleaning vehicles, the occasional rental of vehicles for tr
+40171300|Reservations||Costs associated with participating in an internal or external central reservation system, such as any fees paid for chain reservation services. Includes the cost of any 
+40171400|Holidex Fees
+40176750|Postage and Overnight Delivery Charges
+42150000|Food Cost of Sales|Baked goods;Canned food;C02 for soft drink mix;Coffee/tea;Dairy products;Dry goods (flour, pasta, etc.);Eggs;Employee meal food cost credit;Fish;Fruit;Juice;Meat;Soft drink syrup or premix;Vegetables
+42158100|Audiovisual Cost|Audiovisual equipment rent (charged to customer);Cost of Internet-function room;Easels (charged to customer);Flip charts (charged to customers)|Cost associated with providing audiovisual equipment and services to guests in the F&B dept.
+42158900|Miscellaneous Cost|Apparel (for sale in F&B);Banquet/conference/catering recoverable supplies;China and glassware (for sale in F&B);Freight and shipping charged to banquet customer;Logo merchandise (for sale in F&B);Table and chair rental (banquets, charged to customer);Table linen and chair cover rental (banquets, charged to custmer);Tent rental (banquets, charged to customer);Tobacco cost;Transportation charged to customer, banquets;Cigar cost;Electrical hookup (charged to customer)
+42161000|F&B Managers|Payroll, director of food and beverage;Payroll, director of outlets;Payroll, food and beverage manager;Payroll, kitchen manager;Payroll, stewarding manager
+42162000|Purchasing
+42163000|Chef/Sous Chef|Payroll, chef de partie;Payroll, executive chef;Payroll, executive sous chef
+42163050|Kitchen Supervisor
+42163100|Cook|Payroll, butcher;Payroll, cook
+42163200|Baker|Payroll, baker
+42163300|Pantry
+42164100|Steward|Payroll, dishwasher;Payroll, kitchen steward
+42164200|Kitchen Cleaner|Payroll, cleaner
+42165000|Outlet Managers|Payroll, restaurant manager
+42165100|Outlet 1 Servers|Payroll, outlet server
+42165150|Outlet 1 Bussers|Payroll, outlet busperson;Payroll, outlet houseperson;Payroll, outlet porter;Payroll, outlet runner
+42165170|Outlet 1 Cashier/Hostess|Payroll, host(ess);Payroll, outlet attendant;Payroll, outlet cashier
+42165200|Outlet 2 Servers
+42165250|Outlet 2 Bussers
+42165270|Outlet 2 Cashier/Hostess
+42165300|Outlet 3 Servers
+42165350|Outlet 3 Bussers
+42165370|Outlet 3 Cashier/Hostess
+42165400|Outlet 4 Servers
+42165450|Outlet 4 Bussers
+42165470|Outlet 4 Cashier/Hostess
+42165500|Outlet 5 Servers
+42165550|Outlet 5 Bussers
+42165570|Outlet 5 Cashier/Hostess
+42165600|Outlet 6 Servers
+42165650|Outlet 6 Bussers
+42165670|Outlet 6 Cashier/Hostess
+42166000|In Room Manager
+42166100|In Room Servers|Payroll, in-room dining server
+42166170|In Room Cashier/Hostess
+42167000|Banquet Managers
+42167050|AV Tech
+42167100|Banquet Servers|Payroll, banquet/conference/catering server
+42167120|Banquet Houseperson|Payroll, banquet/conference/catering houseperson;Payroll, banquet/conference/catering porter
+42167150|Banquet Bussers|Payroll, banquet/conference/catering runner
+42167170|Banquet Cashier/Hostess|Payroll, banquet/conference/catering attendant
+42168000|Contract Labor
+42168310|CL-Cook
+42168410|CL-Steward
+42168500|Bonus/Incentive
+42168510|CL-Server
+42169000|Vacation
+42169050|Holiday/Sick
+42169070|Severance Pay
+42169100|PTEB
+42170000|Cleaning Supplies
+42170010|Cluster Services
+42170050|Complimentary Services and Gifts|Gratis food, bar;Mints, guest (restaurant);Parking, gratis F&B guest
+42170100|Contract Services|Beer coil cleaning (outside service);Cleaning beer coils (outside service);Contract cleaning-kitchen hoods;Fumigators, kitchen/restaurant;Kitchen hood cleaning;Knife sharpening;Piano tuning;Public area cleaning service, restaurant/banquet foyers;Public restroom cleaning service;Shopping services (bar spotters)
+42170150|Corporate Office Reimbursables
+42170200|Decorations|Flower vases, glass (tabletop);Flowers (tabletop);Flowers, banquet tables;Ice carvings/sculpture
+42170250|Dues and Subscriptions
+42170275|Entertainment In-House
+42170300|Equipment Rental|Misc. banquet equipment rental (for a function or to meet peak demand);Table and chair rental (short-term or for one-time event);Dance floor rental (one time event);Truck rental (food delivery)
+42170350|Laundry and Dry Cleaning|Linen cleaning (all types)
+42170400|Licenses and Permits|Health permits;Licenses, beverage;Licenses, cabaret;Licenses, checkrooms;Licenses, health permit;Licenses, music copyright;Licenses, public assembly;Licenses, temporary space liquor
+42170450|Linen|Linen napkins;Linen rental (all types);Linen tablecloth;Table runners, linen;Table skirt clips;Table skirts, linen;Table undercloth, linen;Tablecloths, linen;Towels, bar
+42170500|Miscellaneous
+42170550|Operating Supplies|Bar mats;Books, outlet reservations log;Candle holders, tabletop;Check presenters;Gasoline for food delivery vehicle;Glass racks;Hair nets for food service employees;Ice buckets and liners;Markers (flip chart);Mats, rubber (bar);Props, banquets;Reservation books;Rubber boots, kitchen;Sneeze guards;Steak markers;Table pads;Tray jacks;Tray liners;Trays, serving (all materials);Vases (tabletop);Wine cellar supplies
+42170600|Printing and Stationery|Guest checks;POS supplies;Table tents
+42170650|Telecommunications
+42170700|Training
+42170750|Travel-Meals and Entertainment
+42170800|Travel-Other
+42170850|Uniform Laundry
+42170900|Uniform Costs|Uniform
+42171050|Commissions|Commissions, travel agent (food and beverage exclusively)|Remuneration paid to authorized agents for securing business strictly for the benefit of the F&B dept.
+42171150|Postage and Overnight Delivery Charges
+42171300|Reservation Fees||Cost associated with venue-specific participation with third-party reservation or booking systems (e.g., OpenTable.com). The third-party systems may be electronic or pers
+42172050|Banquet Expense|Table rental (banquet not charged to customer);Tent rental for parties/banquets (not charged to customer)|Cost of items used in providing banquet service for which matching Other Revenue and Cost of Other Revenue accounts cannot be identified.
+42172100|China|Aluminum trays;Ashtrays, aluminum, glass;Bowls, mixing/preparation (all sizes and materials);Bowls, serving (all sizes and materials);Butter dishes (all materials);Casseroles;China rental;Coffee pots (glass, plastic, silver);Creamers;Crocks (all materials);Cups/saucers, cappuccino;Cups/saucers, coffee;Cups/saucers, espresso;Glass bowls;Glass dishes;Pitchers, water;Plates, all sizes and materials (except paper/plastic);Platters, serving;Ramekins (all materials);Salad bowls;Salt and pepper shakers;Sauce boats (all materials);Soufflé dishes (all materials);Sugar holders;Teapots and lids (all materials)|Cost of purchased or rented table and service ware, plates, bowls, serving platters, etc., constructed from any material (ceramic, glass, metal, non-disposable plastic, e
+42172120|Flatware|Flatware (includes silver, stainless);Flatware rental;Serving utensils;Tongs, serving|Cost of all flatware, silverware, and serving pieces (serving spoons, cake knives, ladles, etc.), either purchased or rented, used in providing food and beverage service.
+42172140|Glassware|Carafes;Cups, drinking (non-coffee, all sizes and materials);Glasses, drinking (alcoholic beverage/all sizes and materials);Glasses, drinking (non-alcoholic/all sizes and materials);Glassware rental;Shot glasses, bar|Cost of purchased or rented containers constructed from any material (glass, ceramic, metal, non-disposable plastic, etc.) used in the consumption of beverages.
+42172150|Dishwashing Supplies|Detergents (dish);Dishwashing soaps and rinsing agents;Flatware cleaner;Scouring pads;Scrapers, dish;Silver polish;Sponges, dishwashing;Steel wool|Cost of cleaning, rinsing, and soaking agents used specifically in washing china, glassware, flatware, and utensils in the F&B dept.
+42172200|Ice|Dry ice;Ice consumption|Cost of ice used in F&B service, storage, or preparation.
+42172250|Kitchen Fuel|Butane fuel;Charcoal, cooking;Food warmer fuel;Fuel, kitchen;Propane for cooking and preparation;Sterno for food warming|Cost of such fuels as Sterno, propane, and charcoal used in the warming, or sometimes specialized cooking, of food.
+42172275|Kitchen Smallwares
+42172300|Menus and Beverage Lists|Beverage lists;In-room dining breakfast cards;Menu covers (food or beverage);Menu design (food or beverage);Menu printing (food or beverage);Wine lists|Cost of designing and printing menus for the F&B dept. The cost of decorative and protective covers are also charged to this line.
+42172350|Paper and Plastics|Aluminum foil;Bags, paper leftover;Boxes, carry out;Boxes, pastry;Cardboard boxes;Carry out containers;Cellophane wrap;Chef hats;Cocktail picks;Coffee filters;Cups, paper/plastic;Doilies, paper;Filter paper;Foam insulated cups;Foil wrapping;Liners, paper;Napkins, cocktail;Napkins, paper;Plastic flatware;Plastic food storage containers;Plastic wrap;Plates, paper/plastic;Stir sticks, cocktail;Straws, cocktail;Straws, soft drink;Styrofoam cups;Tablecloths, paper/plastic;Toothpicks;Waxed paper|Cost of all general supplies for the F&B dept made from paper, plastic and other disposable materials that are not specifically assigned by definition to other line items
+42172400|Utensils|Bags, pastry;Beaters;Blenders, bar;Bottle openers;Can openers;Chafing dishes;Coffee urn;Colanders;Cookie cutters;Cooking utensils;Corkscrews;Cutting boards;Food processor;Forks, kitchen;Ice tongs;Knives, kitchen;Ladles, kitchen;Mixing bowls;Mixing cans, bar;Molds;Pans, baking, broiling, frying;Plate cover, dome;Pocket thermometers;Pots;Pour spouts, liquor;Scissors, kitchen;Shakers, bar;Spatulas, kitchen;Spoons, mixing;Stirrers, beverage;Stoppers, bottle (bar);Strainers, bar;Tongs, cooking;Tubes, pastry;Utensils, kitchen|Cost of kitchen utensils (strainer, wine openers, cutting boards/knives) used in food preparation, whether purchased or rented.
+42172450|Royalty Fees
+42172500|Music and Entertainment|Meals, musicians and entertainers;Music, live musicians;Music, mechanical;Piano rental (lounge/restaurant entertainment);Room costs, musicians and entertainers;Sheet music|Cost of providing live or recorded entertainment, including BMI, ASCAP, and similar artist royalties within the specified dept.
+42180000|Management Fees
+44151100|Beverage Cost-Liquor|Liquor;Liquor-bottle
+44151200|Beverage Cost-Beer|Beer-bottle;Beer-draught;Cooler/cider
+44151300|Beverage Cost-Wine|Wine-bottle;Wine-glass
+44151400|Beverage Cost-Mix|Bar fruit and garnish;Bar supplies-consumable;Beverage assessment (this is not other tax and assessment);C02 for soft drink mix;Gas for beer lines;Juices for cocktail mix;Soft drinks for bar mix
+44158100|Audiovisual Cost||Cost associated with providing audiovisual equipment and services to guests in the F&B dept.
+44158900|Miscellaneous Cost
+44161000|Beverage Manager|Payroll, beverage manager
+44165000|Outlet Managers
+44165100|Outlet 1 Servers
+44165130|Outlet 1 Bartender|Payroll, bartender
+44165150|Outlet 1 Barback
+44165170|Outlet 1 Cashier/Hostess
+44165200|Outlet 2 Servers
+44165230|Outlet 2 Bartender
+44165250|Outlet 2 Barback
+44165270|Outlet 2 Cashier/Hostess
+44165300|Outlet 3 Servers
+44165330|Outlet 3 Bartender
+44165350|Outlet 3 Barback
+44165370|Outlet 3 Cashier/Hostess
+44165400|Outlet 4 Servers
+44165430|Outlet 4 Bartender
+44165450|Outlet 4 Barback
+44165470|Outlet 4 Cashier/Hostess
+44165500|Outlet 5 Servers
+44165530|Outlet 5 Bartender
+44165550|Outlet 5 Barback
+44165570|Outlet 5 Cashier/Hostess
+44165600|Outlet 6 Servers
+44165630|Outlet 6 Bartender
+44165650|Outlet 6 Barback
+44165670|Outlet 6 Cashier/Hostess
+44167100|Banquet Servers
+44167130|Banquet Bartender
+44167150|Banquet Barback
+44168000|Contract Labor
+44168500|Bonus/Incentive
+44168530|CL - Outlet 1 Bartender
+44169000|Vacation
+44169050|Holiday/Sick
+44169070|Severance Pay
+44169100|PTEB
+44170000|Cleaning Supplies
+44170010|Cluster Services
+44170050|Complimentary Services and Gifts
+44170100|Contract Services
+44170150|Corporate Office Reimbursables
+44170200|Decorations
+44170250|Dues and Subscriptions
+44170275|Entertainment In-House
+44170300|Equipment Rental
+44170350|Laundry and Dry Cleaning
+44170400|Licenses and Permits
+44170450|Linen
+44170500|Miscellaneous
+44170550|Operating Supplies
+44170600|Printing and Stationery
+44170650|Telecommunications
+44170700|Training
+44170750|Travel-Meals and Entertainment
+44170800|Travel-Other
+44170850|Uniform Laundry
+44170900|Uniform Costs
+44172050|Banquet Expense||Cost of items used in providing banquet service for which matching Other Revenue and Cost of Other Revenue accounts cannot be identified.
+44172100|China||Cost of purchased or rented table and service ware, plates, bowls, serving platters, etc., constructed from any material (ceramic, glass, metal, non-disposable plastic, e
+44172120|Flatware||Cost of all flatware, silverware, and serving pieces (serving spoons, cake knives, ladles, etc.), either purchased or rented, used in providing food and beverage service.
+44172140|Glassware||Cost of purchased or rented containers constructed from any material (glass, ceramic, metal, non-disposable plastic, etc.) used in the consumption of beverages.
+44172150|Dishwashing Supplies||Cost of cleaning, rinsing, and soaking agents used specifically in washing china, glassware, flatware, and utensils in the F&B dept.
+44172200|Ice||Cost of ice used in F&B service, storage, or preparation.
+44172250|Kitchen Fuel||Cost of such fuels as Sterno, propane, and charcoal used in the warming, or sometimes specialized cooking, of food.
+44172300|Menus and Beverage Lists||Cost of designing and printing menus for the F&B dept. The cost of decorative and protective covers are also charged to this line.
+44172350|Paper and Plastics||Cost of all general supplies for the F&B dept made from paper, plastic and other disposable materials that are not specifically assigned by definition to other line items
+44172400|Utensils||Cost of kitchen utensils (strainer, wine openers, cutting boards/knives) used in food preparation, whether purchased or rented.
+44172450|Royalty Fees
+44172500|Music and Entertainment||Cost of providing live or recorded entertainment, including BMI, ASCAP, and similar artist royalties within the specified dept.
+44180000|Management Fees
+50150000|Cost of Local Calls
+50150100|Cost of Long Distance Calls|Cost of telephone call-guest room
+50150200|Cost of Guest Internet Service|Cost of Internet-guestroom
+50150250|Cost of Other Guest Com. Revenue|Cost of fax-guestroom
+50151000|Cost of Retail Kiosk Food|Kiosk cost of sales operated by the front desk personnel
+50151200|Cost of Retail Kiosk Bev
+50151300|Cost of Retail Kiosk Other
+50152000|Cost of Guest Laundry & Dry Cleaning|Guest dry cleaning expenses-partially serviced by the hotel;Guest laundry expenses-partially serviced by the hotel
+50158900|Other Cost|In-room movie rental expenses-hotel operated;Occasional food and beverage expenses-limited-service hotels;Vending machine expenses-hotel operated;Video game expenses-hotel operated
+50161000|Telecommunications Manager
+50161100|Telecommunications Attendant
+50168000|Contract Labor
+50168500|Bonus/Incentive
+50169000|Vacation
+50169050|Holiday/Sick
+50169100|PTEB
+50170100|Contract Services
+50170150|Corporate Office Reimbursables
+50170200|Decorations
+50170250|Dues and Subscriptions
+50170300|Equipment Rental
+50170350|Laundry and Dry Cleaning
+50170500|Miscellaneous
+50170550|Operating Supplies
+50170600|Printing and Stationery
+50170650|Telecommunications
+50170700|Training
+50170750|Travel-Meals and Entertainment
+50170800|Travel-Other
+50170850|Uniform Laundry
+50170900|Uniforms
+50174000|Professional Fees
+65070500|Licenses and Permits
+65072150|Bank Charges||Charges assessed for banking services and transactions such as overdrafts, monthly service charges, stop payments, check charges, wire and bank transfer charges, and othe
+65160000|Manager's Office|Payroll, administrative;Payroll, director of operations;Payroll, general manager
+65160100|Accounting|Payroll, accounting clerk;Payroll, controller;Payroll, director of finance
+65160120|Night Audit
+65160150|Assistant GM
+65160200|Cost Control
+65160300|Storeroom and Receiving|Payroll, receiving clerk;Payroll, storeroom clerk
+65160400|Purchasing|Payroll, purchasing clerk;Payroll, purchasing manager
+65160500|Information Systems|Payroll, informations technology
+65160700|Security|Payroll, security director;Payroll, security officer|Cost of contract security for onetime events and other related expenses, such as armored car service and safety lock boxes.
+65160800|Human Resources|Fees, medical;Payroll, director of human resources|Cost directly related to the HR function, such as recruitment, relocation, background checks, non-legal costs of Visas, temporary housing, medical fees and supplies, soci
+65168000|Contract Labor
+65168005|CL-General Manager
+65168010|CL-Accounting
+65168050|CL-Information Systems
+65168070|CL-Security
+65168080|CL-Human Resources
+65168500|Bonus/Incentive
+65169000|Vacation
+65169050|Holiday/Sick
+65169070|Severance Pay
+65169100|PTEB
+65170010|Cluster Services
+65170050|Complimentary Services and Gifts
+65170100|Contract Services|Document destruction fees;Storage of equipment/records (off-site);Third-party outsourcing;Information and telecommunication hardware maintenance non-system specific
+65170150|Corporate Office Reimbursables|Owners' expenses (travel, entertainment, etc.)
+65170200|Decorations|Holiday/special event decorations for A&G areas
+65170250|Dues and Subscriptions|Dues-hotel associations (non-marketing);Dues-professional associations (non-marketing);Hotel association dues (non-marketing);Magazines-trade (non-marketing);Membership dues-associations (non-marketing);Professional dues (non-marketing);Subscriptions-trade (non-marketing)
+65170275|Entertainment In-House
+65170300|Equipment Rental|Copier rental-temporary
+65170350|Laundry and Dry Cleaning
+65170400|Licenses and Permits|Annual report fee;Business licenses, general
+65170500|Miscellaneous
+65170550|Operating Supplies|Cash boxes;Check writer machines;Coin handling equipment;Coin wrappers;Coin/currency bag seals;Coin/currency equipment;Correction fluid/tape;Currency bill straps;Desk pads (employee);Fax machine supplies and accessories;Film purchase and developing;Letters for bulletin/sign boards;Machine stands;Mail bags;Mail chute rentals;Presentation binders;Report covers;Ring binders;Storage files;Toner for copiers;Computer manuals, commercial;Computer manuals, printed;Computer printer paper;Computer supplies and accessories;Data cartridges and tapes;Data processing supplies
+65170600|Printing and Stationery
+65170650|Telecommunications
+65170700|Training|Literature-educational for employees
+65170750|Travel-Meals and Entertainment
+65170800|Travel-Other
+65170850|Uniform Laundry
+65170900|Uniform Costs
+65174000|Professional Fees|Accountant’s fees, consulting;Commissions, rental agents;Consultant fees, professional;Fees, stock transfer agents;Fees, transfer;Fees, trustees (handling bond, etc.);Notary fees;Stock transfer agents, fees|Cost of public accountants (other than audit fees) and other professional consultants, excluding attorneys. Cost includes fees, travel and other reimbursable expenses.
+65176000|Audit Charges|Audit fees, public accountants;Internal audit expense;Internal audit fees (chain properties)|Cost of audits, internal and external.
+65176050|Bank Charges|Bank checks, charges;Bank related fees and costs;Exchange on bank checks and currency;Overdraft fees;Stop payment charges|Charges assessed for banking services and transactions such as overdrafts, monthly service charges, stop payments, check charges, wire and bank transfer charges, and othe
+65176100|Cash Overages/Shortages|Cash overages and shortages|Cashiers' overages and shortages.
+65176150|Centralized Accounting Charges|Accounting fees-centralized (management company);Accounting fees-centralized (owner);Cluster accounting office costs
+65176200|Credit and Collection|Check verification;Collection fees;Credit reports;Credit service expense;Fees, attorney, for collections;Fees, collection;Legal fees/expenses for collections;Notary fees, collection of accounts|Cost of collecting guest accounts, such as attorney's fees and credit and check verification services.
+65176250|Credit Card Commissions||Cost of commissions paid to credit card organizations.
+65176300|Donations|Charitable contributions|Cost of any contributions made by the property, including charitable, political, social and community donations.
+65176400|Human Resources-Employee Relations|Awards-employees;Christmas gifts-employees;In-house newsletter (for employees);Medical supplies and drugs for employees;Medical supplies for employees;Personnel forms, general;Physicians’ fees-employees (non-workers’ compensation);Posters, safety;Prizes, employee;Social activities, employees;Sports activities and equipment, employees;Suggestion awards, employees;Total quality management
+65176420|Human Resources-Recruitment|Advertising-recruiting;Drug testing of employees;Help wanted ads;Interview expenses;Investigation of employees (including background checks);Recruiter fees;Reference checking, employee;Visa costs for an ex-pat employee;Want ads (help wanted)
+65176440|Human Resources-Relocation|Lodging of employees;Relocation costs;Temporary housing, employee
+65176500|Information Systems-Equipment Cost
+65176520|Information Systems-Software Cost
+65176530|Information Systems-Franchise Fee
+65176540|Information Systems-Support
+65176550|Information Systems-Security
+65176560|Information Systems-Hosting
+65176570|Information Systems-Services
+65176600|Legal Services|Court/legal fees-other than collections;Expert witness costs;Legal fees for acquiring visas for ex-pats;Legal retainer|Court costs and the cost of attorney fees, attorney retainers, fees associated with acquiring visas for ex-pats, expert witnesses, related travel, and other reimbursable 
+65176650|Loss and Damage|Lost and damaged articles-guest non-insured|Payment made for guest property lost or damaged in excess of the amounts recovered from insurance companies.
+65176700|Payroll Processing|Payroll processing fees|Cost incurred when a third-party service is used to process payroll.
+65176750|Postage and Overnight Delivery Charges|Express delivery charges;Express mail/UPS (non-marketing);Freight charges (non-marketing);Overnight delivery (non-marketing);Post office box rental;Postage meter rentals (non-marketing);Postage (non-marketing)
+65176800|Provision for Doubtful Accounts|Bad debt allowance;Uncollectible accounts|Any charge made to provide for the probable loss on accounts and notes receivable.
+65176850|Security|Armored transport fee;Detective service;Protective service;Safe deposit box rentals (off-site);Security, contracted|Cost of contract security for onetime events and other related expenses, such as armored car service and safety lock boxes.
+65176900|Settlement Costs|Claim/litigation settlement costs, contract disputes;Claim/litigation settlement costs, EEOC;Claim/litigation settlement costs, non-insured|Cost associated with settling uninsurable claims, including damage awards in connection with settling of a lawsuit and contractual disputes.
+65176950|Transportation|Limousine-employee use;Transportation of employees
+65541000|Cost of Cell Phones|Cell phone equipment;Cost of cell phone plans|Cost of cell phone plans and equipment for hotel employees.
+65541100|Cost of Local Calls|Cost of complimentary local telephone call-guestroom;Cost of local calls, admin. and guest;Telephone access charges;Telephone usage fees;Telephone utility taxes;Trunk line charges|Cost of administrative and complimentary guest calls designated as non-toll calls by the service provider, such as the associated costs for any trunk lines, access charge
+65541200|Cost of Long Distance Calls|Cost of complimentary long distance telephone call-guestroom;Cost of long distance calls, admin. and guest;Telephone access charges;Telephone usage fees;Telephone utility taxes;Trunk line charges|Cost of administrative calls designated as toll calls by the service provider, such as the associated costs for any trunk lines, access charges, usage fees, and utility t
+65541300|Cost of Internet Services|Cost of complimentary Internet-function room;Cost of complimentary Internet-guestroom;Internet access charges;Internet equipment not subject to capitalization|Cost of providing administrative and complimentary guest internet services, such as access charges, miscellaneous equipment not eligible for capitalization and fees.
+65560100|Information Systems Manager|Payroll, director of IT
+65570575|Other Equipment|Computer books;Diskettes;Telecommunications equipment maintenance;Telephone cords;Telephone face plate;Telephone headsets;Wireless cards|Any purchases of small value equipment that cannot be assigned to a particular system and would not be capitalized for the Info & Telecom dept.
+65572000|Systems Expense - A&G|Accounting hardware, small value purchases;Accounting software licenses, support and maintenance fees;Cameras, security;Security hardware, small value purchases;Security system licenses, support and maintenance fees
+65572010|Systems Expense - Energy Management|Energy management hardware, small value purchases;Energy management software licenses, support and maintenance fees
+65572015|Systems Expense - Food & Beverage|Food and beverage software licenses, support and maintenance fees;Food and beverage systems hardware, small value purchases
+65572020|Systems Expense - Golf|Golf course software licenses, support and maintenance fees
+65572025|Systems Expense - Hardware|Computer keyboards;Computer monitors;Computer mouse;CPU stands;Ethernet cables;Keyboards, computer;Laptop computers;Modems
+65572030|Systems Expense - Health Club/Spa|Health club/spa hardware, small value purchases;Health club/spa software licenses, support and maintenance fees
+65572035|Systems Expense - Human Resources|Human resources hardware, small value purchases;Human resources software licenses, support and maintenance fees;Timeclocks
+65572040|Systems Expense - Info Security|LAN/WAN e-mail hardware, small value purchases
+65572045|Systems Expense - Info Systems|LAN/WAN e-mail software licenses, support and maintenance fees;PCI compliance costs;Software application upgrades
+65572060|Systems Expense - POM|Preventive maintenance hardware, small value purchases;Preventive maintenance software licenses, support and maintenance fees
+65572065|Systems Expense - Rooms|Property management system hardware, small value purchases;Property management system software license, support and maintenance fees
+65572070|Systems Expense - Sales & Marketing|Sales and marketing hardware, small value purchases;Sales and marketing software licenses, support and maintenance fees
+65572075|Systems Expense - Telecommunications|Modem lines;Music on hold service;Switchboard repairs;T-1;Telecommunication software license, support and maintenance fees;VoIP
+70160000|Director of Sales and Marketing
+70160100|Sales Manager
+70160200|Catering Manager
+70160300|Administrative Assistant
+70168000|Contract Labor
+70168500|Bonus/Incentive
+70169000|Vacation
+70169050|Holiday/Sick
+70169070|Severance
+70169100|PTEB
+70170050|Complimentary Services and Gifts
+70170100|Contract Services
+70170150|Share Sales Team
+70170175|Shared Sales Team
+70170200|Decorations
+70170250|Dues and Subscriptions
+70170300|Equipment Rental
+70170350|Laundry and Dry Cleaning
+70170500|Miscellaneous
+70170550|Operating Supplies
+70170600|Printing and Stationery
+70170650|Telecommunications
+70170700|Training
+70170750|Travel-Meals and Entertainment
+70170800|Travel-Other
+70170850|Uniform Laundry
+70176750|Postage and Overnight Delivery Charges
+70177000|FAM Trips
+70177050|Outside Sales Representation||Fees, commission, and expenses paid to third parties, other than travel agents and meeting planners, whose services are retained for the purpose of selling and generating
+70177060|Outside Sales - Remote Office
+70177100|Promotion||Cost of goods and services provided to any individual or organization to promote the property in the community and the industry other than media advertising. Examples inc
+70177150|Trade Shows||Cost of promoting the property at various trade shows, including the cost of the booth, registration fees, promotional logo items, and rental of exhibit space.
+70177200|Agency Fees||Fees paid to advertising and/or public relations agencies.
+70177250|Collateral Material||Cost of brochures, sales kits, maps, floor plans, and similar materials used to describe the property's services.
+70177300|Direct Mail||Cost of mailing lists, letter writing, postage, addressing envelopes or cards, and other work of this nature, including internet e-mail blasts or other electronic version
+70177350|E-Commerce
+70177400|Franchise and Affiliation Advertising
+70177450|Franchise Fees
+70177500|In-House Graphics||Cost of directories, signs, brochures, and other costs associated with merchandising the services of the property on the property.
+70177550|Loyalty Programs and Affiliation Fees
+70177600|Media||Cost of advertising on radio and television, including production costs, as well as advertising in newspapers, magazines, directories, and on the internet (e.g., OTA and 
+70177650|Outdoor
+70177700|Outside Services
+70177750|Photography||Cost of photographs used in various types of promotional and publicity programs, including the cost of using professional models.
+80160000|Manager
+80160100|Engineers
+80168000|Contract Labor
+80168500|Bonus/Incentive
+80169000|Vacation
+80169050|Holiday/Sick
+80169070|Severance
+80169100|PTEB
+80170050|Complimentary Services and Gifts
+80170100|Contract Services
+80170150|Corporate Office Reimbursables
+80170200|Decorations
+80170300|Equipment Rental
+80170350|Laundry and Dry Cleaning
+80170400|Licenses and Permits
+80170500|Miscellaneous
+80170550|Operating Supplies
+80170600|Printing and Stationery
+80170650|Telecommunications
+80170700|Training
+80170750|Travel-Meals and Entertainment
+80170800|Travel-Other
+80170850|Uniform Laundry
+80170900|Uniforms
+80178000|Building||Cost of material ad contracts related to repairing and maintaining the building, both interior and exterior. The cost of locksets, as well as the cost associated with sig
+80178050|Electrical and Mechanical Equipment
+80178100|Elevators and Escalators||Cost of materials and contracts related to repairing and maintaining elevators and escalators.
+80178150|Engineering Supplies||Cost related to any maintenance and chemical supplies and small tools used in the POM dept.
+80178200|Floor Covering||Cost of materials and contracts related to repairing floor covering throughout the building.
+80178250|Furniture and Equipment||Cost of repairing and replacing furniture and equipment not specifically addressed elsewhere. For example, the cost of contracts, materials and supplies such as textiles,
+80178300|Grounds Maintenance and Landscaping||Cost of supplies and contracts related to the maintenance of grounds, such as parking lot resealing and striping and snow removal. For properties located in areas where s
+80178350|HVAC Equipment||Cost of materials and contracts related to repairing and maintaining all heating, ventilation, and air conditioning equipment.
+80178400|Kitchen Equipment||Cost of materials and contracts related to repairing and maintaining kitchen equipment.
+80178450|Laundry Equipment||Cost of materials and contracts related to repairing and maintaining laundry equipment.
+80178500|Life/Safety||Cost of regulatory inspection fees, certification tests, and materials and contracts to maintain fire control panels, tamper and flow switches, smoke detectors, sprinkler
+80178550|Light Bulbs||Cost of replacement light bulbs.
+80178600|Painting and Decorating
+80178650|Plumbing||Cost of repairing and maintaining plumbing equipment and facilities throughout the property, including kitchen and bathroom fixtures, supply lines and drains.
+80178700|Swimming Pool||Cost of materials, supplies, pool chemicals, and contracts relating to the maintenance and repair of swimming pools when a separate Other Operated Dept does not exist.
+80178750|Waste Removal||Cost of removing trash, rubbish, and any other types of waste. Any costs associated with the recycling of glass or other items as well as the rental charges for a trash c
+80770250|Dues and Subscriptions
+82179000|Electricity||Cost of electricity purchased from outside producers is charged to this account and would include taxes/assessments and any bulk/future purchase fees or allocations.
+82179050|Gas||Cost of gas purchased from outside producers is charged to this account and would include taxes/assessments and any bulk/future purchase fees or allocations.
+82179100|Oil||Cost of oil purchased from outside producers is charged to this account and would include taxes/assessments and any bulk/future purchase fees or allocations.
+82179150|Steam||Cost of steam purchased from outside producers is charged to this account and would include taxes/assessments and any bulk/future purchase fees or allocations.
+82179200|Water
+82179250|Water & Sewer
+82179300|Other Fuels||Cost of other fuels (for example, propane, kerosene, diesel, geothermal, solar, wind) purchased from outside producers is charged to this account and would include taxes/
+82179350|Utility Taxes
+84181000|FFE Reserve @4%
+84181050|Land Rent-Participating
+84181100|Building Rent-Base
+84181150|Building Rent-Participating
+84181200|Air Rights-Base
+84181250|Air Rights-Participating
+84182000|Information System Equipment
+84182100|Telecommunication Equipment
+84182200|Other Property and Equipment||Other rentals include any other major items (for example, vehicles, copy machines, and info/telecom equipment) hitch, had they not been rented or leased, would be purchas
+84183000|Real Estate Taxes||All taxes assessed against real property by a government or public agency are charged to this line. Includes any professional fees incurred by the property in appealing a
+84183010|Real Estate Tax Reimbursement
+84183050|Personal Property Taxes||Taxes on furnishings, fixtures, and equipment are charged to this line.
+84183100|Business Taxes|Business taxes that cannot be passed on to customer (non-revenue-generating department);Gross receipts taxes not paid by customers-state/county/city;Sales and occupancy taxes not paid by customers
+84183150|Other Taxes
+84184000|Building and Contents||Cost of insuring the property's business building and contents against damage or destruction by fire, weather, sprinkler leakage, terrorism, flood, boiler explosion, plat
+84184050|Building & Contents Deductible/Uninsured
+84184100|Liability||General insurance costs, including premiums relating to liability, including directors and officers coverage and misc. professional liability coverage, employment practic
+84184150|Liability Deductible/Uninsured
+84185100|Interest-Mortgage #1
+84185110|Interest-Mortage Discount #1
+84185150|Deferred Interest-Mortgage #1
+84185200|Interest-Mortgage #2
+84185250|Deferred Interest-Mortgage #2
+84185300|Interest-Mortgage #3
+84185350|Deferred Interest-Mortgage #3
+84185400|Interest-Mortgage #4
+84185450|Deferred Interest-Mortgage #4
+84185600|Interest-Other
+84185700|Loan Service Fees
+84185900|Pre-Opening Costs
+84186000|Federal Income Tax
+84186050|Foreign Tax
+84186100|State/Local Income Tax
+84186150|Other Tax
+84187000|Depreciation-Building
+84187100|Depreciation-FF&E
+84187200|Depreciation-Other
+84188000|Amortization-Loan Fees
+84188100|Amortization-Franchise Fees
+84188200|Amortization-Land Lease
+84188300|Amortization-Other
+84189000|Gain/Loss on Sale
+84189020|Gain/Loss on Security
+84189040|Gain/Loss on Refinancing
+84189060|Loss on Impairment
+84189080|Acquisition Costs
+84189100|Portfolio Expense
+84189200|Accretion Expense
+84189500|Owner's Expense
+84189600|Minority Interest
+84189700|Other Income
+84189750|Other Expense
+84189800|Extraordinary Item
+84189900|Income (Loss) Allocation
+85180100|Base Fee
+85180200|Incentive Fees
+85180300|Asset Management Fee
+86161000|Manager
+86161100|Laundry Attendant
+86168000|Contract Labor
+86168500|Bonus/Incentive
+86169000|Vacation
+86169050|Holiday/Sick
+86169100|PTEB
+86170000|Cleaning Supplies
+86170050|Complimentary Services and Gifts
+86170100|Contract Services
+86170150|Corporate Office Reimbursables
+86170200|Decorations
+86170250|Dues and Subscriptions
+86170300|Equipment Rental
+86170350|Laundry and Dry Cleaning
+86170400|Licenses and Permits
+86170500|Miscellaneous
+86170550|Operating Supplies
+86170600|Printing and Stationery
+86170650|Telecommunications
+86170700|Training
+86170750|Travel-Meals and Entertainment
+86170800|Travel-Other
+86170850|Uniform Laundry
+86170900|Uniforms
+86179400|Laundry Supplies
+86192100|Rooms Allocation
+86192200|Food Allocation
+86192300|Beverage Allocation
+86261000|Manager
+86261100|Cafeteria Attendant
+86263100|Cafeteria Cook
+86264100|Cafeteria Steward
+86268000|Contract Labor
+86268500|Bonus/Incentive
+86269000|Vacation
+86269050|Holiday/Sick
+86269100|PTEB
+86270000|Cleaning Supplies
+86270100|Contract Services
+86270150|Corporate Office Reimbursables
+86270200|Decorations
+86270250|Dues and Subscriptions
+86270300|Equipment Rental
+86270350|Laundry and Dry Cleaning
+86270400|Licenses and Permits
+86270450|Linen
+86270500|Miscellaneous
+86270550|Operating Supplies
+86270600|Printing and Stationery
+86270650|Telecommunications
+86270700|Training
+86270750|Travel-Meals and Entertainment
+86270800|Travel-Other
+86270850|Uniform Laundry
+86270900|Uniforms
+86272100|China
+86272120|Flatware
+86272140|Glassware
+86272150|Dishwashing Supplies
+86272200|Ice
+86272250|Kitchen Fuel
+86272350|Paper and Plastics
+86272400|Utensils
+86292100|Rooms Allocation
+86292200|Food Allocation
+86292300|Beverage Allocation
+86292400|Telephone Allocation
+86292420|Health Club Allocation
+86292430|Garage Allocation
+86292440|Business Center Allocation
+86292450|Guest Laundry Allocation
+86292600|A&G Allocation
+86292700|S&M Allocation
+86292800|POMEC Allocation
+86292940|Laundry Allocation
+86294000|Net Revenue
+86295000|Cost of Food
+89170500|Miscellaneous
+89190000|Federal Retirement (FICA)
+89190020|Federal Unemployment (FUTA)
+89190040|State Disability
+89190060|State Unemployment
+89191000|Automoblie Allowance
+89191050|Child Care||Cost of child care for employees' children.
+89191100|Contributory Savings Plan (401K)
+89191150|Dental Insurance||Net employer cost of dental insurance coverage for employees.
+89191200|Disability Pay
+89191250|Group Life Insurance||Net employer cost for any group life insurance policy.
+89191350|Housing and Educational Allowances
+89191400|Meals||Cost of providing meals to employees consumed both in staff dining and those consumed in hotel venues less amounts charged t the employee.
+89191450|Nonunion Insurance||Cost of accident and other insurance for employees not participating in a union fund.
+89191500|Nonunion Pension||Cost associated with nonunion pension plans.
+89191550|Union Insurance||Employer's cost of union employees' benefit funds for insurance on life, health, accident, hospitalization, and other purposes.
+89191600|Union Pension||Employer's portion of costs associated with union employees' pension benefit funds.
+89191650|Workers' Compensation Insurance||Workers' compensation insurance premium and other associated costs.
+89192100|Rooms Allocation
+89192200|Food Allocation
+89192300|Beverage Allocation
+89192400|Telephone Allocation
+89192600|A&G Allocation
+89192700|S&M Allocation
+89192800|POMEC Allocation
+89192940|Laundry Allocation
+89192970|Cafeteria Allocation
+~68000||Gross cost of contracted, leased, and outsourced labor incurred when a property enters into an agreement with a third-party contractor to provide employees to fill positi
+~68500|Payroll, bonus pay (performance-based);Payroll, incentive pay (performance-based);Payroll, bonus pay (discretionary);Payroll, incentive pay (discretionary)
+~69000|Payroll, vacation pay;Paid time off
+~69050|Payroll, statutory holiday pay;Holiday pay
+~69070|Payroll, severance pay
+~70000|Acids;Air freshener;Alcohol (cleaning);All-purpose cleaner;Ammonia;Artificial plant cleaner;Bathroom cleaner;Bleach;Bleach packets;Brooms;Brushes;Buckets, mop;Bug traps;Carpet cleaner chemical;Carpet cleaning supplies;Carpet shampoo;Carpet shampoo machines;Carpet sweepers;Chamois;Cleaning chemicals;Cleaning cloths, compounds, fluids, rags, sponges;Cleansers (non-dishwashing);Cleansing powder;Degreaser;Disinfectants;Dust cloths;Dust mop;Dusters;Dusting mitts;Dustpan brushes;Dustpans;Feather duster;Filters, vacuum;Floor polish;Floor soap;Floor wax;Fly strips;Fly swatters;Furniture polish;Furniture wax;Glass cleaner;Gloves, rubber;Gum remover;Insecticides;Lemon oil;Lint brush;Lint remover;Lye;Mop buckets;Mop handles;Mop wringers;Mops;Oxalic acid;Pails;Plastic spray bottles;Polish;Rags, cleaning;Rubber gloves;Rug cleaners;Scrapers, cleaning;Scrub brushes;Shampoo, carpet;Soaps, cleaning;Sponges;Spray bottle;Squeegees;Stain remover;Stain remover packets;Stain spotter;Stainless steel cleaner;Tile cleaner;Toilet brushes;Towels, cleaning rags;Towels, paper;Trigger sprayer bottles;Upholstery cleaner;Vacuum accessories;Vacuum belts;Vacuum cleaner accessories;Vacuum cleaners;Vacuum filters;Vacuums-canister, portable, upright;Waxes;Woolite packets|Cost of products used in cleansing, sweeping, polishing, waxing, and disinfecting areas associated with the specified dept.
+~70010||Cost allocation for expenses shared between hotels in a limited geographic area (as opposed to nationally consolidated services such as Corp Office Reimbursables). Where 
+~70050|Amenities, gifts;Baskets, wine (for gratis presentations)-not reusable;Cheese baskets, gratis;Complimentary beverage;Complimentary food;Complimentary parking;Fruit baskets gratis to customers;Gifts to customers;VIP guest gifts
+~70100|Carpet cleaning services;Carpet/rug cleaning (outside service);Comment card processing (outside service);Consultant fees;Contract cleaning-awning, floors, fumigation, windows;Purchasing service fees;Rug cleaning services;Shopping service;Window cleaning services|Expenses for activities performed for the specified dept by outside contractors and professional service providers rather than hotel employees. If supplies are purchased 
+~70150|Management company expenses (travel, entertainment, etc.)|Allocation of salaries and expenses of corp or mgmt. company personnel billed to the property, consistent with any contractual agreements. Travel, including meals, and ot
+~70200|Cut flowers;Decorations, holiday and special occasion;Floral arrangements;Flowers, fresh and artificial|Cost of decorative items used in the specified department's area(s) for holidays and special events. Includes the costs of ice blocks used in decorative carvings. Cost of
+~70250|Magazine subscriptions;Membership fees-professional organizations|Cost of representation of the specified dept, or members of the staff when authorized to represent the dept, in business or professional organizations. Cost of subscripti
+~70275||Cost of F&B, gratuities, service charges, and sales tax (if applicable) consumed in the entertainment of guests, vendors and business clients of the specified dept in the
+~70300|Beeper rental;Copier rental/lease|Cost of renting any type of equipment that may be used either sporadically in the specified dept or as a replacement for equipment out of service on a temporary basis.
+~70330||Cost of laundry and dry cleaning services applicable to the specified dept, whether the services are performed by an in-house facility or are contracted to an outside com
+~70350|Curtains, dry cleaning;Draperies, dry cleaning;Dry cleaning costs, non-guest (in-house laundry);Dry cleaning services, non-guest (outside laundry);Laundry costs, non-guest (in-house laundry);Laundry services, non-guest (outside laundry)|Cost of laundry and dry cleaning services applicable to the specified dept, whether the services are performed by an in-house facility or are contracted to an outside com
+~70400|Inspection fees for licensing;Transfer fees, licenses|Cost of national and local jurisdiction licenses, including cost of inspections, for all activities of the specified dept.
+~70450|Linen rental|Cost of linens used in the specified dept, whether rented or purchased. Rooms dept includes guest robes and the cost of hand towels (terry) used in public restrooms.
+~70500|Fines (health, safety, etc.)|Expense(s) that do not apply to any other line item in the specified dept.
+~70550|Adapter plug, electrical;Adding machine tape;Adding machines;Adhesive tape;Air deodorizing accessories/systems;Answering machines;Anti-fatigue mats;Artwork;Ash cans;Ashtrays;Band-aids;Baskets, urinal;Baskets, waste liners;Baskets, wine (for gratis presentations)- reusable;Batteries;Binder clips;Binders;Book matches (guest);Calculators;Calendars and diaries;Candles;Candlesticks;Cashier envelopes;Cashier forms;CD-ROM, writable;Cellophane tape;Clipboards;Coin drawers;Computer discs;Copier paper;Copier toner;CPR kits;Curtain holdbacks;Curtain hooks;Curtain rods;Curtain stackbacks;Curtains;Data binders and accessories;Defibrillator;Desk accessories;Desk caddies;Desk pad and holder;Double-stick tape;Drapery baton;Drapery cords;Drapery liners;Drapes;Drapes, blackout;Duct tape;Electrical adapters;Employee pins;Erasers;Extension cords;Fans, portable;File folders;Film, camera;Fireplace lighter;Fireplace screen;Fireplace tools;Firewood;First aid kits/supplies;Flags;Flashlights;Frames, art;Garbage bags;Garbage can liners;Garbage cans;Gasoline-motor vehicles (company and employee use);Glue;Goldfish;High chairs;Hole punch;Hooks, coat;Hooks, door;Ink;Ink cartridges;Key chain coils;Key chain reels;Key lock box;Key rings;Key tags;Keyboard drawers;Label maker;Label maker supplies;Lampshades;Liners, drapery;Log books;Marking ink;Matches, customer use;Mats, floor;Memo pads;Mini-blinds;Mouse, computer;Mouse pads;Name badges;Office supplies, general;Outlet safety plugs;Packing tape;Pain relievers;Paper clips;Paper, copier;Paper liners;Parchment;Paste;Pencil holders;Pencil sharpeners;Pencils;Pens;Pins-employee, safety, stick, straight;Placards;Plants;Portable fans;Portable steam cleaners;Poster board;Post-it notes;Printer supplies and accessories;Printing calculator;Q-tips;Record books;Recorders, mini/micro cassette and accessories;Recycle bins;Reports;Ribbons-typewriter, calculator, cash register;Roller shades;Roman shades;Rubber bands;Rubber cement;Rubber stamps;Rugs, throw;Rulers;Safety glasses;Safety pins;Scissors;Shelf paper;Shipping supplies;Shipping tags;Signs and banners;Smoking urn sand stamp;Stamp pads;Stamp pads (ink);Stamps, rubber;Staplers;Staples;Stencils;Surge protectors;Tape, adhesive;Tape holder;Tape, Scotch;Telephone directory covers and holders;Trash can liners;Trash cans/receptacles;Umbrellas;Urinal baskets;Video camera;Visual planners;Waste receptacles;Wastebaskets;Wastebaskets (employee);Wet floor signs;Wrapping paper;Writing supplies|Cost of items needed to operate the dept that are not included in the descriptions of specific supply accounts. General Office Supplies for operating departments are expe
+~70600|Business cards;Charge vouchers;Check/folio/statement presentation folders;Comment cards;Computer forms-commercial, printed;Copying service;Envelopes;Envelopes-cashier;Floor plans;Forms, general;Forms, printed;Guest comment cards;Guest questionnaire forms;Guest suggestion forms;Parking permit cards;Parking violation stickers;Printed forms;Printer paper;Stationery|Cost of printed forms used in the specified dept, whether they are purchased from an outside source or produced internally.
+~70700|Books, technical;Educational activities for employees;Educational assistance;Educational books/pamphlets for employees;Instructor fees, training;Manuals, instructional/training;Orientation expenses;Pamphlets, educational/instructional (for employees);Publications, house (for employees);Service manuals (employee);Speaker fees, training;Training program costs;Videotapes, training/safety|Costs, other than payroll, that can be directly attributed to the training of employees in the specified dept. Includes materials, supplies, certification programs and in
+~70750|Entertainment, outside-employee;Meals and entertainment, outside;Meals, business expense;Travel expenses (food/beverage);Travel meals
+~70800|Airfare;Car rental;Mileage reimbursement;Room charges, travel;Taxi fare;Tolls, highway;Travel expenses (non-food/beverage)|Cost of travel and reimbursable expenses (e.g., airfare, car rental, hotel room and tax, conference registration fees), other than food, beverage, and entertainment, incu
+~70850|Uniform cleaning;Uniform cleaning allowance|Cost of cleaning uniforms for employees of the specified dept, whether performed by an in-hotel facility or contracted to an outside company.
+~70900|Aprons;Blouses;Boots;Caps;Coats;Dresses;Hats;Jackets;Jumpers;Overalls;Pants;Repairs, uniforms;Shirts;Shoes;Shorts;Skirts;Smocks;Socks;Suits;Ties;Trousers;T-shirts;Uniform repair|Cost of employee uniforms used in the specified dept, whether purchased or rented. Repair costs are also included in this line.
+~72450|Royalties for use of third-party brand name|Costs associated with the right to use a brand name in conjunction with activity for the specified dept. Examples would be the fees paid for a freestanding restaurant bra
+~76750|Postage and overnight delivery
+~80000|Management fees-specific department|Management fees computed as a fixed amount or a percentage of revenues. General Management Fees are charged in the Management Fees schedule. Fees pertaining to a specific`;
+const IV_GL_DP = {'401': ['Rooms', 'Rooms'], '421': ['F&B', 'F&B'], '441': ['F&B beverage', 'F&B bebidas'], '501': ['Minor operated', 'Minor operated'],
+  '650': ['A&G', 'A&G'], '651': ['A&G', 'A&G'], '655': ['IT & telecom', 'IT y telecom'], '701': ['Sales & Marketing', 'Ventas y Marketing'],
+  '801': ['Maintenance', 'Mantenimiento'], '807': ['Maintenance', 'Mantenimiento'], '821': ['Utilities', 'Utilities'], '841': ['Non-operating', 'No operativo'],
+  '851': ['Management fees', 'Management fees'], '861': ['Laundry', 'Laundry'], '862': ['Employee cafeteria', 'Cafetería de empleados'], '891': ['Payroll taxes & benefits', 'Impuestos y beneficios de nómina']};
+const IV_GL_DEPT_PFX = {FO: ['401'], HK: ['401'], LDY: ['401', '861'], ENG: ['801', '807'], FB: ['421', '441', '501'], SM: ['701'], AG: ['650', '651'], UTIL: ['821'], IT: ['655']};
+const IV_GL_SYN = {limpieza: 'cleaning', limpiar: 'cleaning', quimicos: 'chemical', quimico: 'chemical', cloro: 'bleach', plomeria: 'plumbing', plomero: 'plumbing',
+  pintura: 'painting paint', pintar: 'painting', electricidad: 'electricity', luz: 'electricity', agua: 'water', basura: 'waste', desechos: 'waste',
+  piscina: 'pool', alberca: 'pool', jardin: 'grounds landscaping', jardineria: 'landscaping', plagas: 'pest', fumigacion: 'pest', sabanas: 'linen', toallas: 'towels linen',
+  lavanderia: 'laundry', uniformes: 'uniform', uniforme: 'uniform', papeleria: 'stationery printing', impresion: 'printing', oficina: 'office', computadora: 'computer hardware',
+  telefono: 'telephone', comida: 'food', bebida: 'beverage', bebidas: 'beverage', desayuno: 'breakfast food', huesped: 'guest', huespedes: 'guest', amenidades: 'guest supplies',
+  mantenimiento: 'maintenance', reparacion: 'repair', reparaciones: 'repair', elevador: 'elevator', aire: 'hvac air conditioning', cerrajeria: 'locks keys', llaves: 'keys',
+  seguridad: 'security safety', publicidad: 'advertising', mercadeo: 'marketing', comision: 'commission', comisiones: 'commissions', nomina: 'payroll', sueldo: 'wages salaries',
+  salario: 'wages salaries', empleados: 'employee', empleado: 'employee', seguro: 'insurance', impuestos: 'taxes', renta: 'rent lease', alquiler: 'rent rental',
+  licencias: 'licenses', licencia: 'license', cuotas: 'dues', suscripciones: 'subscriptions', viajes: 'travel', entrenamiento: 'training', capacitacion: 'training',
+  decoracion: 'decorations', muebles: 'furniture', bombillos: 'light bulbs', focos: 'light bulbs', electrico: 'electrical', contratista: 'contract', contrato: 'contract',
+  colchones: 'mattress', cortinas: 'drapes', alfombra: 'carpet', vidrios: 'glass', ventanas: 'windows', correo: 'postage', envio: 'postage delivery', banco: 'bank',
+  tarjeta: 'credit card', mano: 'labor', obra: 'labor', papel: 'paper', jabon: 'soap', champu: 'shampoo', paper: 'tissue', amenities: 'guest', ac: 'hvac'};
+// a limited-service hotel books most of its spend to Rooms, Maintenance, A&G and Utilities: those come first when the same account exists in several departments
+const IV_GL_PREF = {'401': 3, '801': 2.5, '651': 2, '821': 2, '655': 1.5, '701': 1.5, '421': 1, '501': 1};
+const ivGlDpf = dp => IV_GL_DP[dp] ? ivFold(IV_GL_DP[dp].join(' ')) : '';
+const ivFold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, ' and ');
+let IV_GL_CAT = null;
+function ivGlCat(){
+  if (IV_GL_CAT) return IV_GL_CAT;
+  const suf = {}, out = [];
+  IV_USALI_RAW.split('\n').forEach(l => { if (l[0] === '~') { const [s, it, df] = l.slice(1).split('|'); suf[s] = {it: it ? it.split(';') : [], df: df || ''}; } });
+  IV_USALI_RAW.split('\n').forEach(l => {
+    if (!l || l[0] === '~') return;
+    const [c, n, it, df] = l.split('|'), g = suf[c.slice(3)] || {it: [], df: ''}, items = (it ? it.split(';') : []).concat(g.it);
+    out.push({c, n, dp: c.slice(0, 3), it: items, itf: items.map(ivFold), nf: ivFold(n), df: ivFold((df || '') + ' ' + g.df)});
+  });
+  return (IV_GL_CAT = out);
+}
+// the managers' own GLs: their list plus what this month already uses
+function ivGlOwn(){
+  const m = new Map(), put = (c, n) => { c = (c || '').trim(); n = (n || '').trim(); if (!c && !n) return; const k = c || '|' + n.toLowerCase(); if (!m.has(k)) m.set(k, {c, n}); };
+  ((IV.d && IV.d.gl) || []).forEach(g => put(g.code, g.name));
+  ((IV.d && IV.d.rows) || []).concat((IV.d && IV.d.tx) || []).forEach(x => put(x.gl_code, x.gl_name));
+  return [...m.values()];
+}
+function ivGlFind(q, dept, max){
+  max = max || 8; const qf = ivFold(q).trim(), toks = qf.split(/[^a-z0-9]+/).filter(Boolean), pfx = IV_GL_DEPT_PFX[dept] || [];
+  const cat = ivGlCat(), byCode = new Map(cat.map(x => [x.c, x])), seen = new Set(), res = [];
+  const own = ivGlOwn().map(o => { const u = o.c && byCode.get(o.c); return {c: o.c, n: o.n || (u ? u.n : ''), dp: o.c ? o.c.slice(0, 3) : '', it: u ? u.it : [], itf: u ? u.itf : [],
+    nf: ivFold((o.n || '') + ' ' + (u ? u.n : '')), df: u ? u.df : '', own: true}; });
+  if (!toks.length) { own.forEach(o => res.push({...o, s: pfx.includes(o.dp) ? 1 : 0})); return res.sort((a, b) => b.s - a.s || (a.c || 'z').localeCompare(b.c || 'z')).slice(0, max); }
+  const alts = toks.map(t => [t].concat(...Object.keys(IV_GL_SYN).filter(k => k === t || (t.length >= 3 && k.startsWith(t))).map(k => IV_GL_SYN[k].split(' '))));
+  const score = x => {
+    let s = 0, via = '';
+    for (const a of alts) {
+      let best = 0;
+      for (const t of a) {
+        if (/^\d+$/.test(t)) { if (x.c.startsWith(t)) best = Math.max(best, 100 + t.length); else if (x.c.slice(3).startsWith(t)) best = Math.max(best, 60); else if (x.c.includes(t)) best = Math.max(best, 30); continue; }
+        if (new RegExp('(^|[^a-z0-9])' + t).test(x.nf)) best = Math.max(best, t === a[0] ? 40 : 34);
+        else if (x.nf.includes(t)) best = Math.max(best, 22);
+        else if (t.length > 2 && new RegExp('(^|[^a-z0-9])' + t).test(x.df)) best = Math.max(best, 15);
+        else { const i = x.itf.findIndex(v => new RegExp('(^|[^a-z0-9-])' + t).test(v)); if (i >= 0) { best = Math.max(best, 14); if (!via) via = x.it[i]; }
+          else if (t.length > 2 && new RegExp('(^|[^a-z0-9])' + t).test(ivGlDpf(x.dp))) best = Math.max(best, 8); }
+      }
+      if (!best) return null; s += best;
+    }
+    if (x.own) s += x.c ? 15 : 4; if (pfx.includes(x.dp)) s += 12; else s += IV_GL_PREF[x.dp] || 0;
+    return {s: s - x.n.length / 100, via};
+  };
+  own.concat(cat).forEach(x => { const k = x.c || '|' + x.n.toLowerCase(); if (seen.has(k)) return; const r = score(x); if (r) { seen.add(k); res.push({...x, s: r.s, via: r.via}); } });
+  // the same account in many departments: keep the two that fit best, so other accounts still show
+  const per = {}; return res.sort((a, b) => b.s - a.s).filter(r => (per[r.nf] = (per[r.nf] || 0) + 1) <= 2).slice(0, max);
+}
+function ivGlField(id, code, name){
+  return `<div class="iv-gls" id="${id}W"><input id="${id}" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="${id}L" autocomplete="off" spellcheck="false"
+    placeholder="${esc(L2('Type a GL number or what it is', 'Escribe el número del GL o qué es'))}" value="${esc(ivGlTxt(code, name))}" data-c="${esc(code || '')}" data-n="${esc(name || '')}">
+    <button type="button" class="iv-glsx" aria-label="${esc(L2('Clear GL', 'Borrar GL'))}" ${code || name ? '' : 'hidden'}>×</button>
+    <ul class="iv-glsl" id="${id}L" role="listbox" hidden></ul></div>`;
+}
+function ivGlWire(id, deptSel){
+  const inp = $('#' + id), w = $('#' + id + 'W'); if (!inp || !w) return;
+  const ul = w.querySelector('.iv-glsl'), x = w.querySelector('.iv-glsx'); let opts = [], act = -1;
+  const close = () => { ul.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); act = -1; };
+  const pick = r => { inp.dataset.c = r.c || ''; inp.dataset.n = r.n || ''; inp.value = ivGlTxt(r.c, r.n); x.hidden = false; close(); };
+  const mark = () => ul.querySelectorAll('li[role="option"]').forEach(li => { const on = +li.dataset.i === act; li.setAttribute('aria-selected', String(on));
+    if (on) { if (li.scrollIntoView) li.scrollIntoView({block: 'nearest'}); inp.setAttribute('aria-activedescendant', li.id); } });
+  const show = () => {
+    const q = inp.value, picked = inp.dataset.c || inp.dataset.n;
+    if (picked && q !== ivGlTxt(inp.dataset.c, inp.dataset.n)) { inp.dataset.c = ''; inp.dataset.n = ''; }
+    x.hidden = !q;
+    const list = ivGlFind(inp.dataset.c || inp.dataset.n ? '' : q, deptSel ? ($(deptSel) || {}).value : ''), t = q.trim();
+    const free = t && !inp.dataset.c && !inp.dataset.n && !/^\d+$/.test(t) && !list.some(r => ivFold(r.n) === ivFold(t));
+    opts = list.concat(free ? [{free: true, c: '', n: t}] : []); act = opts.length ? 0 : -1;
+    ul.innerHTML = opts.map((r, i) => r.free
+      ? `<li role="option" id="${id}o${i}" data-i="${i}" class="iv-glsfree">${esc(L2('Use', 'Usar'))} “${esc(r.n)}” ${esc(L2('without a code', 'sin código'))}</li>`
+      : `<li role="option" id="${id}o${i}" data-i="${i}"><span class="mono">${esc(r.c || '—')}</span><span class="nm">${esc(r.n)}</span>
+        <small>${esc([r.own ? L2('Your list', 'Tu lista') : '', IV_GL_DP[r.dp] ? L2(...IV_GL_DP[r.dp]) : '', r.via ? L2('for', 'por') + ': ' + r.via : ''].filter(Boolean).join(' · '))}</small></li>`).join('')
+      + (!opts.length && t ? `<li class="iv-glsnone">${esc(L2('No GL matches. Try other words or the number.', 'Ningún GL coincide. Prueba otras palabras o el número.'))}</li>` : '');
+    ul.hidden = !ul.children.length; inp.setAttribute('aria-expanded', String(!ul.hidden)); if (!ul.hidden) mark();
+  };
+  inp.addEventListener('input', show); inp.addEventListener('focus', () => { inp.select(); show(); });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (ul.hidden) return show(); if (!opts.length) return; act = (act + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length; mark(); }
+    else if (e.key === 'Enter') { if (ul.hidden || act < 0) return; e.preventDefault(); pick(opts[act]); }
+    else if (e.key === 'Escape' && !ul.hidden) { e.preventDefault(); e.stopPropagation(); close(); }
+    else if (e.key === 'Tab' && !ul.hidden && act >= 0 && inp.value.trim() && !inp.dataset.c && !inp.dataset.n && !opts[act].free) pick(opts[act]);
+  });
+  ul.addEventListener('pointerdown', e => e.preventDefault());
+  ul.addEventListener('click', e => { const li = e.target.closest('li[role="option"]'); if (li) pick(opts[+li.dataset.i]); });
+  inp.addEventListener('blur', () => setTimeout(close, 150));
+  x.onclick = () => { inp.value = ''; inp.dataset.c = ''; inp.dataset.n = ''; x.hidden = true; inp.focus(); };
+}
+// what to save: the GL picked, or, when only typed, the exact code or description it names, or the text as a description without a code
+function ivGlGet(id){
+  const inp = $('#' + id); if (!inp) return {gl_code: '', gl_name: ''};
+  if (inp.dataset.c || inp.dataset.n) return {gl_code: inp.dataset.c || '', gl_name: inp.dataset.n || ''};
+  const t = inp.value.trim(); if (!t) return {gl_code: '', gl_name: ''};
+  const m = t.match(/^(\d{8})\b/), all = ivGlOwn().concat(ivGlCat().map(x => ({c: x.c, n: x.n})));
+  const hit = m ? all.find(x => x.c === m[1]) : all.find(x => x.n && ivFold(x.n) === ivFold(t));
+  return hit ? {gl_code: hit.c || '', gl_name: hit.n || ''} : {gl_code: '', gl_name: t.slice(0, 80)};
+}
+
 function ivPhotoField(id, has){
   return `<div class="field"><label>${esc(L2('Invoice photo (optional)', 'Foto del invoice (opcional)'))}</label><div class="iv-ph" id="${id}">${has ? `<button type="button" class="btn sm" data-ivphsee>${esc(L2('See photo', 'Ver foto'))}</button><button type="button" class="btn sm" data-ivphdel>${esc(L2('Remove', 'Quitar'))}</button>` : ''}<label class="btn sm">${esc(has ? L2('Replace', 'Cambiar') : L2('Add photo', 'Agregar foto'))}<input type="file" accept="image/*" capture="environment" hidden data-ivphin></label><span class="small" data-ivphst></span></div></div>`;
 }
@@ -14654,7 +15421,7 @@ function ivEdit(id, kind){
     <div class="grid2"><div class="field"><label for="ivfV">${esc(L2('Vendor', 'Proveedor'))}</label><input id="ivfV" maxlength="80" list="ivfVl" autocomplete="off"><datalist id="ivfVl">${vendors.map(v => `<option value="${esc(v)}">`).join('')}</datalist></div>
       <div class="field"><label for="ivfDp">${esc(L2('Department', 'Departamento'))}</label><select id="ivfDp"><option value="">—</option>${IV_DEPT.map(([v, en, es]) => `<option value="${v}">${esc(L2(en, es))}</option>`).join('')}</select></div></div>
     <div class="field"><label for="ivfC">${esc(L2('Concept', 'Concepto'))}</label><input id="ivfC" maxlength="160" autocomplete="off" placeholder="${esc(L2('What it is for', 'Para qué es'))}"></div>
-    <div class="grid2"><div class="field"><label for="ivfG">GL</label><select id="ivfG">${ivGlOptions(r && r.gl_code, r && r.gl_name)}</select></div>
+    <div class="grid2"><div class="field"><label for="ivfG">GL</label>${ivGlField('ivfG', r && r.gl_code, r && r.gl_name)}</div>
       <div class="field"><label for="ivfA">${esc(L2('Amount', 'Monto'))}</label><input id="ivfA" inputmode="decimal" autocomplete="off" placeholder="0.00"></div></div>
     <div class="grid2"><div class="field"><label for="ivfI">Invoice #</label><input id="ivfI" maxlength="60" autocomplete="off" placeholder="${esc(L2('Empty until it arrives', 'Vacío hasta que llegue'))}"></div>
       <div class="field"><label for="ivfId">${esc(L2('Invoice date', 'Fecha del invoice'))}</label><input id="ivfId" type="date"></div></div>
@@ -14671,14 +15438,14 @@ function ivEdit(id, kind){
   const segv = s => { const b = document.querySelector(s + ' button[aria-pressed="true"]'); return b ? b.dataset.v : null; };
   const repShow = () => { $('#ivfRepW').hidden = (segv('#ivfK') || k0) !== 'service' && !(r && r.rec_id); };
   ['#ivfH', '#ivfK'].forEach(s => { const g = $(s); if (g) g.onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); repShow(); }; });
-  repShow();
+  repShow(); ivGlWire('ivfG', '#ivfDp');
   const ph = ivPhotoWire('ivfPh', () => call('sc_iv_photo', {p_id: r.id, p_kind: 'row'}));
   $('#ivfSave').onclick = async () => {
     const b = $('#ivfSave'), a = $('#ivfA').value.replace(/[$,\s]/g, '');
     if (a && !/^-?\d+(\.\d{1,2})?$/.test(a)) { $('#ivfErr').textContent = L2('Check the amount.', 'Revisa el monto.'); return; }
     b.disabled = true; $('#ivfErr').textContent = '';
     const p = {id: r ? r.id : '', hotel: segv('#ivfH') || h0, kind: segv('#ivfK') || k0, month: IV.m, po: $('#ivfPo').value, order_date: $('#ivfDt').value, vendor: $('#ivfV').value,
-      concept: $('#ivfC').value, dept: $('#ivfDp').value, ...ivGlPicked($('#ivfG')), amount: a, invoice: $('#ivfI').value, invoice_date: $('#ivfId').value, note: $('#ivfN').value,
+      concept: $('#ivfC').value, dept: $('#ivfDp').value, ...ivGlGet('ivfG'), amount: a, invoice: $('#ivfI').value, invoice_date: $('#ivfId').value, note: $('#ivfN').value,
       recurring: !r && $('#ivfRep').checked};
     if (ph.photo !== null) p.photo = ph.photo;
     if (p.order_date && p.order_date.slice(0, 7) !== IV.m.slice(0, 7)) p.month = p.order_date;
@@ -14704,17 +15471,18 @@ function ivTxEdit(id, cardId){
     <div class="field"><label>${esc(L2('Card', 'Tarjeta'))}</label><div class="seg" id="ivtC">${cards.map(c => `<button type="button" data-v="${c.id}" aria-pressed="${c.id === c0}">*${esc(c.last4)} ${esc(hotelShort(c.hotel))}</button>`).join('')}</div></div>
     <div class="grid2"><div class="field"><label for="ivtD">${esc(L2('Date', 'Fecha'))}</label><input id="ivtD" type="date"></div><div class="field"><label for="ivtA">${esc(L2('Amount', 'Monto'))}</label><input id="ivtA" inputmode="decimal" placeholder="0.00" autocomplete="off"></div></div>
     <div class="grid2"><div class="field"><label for="ivtV">${esc(L2('Vendor', 'Proveedor'))}</label><input id="ivtV" maxlength="80" list="ivtVl" autocomplete="off"><datalist id="ivtVl">${vendors.map(v => `<option value="${esc(v)}">`).join('')}</datalist></div><div class="field"><label for="ivtI">Invoice #</label><input id="ivtI" maxlength="60" autocomplete="off"></div></div>
-    <div class="field"><label for="ivtG">GL</label><select id="ivtG">${ivGlOptions(x && x.gl_code, x && x.gl_name)}</select></div>
+    <div class="field"><label for="ivtG">GL</label>${ivGlField('ivtG', x && x.gl_code, x && x.gl_name)}</div>
     <div class="field"><label for="ivtN">${esc(L2('Note', 'Nota'))}</label><input id="ivtN" maxlength="500" autocomplete="off"></div>
     ${ivPhotoField('ivtPh', x && x.photo)}
     <div class="err" id="ivtErr"></div>
     <div class="btnrow"><button class="btn pri" id="ivtSave">${esc(L2('Save', 'Guardar'))}</button><button class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button>${x ? `<div class="grow"></div><button class="btn iv-del" id="ivtDel">${esc(L2('Delete', 'Borrar'))}</button>` : ''}</div>`);
   $('#ivtD').value = x ? x.date || '' : dflt; $('#ivtA').value = x && x.amount != null ? Number(x.amount).toFixed(2) : ''; $('#ivtV').value = x ? x.vendor || '' : ''; $('#ivtI').value = x ? x.invoice || '' : ''; $('#ivtN').value = x ? x.note || '' : '';
   const g = $('#ivtC'); g.onclick = e => { const b = e.target.closest('button[data-v]'); if (b) g.querySelectorAll('button').forEach(y => y.setAttribute('aria-pressed', y === b)); };
+  ivGlWire('ivtG');
   const ph = ivPhotoWire('ivtPh', () => call('sc_iv_photo', {p_id: x.id, p_kind: 'tx'}));
   $('#ivtSave').onclick = async () => {
     const a = $('#ivtA').value.replace(/[$,\s]/g, ''); if (!/^-?\d+(\.\d{1,2})?$/.test(a)) { $('#ivtErr').textContent = L2('Write the amount.', 'Escribe el monto.'); return; }
-    const p = {id: x ? x.id : '', card: (g.querySelector('button[aria-pressed="true"]') || {}).dataset.v, date: $('#ivtD').value, month: IV.m, amount: a, vendor: $('#ivtV').value, invoice: $('#ivtI').value, note: $('#ivtN').value, ...ivGlPicked($('#ivtG'))};
+    const p = {id: x ? x.id : '', card: (g.querySelector('button[aria-pressed="true"]') || {}).dataset.v, date: $('#ivtD').value, month: IV.m, amount: a, vendor: $('#ivtV').value, invoice: $('#ivtI').value, note: $('#ivtN').value, ...ivGlGet('ivtG')};
     if (ph.photo !== null) p.photo = ph.photo;
     $('#ivtSave').disabled = true;
     try { await call('sc_iv_tx_save', {p_tx: p}); closeModal(); toast(esc(L2('Charge saved', 'Cargo guardado'))); ivLoad(true); } catch (e) { $('#ivtSave').disabled = false; $('#ivtErr').textContent = ivE(e); }
