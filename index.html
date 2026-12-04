@@ -3335,6 +3335,167 @@ body.hqon{overflow:hidden}
 .hktile:active{transform:scale(.97)}
 @media (min-width:700px){.hkcols{grid-template-columns:repeat(2,minmax(0,280px))}}
 
+/* 1.80.0 Inventory (linen) */
+#liBody{max-width:1100px}
+.li-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:2px 0 12px}
+.li-h1{font:800 26px var(--f-display);letter-spacing:-.02em;margin:0}
+.li-lead{margin:4px 0 0;color:var(--ink-2);font-size:14px}
+.li-empty{color:var(--ink-3);font-size:14px}
+.li-hch{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.li-chip{--hc:var(--accent);display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px var(--f-body);cursor:pointer}
+.li-chip i{width:10px;height:10px;border-radius:50%;background:var(--hc)}
+.li-chip[aria-pressed="true"]{background:var(--hc);border-color:var(--hc);color:#fff}
+.li-chip[aria-pressed="true"] i{background:#fff}
+.li-top{padding:0;overflow:hidden}
+.li-band{--hc:var(--accent);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 16px;background:var(--hc);color:#fff;min-height:48px}
+.li-band b{font:700 17px var(--f-display);letter-spacing:-.01em}
+.li-band span{font-size:13px;opacity:.92}
+.li-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px}
+.li-act{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line);background:var(--surface-2);border-radius:14px;padding:12px 14px;min-height:96px;cursor:pointer;font:inherit;color:var(--ink)}
+.li-act:hover{border-color:var(--accent)}
+.li-act b{font:700 15px var(--f-body);margin-top:6px}
+.li-act>span:last-child{font-size:12.5px;color:var(--ink-3)}
+.li-ai{display:inline-flex;width:36px;height:36px;border-radius:10px;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--accent)}
+.li-ai svg,.li-mi svg{width:20px;height:20px}
+.li-act.dis .li-ai{background:#FDECEC;color:#C2262E}
+:root[data-theme="dark"] .li-act.dis .li-ai{background:#3A1C1F;color:#FF8A8E}
+.li-start{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:var(--accent-soft);color:var(--ink);font-size:14px;line-height:1.45;border:1px solid var(--accent)}
+.li-stats,.li-dsum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.li-dsum{grid-template-columns:repeat(2,1fr)}
+.li-stat{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 16px;box-shadow:var(--shadow);border-top:3px solid var(--line)}
+.li-stat .l{font-size:12.5px;color:var(--ink-3);font-weight:600}
+.li-stat .v{font:800 26px var(--f-display);letter-spacing:-.02em;line-height:1.15}
+.li-stat .s{font-size:12px;color:var(--ink-3)}
+.li-stat.warn{border-top-color:#E5484D}.li-stat.warn .v{color:#C2262E}
+.li-stat.ok{border-top-color:#12A150}
+.li-stat.dis{border-top-color:#F7853F}
+.li-stat.in{border-top-color:var(--accent)}
+.li-tabs{margin:4px 0 12px}
+.li-grp{margin-bottom:10px;padding:6px 6px 8px}
+.li-grp h3,.li-h3{font:700 13px var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin:8px 10px 6px}
+.li-row{display:grid;grid-template-columns:1fr auto;grid-template-areas:"nm oh" "sub sub" "bar bar";align-items:center;gap:2px 12px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:10px;font:inherit;color:var(--ink);cursor:pointer;border-radius:0}
+.li-row:first-of-type{border-top:0}
+.li-row:hover{background:var(--surface-2)}
+.li-row.off{opacity:.55}
+.li-nm{grid-area:nm;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.li-nm b{font-weight:700;font-size:15px}
+.li-sz{font:700 11px var(--f-body);padding:2px 7px;border-radius:999px;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}
+.li-oh{grid-area:oh;font:800 20px var(--f-display);text-align:right}
+.li-nc{font:600 12.5px var(--f-body);color:var(--ink-3)}
+.li-sub{grid-area:sub;font-size:12.5px;color:var(--ink-3);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.li-need{color:#C2262E;font-weight:700}
+.li-okp{color:#12A150;font-weight:700}
+.li-nopar{color:var(--ink-3)}
+.li-since em{font-style:normal;font-weight:700;margin-right:4px}
+em.in,.n.in{color:#12A150}em.out,.n.out{color:#C2262E}
+.li-bar{grid-area:bar;height:6px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin-top:4px}
+.li-bar i{display:block;height:100%;background:#12A150;border-radius:999px}
+.li-row.low .li-bar i{background:#E5484D}
+.li-foot{margin:6px 0 20px}
+.li-month{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.li-month b{font:700 15px var(--f-body);min-width:120px;text-align:center;text-transform:capitalize}
+.li-month .grow{flex:1}
+.li-list{padding:4px 6px}
+.li-mv{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:12px 8px;font:inherit;color:var(--ink);cursor:pointer}
+.li-list .li-mv:first-child,.li-list h3+.li-mv{border-top:0}
+.li-mv:hover{background:var(--surface-2)}
+.li-mv.void{opacity:.55}.li-mv.void b{text-decoration:line-through}
+.li-mi{flex:none;display:inline-flex;width:34px;height:34px;border-radius:10px;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--accent)}
+.li-mv.k-discard .li-mi{background:#FDECEC;color:#C2262E}
+.li-mv.k-receive .li-mi{background:#E7F7EE;color:#12A150}
+:root[data-theme="dark"] .li-mv.k-discard .li-mi{background:#3A1C1F;color:#FF8A8E}
+:root[data-theme="dark"] .li-mv.k-receive .li-mi{background:#163322;color:#5FD38D}
+.li-mb{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.li-mb b{font-size:14.5px}
+.li-ml{font-size:13px;color:var(--ink-2);overflow-wrap:anywhere}
+.li-mw{font-size:12px;color:var(--ink-3)}
+.li-void{display:inline-block;font:700 11px var(--f-body);padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line);align-self:flex-start}
+.li-pth{flex:none;width:56px;height:56px;border-radius:10px;overflow:hidden;background:var(--surface-2);display:flex;align-items:center;justify-content:center;color:var(--ink-3)}
+.li-pth img{width:100%;height:100%;object-fit:cover}
+.li-pth svg{width:20px;height:20px}
+.li-wcs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.li-wc{font-size:13px;padding:5px 11px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
+.li-wc b{color:var(--accent);margin-left:2px}
+.li-tbl{width:100%;border-collapse:collapse;font-size:14px}
+.li-tbl th,.li-tbl td{padding:8px 10px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+.li-tbl thead th{border-top:0;font-size:12px;color:var(--ink-3);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.li-tbl .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.li-tbl tr.tot td{font-weight:700}
+.li-tbl tr.skip td{color:var(--ink-3)}
+.li-locs{font-size:12px;color:var(--ink-3);margin-top:2px}
+.li-mod h2{margin:0 0 8px}
+.li-facts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.li-facts span{font-size:13px;color:var(--ink-2);padding:6px 10px;border-radius:10px;background:var(--surface-2)}
+.li-facts b{color:var(--ink);margin-left:3px}
+.li-dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:12px 0;font-size:14px}
+.li-dl dt{color:var(--ink-3);font-weight:600}.li-dl dd{margin:0;overflow-wrap:anywhere}
+.li-phs{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+.li-ph{width:96px;height:96px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--surface-2);padding:0;cursor:zoom-in;display:flex;align-items:center;justify-content:center;color:var(--ink-3)}
+.li-ph img{width:100%;height:100%;object-fit:cover}
+.li-zoom{position:fixed;inset:0;z-index:9999;background:rgba(10,8,20,.88);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+.li-zoom img{max-width:100%;max-height:100%;border-radius:12px}
+.li-q{font:700 15px var(--f-body);margin:16px 0 8px;color:var(--ink)}
+.li-qs{margin:-4px 0 8px}
+.li-stn{font:600 12.5px var(--f-body);color:var(--ink-3);margin-left:6px}
+.li-hot button[data-h="HWY"]{--hc:var(--h-HWY)}
+.li-pg{margin-bottom:4px}
+.li-pgt,.li-cg>.li-pgt{display:block;font:700 12px var(--f-body);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);margin:6px 0 6px}
+.li-pg .lnlins{margin-bottom:6px}
+.li-why button[aria-pressed="true"]{background:#C2262E;border-color:#C2262E;color:#fff}
+.li-sel{display:flex;flex-direction:column;gap:6px}
+.li-sel:not(:empty){margin-bottom:10px}
+.li-sr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;border-radius:12px;background:var(--accent-soft);border:1px solid var(--accent)}
+.li-srn{flex:1;min-width:140px;font-weight:700;font-size:14.5px;display:flex;flex-direction:column}
+.li-srn small{font-weight:600;color:var(--ink-2);font-size:12px}
+.li-stp{display:inline-flex;align-items:center;gap:4px}
+.li-stp button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font:700 20px var(--f-body);color:var(--ink);cursor:pointer}
+.li-stp input,.li-cr input,.li-bx input{width:64px;height:40px;text-align:center;font:700 16px var(--f-body);border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:0 4px}
+.li-unit{flex:none}
+.li-shot{margin:4px 0 8px}
+.li-shot.req{border-color:var(--accent);color:var(--accent)}
+.li-pfs{display:flex;gap:8px;flex-wrap:wrap}
+.li-pfs:not(:empty){margin:4px 0 10px}
+.li-pf{position:relative;width:84px;height:84px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.li-pf img{width:100%;height:100%;object-fit:cover}
+.li-pf button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font:700 16px/1 var(--f-body);cursor:pointer}
+.li-chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:10px 0}
+.li-steps{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin:0 0 4px;scrollbar-width:none}
+.li-steps::-webkit-scrollbar{display:none}
+.li-steps button{flex:none;white-space:nowrap;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font:600 13px var(--f-body);color:var(--ink-2);cursor:pointer}
+.li-steps button.done{border-color:#12A150;color:#12A150}
+.li-steps button.done::before{content:"✓ "}
+.li-steps button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.li-cg{margin:6px 0 10px}
+.li-cr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.li-cr:first-of-type{border-top:0}
+.li-crn{font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.li-bx{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.li-bx input{width:54px}
+.li-bx small{font-size:11.5px;color:var(--ink-3);margin-right:4px}
+.li-cnav{flex-wrap:wrap;position:sticky;bottom:0;background:var(--surface);padding-top:10px}
+.li-cnav .grow{flex:1}
+/* Laundry card */
+.li-ln{margin-top:10px;border-left:4px solid #C2262E}
+.li-ln .lnpbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.li-ln .lnpbar h2{margin:0}
+.li-ln .lnpsum{font-size:13px;color:var(--ink-2);margin:4px 0 0}
+.li-lnh{font:700 12px var(--f-body);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);margin:12px 0 4px}
+.li-lnr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px}
+.li-lnr>span:not(.lnhot){color:var(--ink-2)}
+.li-lnw{width:100%;font-size:12px;color:var(--ink-3)!important}
+.li-lnr .lnhot[data-h="HWY"]{--hc:var(--h-HWY)}
+@media (max-width:700px){
+  .li-acts{grid-template-columns:1fr;gap:8px;padding:12px}
+  .li-act{flex-direction:row;align-items:center;min-height:0;gap:12px;padding:12px}
+  .li-act b{margin:0}
+  .li-act>span:last-child{margin-left:auto;text-align:right;max-width:40%}
+  .li-stats{grid-template-columns:repeat(3,1fr);gap:6px}
+  .li-stat{padding:10px}
+  .li-stat .v{font-size:21px}
+  .li-stat .l{font-size:11.5px}
+  .li-h1{font-size:22px}
+}
+
 </style>
 </head>
 <body>
@@ -3366,6 +3527,7 @@ body.hqon{overflow:hidden}
     <button role="tab" data-tab="hkplan" aria-selected="false" id="hkTab"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h5"/></svg></span><span class="tl" data-noi18n>HK Game Plan</span></button>
     <button role="tab" data-tab="board" aria-selected="false" id="boardTab"><span class="tic"><span class="cnt" id="bdCnt" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span><span class="tl" data-noi18n>Board</span></button>
     <button role="tab" data-tab="laundry" aria-selected="false" id="lnTab"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h.01M11 6h.01"/><circle cx="12" cy="13.5" r="5"/><path class="drum" d="M9.3 14c.9-.8 1.8-.8 2.7 0s1.8.8 2.7 0"/></svg></span><span class="tl">Laundry</span><span class="lnst" id="lnSt" data-noi18n></span></button>
+    <button role="tab" data-tab="linv" aria-selected="false" id="liTab" class="menuoff"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v4H3z"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/><path d="M9 15h6"/><path d="M8 7V4h8v3"/></svg></span><span class="tl" data-noi18n>Inventory</span></button>
     <button role="tab" data-tab="sched" aria-selected="false" id="shTab"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M7 14h4M7 17.5h7"/><circle cx="17" cy="15.5" r="2.5"/></svg></span><span class="tl" data-noi18n>Schedules</span></button>
     <button role="tab" data-tab="punch" aria-selected="false" id="mpTab"><span class="tic"><span class="cnt" id="mpCnt" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4"/><path d="M12 16.5h.01"/><path d="M9 2h6"/></svg></span><span class="tl" data-noi18n>Missing Punch</span></button>
     <button role="tab" data-tab="dayoff" aria-selected="false" id="dyTab"><span class="tic"><span class="cnt" id="dyCnt" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M9 15.5l2 2 4-4"/></svg></span><span class="tl" data-noi18n>Day off request</span></button>
@@ -3480,10 +3642,12 @@ body.hqon{overflow:hidden}
 
   <section class="view" id="view-dash" data-noi18n hidden aria-label="Dashboard"><div id="dashBody"></div></section>
 
+  <section class="view" id="view-linv" hidden data-noi18n aria-label="Inventory"><div class="inner" id="liBody"></div></section>
   <section class="view" id="view-laundry" hidden data-noi18n aria-label="Laundry"><div class="inner">
     <div class="lnshare" id="lnShare" hidden></div>
     <div class="lngrid" id="lnGrid"><div class="small">…</div></div>
     <div class="card lnpend" id="lnPend" hidden></div>
+    <div class="card li-ln" id="liLn" hidden data-noi18n></div>
     <div class="card lnhist"><h2 id="lnHistH">Last loads</h2><div id="lnHist"></div></div>
     <div id="spBox"></div>
     <div class="card" id="lsBox" data-noi18n><div class="lsbar"><h2 id="lsH">Supply requests</h2><button type="button" class="btn pri sm" data-lsask="">Request supply</button></div><div id="lsList"></div></div>
@@ -5868,6 +6032,7 @@ function menuSet(d){
   { const rt = $('#raTab'); if (rt) rt.classList.toggle('menuoff', !kpiAllowed()); }
   { const lt = $('#lvTab'); if (lt) lt.classList.toggle('menuoff', !kpiAllowed()); }
   { const it = $('#ivTab'); if (it) it.classList.toggle('menuoff', !ivAllowed()); if (S.tab === 'inv' && !ivAllowed()) setTab('chat'); }
+  { const li = $('#liTab'); if (li) li.classList.toggle('menuoff', !liAllowed()); if (S.tab === 'linv' && !liAllowed()) setTab('chat'); }
   { const kt = $('#kpTab'); if (kt) kt.classList.toggle('menuoff', !kpiAllowed()); } // KPI: Managers, the superuser and the people the superuser adds
   if (S.tab && hid.has(S.tab === 'lost' ? 'passon' : S.tab)) setTab('chat');
   try { catPaint(); } catch {}
@@ -7240,11 +7405,12 @@ function setTab(t){
   const inMain = t === 'chat' || t === 'orders', dash = desktop && t === 'orders';
   $('#main').hidden = !inMain || dash; $('#main').dataset.tab = t; $('#view-dash').hidden = !dash;
   if (dash) dashLoad();
-  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc','inv'].forEach(v => $('#view-' + v).hidden = t !== v);
+  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc','inv','linv'].forEach(v => $('#view-' + v).hidden = t !== v);
   if (t === 'kpi') setTimeout(kpiShow);
   if (t === 'raudit') setTimeout(raShow);
   if (t === 'livefc') setTimeout(lvShow);
   if (t === 'inv') setTimeout(ivShow);
+  if (t === 'linv') setTimeout(liShow);
   if (t === 'home') setTimeout(hmShow); else if (typeof hmLeave === 'function') hmLeave();
   if (t === 'guests') setTimeout(gqShow); else gqLeave();
   if (t === 'pkgs') setTimeout(pkShow); else pkLeave();
@@ -7257,7 +7423,7 @@ function setTab(t){
   if (t === 'hkplan') setTimeout(hkShow);
   if (t === 'lost') setTimeout(() => { $('#lfRecQ').placeholder = L2('Search item, room or name', 'Busca artículo, habitación o nombre'); lfShow(); });
   try { if (t !== 'laundry') LN.on = false; else if (!LN.on) { LN.on = true; lnHistReset(); } } catch {}
-  if (t === 'laundry') setTimeout(() => { lnRender(); lnLoad(); spRender(); spLoad(); lsRender(); lsLoad(true); });
+  if (t === 'laundry') setTimeout(() => { lnRender(); lnLoad(); spRender(); spLoad(); lsRender(); lsLoad(true); liLnLoad(); });
   if (t === 'eng') setTimeout(engShow);
   if (t === 'map') { openMap(); mapFocus(); }
   if (t === 'passon') { loadPassons(); markRead(); }
@@ -7692,8 +7858,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.79.0';
+const APP_VERSION = '1.80.0';
 const CHANGES = [
+  {v: '1.80.0', d: '2026-12-04', en: ["New Inventory in Housekeeping, for Managers, Sub managers and HK supervisors: each hotel's linen, with what should be in the hotel = last count + purchases received − discards", "Count linen place by place (in rooms, linen room, laundry, carts, new in boxes, other). In rooms comes filled with the standard, the count stays on the phone until you save it, and it shows what is missing against what was expected", "Receive purchase adds what arrived to the inventory, in pieces or boxes, with vendor, PO, invoice and cost", "New Linen discard in Laundry: pick the pieces (one or a whole pile), why, and take a photo. It comes out of the inventory right away and stays as a report", "Activity and Discards tabs: each month's reports with their photos, discards by item and reason with their value, download as CSV, and void with a note. Managers set par, cost and units per box"],
+    es: ["Nuevo Inventory en Housekeeping, para Gerentes, Sub gerentes y supervisoras de HK: el linen de cada hotel, con lo que debe haber = último conteo + compras recibidas − descartes", "Contar linen lugar por lugar (en cuartos, cuarto de linen, laundry, carros, nuevo en cajas, otro). En cuartos viene lleno con el estándar, el conteo se guarda en el teléfono hasta que lo guardes, y te muestra lo que falta contra lo esperado", "Recibir compra suma lo que llegó al inventario, en piezas o cajas, con proveedor, PO, invoice y costo", "Nuevo Descarte de linen en Laundry: elige las piezas (una o un grupo), por qué, y toma una foto. Sale del inventario enseguida y queda como reporte", "Tabs Movimientos y Descartes: los reportes de cada mes con sus fotos, descartes por artículo y motivo con su valor, descarga en CSV y anular con nota. Los gerentes ponen par, costo y piezas por caja"]},
   {v: '1.79.0', d: '2026-12-04', en: ["Board on a computer: the Live board now looks like the paper Daily Room Distribution Board, live. One column per housekeeper with her check-outs numbered on top and her stayovers below, each room with its code (V/D, V/R, VCI, S/O, DND, L/O) in colour, totals on top and the legend below. Tap a room to change its status, inspect it, give it to someone else or open ⚑; drag a room to another column. Not assigned rooms are below. List brings back the old view.", "My rooms on the phone, for housekeepers: a coloured header with how many rooms are done, her table like the paper (tap a room to go to it), the room to do now on top in large, and big buttons on every room to report damage with a photo, a lost item or ask for things."],
     es: ["Board en computadora: el Tablero en vivo ahora se ve como la hoja de papel Daily Room Distribution Board, en vivo. Una columna por housekeeper con sus salidas numeradas arriba y sus servicios abajo, cada cuarto con su código (V/D, V/R, VCI, S/O, DND, L/O) en color, totales arriba y la leyenda abajo. Toca un cuarto para cambiar su estatus, inspeccionarlo, pasarlo a otra o abrir ⚑; arrastra un cuarto a otra columna. Los cuartos sin asignar quedan abajo. Lista vuelve a la vista de antes.", "Mis cuartos en el teléfono, para las housekeepers: un encabezado de color con cuántos cuartos llevan, su tabla como la hoja de papel (toca un cuarto para ir a él), el cuarto que toca ahora arriba y en grande, y botones grandes en cada cuarto para reportar un daño con foto, un objeto olvidado o pedir cosas."]},
   {v: '1.78.1', d: '2026-12-04', en: ["Board: Front desk can mark DND (the guest does not want service today) on a stayover from the ⚑ button: the assigned housekeeper gets an alert and the room leaves her list (and comes back if the guest changes their mind). The housekeeper can mark No Show on her own rooms from ⚑, and Front desk gets an alert."],
@@ -16036,11 +16204,480 @@ async function ivMark(ids, what){
     IV.qt = setTimeout(() => { const pos = e.target.selectionStart; ivRender(); const q = $('#ivQ'); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch {} } }, 250); });
 })();
 setInterval(() => { if (S.me && S.tab === 'inv' && !document.hidden && $('#modal').hidden) ivLoad(true); }, 300e3);
+/* 1.80.0 Inventory (Housekeeping): each hotel's linen. Last count + purchases received - discards = what should be in the hotel.
+   Count by place (rooms, linen room, laundry, carts, new in boxes, other) keeps the difference against what was expected.
+   Descarte de linen: from Laundry (anyone there) or from here, always with a photo; it leaves the inventory right away.
+   Screen: Manager, Sub manager, HK supervisor and the superuser. Item list (par, cost, units per box): Manager, Sub manager, superuser. */
+const LI = {h: '', d: null, at: 0, loading: false, missing: false, err: '', tab: 'stock', m: null, mv: null, mvBusy: false, df: null, dfAt: 0, dfMissing: false};
+try { LI.tab = ['stock', 'moves', 'disc'].includes(ls.get('sc.liTab', 'stock')) ? ls.get('sc.liTab', 'stock') : 'stock'; LI.h = ls.get('sc.liHotel', '') || ''; } catch {}
+const liAllowed = () => !!(S.me && (S.owner || S.me.owner || ['mgr', 'sub', 'sup'].includes(S.me.role)));
+const LI_GRP = [['bed_Q', 'Queen', 'Queen'], ['bed_K', 'King', 'King'], ['bed_', 'Bedding', 'Cama'], ['towel', 'Towels', 'Toallas'], ['other', 'Other', 'Otros']];
+const LI_PLACES = [['rooms', 'In rooms', 'En cuartos'], ['stored', 'Linen room', 'Cuarto de linen'], ['laundry', 'Laundry', 'Laundry'], ['carts', 'Carts', 'Carros'],
+  ['boxes', 'New in boxes', 'Nuevo en cajas'], ['other', 'Other place', 'Otro lugar']];
+const LI_WHY = [['stain', 'Stain that will not come out', 'Mancha que no sale'], ['torn', 'Torn or ripped', 'Roto o rasgado'], ['burn', 'Burned', 'Quemado'],
+  ['worn', 'Worn or thin', 'Gastado o fino'], ['guest', 'Damaged by a guest', 'Daño del huésped'], ['other', 'Other', 'Otro']];
+const LI_ERR = {INV_ONLY: ['Only supervisors and managers can use Inventory.', 'Solo supervisoras y gerentes pueden usar Inventory.'],
+  BOSS_ONLY: ['Only managers can change the item list.', 'Solo los gerentes pueden cambiar la lista de artículos.'], BAD_HOTEL: ["That hotel isn't one of yours.", 'Ese hotel no es tuyo.'],
+  NO_ITEMS: ['Pick at least one item.', 'Elige al menos un artículo.'], NO_REASON: ['Pick why it is being thrown out.', 'Elige por qué se bota.'],
+  NEED_NOTE: ['Write a short note.', 'Escribe una nota corta.'], NEED_PHOTO: ['Take at least one photo.', 'Toma al menos una foto.'],
+  BAD_PHOTO: ["That photo can't be saved. Try another.", 'Esa foto no se puede guardar. Prueba otra.'], BAD_QTY: ['Check the numbers.', 'Revisa los números.'],
+  BAD_ITEM: ['That item is no longer on the list. Refresh.', 'Ese artículo ya no está en la lista. Actualiza.'], BAD_AMOUNT: ['Check the amount.', 'Revisa el monto.'],
+  NEED_NAME: ['Write the item name.', 'Escribe el nombre del artículo.'], ITEM_EXISTS: ['That item is already on the list.', 'Ese artículo ya está en la lista.'],
+  NOT_FOUND: ['It was changed. Refresh.', 'Se cambió. Actualiza.'], ALREADY_VOID: ['It was already voided.', 'Ya estaba anulado.']};
+const liE = e => { const k = Object.keys(LI_ERR).find(x => String(e && e.message || e).includes(x)); return k ? L2(...LI_ERR[k]) : String(e && e.message || e); };
+const liHot = id => ['MGT', 'FDT', 'HWY'].includes(id) ? `var(--h-${id})` : 'var(--accent)';
+const liSize = s => s === 'Q' ? 'Queen' : s === 'K' ? 'King' : '';
+const liName = i => i ? L2(i.name_en, i.name_es) : '?';
+const liFull = i => i ? liName(i) + (i.size ? ' · ' + liSize(i.size) : '') : '?';
+const liN = v => v == null ? '—' : Number(v).toLocaleString(LOC());
+const liM = v => '$' + Number(v || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const liPcs = n => n + ' ' + L2(n === 1 ? 'piece' : 'pieces', n === 1 ? 'pieza' : 'piezas');
+const liWho = n => { const p = String(n || '').trim().split(/\s+/); return p.length > 1 ? p[0] + ' ' + p[p.length - 1][0] + '.' : p[0] || ''; };
+const liTs = t => t ? new Date(t).toLocaleString(LOC(), {timeZone: TZ, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) : '';
+const liDay = t => t ? new Date(t).toLocaleDateString(LOC(), {timeZone: TZ, month: 'short', day: 'numeric', year: 'numeric'}) : '';
+const liDaysAgo = t => t ? Math.max(0, Math.floor((Date.now() - new Date(t).getTime()) / 864e5)) : null;
+const liMonth0 = () => { const p = new Date().toLocaleDateString('en-CA', {timeZone: TZ}).slice(0, 7); return p + '-01'; };
+const liMonthAdd = (m, n) => { const [y, mo] = m.split('-').map(Number), d = new Date(Date.UTC(y, mo - 1 + n, 1)); return d.toISOString().slice(0, 10); };
+const liMonthName = m => new Date(Date.parse(m + 'T12:00:00Z')).toLocaleDateString(LOC(), {timeZone: 'UTC', month: 'long', year: 'numeric'});
+const liGk = i => i.grp === 'bed' ? 'bed_' + (i.size || '') : i.grp;
+const liItems = () => ((LI.d && LI.d.items) || []);
+const liAct = () => liItems().filter(i => i.active);
+const liItem = id => liItems().find(i => i.id === id) || ((LI.df && LI.df.items) || []).find(i => i.id === id);
+const liGroups = list => LI_GRP.map(([k, en, es]) => ({k, t: L2(en, es), items: list.filter(i => liGk(i) === k)})).filter(g => g.items.length);
+const liLow = i => i.par != null && i.on_hand != null && i.on_hand < i.par;
+const liReasonTxt = rs => (rs || []).map(r => { const x = LI_WHY.find(w => w[0] === r); return x ? L2(x[1], x[2]) : r; }).join(', ');
+const LI_ICO = {
+  count: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3M9 11l2 2 4-4M9 17h6"/></svg>',
+  receive: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/><path d="M16 3.5 7.5 8.3"/></svg>',
+  discard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 11v6M14 11v6"/></svg>'};
+const LI_KIND = {count: ['Count', 'Conteo'], receive: ['Purchase received', 'Compra recibida'], discard: ['Discard', 'Descarte']};
+
+async function liLoad(force){
+  if (LI.loading || LI.missing || !S.token || !S.me) return;
+  if (!force && LI.d && LI.d.hotel === LI.h && Date.now() - LI.at < 60e3) return;
+  LI.loading = true;
+  try { const r = await call('sc_linv', {p_hotel: LI.h || null}); LI.d = r; LI.h = r.hotel; LI.err = ''; try { ls.set('sc.liHotel', LI.h); } catch {} }
+  catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) LI.missing = true; else LI.err = liE(e); }
+  LI.loading = false; LI.at = Date.now(); if (S.tab === 'linv') liRender();
+}
+async function liMoves(force){
+  if (!LI.d || LI.mvBusy) return; if (!LI.m) LI.m = liMonth0();
+  if (!force && LI.mv && LI.mv.hotel === LI.h && LI.mv.month === LI.m) return;
+  LI.mvBusy = true; const want = [LI.h, LI.m];
+  try { const r = await call('sc_linv_moves', {p_hotel: LI.h, p_month: LI.m}); if (want[0] === LI.h && want[1] === LI.m) LI.mv = r; }
+  catch (e) { LI.err = liE(e); }
+  LI.mvBusy = false; if (S.tab === 'linv') liRender();
+}
+function liShow(){ if (!liAllowed()) { setTab('chat'); return; } if (!LI.m) LI.m = liMonth0(); liRender(); liLoad(true).then(() => { if (LI.tab !== 'stock') liMoves(true); }); }
+
+function liRender(){
+  const box = $('#liBody'); if (!box) return;
+  const d = LI.d;
+  const head = `<div class="li-head"><div><h1 class="li-h1">Inventory</h1><p class="li-lead">${esc(L2("The hotel's linen: what we have, what comes in and what gets thrown out.", 'El linen del hotel: lo que hay, lo que entra y lo que se bota.'))}</p></div></div>`;
+  if (LI.missing) { box.innerHTML = head + `<div class="card li-empty">${esc(L2('Inventory turns on with the database update.', 'Inventory se activa con la actualización de la base de datos.'))}</div>`; return; }
+  if (!d) { box.innerHTML = head + `<div class="card li-empty">${LI.err ? esc(LI.err) : esc(L2('Loading…', 'Cargando…'))}</div>`; return; }
+  const hs = d.hotels || [];
+  const chips = hs.length > 1 ? `<div class="li-hch" role="group" aria-label="Hotel">${hs.map(h => `<button type="button" class="li-chip" data-lih="${esc(h)}" aria-pressed="${h === d.hotel}" style="--hc:${liHot(h)}"><i></i>${esc(hotelShort(h))}</button>`).join('')}</div>` : '';
+  const lc = d.last_count, ago = liDaysAgo(lc);
+  const band = `<div class="li-band" style="--hc:${liHot(d.hotel)}"><b>${esc(hotelShort(d.hotel))}</b><span>${lc ? esc(L2('Last count ', 'Último conteo ') + liDay(lc) + (ago != null ? ' · ' + (ago === 0 ? L2('today', 'hoy') : ago === 1 ? L2('yesterday', 'ayer') : L2(ago + ' days ago', 'hace ' + ago + ' días')) : '')) : esc(L2('No count yet', 'Sin conteo todavía'))}</span></div>`;
+  const acts = `<div class="li-acts">
+    <button type="button" class="li-act" data-licount><span class="li-ai">${LI_ICO.count}</span><b>${esc(L2('Count linen', 'Contar linen'))}</b><span>${esc(L2('Place by place', 'Lugar por lugar'))}</span></button>
+    <button type="button" class="li-act" data-lirecv><span class="li-ai">${LI_ICO.receive}</span><b>${esc(L2('Receive purchase', 'Recibir compra'))}</b><span>${esc(L2('Adds to the inventory', 'Suma al inventario'))}</span></button>
+    <button type="button" class="li-act dis" data-lidisc><span class="li-ai">${LI_ICO.discard}</span><b>${esc(L2('Discard', 'Descarte'))}</b><span>${esc(L2('With a photo, takes it out', 'Con foto, lo resta'))}</span></button></div>`;
+  const never = !lc ? `<div class="li-start"><b>${esc(L2('Start with a count.', 'Empieza con un conteo.'))}</b> ${esc(L2('Count what is in each place once. After that, purchases add and discards subtract on their own, and the next count shows what is missing.', 'Cuenta una vez lo que hay en cada lugar. Después, las compras suman y los descartes restan solos, y el próximo conteo te dice lo que falta.'))}</div>` : '';
+  const act = liAct(), low = act.filter(liLow), mo = d.month || {};
+  const stats = `<div class="li-stats">
+    <div class="li-stat ${low.length ? 'warn' : 'ok'}"><span class="l">${esc(L2('Below par', 'Bajo el par'))}</span><span class="v">${low.length}</span><span class="s">${esc(act.some(i => i.par != null) ? L2('items', 'artículos') : L2('Par not set yet', 'Par sin poner'))}</span></div>
+    <div class="li-stat dis"><span class="l">${esc(L2('Thrown out this month', 'Botado este mes'))}</span><span class="v">${liN(mo.disc_units || 0)}</span><span class="s">${esc(L2('pieces', 'piezas') + (Number(mo.disc_cost) ? ' · ' + liM(mo.disc_cost) : ''))}</span></div>
+    <div class="li-stat in"><span class="l">${esc(L2('Received this month', 'Recibido este mes'))}</span><span class="v">${liN(mo.recv_units || 0)}</span><span class="s">${esc(L2('pieces', 'piezas'))}</span></div></div>`;
+  const tabs = `<div class="seg li-tabs" role="tablist">${[['stock', L2('Stock', 'Stock')], ['moves', L2('Activity', 'Movimientos')], ['disc', L2('Discards', 'Descartes')]].map(([k, l]) =>
+    `<button type="button" role="tab" data-litab="${k}" aria-pressed="${LI.tab === k}">${esc(l)}</button>`).join('')}</div>`;
+  box.innerHTML = head + chips + `<div class="card li-top">${band}${acts}</div>` + never + stats + tabs + (LI.err ? `<p class="err">${esc(LI.err)}</p>` : '')
+    + (LI.tab === 'moves' ? liMovesHtml() : LI.tab === 'disc' ? liDiscHtml() : liStockHtml());
+}
+function liStockHtml(){
+  const d = LI.d, list = liItems().filter(i => i.active || d.boss);
+  const rows = g => g.items.map(i => {
+    const oh = i.on_hand, par = i.par, pct = par ? Math.min(100, Math.round((oh || 0) / par * 100)) : null;
+    const since = i.counted_at && (i.recv || i.disc) ? `<span class="li-since">${i.recv ? `<em class="in">+${i.recv}</em>` : ''}${i.disc ? `<em class="out">−${i.disc}</em>` : ''} ${esc(L2('since the count', 'desde el conteo'))}</span>` : '';
+    const need = par != null && oh != null ? (oh < par ? `<span class="li-need">${esc(L2('short ', 'faltan ') + liN(par - oh))}</span>` : `<span class="li-okp">${esc(L2('at par', 'en par'))}</span>`) : '';
+    return `<button type="button" class="li-row${liLow(i) ? ' low' : ''}${i.active ? '' : ' off'}" data-liitem="${esc(i.id)}">
+      <span class="li-nm"><b>${esc(liName(i))}</b>${i.size ? `<span class="li-sz">${esc(liSize(i.size))}</span>` : ''}${i.active ? '' : `<span class="li-sz">${esc(L2('off', 'apagado'))}</span>`}</span>
+      <span class="li-oh">${oh == null ? `<span class="li-nc">${esc(L2('not counted', 'sin contar'))}</span>` : liN(oh)}</span>
+      <span class="li-sub">${par != null ? esc(L2('Par ', 'Par ') + liN(par)) + ' ' + need : `<span class="li-nopar">${esc(L2('no par', 'sin par'))}</span>`}${since}</span>
+      ${pct != null ? `<span class="li-bar"><i style="width:${pct}%"></i></span>` : ''}</button>`;
+  }).join('');
+  const groups = liGroups(list).map(g => `<div class="card li-grp"><h3>${esc(g.t)}</h3>${rows(g)}</div>`).join('');
+  return `<div class="li-stock">${groups || `<div class="card li-empty">${esc(L2('No items yet.', 'Todavía no hay artículos.'))}</div>`}</div>`
+    + (d.boss ? `<div class="btnrow li-foot"><button type="button" class="btn" data-linewitem>+ ${esc(L2('Add item', 'Agregar artículo'))}</button></div>` : '');
+}
+const liMonthNav = () => `<div class="li-month"><button type="button" class="btn sm" data-lim="-1" aria-label="${esc(L2('Previous month', 'Mes anterior'))}">‹</button><b>${esc(liMonthName(LI.m))}</b><button type="button" class="btn sm" data-lim="1" aria-label="${esc(L2('Next month', 'Mes siguiente'))}">›</button>${LI.m !== liMonth0() ? `<button type="button" class="btn sm" data-lim="0">${esc(L2('This month', 'Este mes'))}</button>` : ''}<span class="grow"></span><button type="button" class="btn sm" data-licsv>${esc(L2('Download CSV', 'Descargar CSV'))}</button></div>`;
+const liLinesTxt = (r, n) => { const ls2 = (r.lines || []).slice(0, n || 3).map(l => `${l.qty} ${liFull(liItem(l.item))}`); const more = (r.lines || []).length - ls2.length; return ls2.join(' · ') + (more > 0 ? ' · ' + L2(`+${more} more`, `+${more} más`) : ''); };
+const liUnits = r => (r.lines || []).reduce((a, l) => a + (+l.qty || 0), 0);
+function liRepRow(r){
+  const k = LI_KIND[r.kind] || [r.kind, r.kind], u = liUnits(r);
+  const title = r.kind === 'count' ? L2(...k) + ' · ' + L2(`${(r.lines || []).length} items`, `${(r.lines || []).length} artículos`)
+    : L2(...k) + ' · ' + liPcs(u);
+  const sub = r.kind === 'discard' ? liReasonTxt(r.reasons) + (r.room ? ' · ' + L2('Room ', 'Hab. ') + r.room : '') + (r.src === 'laundry' ? ' · Laundry' : '')
+    : r.kind === 'receive' ? [r.vendor, r.po && 'PO ' + r.po, r.invoice && 'Inv ' + r.invoice, r.cost != null && liM(r.cost)].filter(Boolean).join(' · ') : '';
+  return `<button type="button" class="li-mv k-${esc(r.kind)}${r.void_at ? ' void' : ''}" data-lirep="${esc(r.id)}"><span class="li-mi">${LI_ICO[r.kind] || ''}</span>
+    <span class="li-mb"><b>${esc(title)}</b>${r.void_at ? `<span class="li-void">${esc(L2('Voided', 'Anulado'))}</span>` : ''}<span class="li-ml">${esc(r.kind === 'count' ? liLinesTxt(r, 2) : liLinesTxt(r, 3))}</span>${sub ? `<span class="li-ml">${esc(sub)}</span>` : ''}
+    <span class="li-mw">${esc(liWho(r.by) + ' · ' + liTs(r.at))}</span></span>${r.photos ? `<span class="li-pth" data-liph="${esc(r.id)}">${liPhImg(r.id)}</span>` : ''}</button>`;
+}
+function liMovesHtml(){
+  if (!LI.mv || LI.mv.hotel !== LI.h || LI.mv.month !== LI.m) { setTimeout(() => liMoves()); return liMonthNav() + `<div class="card li-empty">${esc(L2('Loading…', 'Cargando…'))}</div>`; }
+  const rs = LI.mv.reports || [];
+  setTimeout(liPics);
+  return liMonthNav() + (rs.length ? `<div class="card li-list">${rs.map(liRepRow).join('')}</div>` : `<div class="card li-empty">${esc(L2('Nothing this month yet.', 'Nada este mes todavía.'))}</div>`);
+}
+function liDiscHtml(){
+  if (!LI.mv || LI.mv.hotel !== LI.h || LI.mv.month !== LI.m) { setTimeout(() => liMoves()); return liMonthNav() + `<div class="card li-empty">${esc(L2('Loading…', 'Cargando…'))}</div>`; }
+  const rs = (LI.mv.reports || []).filter(r => r.kind === 'discard'), ok = rs.filter(r => !r.void_at);
+  if (!rs.length) return liMonthNav() + `<div class="card li-empty">${esc(L2('No discards this month.', 'Ningún descarte este mes.'))}</div>`;
+  const by = new Map(), why = new Map(); let pcs = 0, cost = 0, noCost = false;
+  ok.forEach(r => { (r.reasons || []).forEach(w => why.set(w, (why.get(w) || 0) + 1));
+    (r.lines || []).forEach(l => { const x = by.get(l.item) || {q: 0, c: 0}; x.q += l.qty; if (l.unit_cost != null) x.c += l.qty * l.unit_cost; else noCost = true; by.set(l.item, x); pcs += l.qty; if (l.unit_cost != null) cost += l.qty * l.unit_cost; }); });
+  const tbl = [...by.entries()].sort((a, b) => b[1].q - a[1].q).map(([id, x]) => `<tr><td>${esc(liFull(liItem(id)))}</td><td class="n">${liN(x.q)}</td><td class="n">${x.c ? liM(x.c) : '—'}</td></tr>`).join('');
+  const chips = LI_WHY.filter(w => why.get(w[0])).map(w => `<span class="li-wc">${esc(L2(w[1], w[2]))} <b>${why.get(w[0])}</b></span>`).join('');
+  setTimeout(liPics);
+  return liMonthNav() + `<div class="li-dsum"><div class="li-stat dis"><span class="l">${esc(L2('Pieces thrown out', 'Piezas botadas'))}</span><span class="v">${liN(pcs)}</span><span class="s">${esc(L2(`${ok.length} reports`, `${ok.length} reportes`))}</span></div>
+    <div class="li-stat"><span class="l">${esc(L2('Value', 'Valor'))}</span><span class="v">${cost ? liM(cost) : '—'}</span><span class="s">${esc(noCost ? L2('Items without a cost are not added', 'Los artículos sin costo no se suman') : L2('at item cost', 'al costo del artículo'))}</span></div></div>
+    ${chips ? `<div class="li-wcs">${chips}</div>` : ''}
+    <div class="card"><h3 class="li-h3">${esc(L2('By item', 'Por artículo'))}</h3><div class="scroll-x"><table class="li-tbl"><thead><tr><th>${esc(L2('Item', 'Artículo'))}</th><th class="n">${esc(L2('Pieces', 'Piezas'))}</th><th class="n">${esc(L2('Value', 'Valor'))}</th></tr></thead><tbody>${tbl}</tbody></table></div></div>
+    <div class="card li-list"><h3 class="li-h3">${esc(L2('Reports', 'Reportes'))}</h3>${rs.map(liRepRow).join('')}</div>`;
+}
+// photos: load one by one after the list draws, and stay cached while the page is open
+const LIPH = new Map(); let liphBusy = false;
+const liPhKey = (id, n) => id + ':' + (n || 1);
+function liPhImg(id, n){ const d = LIPH.get(liPhKey(id, n)); return d ? `<img src="${esc(d)}" alt="">` : SP_CAM; }
+async function liPhGet(id, n){
+  const k = liPhKey(id, n); if (LIPH.has(k)) return LIPH.get(k);
+  const r = await call('sc_linv_photo', {p_report: id, p_n: n || 1}); const d = r && isPhotoSrc(r.data) ? r.data : ''; LIPH.set(k, d); return d;
+}
+async function liPics(){
+  if (liphBusy) return; liphBusy = true;
+  try { for (const el of [...document.querySelectorAll('[data-liph]')]) { const id = el.dataset.liph; if (LIPH.has(liPhKey(id))) { el.innerHTML = liPhImg(id); continue; }
+    try { await liPhGet(id); } catch { continue; } document.querySelectorAll(`[data-liph="${id}"]`).forEach(b => b.innerHTML = liPhImg(id)); } }
+  finally { liphBusy = false; }
+}
+
+/* ---- one item: what is where, and (managers) its settings ---- */
+function liItemOpen(id){
+  const i = liItems().find(x => x.id === id); if (!i) return;
+  const locs = i.locs || {}, d = LI.d;
+  const where = i.counted_at ? `<table class="li-tbl"><tbody>${LI_PLACES.filter(p => locs[p[0]] != null).map(p => `<tr><td>${esc(L2(p[1], p[2]))}</td><td class="n">${liN(locs[p[0]])}</td></tr>`).join('')}
+      <tr class="tot"><td>${esc(L2('Counted ', 'Contado el ') + liDay(i.counted_at))}</td><td class="n">${liN(i.counted)}</td></tr>
+      ${i.recv ? `<tr><td>${esc(L2('Received since', 'Recibido desde entonces'))}</td><td class="n in">+${liN(i.recv)}</td></tr>` : ''}
+      ${i.disc ? `<tr><td>${esc(L2('Thrown out since', 'Botado desde entonces'))}</td><td class="n out">−${liN(i.disc)}</td></tr>` : ''}
+      <tr class="tot"><td>${esc(L2('Should be in the hotel', 'Debe haber en el hotel'))}</td><td class="n">${liN(i.on_hand)}</td></tr></tbody></table>`
+    : `<p class="lead">${esc(L2('Not counted yet. The next count sets its starting number.', 'Todavía sin contar. El próximo conteo pone su número de partida.'))}</p>` + (i.disc || i.recv ? `<p class="small">${esc(L2(`Since then: +${i.recv} received, −${i.disc} thrown out.`, `Mientras tanto: +${i.recv} recibido, −${i.disc} botado.`))}</p>` : '');
+  const facts = `<div class="li-facts"><span>${esc(L2('Par', 'Par'))} <b>${liN(i.par)}</b></span><span>${esc(L2('Standard in rooms', 'Estándar en cuartos'))} <b>${liN(i.in_rooms)}</b></span><span>${esc(L2('Per box', 'Por caja'))} <b>${liN(i.pack)}</b></span><span>${esc(L2('Cost each', 'Costo c/u'))} <b>${i.cost != null ? liM(i.cost) : '—'}</b></span></div>`;
+  openModal(`<div data-noi18n class="li-mod"><h2>${esc(liFull(i))}</h2>${where}${facts}
+    <div class="btnrow">${d.boss ? `<button class="btn" data-liedit="${esc(i.id)}">${esc(L2('Change item', 'Cambiar artículo'))}</button>` : ''}<button class="btn" data-close>${esc(L2('Close', 'Cerrar'))}</button></div></div>`);
+}
+function liItemEdit(id){
+  const i = id ? liItems().find(x => x.id === id) : null, v = (k, def) => i && i[k] != null ? i[k] : (def == null ? '' : def);
+  const opt = (sel, arr) => arr.map(([k, l]) => `<option value="${esc(k)}"${k === sel ? ' selected' : ''}>${esc(l)}</option>`).join('');
+  openModal(`<div data-noi18n class="li-mod"><h2>${esc(i ? L2('Change item', 'Cambiar artículo') : L2('New item', 'Artículo nuevo'))} · ${esc(hotelShort(LI.h))}</h2>
+    <div class="grid2"><div class="field"><label for="liEn">${esc(L2('Name in English', 'Nombre en inglés'))}</label><input id="liEn" maxlength="60" value="${esc(v('name_en'))}"></div>
+    <div class="field"><label for="liEs">${esc(L2('Name in Spanish', 'Nombre en español'))}</label><input id="liEs" maxlength="60" value="${esc(v('name_es'))}"></div>
+    <div class="field"><label for="liGr">${esc(L2('Group', 'Grupo'))}</label><select id="liGr">${opt(v('grp', 'bed'), [['bed', L2('Bedding', 'Cama')], ['towel', L2('Towels', 'Toallas')], ['other', L2('Other', 'Otros')]])}</select></div>
+    <div class="field"><label for="liSz">${esc(L2('Size', 'Tamaño'))}</label><select id="liSz">${opt(v('size', ''), [['', '—'], ['Q', 'Queen'], ['K', 'King']])}</select></div>
+    <div class="field"><label for="liPar">${esc(L2('Par (pieces the hotel should have)', 'Par (piezas que debe tener el hotel)'))}</label><input id="liPar" inputmode="numeric" value="${esc(v('par'))}"></div>
+    <div class="field"><label for="liIr">${esc(L2('Standard in rooms', 'Estándar en cuartos'))}</label><input id="liIr" inputmode="numeric" value="${esc(v('in_rooms'))}"></div>
+    <div class="field"><label for="liPk">${esc(L2('Pieces per box', 'Piezas por caja'))}</label><input id="liPk" inputmode="numeric" value="${esc(v('pack'))}"></div>
+    <div class="field"><label for="liCo">${esc(L2('Cost per piece ($)', 'Costo por pieza ($)'))}</label><input id="liCo" inputmode="decimal" value="${esc(v('cost'))}"></div></div>
+    ${i ? `<label class="li-chk"><input type="checkbox" id="liAc"${i.active ? ' checked' : ''}> ${esc(L2('In use (turn off to hide it from counts and discards)', 'En uso (apágalo para quitarlo de conteos y descartes)'))}</label>` : ''}
+    <p class="small">${esc(L2('Standard in rooms fills the "In rooms" step of a count. Cost is used to value discards.', 'El estándar en cuartos llena el paso "En cuartos" del conteo. El costo sirve para valorar los descartes.'))}</p>
+    <div class="err" id="liErr"></div>
+    <div class="btnrow"><button class="btn pri" id="liSave">${esc(L2('Save', 'Guardar'))}</button><button class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
+  $('#liSave').onclick = async () => {
+    const num = (sel, dec) => { const s = $(sel).value.replace(/[$,\s]/g, ''); if (!s) return ''; const n = dec ? Number(s) : parseInt(s, 10); return Number.isFinite(n) && n >= 0 && String(n) !== 'NaN' && (dec || /^\d+$/.test(s)) ? String(n) : null; };
+    const p = {name_en: $('#liEn').value.trim(), name_es: $('#liEs').value.trim(), grp: $('#liGr').value, size: $('#liSz').value,
+      par: num('#liPar'), in_rooms: num('#liIr'), pack: num('#liPk'), cost: num('#liCo', true)};
+    if ([p.par, p.in_rooms, p.pack, p.cost].includes(null)) { $('#liErr').textContent = L2('Use whole numbers (and a price for the cost).', 'Usa números enteros (y un precio para el costo).'); return; }
+    if (!p.name_en && !p.name_es) { $('#liErr').textContent = L2(...LI_ERR.NEED_NAME); return; }
+    if (i) p.active = $('#liAc').checked;
+    $('#liSave').disabled = true;
+    try { LI.d = await call('sc_linv_item_save', {p_hotel: LI.h, p_id: i ? i.id : null, p}); closeModal(); liRender(); toast(`<b>${esc(L2('Saved', 'Guardado'))}</b>`); }
+    catch (e) { $('#liSave').disabled = false; $('#liErr').textContent = liE(e); }
+  };
+}
+
+/* ---- a report: lines, photos, void ---- */
+async function liRepOpen(id){
+  const r = ((LI.mv && LI.mv.reports) || []).find(x => x.id === id); if (!r) return;
+  const k = LI_KIND[r.kind] || [r.kind, r.kind];
+  let lines;
+  if (r.kind === 'count') lines = `<div class="scroll-x"><table class="li-tbl"><thead><tr><th>${esc(L2('Item', 'Artículo'))}</th><th class="n">${esc(L2('Counted', 'Contado'))}</th><th class="n">${esc(L2('Expected', 'Esperado'))}</th><th class="n">${esc(L2('Diff.', 'Dif.'))}</th></tr></thead><tbody>${(r.lines || []).map(l => {
+      const df = l.expected == null ? null : l.qty - l.expected;
+      return `<tr><td>${esc(liFull(liItem(l.item)))}<div class="li-locs">${esc(LI_PLACES.filter(p => l.locs && l.locs[p[0]] != null).map(p => L2(p[1], p[2]) + ' ' + l.locs[p[0]]).join(' · '))}</div></td><td class="n">${liN(l.qty)}</td><td class="n">${liN(l.expected)}</td><td class="n ${df < 0 ? 'out' : df > 0 ? 'in' : ''}">${df == null ? '—' : (df > 0 ? '+' : df < 0 ? '−' : '') + liN(Math.abs(df))}</td></tr>`; }).join('')}</tbody></table></div>`;
+  else lines = `<table class="li-tbl"><tbody>${(r.lines || []).map(l => `<tr><td>${esc(liFull(liItem(l.item)))}</td><td class="n">${r.kind === 'discard' ? '−' : '+'}${liN(l.qty)}</td></tr>`).join('')}</tbody></table>`;
+  const facts = [r.kind === 'discard' && [L2('Why', 'Por qué'), liReasonTxt(r.reasons)], r.room && [L2('Room', 'Habitación'), r.room], r.vendor && [L2('Vendor', 'Proveedor'), r.vendor], r.po && ['PO', r.po],
+    r.invoice && ['Invoice', r.invoice], r.cost != null && [L2('Total cost', 'Costo total'), liM(r.cost)], r.note && [L2('Note', 'Nota'), r.note], [L2('By', 'Por'), r.by + ' · ' + liTs(r.at) + (r.src === 'laundry' ? ' · Laundry' : '')],
+    r.void_at && [L2('Voided', 'Anulado'), r.void_by + ' · ' + liTs(r.void_at) + (r.void_note ? ' · ' + r.void_note : '')]].filter(Boolean);
+  const phs = r.photos ? `<div class="li-phs">${Array.from({length: r.photos}, (_, n) => `<button type="button" class="li-ph" data-libig="${esc(r.id)}" data-n="${n + 1}">${liPhImg(r.id, n + 1)}</button>`).join('')}</div>` : '';
+  openModal(`<div data-noi18n class="li-mod"><h2>${esc(L2(...k))}${r.void_at ? ` <span class="li-void">${esc(L2('Voided', 'Anulado'))}</span>` : ''}</h2>
+    ${phs}${lines}<dl class="li-dl">${facts.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
+    <div class="btnrow">${r.void_at ? '' : `<button class="btn" data-livoid="${esc(r.id)}">${esc(L2('Void', 'Anular'))}</button>`}<button class="btn" data-close>${esc(L2('Close', 'Cerrar'))}</button></div></div>`);
+  for (let n = 1; n <= (r.photos || 0); n++) { try { await liPhGet(r.id, n); } catch { continue; } const b = document.querySelector(`[data-libig="${r.id}"][data-n="${n}"]`); if (b) b.innerHTML = liPhImg(r.id, n); }
+}
+function liBig(id, n){ const d = LIPH.get(liPhKey(id, n)); if (!d) return; const w = document.createElement('div'); w.className = 'li-zoom'; w.innerHTML = `<img src="${esc(d)}" alt="">`; w.onclick = () => w.remove(); document.body.appendChild(w); }
+function liVoid(id){
+  const r = ((LI.mv && LI.mv.reports) || []).find(x => x.id === id); if (!r) return;
+  openModal(`<div data-noi18n class="li-mod"><h2>${esc(L2('Void this report?', '¿Anular este reporte?'))}</h2>
+    <p class="lead">${esc(r.kind === 'count' ? L2('The count before it becomes the starting point again.', 'El conteo anterior vuelve a ser el punto de partida.') : r.kind === 'discard' ? L2('The pieces go back into the inventory.', 'Las piezas vuelven al inventario.') : L2('The pieces come out of the inventory.', 'Las piezas salen del inventario.'))} ${esc(L2('It stays in the history, crossed out.', 'Se queda en el historial, tachado.'))}</p>
+    <div class="field"><label for="liVn">${esc(L2('Why?', '¿Por qué?'))}</label><input id="liVn" maxlength="200"></div><div class="err" id="liErr"></div>
+    <div class="btnrow"><button class="btn danger" id="liVgo">${esc(L2('Void', 'Anular'))}</button><button class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
+  $('#liVgo').onclick = async () => { const n = $('#liVn').value.trim(); if (!n) { $('#liErr').textContent = L2(...LI_ERR.NEED_NOTE); return; }
+    $('#liVgo').disabled = true; try { LI.d = await call('sc_linv_void', {p_id: id, p_note: n}); closeModal(); await liMoves(true); liRender(); liLnLoad(true); }
+    catch (e) { $('#liVgo').disabled = false; $('#liErr').textContent = liE(e); } };
+}
+
+/* ---- photos in a form: camera, up to 4 thumbnails ---- */
+function liPhotoField(max, req, onChange){
+  const st = {list: []};
+  const paint = () => {
+    const box = $('#liPhs'); if (!box) return;
+    box.innerHTML = st.list.map((d, n) => `<span class="li-pf"><img src="${esc(d)}" alt=""><button type="button" data-lipdel="${n}" aria-label="${esc(L2('Remove photo', 'Quitar foto'))}">×</button></span>`).join('');
+    $('#liShot').hidden = st.list.length >= max;
+    $('#liShotT').textContent = st.list.length ? L2('Add another photo', 'Otra foto') : req ? L2('Take a photo (required)', 'Tomar foto (obligatoria)') : L2('Add a photo (optional)', 'Agregar foto (opcional)');
+    box.querySelectorAll('[data-lipdel]').forEach(b => b.onclick = () => { st.list.splice(+b.dataset.lipdel, 1); paint(); onChange && onChange(); });
+  };
+  const html = `<label class="btn spshot li-shot${req ? ' req' : ''}" id="liShot"><input type="file" accept="image/*" capture="environment" id="liFile" hidden>${SP_CAM}<span id="liShotT"></span></label><div class="li-pfs" id="liPhs"></div>`;
+  const wire = () => { $('#liFile').onchange = async e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+    try { st.list.push(await shrink(f, 1100, .7)); paint(); onChange && onChange(); } catch (err) { const x = $('#liErr'); if (x) x.textContent = err.message; } }; paint(); };
+  return {html, wire, st};
+}
+
+/* ---- Discard (Laundry and Inventory) ---- */
+// items: [{id, hotel, name_en, name_es, size, grp, pack}]; hotels: ids the person can discard for
+function liDiscard(src, hotels, items, hot, after){
+  if (!hotels.length) return;
+  hot = hotels.includes(hot) ? hot : hotels[0];
+  const sel = new Map(), why = new Set();
+  const ph = liPhotoField(4, true, () => upd());
+  const groups = () => liGroups(items.filter(i => i.hotel === hot));
+  openModal(`<div data-noi18n class="li-mod li-dmod"><h2>${esc(L2('Discard linen', 'Descarte de linen'))}</h2>
+    <p class="lead">${esc(L2('Linen that can no longer be used. It comes out of the inventory and stays as a report with its photo.', 'Linen que ya no se puede usar. Sale del inventario y queda como reporte con su foto.'))}</p>
+    ${hotels.length > 1 ? `<p class="li-q" id="liHotQ">${esc(L2('Which hotel is it from?', '¿De qué hotel es?'))}</p><div class="lnhtog li-hot" role="group" aria-labelledby="liHotQ">${hotels.map(h => `<button type="button" data-lidh="${esc(h)}" data-h="${esc(h)}" aria-pressed="${h === hot}">${esc(hotelShort(h))}</button>`).join('')}</div>` : ''}
+    <p class="li-q">1. ${esc(L2('What is being thrown out?', '¿Qué se va a botar?'))}</p>
+    <div id="liSel" class="li-sel"></div>
+    <div id="liPick"></div>
+    <p class="li-q" id="liWhyQ">2. ${esc(L2('Why?', '¿Por qué?'))}</p>
+    <div class="lnlins li-why" role="group" aria-labelledby="liWhyQ">${LI_WHY.map(w => `<button type="button" data-liwhy="${w[0]}" aria-pressed="false">${esc(L2(w[1], w[2]))}</button>`).join('')}</div>
+    <div class="field" id="liRoomF" hidden><label for="liRoom">${esc(L2('Room (if it was a guest)', 'Habitación (si fue un huésped)'))}</label><input id="liRoom" maxlength="12" inputmode="numeric"></div>
+    <p class="li-q">3. ${esc(L2('Photo of what is being thrown out', 'Foto de lo que se bota'))}</p>
+    <p class="small li-qs">${esc(L2('One photo can show a single piece or the whole pile.', 'Una foto puede ser de una pieza o de todo el grupo.'))}</p>
+    ${ph.html}
+    <div class="field"><label for="liNote" id="liNoteL">${esc(L2('Note (optional)', 'Nota (opcional)'))}</label><input id="liNote" maxlength="300"></div>
+    <div class="err" id="liErr"></div>
+    <div class="btnrow"><button class="btn pri" id="liDgo" disabled></button><button class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
+  const pick = () => {
+    $('#liPick').innerHTML = groups().map(g => `<div class="li-pg"><span class="li-pgt">${esc(g.t)}</span><div class="lnlins">${g.items.map(i => `<button type="button" data-lipi="${esc(i.id)}" aria-pressed="${sel.has(i.id)}">${esc(liName(i))}${sel.has(i.id) ? ' · ' + sel.get(i.id) : ''}</button>`).join('')}</div></div>`).join('')
+      || `<p class="small">${esc(L2('This hotel has no linen list yet. Ask a manager.', 'Este hotel no tiene lista de linen todavía. Avísale a un gerente.'))}</p>`;
+    $('#liSel').innerHTML = [...sel.entries()].map(([id, q]) => { const i = items.find(x => x.id === id);
+      return `<div class="li-sr"><span class="li-srn">${esc(liFull(i))}</span><span class="li-stp"><button type="button" data-liq="${esc(id)}" data-d="-1" aria-label="${esc(L2('One less', 'Uno menos'))}">−</button><input type="text" inputmode="numeric" data-liqv="${esc(id)}" value="${q}" aria-label="${esc(L2('How many', 'Cuántos'))}"><button type="button" data-liq="${esc(id)}" data-d="1" aria-label="${esc(L2('One more', 'Uno más'))}">+</button></span></div>`; }).join('');
+    $('#liSel').querySelectorAll('[data-liq]').forEach(b => b.onclick = () => { const id = b.dataset.liq, q = (sel.get(id) || 0) + (+b.dataset.d); if (q <= 0) sel.delete(id); else sel.set(id, Math.min(500, q)); pick(); });
+    $('#liSel').querySelectorAll('[data-liqv]').forEach(inp => inp.onchange = () => { const q = parseInt(inp.value, 10); if (!q || q < 1) sel.delete(inp.dataset.liqv); else sel.set(inp.dataset.liqv, Math.min(500, q)); pick(); });
+    $('#liPick').querySelectorAll('[data-lipi]').forEach(b => b.onclick = () => { const id = b.dataset.lipi; if (sel.has(id)) sel.delete(id); else sel.set(id, 1); pick(); });
+    upd();
+  };
+  const upd = () => {
+    const n = [...sel.values()].reduce((a, q) => a + q, 0), b = $('#liDgo'); if (!b) return;
+    b.textContent = n ? L2('Report discard · ', 'Reportar descarte · ') + liPcs(n) : L2('Report discard', 'Reportar descarte');
+    b.disabled = !n || !why.size || !ph.st.list.length;
+    $('#liRoomF').hidden = !why.has('guest');
+    $('#liNoteL').textContent = why.has('other') ? L2('Note: what happened?', 'Nota: ¿qué pasó?') : L2('Note (optional)', 'Nota (opcional)');
+  };
+  document.querySelectorAll('[data-lidh]').forEach(b => b.onclick = () => { if (b.dataset.lidh === hot) return; hot = b.dataset.lidh; sel.clear();
+    document.querySelectorAll('[data-lidh]').forEach(x => x.setAttribute('aria-pressed', x === b)); pick(); });
+  document.querySelectorAll('[data-liwhy]').forEach(b => b.onclick = () => { const k = b.dataset.liwhy; if (why.has(k)) why.delete(k); else why.add(k); b.setAttribute('aria-pressed', why.has(k)); $('#liErr').textContent = ''; upd(); });
+  ph.wire(); pick();
+  $('#liDgo').onclick = async () => {
+    const note = $('#liNote').value.trim();
+    if (why.has('other') && !note) { $('#liErr').textContent = L2(...LI_ERR.NEED_NOTE); $('#liNote').focus(); return; }
+    const n = [...sel.values()].reduce((a, q) => a + q, 0);
+    $('#liDgo').disabled = true; $('#liDgo').textContent = L2('Sending…', 'Enviando…');
+    try {
+      await call('sc_linv_discard', {p_hotel: hot, p_lines: [...sel.entries()].map(([item, qty]) => ({item, qty})), p_reasons: [...why], p_photos: ph.st.list,
+        p_room: why.has('guest') ? ($('#liRoom').value.trim() || null) : null, p_note: note || null, p_src: src});
+      closeModal(); toast(`<b>${esc(L2('Discard reported', 'Descarte reportado'))}</b> <span>${esc(liPcs(n) + L2(' out of the inventory', ' fuera del inventario'))}</span>`);
+      after && after();
+    } catch (e) { $('#liErr').textContent = liE(e); upd(); }
+  };
+}
+function liDiscardHere(){ const d = LI.d; if (!d) return; liDiscard('inventory', [d.hotel], liAct().map(i => Object.assign({hotel: d.hotel}, i)), d.hotel, () => { liLoad(true); LI.mv = null; liLnLoad(true); }); }
+
+/* ---- Receive purchase ---- */
+function liReceive(){
+  const d = LI.d; if (!d) return;
+  const items = liAct(), sel = new Map(); // id -> {n, box}
+  const ph = liPhotoField(1, false);
+  openModal(`<div data-noi18n class="li-mod li-dmod"><h2>${esc(L2('Receive purchase', 'Recibir compra'))} · ${esc(hotelShort(d.hotel))}</h2>
+    <p class="lead">${esc(L2('What arrived adds to the inventory.', 'Lo que llegó se suma al inventario.'))}</p>
+    <p class="li-q">1. ${esc(L2('What arrived?', '¿Qué llegó?'))}</p><div id="liSel" class="li-sel"></div><div id="liPick"></div>
+    <p class="li-q">2. ${esc(L2('Order details (optional)', 'Datos de la compra (opcional)'))}</p>
+    <div class="grid2"><div class="field"><label for="liVd">${esc(L2('Vendor', 'Proveedor'))}</label><input id="liVd" maxlength="80"></div>
+      <div class="field"><label for="liPo">PO #</label><input id="liPo" maxlength="40"></div>
+      <div class="field"><label for="liIn">Invoice #</label><input id="liIn" maxlength="40"></div>
+      <div class="field"><label for="liCt">${esc(L2('Total cost ($)', 'Costo total ($)'))}</label><input id="liCt" inputmode="decimal" maxlength="12"></div></div>
+    ${ph.html}
+    <div class="field"><label for="liNote">${esc(L2('Note (optional)', 'Nota (opcional)'))}</label><input id="liNote" maxlength="300"></div>
+    <div class="err" id="liErr"></div>
+    <div class="btnrow"><button class="btn pri" id="liRgo" disabled></button><button class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
+  const units = (i, x) => x.box && i.pack ? x.n * i.pack : x.n;
+  const draw = () => {
+    $('#liPick').innerHTML = liGroups(items).map(g => `<div class="li-pg"><span class="li-pgt">${esc(g.t)}</span><div class="lnlins">${g.items.map(i => `<button type="button" data-lipi="${esc(i.id)}" aria-pressed="${sel.has(i.id)}">${esc(liName(i))}</button>`).join('')}</div></div>`).join('');
+    $('#liSel').innerHTML = [...sel.entries()].map(([id, x]) => { const i = items.find(y => y.id === id);
+      return `<div class="li-sr"><span class="li-srn">${esc(liFull(i))}${x.box && i.pack ? `<small>= ${liN(units(i, x))} ${esc(L2('pieces', 'piezas'))}</small>` : ''}</span><span class="li-stp"><input type="text" inputmode="numeric" data-liqv="${esc(id)}" value="${x.n || ''}" placeholder="0" aria-label="${esc(L2('How many', 'Cuántos'))}"></span>
+        ${i.pack ? `<span class="seg li-unit"><button type="button" data-liu="${esc(id)}" data-box="0" aria-pressed="${!x.box}">${esc(L2('pieces', 'piezas'))}</button><button type="button" data-liu="${esc(id)}" data-box="1" aria-pressed="${!!x.box}">${esc(L2(`boxes of ${i.pack}`, `cajas de ${i.pack}`))}</button></span>` : ''}</div>`; }).join('');
+    $('#liPick').querySelectorAll('[data-lipi]').forEach(b => b.onclick = () => { const id = b.dataset.lipi; if (sel.has(id)) sel.delete(id); else sel.set(id, {n: 0, box: false}); draw(); const inp = document.querySelector(`[data-liqv="${id}"]`); if (inp) inp.focus(); });
+    $('#liSel').querySelectorAll('[data-liqv]').forEach(inp => inp.oninput = () => { const x = sel.get(inp.dataset.liqv); x.n = Math.max(0, parseInt(inp.value, 10) || 0); upd(); const i = items.find(y => y.id === inp.dataset.liqv); const sm = inp.closest('.li-sr').querySelector('small'); if (sm) sm.textContent = `= ${liN(units(i, x))} ${L2('pieces', 'piezas')}`; });
+    $('#liSel').querySelectorAll('[data-liu]').forEach(b => b.onclick = () => { sel.get(b.dataset.liu).box = b.dataset.box === '1'; draw(); });
+    upd();
+  };
+  const tot = () => [...sel.entries()].reduce((a, [id, x]) => a + units(items.find(y => y.id === id), x), 0);
+  const upd = () => { const n = tot(), b = $('#liRgo'); b.textContent = n ? L2('Add to inventory · ', 'Sumar al inventario · ') + liPcs(n) : L2('Add to inventory', 'Sumar al inventario'); b.disabled = !n; };
+  ph.wire(); draw();
+  $('#liRgo').onclick = async () => {
+    const lines = [...sel.entries()].map(([id, x]) => ({item: id, qty: units(items.find(y => y.id === id), x)})).filter(l => l.qty > 0);
+    const cs = $('#liCt').value.replace(/[$,\s]/g, ''), cost = cs ? Number(cs) : null;
+    if (cs && !(cost >= 0)) { $('#liErr').textContent = L2(...LI_ERR.BAD_AMOUNT); return; }
+    $('#liRgo').disabled = true;
+    try { LI.d = await call('sc_linv_receive', {p_hotel: d.hotel, p_lines: lines, p_vendor: $('#liVd').value.trim() || null, p_po: $('#liPo').value.trim() || null,
+        p_invoice: $('#liIn').value.trim() || null, p_cost: cost, p_note: $('#liNote').value.trim() || null, p_photo: ph.st.list[0] || null});
+      closeModal(); LI.mv = null; liRender(); toast(`<b>${esc(L2('Purchase received', 'Compra recibida'))}</b> <span>${esc(liPcs(lines.reduce((a, l) => a + l.qty, 0)) + L2(' added', ' sumadas'))}</span>`); }
+    catch (e) { $('#liRgo').disabled = false; $('#liErr').textContent = liE(e); }
+  };
+}
+
+/* ---- Count: one place at a time; the draft stays on this phone until it is saved ---- */
+const liCKey = () => 'sc.licount.' + (S.me ? S.me.id : '') + '.' + LI.h;
+function liCount(){
+  const d = LI.d; if (!d) return;
+  const items = liAct();
+  let dr = ls.get(liCKey(), null);
+  if (!dr || typeof dr !== 'object' || !dr.v) { dr = {v: {}, box: {}, step: 0, at: Date.now()};
+    items.forEach(i => { if (i.in_rooms != null) dr.v[i.id + '|rooms'] = i.in_rooms; }); }
+  const save = () => { try { ls.set(liCKey(), dr); } catch {} };
+  const val = (id, p) => { const x = dr.v[id + '|' + p]; return x == null || x === '' ? null : +x; };
+  const boxN = (i) => { const b = dr.box[i.id] || {}; const n = (b.b ? +b.b * (i.pack || 1) : 0) + (b.u ? +b.u : 0); return b.b || b.u ? n : null; };
+  const tot = i => { let s = null; LI_PLACES.forEach(([p]) => { const v = p === 'boxes' && i.pack ? boxN(i) : val(i.id, p); if (v != null) s = (s || 0) + v; }); return s; };
+  const draw = () => {
+    const st = dr.step, last = st >= LI_PLACES.length;
+    const steps = `<div class="li-steps" role="tablist">${LI_PLACES.map((p, n) => `<button type="button" data-lics="${n}" aria-pressed="${n === st}" class="${items.some(i => (p[0] === 'boxes' && i.pack ? boxN(i) : val(i.id, p[0])) != null) ? 'done' : ''}">${esc(L2(p[1], p[2]))}</button>`).join('')}<button type="button" data-lics="${LI_PLACES.length}" aria-pressed="${last}">${esc(L2('Review', 'Revisar'))}</button></div>`;
+    let body;
+    if (!last) {
+      const [pk, pen, pes] = LI_PLACES[st];
+      const tip = pk === 'rooms' ? L2('Already filled with the standard for the rooms. Change it only where it is different (rooms out of order, missing pieces).', 'Ya está lleno con el estándar de los cuartos. Cámbialo solo donde sea diferente (cuartos fuera de servicio, piezas que faltan).')
+        : pk === 'boxes' ? L2('Closed boxes and packs that have not been opened. Write boxes and loose pieces.', 'Cajas y paquetes que no se han abierto. Escribe cajas y piezas sueltas.')
+        : pk === 'other' ? L2('Front desk, pool, closets on each floor, anything else.', 'Recepción, piscina, closets de cada piso, cualquier otro lugar.')
+        : L2('Leave it empty if there is none of that item here.', 'Déjalo vacío si aquí no hay de ese artículo.');
+      body = `<p class="li-q">${esc(L2(pen, pes))} <span class="li-stn">${st + 1}/${LI_PLACES.length}</span></p><p class="small li-qs">${esc(tip)}</p>`
+        + liGroups(items).map(g => `<div class="li-cg"><span class="li-pgt">${esc(g.t)}</span>${g.items.map(i => {
+          if (pk === 'boxes' && i.pack) { const b = dr.box[i.id] || {};
+            return `<div class="li-cr"><span class="li-crn">${esc(liName(i))}${i.size ? ` <span class="li-sz">${esc(liSize(i.size))}</span>` : ''}</span><span class="li-bx"><input type="text" inputmode="numeric" data-licb="${esc(i.id)}" data-k="b" value="${esc(b.b || '')}" placeholder="0" aria-label="${esc(L2('Boxes of ', 'Cajas de ') + i.pack)}"><small>${esc(L2(`boxes ×${i.pack}`, `cajas ×${i.pack}`))}</small><input type="text" inputmode="numeric" data-licb="${esc(i.id)}" data-k="u" value="${esc(b.u || '')}" placeholder="0" aria-label="${esc(L2('Loose pieces', 'Piezas sueltas'))}"><small>${esc(L2('loose', 'sueltas'))}</small></span></div>`; }
+          const v = val(i.id, pk);
+          return `<div class="li-cr"><span class="li-crn">${esc(liName(i))}${i.size ? ` <span class="li-sz">${esc(liSize(i.size))}</span>` : ''}</span><input type="text" inputmode="numeric" data-lic="${esc(i.id)}" value="${v == null ? '' : v}" placeholder="—" aria-label="${esc(liFull(i))}"></div>`; }).join('')}</div>`).join('');
+    } else {
+      const rows = items.map(i => { const t = tot(i), ex = i.on_hand, df = t == null || ex == null ? null : t - ex;
+        return `<tr class="${t == null ? 'skip' : ''}"><td>${esc(liFull(i))}</td><td class="n">${t == null ? esc(L2('not counted', 'sin contar')) : liN(t)}</td><td class="n">${liN(ex)}</td><td class="n ${df < 0 ? 'out' : df > 0 ? 'in' : ''}">${df == null ? '—' : (df > 0 ? '+' : df < 0 ? '−' : '') + liN(Math.abs(df))}</td></tr>`; }).join('');
+      const n = items.filter(i => tot(i) != null).length;
+      body = `<p class="li-q">${esc(L2('Review and save', 'Revisa y guarda'))}</p><p class="small li-qs">${esc(L2('Expected = last count + purchases − discards. Red means pieces that are missing.', 'Esperado = último conteo + compras − descartes. En rojo, las piezas que faltan.'))}</p>
+        <div class="scroll-x"><table class="li-tbl"><thead><tr><th>${esc(L2('Item', 'Artículo'))}</th><th class="n">${esc(L2('Counted', 'Contado'))}</th><th class="n">${esc(L2('Expected', 'Esperado'))}</th><th class="n">${esc(L2('Diff.', 'Dif.'))}</th></tr></thead><tbody>${rows}</tbody></table></div>
+        <div class="field"><label for="liNote">${esc(L2('Note (optional)', 'Nota (opcional)'))}</label><input id="liNote" maxlength="300" value="${esc(dr.note || '')}"></div>
+        <p class="small">${esc(n === items.length ? L2('All items counted.', 'Todos los artículos contados.') : L2(`${n} of ${items.length} items counted. The ones not counted keep their number.`, `${n} de ${items.length} artículos contados. Los que no se contaron se quedan como estaban.`))}</p>`;
+    }
+    $('#liCBody').innerHTML = steps + body;
+    $('#liCPrev').hidden = st === 0; $('#liCNext').hidden = last; $('#liCSave').hidden = !last;
+    $('#liCBody').querySelectorAll('[data-lics]').forEach(b => b.onclick = () => { dr.step = +b.dataset.lics; save(); draw(); $('#modalBody').scrollTop = 0; });
+    $('#liCBody').querySelectorAll('[data-lic]').forEach(inp => inp.oninput = () => { const s = inp.value.replace(/\D/g, ''); if (s !== inp.value) inp.value = s; dr.v[inp.dataset.lic + '|' + LI_PLACES[dr.step][0]] = s === '' ? null : +s; save(); });
+    $('#liCBody').querySelectorAll('[data-licb]').forEach(inp => inp.oninput = () => { const s = inp.value.replace(/\D/g, ''); if (s !== inp.value) inp.value = s; const b = dr.box[inp.dataset.licb] = dr.box[inp.dataset.licb] || {}; b[inp.dataset.k] = s; save(); });
+    const nt = $('#liNote'); if (nt) nt.oninput = () => { dr.note = nt.value; save(); };
+  };
+  openModal(`<div data-noi18n class="li-mod li-cmod"><h2>${esc(L2('Count linen', 'Contar linen'))} · ${esc(hotelShort(d.hotel))}</h2><div id="liCBody"></div><div class="err" id="liErr"></div>
+    <div class="btnrow li-cnav"><button class="btn" id="liCPrev">‹ ${esc(L2('Back', 'Atrás'))}</button><button class="btn pri" id="liCNext">${esc(L2('Next', 'Siguiente'))} ›</button><button class="btn pri" id="liCSave">${esc(L2('Save count', 'Guardar conteo'))}</button>
+    <span class="grow"></span><button class="btn" id="liCLater">${esc(L2('Finish later', 'Terminar luego'))}</button><button class="btn" id="liCDrop">${esc(L2('Start over', 'Empezar de nuevo'))}</button></div></div>`);
+  $('#liCPrev').onclick = () => { dr.step = Math.max(0, dr.step - 1); save(); draw(); $('#modalBody').scrollTop = 0; };
+  $('#liCNext').onclick = () => { dr.step = Math.min(LI_PLACES.length, dr.step + 1); save(); draw(); $('#modalBody').scrollTop = 0; };
+  $('#liCLater').onclick = () => { save(); closeModal(); toast(`<b>${esc(L2('Count saved on this phone', 'Conteo guardado en este teléfono'))}</b> <span>${esc(L2('Open Count linen to go on.', 'Abre Contar linen para seguir.'))}</span>`); };
+  $('#liCDrop').onclick = () => { if (!confirm(L2('Clear everything entered in this count?', '¿Borrar todo lo escrito en este conteo?'))) return; try { ls.set(liCKey(), null); } catch {} closeModal(); liCount(); };
+  $('#liCSave').onclick = async () => {
+    const lines = items.filter(i => tot(i) != null).map(i => { const locs = {}; LI_PLACES.forEach(([p]) => { const v = p === 'boxes' && i.pack ? boxN(i) : val(i.id, p); if (v != null) locs[p] = v; }); return {item: i.id, locs}; });
+    if (!lines.length) { $('#liErr').textContent = L2('Nothing counted yet.', 'Todavía no hay nada contado.'); return; }
+    $('#liCSave').disabled = true;
+    try { LI.d = await call('sc_linv_count', {p_hotel: d.hotel, p_lines: lines, p_note: (dr.note || '').trim() || null}); try { ls.set(liCKey(), null); } catch {}
+      closeModal(); LI.mv = null; liRender(); toast(`<b>${esc(L2('Count saved', 'Conteo guardado'))}</b> <span>${esc(L2(`${lines.length} items`, `${lines.length} artículos`))}</span>`); }
+    catch (e) { $('#liCSave').disabled = false; $('#liErr').textContent = liE(e); }
+  };
+  draw();
+}
+
+function liCsv(){
+  const q = v => { const s = String(v == null ? '' : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const rs = ((LI.mv && LI.mv.reports) || []).filter(r => LI.tab !== 'disc' || r.kind === 'discard'), lines = [];
+  rs.slice().reverse().forEach(r => (r.lines || []).forEach(l => { const i = liItem(l.item) || {};
+    lines.push([liTs(r.at), r.hotel, LI_KIND[r.kind] ? LI_KIND[r.kind][0] : r.kind, i.name_en, liSize(i.size), r.kind === 'discard' ? -l.qty : l.qty, r.kind === 'count' ? l.expected : '', l.unit_cost,
+      r.kind === 'discard' ? (r.reasons || []).join(' ') : '', r.room, r.vendor, r.po, r.invoice, r.by, r.src, r.void_at ? 'voided' : '', r.note]); }));
+  const head = ['Date', 'Hotel', 'Type', 'Item', 'Size', 'Pieces', 'Expected', 'Unit cost', 'Reason', 'Room', 'Vendor', 'PO', 'Invoice', 'By', 'From', 'Voided', 'Note'];
+  const csv = [head, ...lines].map(l => l.map(q).join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], {type: 'text/csv'})); a.download = `frankshift-linen-${LI.tab === 'disc' ? 'discards' : 'activity'}-${LI.h}-${LI.m.slice(0, 7)}.csv`; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---- Laundry: the Discard card ---- */
+async function liLnLoad(force){
+  if (LI.dfMissing || !S.token || !S.me) return;
+  if (!force && LI.df && Date.now() - LI.dfAt < 60e3) { liLnDraw(); return; }
+  try { LI.df = await call('sc_linv_disc_form', {}); LI.dfAt = Date.now(); }
+  catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) LI.dfMissing = true; }
+  liLnDraw();
+}
+function liLnDraw(){
+  const box = $('#liLn'); if (!box) return;
+  const f = LI.df; if (!f || LI.dfMissing || !(f.hotels || []).length) { box.hidden = true; return; }
+  box.hidden = false;
+  const multi = f.hotels.length > 1, td = f.today || [];
+  const rows = td.map(r => { const u = r.units || 0, its = (r.lines || []).slice(0, 3).map(l => `${l.qty} ${liFull(liItem(l.item))}`).join(' · ');
+    return `<div class="li-lnr">${multi ? `<span class="lnhot" data-h="${esc(r.hotel)}">${esc(hotelShort(r.hotel))}</span>` : ''}<b>${esc(liPcs(u))}</b> <span>${esc(its)}</span><span class="li-lnw">${esc(liReasonTxt(r.reasons) + ' · ' + liWho(r.by) + ' · ' + fmtTime(new Date(r.at).getTime()))}</span></div>`; }).join('');
+  box.innerHTML = `<div class="lnpbar"><h2>${esc(L2('Linen discard', 'Descarte de linen'))}${td.length ? ' · ' + td.length : ''}</h2><button type="button" class="btn sm pri" data-lilndisc>${esc(L2('Report discard', 'Reportar descarte'))}</button></div>`
+    + `<p class="lnpsum">${esc(L2('Stained or torn linen that can no longer be used? Report it with a photo and it comes out of the inventory.', '¿Linen manchado o roto que ya no sirve? Repórtalo con foto y sale del inventario.'))}</p>`
+    + (rows ? `<p class="li-lnh">${esc(L2('Today', 'Hoy'))}</p>${rows}` : '');
+}
+function liLnDiscard(){
+  const f = LI.df; if (!f) return;
+  const own = LN.data && LN.data.shared ? LN.data.shared[0] : (S.hotel && S.hotel.id) || (S.me && S.me.hotel_id);
+  liDiscard('laundry', f.hotels, f.items || [], f.hotels.includes(S.hotel && S.hotel.id) ? S.hotel.id : own, () => { liLnLoad(true); if (LI.d) { LI.at = 0; LI.mv = null; } });
+}
+
+(function liWire(){
+  const v = $('#view-linv'); if (!v) return;
+  v.addEventListener('click', e => {
+    const at = s => e.target.closest(s);
+    let b;
+    if ((b = at('[data-lih]'))) { if (b.dataset.lih !== LI.h) { LI.h = b.dataset.lih; LI.d = null; LI.mv = null; liRender(); liLoad(true); } return; }
+    if ((b = at('[data-litab]'))) { LI.tab = b.dataset.litab; try { ls.set('sc.liTab', LI.tab); } catch {} liRender(); if (LI.tab !== 'stock') liMoves(); return; }
+    if ((b = at('[data-lim]'))) { const n = +b.dataset.lim; LI.m = n ? liMonthAdd(LI.m, n) : liMonth0(); liRender(); liMoves(true); return; }
+    if (at('[data-licsv]')) { liCsv(); return; }
+    if (at('[data-licount]')) { liCount(); return; }
+    if (at('[data-lirecv]')) { liReceive(); return; }
+    if (at('[data-lidisc]')) { liDiscardHere(); return; }
+    if (at('[data-linewitem]')) { liItemEdit(null); return; }
+    if ((b = at('[data-liitem]'))) { liItemOpen(b.dataset.liitem); return; }
+    if ((b = at('[data-lirep]'))) { liRepOpen(b.dataset.lirep); return; }
+  });
+  $('#modalBody').addEventListener('click', e => {
+    const b = e.target.closest('[data-liedit],[data-livoid],[data-libig]'); if (!b) return;
+    if (b.dataset.liedit) liItemEdit(b.dataset.liedit); else if (b.dataset.livoid) liVoid(b.dataset.livoid); else if (b.dataset.libig) liBig(b.dataset.libig, +b.dataset.n);
+  });
+  $('#view-laundry').addEventListener('click', e => { if (e.target.closest('[data-lilndisc]')) liLnDiscard(); });
+})();
+setInterval(() => { if (S.me && S.tab === 'linv' && !document.hidden && $('#modal').hidden) liLoad(true); }, 300e3);
 /* ---- the Menu's categories: Operations, Front Office and Housekeeping (1.19.0). 'res' stays the Front Office key so saved choices keep working ---- */
 // 1.29.0: a 'Me' group with what each person asks for themselves
 // 1.75.0: six groups (Arian's idea): Workspace, Shift Log, Front Desk, Housekeeping, Me, Management
 const MCATS = [['ops', 'Workspace', 'Workspace'], ['log', 'Shift Log', 'Shift Log'], ['res', 'Front Desk', 'Front Desk'], ['hk', 'Housekeeping', 'Housekeeping'], ['me', 'Me', 'Me'], ['mgmt', 'Management', 'Management']];
-const CAT_TABS = {log: ['passon', 'srep'], res: ['guests', 'pkgs', 'resv'], hk: ['hkplan', 'board', 'laundry'], me: ['sched', 'punch', 'dayoff'], mgmt: ['kpi', 'raudit', 'livefc', 'inv', 'team']};
+const CAT_TABS = {log: ['passon', 'srep'], res: ['guests', 'pkgs', 'resv'], hk: ['hkplan', 'board', 'laundry', 'linv'], me: ['sched', 'punch', 'dayoff'], mgmt: ['kpi', 'raudit', 'livefc', 'inv', 'team']};
 const RES_TABS = CAT_TABS.res;
 const catOf = t => t === 'lost' ? 'log' : (Object.keys(CAT_TABS).find(k => CAT_TABS[k].includes(t)) || 'ops');
 const catOk = c => MCATS.some(m => m[0] === c) ? c : 'ops';
@@ -16102,7 +16739,7 @@ function mnDef(){ const tabs = {}; MCATS.forEach(([g]) => { tabs[g] = []; }); do
 function mnMerge(sv){
   const d = mnDef(); if (!sv || typeof sv !== 'object') return d;
   const keep = (want, all) => Array.isArray(want) ? want.filter((k, i) => all.includes(k) && want.indexOf(k) === i).concat(all.filter(k => !want.includes(k))) : all;
-  const out = {groups: keep(sv.groups, d.groups), tabs: {}}; d.groups.forEach(g => { { const a = keep(sv.tabs && sv.tabs[g], d.tabs[g]); if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('home') && a.includes('home')) { a.splice(a.indexOf('home'), 1); a.unshift('home'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('raudit') && a.includes('raudit') && a.includes('kpi')) { a.splice(a.indexOf('raudit'), 1); a.splice(a.indexOf('kpi') + 1, 0, 'raudit'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('livefc') && a.includes('livefc')) { const af = a.includes('raudit') ? 'raudit' : a.includes('kpi') ? 'kpi' : ''; if (af) { a.splice(a.indexOf('livefc'), 1); a.splice(a.indexOf(af) + 1, 0, 'livefc'); } } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('inv') && a.includes('inv')) { const af = ['livefc', 'raudit', 'kpi'].find(x => a.includes(x)); if (af) { a.splice(a.indexOf('inv'), 1); a.splice(a.indexOf(af) + 1, 0, 'inv'); } } out.tabs[g] = a; } }); return out;
+  const out = {groups: keep(sv.groups, d.groups), tabs: {}}; d.groups.forEach(g => { { const a = keep(sv.tabs && sv.tabs[g], d.tabs[g]); if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('home') && a.includes('home')) { a.splice(a.indexOf('home'), 1); a.unshift('home'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('raudit') && a.includes('raudit') && a.includes('kpi')) { a.splice(a.indexOf('raudit'), 1); a.splice(a.indexOf('kpi') + 1, 0, 'raudit'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('livefc') && a.includes('livefc')) { const af = a.includes('raudit') ? 'raudit' : a.includes('kpi') ? 'kpi' : ''; if (af) { a.splice(a.indexOf('livefc'), 1); a.splice(a.indexOf(af) + 1, 0, 'livefc'); } } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('inv') && a.includes('inv')) { const af = ['livefc', 'raudit', 'kpi'].find(x => a.includes(x)); if (af) { a.splice(a.indexOf('inv'), 1); a.splice(a.indexOf(af) + 1, 0, 'inv'); } } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('linv') && a.includes('linv') && a.includes('laundry')) { a.splice(a.indexOf('linv'), 1); a.splice(a.indexOf('laundry') + 1, 0, 'linv'); } out.tabs[g] = a; } }); return out;
 }
 const mnCur = () => MN.on && MN.draft ? MN.draft : mnMerge(ls.get(mnKey(), null));
 const mnColl = () => { const a = ls.get(mnCKey(), []); return new Set(Array.isArray(a) ? a : []); };
