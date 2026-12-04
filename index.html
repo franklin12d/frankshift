@@ -3165,6 +3165,16 @@ body.hqon{overflow:hidden}
 .iv-lookx .nm{min-width:0;overflow-wrap:anywhere}.iv-lookx b{font-variant-numeric:tabular-nums}
 .iv-lookw{margin-top:10px}
 @media (max-width:560px){.iv-lookx>div{grid-template-columns:auto 1fr auto}.iv-lookx>div>span:nth-child(2){display:none}}
+.iv-drop{display:flex;align-items:center;gap:12px;border:2px dashed var(--accent);background:var(--accent-soft);border-radius:14px;padding:14px 16px;margin:4px 0 6px;cursor:pointer;color:var(--ink);transition:background .15s,border-color .15s}
+.iv-drop svg{width:28px;height:28px;flex:none;color:var(--accent)}
+.iv-drop span{display:flex;flex-direction:column;gap:2px;min-width:0}.iv-drop b{font-size:15px}.iv-drop small{color:var(--ink-2);font-size:12.5px}
+.iv-drop:hover,.iv-drop.over{background:var(--surface-2);border-style:solid}
+.iv-drop.busy{opacity:.7;cursor:progress}.iv-drop.busy svg{animation:ivpulse 1s ease-in-out infinite}
+@keyframes ivpulse{50%{opacity:.35}}
+.iv-dropst{font-size:13px;color:var(--ink-2);margin:0 0 10px;min-height:0}.iv-dropst:empty{display:none}
+.iv-dropst.ok{color:var(--accent);font-weight:600}.iv-dropst.err{color:var(--danger, #b42318)}
+.iv-auto{outline:2px solid var(--accent);outline-offset:1px;background:var(--accent-soft)}
+.seg.iv-auto{border-radius:12px}
 .iv-ph{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .iv-stamps{color:var(--ink-3)}
 .iv-del{color:var(--urgent)}
@@ -7551,8 +7561,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.76.2';
+const APP_VERSION = '1.77.0';
 const CHANGES = [
+  {v: '1.77.0', d: '2026-12-04', en: ["Invoice: drop the original invoice (PDF or photos) on a new entry, or tap to choose it. It is read and the form fills itself: vendor, invoice #, dates, PO, amount, hotel, type, department, concept and GL. Filled fields are marked in purple for you to check before saving, and the original saves with the entry"],
+    es: ["Invoice: arrastra el invoice original (PDF o fotos) en una partida, o toca para elegirlo. Se lee y el registro se llena solo: proveedor, invoice #, fechas, PO, monto, hotel, tipo, departamento, concepto y GL. Las casillas llenadas quedan marcadas en morado para que las revises antes de guardar, y el original se guarda con la partida"]},
   {v: '1.76.2', d: '2026-12-04', en: ["Invoice: new GL CODE button with a magnifier, next to the month. Look up any GL by number or by what it is and see what is charged to it that month at each hotel, the entries behind it and what is still missing an invoice. With nothing typed it lists the GLs with money in the month, biggest first"],
     es: ["Invoice: nuevo botón GL CODE con lupa, junto al mes. Busca cualquier GL por número o por lo que es y mira lo cargado ese mes en cada hotel, las partidas que lo forman y lo que aún falta de invoice. Sin escribir nada muestra los GL con dinero en el mes, del mayor al menor"]},
   {v: '1.76.1', d: '2026-12-04', en: ["Invoice: the GL field is now a search. Type the GL number or what it is (plumbing, cleaning, toilet paper, limpieza, basura…) and pick from the suggestions. They come from your GL list and the USALI AD1 Expense Guide, with the department of each account"],
@@ -15469,6 +15481,87 @@ function ivGlLook(){
   });
   list(); setTimeout(() => q.focus(), 30);
 }
+/* ---- 1.77.0 Invoice: drop the original invoice (PDF or photos) and the form fills itself; the manager checks it and saves ---- */
+const IV_DROP_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6"/><path d="m9.5 13.5 2.5-2.5 2.5 2.5"/></svg>';
+const IV_BRAND = {Highway: 'Howard Johnson', Fundamental: 'Travelodge', Maingate: 'Baymont'};
+const IV_READ_ERR = {NO_KEY: ["Invoice reading isn't connected yet (the Anthropic key is missing).", 'La lectura de invoices aún no está conectada (falta la clave de Anthropic).'],
+  BAD_KEY: ['The Anthropic key was refused. Check it in Supabase.', 'Anthropic rechazó la clave. Revísala en Supabase.'],
+  BUSY: ['Too many reads right now. Try again in a minute.', 'Demasiadas lecturas ahora. Prueba en un minuto.'],
+  READ_FAILED: ["Couldn't read this invoice. Fill it in by hand.", 'No pude leer este invoice. Llénalo a mano.'],
+  TOO_BIG: ['Files are too big (10 MB max).', 'Los archivos pesan mucho (máximo 10 MB).'], TOO_MANY_FILES: ['Up to 4 files at a time.', 'Hasta 4 archivos a la vez.'],
+  BAD_FILE: ['Use a PDF or photos.', 'Usa un PDF o fotos.'], MANAGER_ONLY: ['Only managers can use Invoice.', 'Solo los gerentes pueden usar Invoice.'],
+  SESSION_EXPIRED: ['Your session ended. Sign in again.', 'Tu sesión terminó. Vuelve a entrar.']};
+function ivDropField(){
+  return `<label class="iv-drop" id="ivfDrop"><input type="file" accept="application/pdf,.pdf,image/*" multiple hidden data-ivdropin>${IV_DROP_ICON}
+    <span><b>${esc(L2('Drop the invoice here', 'Arrastra el invoice aquí'))}</b><small>${esc(L2('PDF or photos · or tap to choose. It fills the form for you to check.', 'PDF o fotos · o toca para elegir. Llena el registro para que lo revises.'))}</small></span></label>
+    <div class="iv-dropst" id="ivfDropSt" role="status" aria-live="polite"></div>`;
+}
+const ivB64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+async function ivPdfPage1(buf){
+  await rvLoadScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js', () => !!window.pdfjsLib);
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+  const doc = await window.pdfjsLib.getDocument({data: new Uint8Array(buf)}).promise, pg = await doc.getPage(1), v0 = pg.getViewport({scale: 1});
+  const v = pg.getViewport({scale: Math.min(3, 1400 / Math.max(v0.width, v0.height))}), c = document.createElement('canvas');
+  c.width = Math.round(v.width); c.height = Math.round(v.height); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  await pg.render({canvasContext: g, viewport: v}).promise; let d = c.toDataURL('image/jpeg', .72); if (d.length > 590000) d = c.toDataURL('image/jpeg', .5); return d;
+}
+// what the reader gets besides the file: the lists the form uses, so it answers with the same hotels, departments, GLs and vendor names
+function ivReadCtx(){
+  const rows = (IV.d && IV.d.rows) || [];
+  return {hotels: ivHotels().map(h => { const n = hotelShort(h); return {id: h, name: ((S.hotels || []).find(x => x.id === h) || {}).name || n, brand: IV_BRAND[n] || ''}; }),
+    depts: IV_DEPT.map(([v, en]) => ({code: v, name: en})), gls: ivGlOwn().filter(g => g.c).map(g => ({code: g.c, name: g.n})),
+    vendors: [...new Set(rows.map(x => x.vendor).filter(Boolean))].slice(0, 200),
+    past: rows.filter(x => x.vendor).slice(0, 80).map(x => ({vendor: x.vendor, kind: x.kind, dept: x.dept || '', gl_code: x.gl_code || '', gl_name: x.gl_name || '', concept: x.concept || ''}))};
+}
+function ivDropFill(f, ph){
+  const marked = [], mark = el => { if (el) { el.classList.add('iv-auto'); marked.push(el); } };
+  const put = (s, v) => { const el = $(s); if (el && v != null && String(v).trim()) { el.value = String(v).trim(); mark(el); } };
+  const day = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : '';
+  const seg = (s, v) => { const g = $(s), b = g && v && [...g.querySelectorAll('button[data-v]')].find(x => x.dataset.v === v); if (b) { b.click(); mark(g); } };
+  seg('#ivfH', f.hotel_id); seg('#ivfK', f.kind);
+  put('#ivfV', f.vendor); put('#ivfI', f.invoice_number); put('#ivfId', day(f.invoice_date)); put('#ivfPo', f.po_number); put('#ivfDt', day(f.order_date));
+  const a = String(f.total || '').replace(/[$,\s]/g, ''); if (/^-?\d+(\.\d{1,2})?$/.test(a)) put('#ivfA', Number(a).toFixed(2));
+  put('#ivfC', f.concept); if (IV_DEPT.some(d => d[0] === f.dept)) put('#ivfDp', f.dept);
+  const inp = $('#ivfG'); if (inp) {
+    const own = ivGlOwn().find(g => g.c && g.c === f.gl_code), hit = own || (f.gl_hint ? ivGlFind(f.gl_hint, f.dept || '', 1)[0] : null);
+    if (hit) { inp.dataset.c = hit.c || ''; inp.dataset.n = hit.n || ''; inp.value = ivGlTxt(hit.c, hit.n); const x = $('#ivfGW .iv-glsx'); if (x) x.hidden = false; mark(inp); }
+  }
+  marked.forEach(el => el.addEventListener(el.classList.contains('seg') ? 'click' : 'input', () => el.classList.remove('iv-auto'), {once: true}));
+  return marked.length;
+}
+function ivDropWire(ph){
+  const z = $('#ivfDrop'), st = $('#ivfDropSt'); if (!z) return; let busy = false;
+  const say = (t, cls) => { st.textContent = t; st.className = 'iv-dropst' + (cls ? ' ' + cls : ''); };
+  const go = async list => {
+    const fs = [...(list || [])].filter(f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name) || /^image\//.test(f.type));
+    if (!fs.length) { say(L2('Use a PDF or photos.', 'Usa un PDF o fotos.'), 'err'); return; }
+    if (busy) return; if (fs.length > 4) { say(L2(...IV_READ_ERR.TOO_MANY_FILES), 'err'); return; }
+    busy = true; z.classList.add('busy'); say(L2('Reading the invoice…', 'Leyendo el invoice…'));
+    try {
+      const files = []; let keep = null;
+      for (const f of fs) {
+        if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) { const buf = await f.arrayBuffer(); if (buf.byteLength > 10e6) throw new Error('TOO_BIG');
+          files.push({type: 'application/pdf', data: ivB64(buf)}); // page 1 becomes the saved picture; drawn while the invoice is read, given up after 15 s
+          if (!keep) keep = Promise.race([ivPdfPage1(buf.slice(0)), new Promise(r => setTimeout(() => r(null), 15000))]).catch(() => null); }
+        else { const d = await shrink(f, 1800, .82); files.push({type: 'image/jpeg', data: d.split(',')[1]}); if (!keep) keep = shrink(f, 1400, .72).catch(() => null); }
+      }
+      const res = await fetch(API + '/functions/v1/invoice-read', {method: 'POST', headers: {'Content-Type': 'application/json', apikey: KEY}, body: JSON.stringify({token: S.token, files, ...ivReadCtx()})});
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok || !j.fields) throw new Error(j.error || 'READ_FAILED');
+      if (j.fields.is_invoice === false) { say(L2("That doesn't look like an invoice. Nothing was filled.", 'Eso no parece un invoice. No llené nada.'), 'err'); return; }
+      const n = ivDropFill(j.fields, ph); z.classList.add('done');
+      say((n ? L2(`Filled ${n} fields. Check the ones marked in purple, then save.`, `Llené ${n} casillas. Revisa las marcadas en morado y guarda.`) : L2("I couldn't find the details. Fill it in by hand.", 'No encontré los datos. Llénalo a mano.'))
+        + (j.fields.note ? ' ' + L2('Check: ', 'Ojo: ') + j.fields.note : ''), n ? 'ok' : 'err');
+      keep = await keep;
+      if (keep && ph) { ph.photo = keep; const s2 = document.querySelector('#ivfPh [data-ivphst]'); if (s2) s2.textContent = L2('Original ready, it saves with the rest.', 'Original listo, se guarda con lo demás.'); }
+    } catch (e) { const k = Object.keys(IV_READ_ERR).find(x => String(e && e.message || e).includes(x)); say(k ? L2(...IV_READ_ERR[k]) : L2(...IV_READ_ERR.READ_FAILED), 'err'); }
+    finally { busy = false; z.classList.remove('busy'); }
+  };
+  z.addEventListener('change', e => { if (e.target.matches('[data-ivdropin]')) { go(e.target.files); e.target.value = ''; } });
+  ['dragenter', 'dragover'].forEach(t => z.addEventListener(t, e => { e.preventDefault(); z.classList.add('over'); }));
+  ['dragleave', 'dragend'].forEach(t => z.addEventListener(t, () => z.classList.remove('over')));
+  z.addEventListener('drop', e => { e.preventDefault(); z.classList.remove('over'); go(e.dataTransfer && e.dataTransfer.files); });
+}
 function ivPhotoField(id, has){
   return `<div class="field"><label>${esc(L2('Invoice photo (optional)', 'Foto del invoice (opcional)'))}</label><div class="iv-ph" id="${id}">${has ? `<button type="button" class="btn sm" data-ivphsee>${esc(L2('See photo', 'Ver foto'))}</button><button type="button" class="btn sm" data-ivphdel>${esc(L2('Remove', 'Quitar'))}</button>` : ''}<label class="btn sm">${esc(has ? L2('Replace', 'Cambiar') : L2('Add photo', 'Agregar foto'))}<input type="file" accept="image/*" capture="environment" hidden data-ivphin></label><span class="small" data-ivphst></span></div></div>`;
 }
@@ -15489,6 +15582,7 @@ function ivEdit(id, kind){
   const vendors = [...new Set(((IV.d && IV.d.rows) || []).map(x => x.vendor).filter(Boolean))].sort();
   openModal(`<h2>${esc(r ? L2('Edit', 'Editar') + ' · ' + (r.vendor || r.concept) : L2('New entry', 'Nueva partida'))}</h2>
     <p class="lead">${esc(ivMonthName(IV.m))}${r && r.by ? ' · ' + esc(L2('entered by', 'la anotó')) + ' ' + esc(r.by) : ''}</p>
+    ${ivDropField()}
     ${hs.length > 1 ? `<div class="field"><label>Hotel</label><div class="seg" id="ivfH">${hs.map(h => `<button type="button" data-v="${h}" aria-pressed="${h === h0}">${esc(hotelShort(h))}</button>`).join('')}</div></div>` : ''}
     <div class="field"><label>${esc(L2('Type', 'Tipo'))}</label><div class="seg" id="ivfK">${Object.keys(IV_KIND).map(k => `<button type="button" data-v="${k}" aria-pressed="${k === k0}">${esc(L2(...IV_KIND[k]))}</button>`).join('')}</div></div>
     <div class="grid2"><div class="field"><label for="ivfPo">PO #</label><input id="ivfPo" maxlength="40" autocomplete="off"></div>
@@ -15515,6 +15609,7 @@ function ivEdit(id, kind){
   ['#ivfH', '#ivfK'].forEach(s => { const g = $(s); if (g) g.onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); repShow(); }; });
   repShow(); ivGlWire('ivfG', '#ivfDp');
   const ph = ivPhotoWire('ivfPh', () => call('sc_iv_photo', {p_id: r.id, p_kind: 'row'}));
+  ivDropWire(ph);
   $('#ivfSave').onclick = async () => {
     const b = $('#ivfSave'), a = $('#ivfA').value.replace(/[$,\s]/g, '');
     if (a && !/^-?\d+(\.\d{1,2})?$/.test(a)) { $('#ivfErr').textContent = L2('Check the amount.', 'Revisa el monto.'); return; }
