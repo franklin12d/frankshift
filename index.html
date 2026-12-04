@@ -3204,6 +3204,23 @@ body.hqon{overflow:hidden}
   .iv-glr{grid-template-columns:90px 1fr auto}
   .iv-glr [data-ivglhide]{display:none}
 }
+/* 1.78.0 Rate Audit day by day: order by check-in or check-out, grouped by day, with a day stepper */
+.ra-by{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)}
+.ra-by .seg button{padding:5px 12px;font-size:12.5px}
+.ra-dnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 2px 10px;font-size:13px;color:var(--ink-2)}
+.ra-dnav input[type=date]{border:1px solid var(--line);border-radius:10px;padding:5px 8px;font:500 13px var(--f-body);background:var(--surface);color:var(--ink)}
+.ra-dnav .ra-dstep{min-width:34px;height:32px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:700 14px var(--f-body);cursor:pointer}
+.ra-dnav .ra-dstep:disabled{opacity:.4;cursor:default}
+.ra-dnav .ra-dlbl{font-weight:700;color:var(--ink)}
+.ra-t tr.ra-day td{background:var(--accent-soft);color:var(--ink);font:700 13px var(--f-body);padding:8px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+.ra-t tr.ra-day td span{font-weight:500;color:var(--ink-2)}
+.ra-t tr.ra-day td .ra-dred{color:var(--urgent);font-weight:700}
+.ra-t tr.ra-day.today td{box-shadow:inset 4px 0 0 var(--accent)}
+@media (max-width:899px){
+  .ra-t tr.ra-day{display:block;margin:14px 0 8px}
+  .ra-t tr.ra-day td{display:block;border:0;border-radius:12px}
+  .ra-cnt .ra-by{width:100%;order:3}
+}
 </style>
 </head>
 <body>
@@ -7561,8 +7578,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.77.0';
+const APP_VERSION = '1.78.0';
 const CHANGES = [
+  {v: '1.78.0', d: '2026-12-04', en: ["Rate Audit: order the list by check-in or check-out (next to Reset filters) to see it day by day. Each day gets its own header with how many check-ins or check-outs and how many are red. Today, tomorrow and yesterday are named", "Use the arrows to jump to the previous or next day with bookings, pick any day on the calendar, or tap a day's header to see only that day. All days brings the whole list back. Your choice of order is kept on this device"],
+    es: ["Rate Audit: ordena la lista por llegada o por salida (junto a Limpiar filtros) para verla día a día. Cada día tiene su encabezado con cuántas llegadas o salidas hay y cuántas están en rojo. Hoy, mañana y ayer salen con su nombre", "Usa las flechas para saltar al día anterior o siguiente con reservas, elige cualquier día en el calendario, o toca el encabezado de un día para ver solo ese día. Todos los días vuelve a la lista completa. El orden que elijas se guarda en este dispositivo"]},
   {v: '1.77.0', d: '2026-12-04', en: ["Invoice: drop the original invoice (PDF or photos) on a new entry, or tap to choose it. It is read and the form fills itself: vendor, invoice #, dates, PO, amount, hotel, type, department, concept and GL. Filled fields are marked in purple for you to check before saving, and the original saves with the entry"],
     es: ["Invoice: arrastra el invoice original (PDF o fotos) en una partida, o toca para elegirlo. Se lee y el registro se llena solo: proveedor, invoice #, fechas, PO, monto, hotel, tipo, departamento, concepto y GL. Las casillas llenadas quedan marcadas en morado para que las revises antes de guardar, y el original se guarda con la partida"]},
   {v: '1.76.2', d: '2026-12-04', en: ["Invoice: new GL CODE button with a magnifier, next to the month. Look up any GL by number or by what it is and see what is charged to it that month at each hotel, the entries behind it and what is still missing an invoice. With nothing typed it lists the GLs with money in the month, biggest first"],
@@ -13542,7 +13561,8 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
    Rows come from the morning audit (SynXis Created Reservations). Each row is tinted by color, can be flagged, gets notes,
    and moves Open > Sent to revenue > Fixed or Accepted. "Revenue email" builds an English email from the rows. */
 const RA = {d: null, loading: false, missing: false, err: '', at: 0, sel: new Set(), cur: null,
-  f: {hotel: '', color: '', status: 'active', event: '', channel: '', code: '', q: '', bf: '', bt: '', sf: '', st: '', fit: '', grp: ''}};
+  f: {hotel: '', color: '', status: 'active', event: '', channel: '', code: '', q: '', bf: '', bt: '', sf: '', st: '', fit: '', grp: ''},
+  by: (() => { try { const v = JSON.parse(localStorage.getItem('sc.raby') || '""'); return ['', 'in', 'out'].includes(v) ? v : ''; } catch { return ''; } })(), day: ''};
 const raAllowed = () => kpiAllowed();
 const RA_ST = {open: ['Open', 'Abierta'], sent_to_revenue: ['Sent to revenue', 'Enviada a revenue'], fixed: ['Fixed', 'Corregida'], accepted: ['Accepted', 'Aceptada']};
 const RA_C = {red: ['Below reference', 'Bajo la referencia'], amber: ['Below Promo, above FIT', 'Bajo Promo, sobre FIT'], green: ['At reference', 'En la referencia'], gray: ['No reference', 'Sin referencia']};
@@ -13602,6 +13622,53 @@ async function raLoad(force){
   RA.loading = false; RA.at = Date.now(); if (S.tab === 'raudit') raRender();
 }
 function raShow(){ if (!raAllowed()) { setTab('chat'); return; } raRender(); raLoad(true); puLoad(true); }
+/* 1.78.0 Rate Audit day by day: RA.by is '' (as booked, newest first), 'in' (check-in) or 'out' (check-out); RA.day narrows the list to one day */
+const raDayOf = r => RA.by === 'out' ? (r.departure || r.arrival || '') : (r.arrival || '');
+const raToday = () => new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date());
+const RA_HO = ['MGT', 'FDT', 'HWY'];
+function raSorted(rows){
+  if (!RA.by) return rows;
+  const ho = h => { const i = RA_HO.indexOf(h); return i < 0 ? 9 : i; };
+  return rows.slice().sort((a, b) => { const da = raDayOf(a) || '9999', db = raDayOf(b) || '9999';
+    return da < db ? -1 : da > db ? 1 : ho(a.hotel) - ho(b.hotel) || String(a.confirmation || '').localeCompare(String(b.confirmation || '')); });
+}
+function raDayLbl(d){
+  if (!d) return L2('No date', 'Sin fecha');
+  const t = raToday(), w = raD(d, null, {weekday: 'short', month: 'short', day: 'numeric'});
+  const rel = d === t ? L2('Today', 'Hoy') : d === raAddD(t, 1) ? L2('Tomorrow', 'Mañana') : d === raAddD(t, -1) ? L2('Yesterday', 'Ayer') : '';
+  return (rel ? rel + ' · ' : '') + w + (d.slice(0, 4) !== t.slice(0, 4) ? ', ' + d.slice(0, 4) : '');
+}
+function raBodyHtml(rows){
+  if (!RA.by) return rows.map(raRowHtml).join('');
+  const out = [], t = raToday(); let i = 0;
+  while (i < rows.length) {
+    const d = raDayOf(rows[i]); let j = i; while (j < rows.length && raDayOf(rows[j]) === d) j++;
+    const g = rows.slice(i, j), n = g.length, red = g.filter(r => r.color === 'red').length;
+    const what = RA.by === 'out' ? L2(n === 1 ? 'check-out' : 'check-outs', n === 1 ? 'salida' : 'salidas') : L2(n === 1 ? 'check-in' : 'check-ins', n === 1 ? 'llegada' : 'llegadas');
+    out.push(`<tr class="ra-day${d === t ? ' today' : ''}" data-raday="${esc(d)}"><td colspan="12">${esc(raDayLbl(d))} <span>· ${n} ${esc(what)}</span>${red ? ` <span class="ra-dred">· ${red} ${esc(L2('red', red === 1 ? 'roja' : 'rojas'))}</span>` : ''}</td></tr>`);
+    out.push(g.map(raRowHtml).join('')); i = j;
+  }
+  return out.join('');
+}
+function raByHtml(){
+  const b = (v, l) => `<button type="button" data-raby="${v}" aria-pressed="${RA.by === v}">${esc(l)}</button>`;
+  return `<span class="ra-by">${esc(L2('Order by', 'Ordenar por'))} <span class="seg" role="group" aria-label="${esc(L2('Order by', 'Ordenar por'))}">${b('', L2('Booked', 'Reservada'))}${b('in', L2('Check-in', 'Llegada'))}${b('out', L2('Check-out', 'Salida'))}</span></span>`;
+}
+const raDays = () => [...new Set((RA.d || []).filter(r => raMatch(r, 'day')).map(raDayOf).filter(Boolean))].sort();
+function raDayStep(dir){
+  const ds = raDays(); if (!ds.length) return '';
+  if (!RA.day) { const t = raToday(); return dir > 0 ? (ds.find(d => d >= t) || ds[ds.length - 1]) : ([...ds].reverse().find(d => d < t) || ds[0]); }
+  return dir > 0 ? (ds.find(d => d > RA.day) || '') : ([...ds].reverse().find(d => d < RA.day) || '');
+}
+function raDnavHtml(){
+  if (!RA.by) return '';
+  const prev = raDayStep(-1), next = raDayStep(1);
+  return `<div class="ra-dnav"><span>${esc(RA.by === 'out' ? L2('Check-out day', 'Día de salida') : L2('Check-in day', 'Día de llegada'))}</span>
+    <button type="button" class="ra-dstep" data-radstep="-1"${prev ? '' : ' disabled'} aria-label="${esc(L2('Previous day with bookings', 'Día anterior con reservas'))}">‹</button>
+    <input type="date" data-radpick value="${esc(RA.day)}" aria-label="${esc(L2('Pick a day', 'Elige un día'))}">
+    <button type="button" class="ra-dstep" data-radstep="1"${next ? '' : ' disabled'} aria-label="${esc(L2('Next day with bookings', 'Siguiente día con reservas'))}">›</button>
+    ${RA.day ? `<span class="ra-dlbl">${esc(raDayLbl(RA.day))}</span><button type="button" class="linkbtn" data-raday="">${esc(L2('All days', 'Todos los días'))}</button>` : `<span>${esc(L2('All days, grouped', 'Todos los días, agrupados'))}</span>`}</div>`;
+}
 function raMatch(r, skip){
   const f = RA.f, q = f.q.trim().toLowerCase();
   if (f.hotel && r.hotel !== f.hotel) return false;
@@ -13616,6 +13683,7 @@ function raMatch(r, skip){
   if (f.bt && (r.booked_on || '') > f.bt) return false;
   if (f.sf && (r.departure || r.arrival || '') <= f.sf) return false;
   if (f.st && (r.arrival || '') > f.st) return false;
+  if (skip !== 'day' && RA.by && RA.day && raDayOf(r) !== RA.day) return false;
   if (q && ![r.confirmation, r.guest, r.rate_code, r.channel, r.reason, r.last_note].some(v => String(v || '').toLowerCase().includes(q))) return false;
   return true;
 }
@@ -13661,7 +13729,7 @@ function raRender(){
   if (RA.missing) { box.innerHTML = head + `<div class="card"><div class="dnone">${L2('Rate Audit isn’t ready on the server yet.', 'Rate Audit todavía no está listo en el servidor.')}</div></div>`; return; }
   if (!RA.d) { box.innerHTML = head + `<div class="card"><div class="dnone">${RA.err ? esc(L2('Couldn’t load the audit. Try again in a moment.', 'No se pudo cargar la auditoría. Intenta de nuevo en un momento.')) : L2('Loading…', 'Cargando…')}</div></div>`; return; }
   if (!RA.d.length) { box.innerHTML = head + `<div class="card"><div class="dnone">${L2('No audited bookings yet. They come in from the morning audit.', 'Aún no hay reservas auditadas. Llegan con la auditoría de la mañana.')}</div></div>`; return; }
-  const f = RA.f, rows = raRows(), hs = [...new Set(RA.d.map(r => r.hotel))].sort((a, b) => ['MGT', 'FDT', 'HWY'].indexOf(a) - ['MGT', 'FDT', 'HWY'].indexOf(b));
+  const f = RA.f, rows = raSorted(raRows()), hs = [...new Set(RA.d.map(r => r.hotel))].sort((a, b) => ['MGT', 'FDT', 'HWY'].indexOf(a) - ['MGT', 'FDT', 'HWY'].indexOf(b));
   const cnt = c => RA.d.filter(r => r.color === c && raMatch(r, 'color')).length;
   const chip = (attr, v, cur, label, extra) => `<button type="button" class="ra-chip${extra || ''}" ${attr}="${esc(v)}" aria-pressed="${v === cur}">${label}</button>`;
   const hotelChips = hs.length > 1 ? `<div class="ra-chips">${chip('data-rah', '', f.hotel, esc(L2('All hotels', 'Todos')))}${hs.map(h => chip('data-rah', h, f.hotel, `<i style="--rc:${kpHC(h)}"></i>${esc(hotelShort(h))}`)).join('')}</div>` : '';
@@ -13685,16 +13753,17 @@ function raRender(){
     </div></details>${raCalHtml()}`;
   const shownSel = rows.filter(r => RA.sel.has(r.id)).length, allOn = rows.length && shownSel === rows.length;
   const info = `<div class="ra-cnt"><span class="grow">${esc(L2(rows.length + (rows.length === 1 ? ' booking' : ' bookings'), rows.length + (rows.length === 1 ? ' reserva' : ' reservas')))}${RA.sel.size ? esc(L2(' · ' + RA.sel.size + ' selected', ' · ' + RA.sel.size + ' seleccionadas')) : ''}</span>
+    ${raByHtml()}
     ${RA.sel.size ? `<button type="button" class="linkbtn" data-raclr>${esc(L2('Clear selection', 'Quitar selección'))}</button>` : ''}
     <button type="button" class="linkbtn" data-rareset>${esc(L2('Reset filters', 'Limpiar filtros'))}</button></div>`;
   const th = l => `<th>${esc(l)}</th>`;
   const table = rows.length ? `<div class="ra-wrap"><table class="ra-t"><thead><tr><th class="ck"><input type="checkbox" data-raall${allOn ? ' checked' : ''} aria-label="${esc(L2('Select all shown', 'Seleccionar todas'))}"></th>
       ${th(L2('Confirmation', 'Confirmación'))}${th(L2('Hotel', 'Hotel'))}${th(L2('Stay', 'Estadía'))}<th class="num">${esc(L2('Nts', 'Noches'))}</th>${th(L2('Rate code', 'Código'))}<th class="num">${esc(L2('Rate', 'Tarifa'))}</th><th class="num">${esc(L2('Reference', 'Referencia'))}</th><th class="num">${esc(L2('Gap/night', 'Dif./noche'))}</th>${th(L2('Reason', 'Motivo'))}${th(L2('Status', 'Estado'))}<th class="ph"></th></tr></thead>
-      <tbody>${rows.map(raRowHtml).join('')}</tbody></table></div>`
+      <tbody>${raBodyHtml(rows)}</tbody></table></div>`
     : `<div class="card"><div class="dnone">${esc(L2('Nothing matches these filters.', 'Nada coincide con estos filtros.'))}</div></div>`;
   const legend = `<div class="ra-legend">${['red', 'amber', 'green', 'gray'].map(c => `<span class="ra-c-${c}"><i></i>${esc(L2(RA_C[c][0], RA_C[c][1]))}</span>`).join('')}<span>${esc(L2('Rates before tax, resort fee excluded. Gap is a size indicator, not lost revenue.', 'Tarifas antes de impuestos, sin resort fee. La diferencia indica el tamaño, no ingreso perdido.'))}</span></div>`;
   const keepQ = document.activeElement && document.activeElement.matches && document.activeElement.matches('#raBody [data-raf="q"]') ? document.activeElement.selectionStart : null;
-  box.innerHTML = head + raStats() + puHtml() + raMixHtml() + bar + info + table + legend;
+  box.innerHTML = head + raStats() + puHtml() + raMixHtml() + bar + info + raDnavHtml() + table + legend;
   if (keepQ !== null) { const q = box.querySelector('[data-raf="q"]'); if (q) { q.focus(); try { q.setSelectionRange(keepQ, keepQ); } catch {} } }
 }
 function raFacts(r){
@@ -13777,13 +13846,17 @@ function raMail(){
     if (e.target.closest('[data-rafit]')) { RA.f.fit = RA.f.fit ? '' : '1'; raRender(); return; }
     const cs = e.target.closest('.ra-cal > summary'); if (cs) { RA.calOpen = !cs.parentElement.open; return; }
     if (e.target.closest('[data-raclr]')) { RA.sel.clear(); raRender(); return; }
-    if (e.target.closest('[data-rareset]')) { RA.f = {hotel: '', color: '', status: 'active', event: '', channel: '', code: '', q: '', bf: '', bt: '', sf: '', st: '', fit: '', grp: ''}; raRender(); return; }
+    if (e.target.closest('[data-rareset]')) { RA.f = {hotel: '', color: '', status: 'active', event: '', channel: '', code: '', q: '', bf: '', bt: '', sf: '', st: '', fit: '', grp: ''}; RA.day = ''; raRender(); return; }
     if (e.target.closest('input[type=checkbox], td.ck')) { if (e.target.closest('td.ck') && !e.target.matches('input')) { const cb = e.target.closest('td.ck').querySelector('input'); if (cb) cb.click(); } return; }
+    const by = e.target.closest('[data-raby]'); if (by) { RA.by = by.dataset.raby; RA.day = ''; try { localStorage.setItem('sc.raby', JSON.stringify(RA.by)); } catch {} raRender(); return; }
+    const ds = e.target.closest('[data-radstep]'); if (ds) { const d = raDayStep(+ds.dataset.radstep); if (d) { RA.day = d; raRender(); } return; }
+    const dy = e.target.closest('[data-raday]'); if (dy) { const d = dy.dataset.raday; RA.day = d && RA.day === d ? '' : d; raRender(); return; }
     const row = e.target.closest('tr[data-raid]'); if (row) raOpen(row.dataset.raid);
   });
   v.addEventListener('change', e => {
     const s = e.target.closest('[data-rasel]'); if (s) { s.checked ? RA.sel.add(s.dataset.rasel) : RA.sel.delete(s.dataset.rasel); raRender(); return; }
     if (e.target.matches('[data-raall]')) { raRows().forEach(r => e.target.checked ? RA.sel.add(r.id) : RA.sel.delete(r.id)); raRender(); return; }
+    if (e.target.matches('[data-radpick]')) { RA.day = e.target.value || ''; raRender(); return; }
     const f = e.target.closest('[data-raf]'); if (f && f.dataset.raf !== 'q') { RA.f[f.dataset.raf] = f.value; raRender(); }
   });
   v.addEventListener('input', e => { const f = e.target.closest('[data-raf="q"]'); if (f) { RA.f.q = f.value; clearTimeout(RA.qt); RA.qt = setTimeout(raRender, 250); } });
@@ -14137,7 +14210,7 @@ function puHtml(){
     const m = e.target.closest('tr[data-pum]'); if (m) { PU.v = 'd'; raRender(); return; }
     const d = e.target.closest('tr[data-pud]'); if (d) {
       const day = d.dataset.pud;
-      RA.f = {hotel: PU.hotel, color: '', status: '', event: '', channel: '', code: '', q: '', bf: '', bt: '', sf: day, st: day, fit: '', grp: ''};
+      RA.f = {hotel: PU.hotel, color: '', status: '', event: '', channel: '', code: '', q: '', bf: '', bt: '', sf: day, st: day, fit: '', grp: ''}; RA.day = '';
       raRender(); const t = $('#raBody .ra-cnt'); if (t && t.scrollIntoView) t.scrollIntoView({behavior: 'smooth', block: 'start'}); }
   });
   v.addEventListener('change', e => { const c = e.target.closest('[data-puc]'); if (c) { PU.h = +c.value || 24; PU.d = null; raRender(); puLoad(true); } });
