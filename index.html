@@ -337,7 +337,17 @@ body{margin:0}
 .lfchips{margin:2px 0 10px}
 .lfchips button[aria-pressed="true"],.lfhow button[aria-checked="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 .lfchips b{font-weight:800;margin-left:4px;opacity:.85}
-#view-lost .li.lfold{box-shadow:inset 3px 0 0 var(--urgent)}
+/* 1.84.0 Lost & Found: time held as a counter, red when recent and green when old; reservation on each item */
+#view-lost .li.lfrow{align-items:flex-start}
+.lfage{flex:none;width:64px;border-radius:12px;padding:8px 4px 7px;text-align:center;color:#fff;line-height:1.05}
+.lfage b{display:block;font:800 22px/1 var(--f-body);font-variant-numeric:tabular-nums}
+.lfage small{display:block;margin-top:3px;font-size:11px;font-weight:700;letter-spacing:.02em;opacity:.95}
+.lfage.a0{background:#DC2626}.lfage.a10{background:#EA580C}.lfage.a30{background:#CA8A04}.lfage.a60{background:#65A30D}.lfage.a90{background:#15803D}
+.lfres{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:3px;font-size:13px}
+.lfres .lfr1{font-weight:700;font-variant-numeric:tabular-nums}
+.lflink{border:0;background:none;padding:2px 0;font:inherit;font-size:13px;font-weight:700;color:var(--accent);cursor:pointer}
+.lfagekey{display:flex;flex-wrap:wrap;gap:6px 12px;margin:0 0 10px;font-size:12px;color:var(--muted,inherit)}
+.lfagekey span{display:inline-flex;align-items:center;gap:5px}.lfagekey i{width:10px;height:10px;border-radius:3px;display:inline-block}
 .lfhow{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
 .lfhow button{border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}
 .lfrecbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
@@ -3887,11 +3897,15 @@ em.in,.n.in{color:#12A150}em.out,.n.out{color:#C2262E}
         <div class="field"><label for="lfLoc">Where</label><input id="lfLoc" maxlength="120" placeholder="Nightstand, pool, lobby"></div>
         <div class="field"><label for="lfRoom">Room (optional)</label><input id="lfRoom" maxlength="6" inputmode="numeric"></div>
       </div>
+      <div class="grid2">
+        <div class="field"><label for="lfConf">Confirmation # (optional)</label><input id="lfConf" maxlength="40" autocomplete="off" spellcheck="false"></div>
+        <div class="field"><label for="lfGuest">Guest name (optional)</label><input id="lfGuest" maxlength="120" autocomplete="off"></div>
+      </div>
       <div class="field"><label for="lfNotes">Notes (optional)</label><input id="lfNotes" maxlength="500" placeholder="Stored in the HK office, shelf 2"></div>
       <button class="btn pri" type="submit">Save item</button>
     </form>
-    <div class="card"><h2>Holding (<span id="lfCount">0</span>)</h2><p class="hint" id="lfHint" data-noi18n></p><div class="chips lfchips" id="lfChips" data-noi18n></div><div class="list" id="lfList"></div></div>
-    <div class="card" data-noi18n><h2 id="lfRecH">Record</h2><div class="lfrecbar"><div class="seg" id="lfRecF"></div><input id="lfRecQ" type="search" maxlength="60" autocomplete="off" aria-label="Search the record"></div><div class="list" id="lfDone"></div></div>
+    <div class="card"><h2>Holding (<span id="lfCount">0</span>)</h2><p class="hint" id="lfHint" data-noi18n></p><div class="lfagekey" id="lfKey" data-noi18n></div><div class="chips lfchips" id="lfChips" data-noi18n></div><div class="list" id="lfList"></div></div>
+    <div class="card" data-noi18n><h2 id="lfRecH">Record</h2><div class="lfrecbar"><div class="seg" id="lfRecF"></div><input id="lfRecQ" type="search" maxlength="60" autocomplete="off" aria-label="Search the record" placeholder="Search item, room, guest or confirmation"></div><div class="list" id="lfDone"></div></div>
   </div></section>
 
   <section class="view mapview" id="view-map" hidden><iframe id="mapFrame" title="Map"></iframe></section>
@@ -4305,6 +4319,8 @@ const ES = {
 "Where": "Dónde",
 "Notes (optional)": "Notas (opcional)",
 "Save item": "Guardar objeto",
+"Confirmation # (optional)": "N.º de confirmación (opcional)",
+"Guest name (optional)": "Nombre del huésped (opcional)",
 "Black iPhone charger": "Cargador de iPhone negro",
 "Nightstand, pool, lobby": "Mesa de noche, piscina, lobby",
 "Stored in the HK office, shelf 2": "Guardado en la oficina de HK, repisa 2",
@@ -5380,9 +5396,20 @@ const lfDays = ms => Math.max(0, lfNyDay(Date.now()) - lfNyDay(ms));
 const lfMark = d => LF_MARKS.find(m => d >= m) || 0;
 const lfHow = k => { const h = LF_HOW.find(x => x[0] === k); return h ? L2(h[1], h[2]) : ''; };
 const lfDaysTxt = d => d === 1 ? L2('1 day', '1 día') : L2(d + ' days', d + ' días');
+// 1.84.0 time held: hours on the first day, then days; red when recent, green when old
+const lfAgeCls = d => d >= 90 ? 'a90' : d >= 60 ? 'a60' : d >= 30 ? 'a30' : d >= 10 ? 'a10' : 'a0';
+function lfAge(l){
+  const d = lfDays(l.created_at), hrs = Math.max(0, Math.floor((Date.now() - l.created_at) / 3600000));
+  const [n, u] = d > 0 ? [d, d === 1 ? L2('day', 'día') : L2('days', 'días')] : hrs > 0 ? [hrs, hrs === 1 ? L2('hour', 'hora') : L2('hours', 'horas')] : ['<1', L2('hour', 'hora')];
+  return `<div class="lfage ${lfAgeCls(d)}" title="${esc(L2('Time in Lost & Found', 'Tiempo en Lost & Found'))}"><b>${esc(String(n))}</b><small>${esc(u)}</small></div>`;
+}
+function lfRes(l){
+  const has = l.guest_conf || l.guest_name;
+  return `<div class="lfres">${has ? `<span>${esc(L2('Reservation', 'Reserva'))}</span>${l.guest_conf ? `<span class="lfr1">#${esc(l.guest_conf)}</span>` : ''}${l.guest_name ? `<span class="lfr1">${esc(l.guest_name)}</span>` : ''}` : ''}<button type="button" class="lflink" data-lfg="${l.id}">${esc(has ? L2('Edit', 'Editar') : L2('+ Add reservation', '+ Agregar reserva'))}</button></div>`;
+}
 function lfPill(d){
   const m = lfMark(d); if (!m) return '';
-  return `<span class="pill ${m >= 90 ? 'lf90' : m >= 30 ? 'lf30' : 'lf10'}">${esc(m >= 90 ? L2('90+ days · decide', '90+ días · decidir') : L2(m + '+ days', m + '+ días'))}</span>`;
+  return `<span class="pill ${m >= 90 ? 'lfd' : m >= 30 ? 'lf30' : 'lf10'}">${esc(m >= 90 ? L2('90+ days · decide', '90+ días · decidir') : L2(m + '+ days', m + '+ días'))}</span>`;
 }
 function renderLost(){
   const held = S.lost.filter(l => l.status === 'held').map(l => ({...l, d: lfDays(l.created_at)}));
@@ -5390,14 +5417,16 @@ function renderLost(){
   if ((S.hotel && S.hotel.id || '') !== LF.h) { LF.h = (S.hotel && S.hotel.id) || ''; LF.hist = null; LF.at = 0; LF.f = 'all'; }
   $('#lfHint').textContent = L2('Managers and front desk supervisors get an alert when an item reaches 10, 20, 30, 60 and 90 days.',
     'Los gerentes y supervisores de recepción reciben un aviso cuando un artículo cumple 10, 20, 30, 60 y 90 días.');
+  $('#lfKey').innerHTML = held.length ? [['a0', L2('Under 10 days', 'Menos de 10 días')], ['a10', '10+'], ['a30', '30+'], ['a60', '60+'], ['a90', '90+']]
+    .map(([c, t]) => `<span><i class="lfage ${c}" style="width:10px;padding:0"></i>${esc(t)}</span>`).join('') : '';
   const marks = [10, 20, 30, 60, 90].map(m => [m, held.filter(l => l.d >= m).length]).filter(x => x[1]);
   if (LF.f !== 'all' && !marks.some(x => String(x[0]) === LF.f)) LF.f = 'all';
   $('#lfChips').innerHTML = marks.length ? `<button type="button" data-lff="all" aria-pressed="${LF.f === 'all'}">${esc(L2('All', 'Todos'))}<b>${held.length}</b></button>` +
     marks.map(([m, n]) => `<button type="button" data-lff="${m}" aria-pressed="${LF.f === String(m)}">${esc(L2(m + '+ days', m + '+ días'))}<b>${n}</b></button>`).join('') : '';
   const show = LF.f === 'all' ? held : held.filter(l => l.d >= +LF.f).sort((a, b) => b.d - a.d);
-  $('#lfList').innerHTML = show.length ? show.map(l => `<div class="li${l.d >= 90 ? ' lfold' : ''}" data-noi18n><div class="grow"><div class="t1">${esc(l.item)} ${lfPill(l.d)}</div>
+  $('#lfList').innerHTML = show.length ? show.map(l => `<div class="li lfrow" data-noi18n>${lfAge(l)}<div class="grow"><div class="t1">${esc(l.item)}${l.d >= 90 ? ' ' + lfPill(l.d) : ''}</div>
       <div class="t2">${esc([l.location, l.room ? L2('Room ', 'Hab. ') + l.room : ''].filter(Boolean).join(' · '))}${l.notes ? ' · ' + esc(l.notes) : ''}</div>
-      <div class="t2">${esc(L2('Found by ', 'Lo encontró ') + (l.found_by || ''))} · ${fmtDate(l.created_at)} (${esc(lfDaysTxt(l.d))})</div></div>
+      <div class="t2">${esc(L2('Found by ', 'Lo encontró ') + (l.found_by || ''))} · ${fmtDate(l.created_at)} ${esc(fmtTime(l.created_at))}</div>${lfRes(l)}</div>
       <div class="btnrow" style="flex-direction:column"><button class="btn sm okb" data-lf="returned" data-id="${l.id}">${esc(L2('Returned', 'Devuelto'))}</button><button class="btn sm" data-lf="discarded" data-id="${l.id}">${esc(L2('Discard', 'Descartar'))}</button></div></div>`).join('')
     : `<div class="small" data-noi18n>${esc(L2('Nothing on hold.', 'Nada guardado.'))}</div>`;
   if (S.tab === 'lost' && !LF.busy && !LF.missing && Date.now() - LF.at > 60000) lfLoadHist();
@@ -5420,7 +5449,7 @@ function lfRenderRec(){
     .map(([k, en, es]) => `<button type="button" data-lfr="${k}" aria-pressed="${LF.rf === k}">${esc(L2(en, es))}<b>${n(k)}</b></button>`).join('');
   const q = LF.q.trim().toLowerCase();
   const rows = all.filter(l => (LF.rf === 'all' || l.status === LF.rf) &&
-    (!q || [l.item, l.room, l.location, l.notes, l.found_by, l.resolved_by, l.discard_note, lfHow(l.discard_how)].some(x => String(x || '').toLowerCase().includes(q))));
+    (!q || [l.item, l.room, l.location, l.notes, l.found_by, l.resolved_by, l.discard_note, lfHow(l.discard_how), l.guest_conf, l.guest_name].some(x => String(x || '').toLowerCase().includes(q))));
   const wk = Date.now() - 7 * 86400000;
   $('#lfDone').innerHTML = rows.length ? rows.slice(0, LF.more).map(l => {
     const dis = l.status === 'discarded', held = l.resolved_at ? Math.max(0, lfNyDay(l.resolved_at) - lfNyDay(l.created_at)) : null;
@@ -5428,10 +5457,26 @@ function lfRenderRec(){
     return `<div class="li"><div class="grow"><div class="t1">${esc(l.item)} <span class="pill ${dis ? 'lfd' : 'ok'}">${esc(dis ? L2('Discarded', 'Descartado') : L2('Returned', 'Devuelto'))}</span></div>
       ${how.length ? `<div class="t2">${how.map(x => x.startsWith('<') ? x : esc(x)).join(' · ')}</div>` : ''}
       <div class="t2">${esc(l.resolved_by || '')}${l.resolved_at ? ' · ' + fmtDate(l.resolved_at) : ''}</div>
-      <div class="t2">${esc(L2('Found ', 'Encontrado ') + fmtDate(l.created_at) + (l.found_by ? L2(' by ', ' por ') + l.found_by : '') + (l.room ? ' · ' + L2('room ', 'hab. ') + l.room : '') + (held != null ? ' · ' + L2('held ', 'guardado ') + lfDaysTxt(held) : ''))}</div></div>
+      <div class="t2">${esc(L2('Found ', 'Encontrado ') + fmtDate(l.created_at) + (l.found_by ? L2(' by ', ' por ') + l.found_by : '') + (l.room ? ' · ' + L2('room ', 'hab. ') + l.room : '') + (held != null ? ' · ' + L2('held ', 'guardado ') + lfDaysTxt(held) : ''))}</div>${lfRes(l)}</div>
       ${l.resolved_at && l.resolved_at > wk ? `<button class="btn sm" data-lf="held" data-id="${l.id}">${esc(L2('Undo', 'Deshacer'))}</button>` : ''}</div>`;
   }).join('') + (rows.length > LF.more ? `<div class="lfmore"><button type="button" class="btn sm" data-lfmore>${esc(L2('Show more', 'Mostrar más'))}</button></div>` : '')
     : `<div class="small">${esc(q ? L2('Nothing matches.', 'No hay coincidencias.') : L2('None.', 'Ninguno.'))}</div>`;
+}
+function lfGuest(id){
+  const l = S.lost.find(x => x.id === id) || (LF.hist || []).find(x => x.id === id); if (!l) return;
+  openModal(`<div data-noi18n><h2>${esc(L2('Reservation · ', 'Reserva · ') + l.item)}</h2>
+    <p class="hint">${esc(L2('Who it belongs to, so the front desk can find the guest.', 'De quién es, para que recepción encuentre al huésped.'))}</p>
+    <div class="field"><label for="lfgConf">${esc(L2('Confirmation #', 'N.º de confirmación'))}</label><input id="lfgConf" maxlength="40" autocomplete="off" spellcheck="false" value="${esc(l.guest_conf || '')}"></div>
+    <div class="field"><label for="lfgName">${esc(L2('Guest name', 'Nombre del huésped'))}</label><input id="lfgName" maxlength="120" autocomplete="off" value="${esc(l.guest_name || '')}"></div>
+    <p class="err" id="lfgErr"></p>
+    <div class="btnrow"><button type="button" class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button><button type="button" class="btn pri" id="lfgGo">${esc(L2('Save', 'Guardar'))}</button></div></div>`);
+  $('#lfgConf').focus();
+  $('#lfgGo').onclick = async () => {
+    $('#lfgGo').disabled = true;
+    try { await call('sc_lf_guest', {p_id: id, p_conf: $('#lfgConf').value.trim(), p_guest: $('#lfgName').value.trim()}); }
+    catch (e) { $('#lfgErr').textContent = /Could not find the function|PGRST202/.test(e.message) ? L2('This needs the server update first.', 'Esto necesita primero la actualización del servidor.') : e.message; $('#lfgGo').disabled = false; return; }
+    closeModal(); toast(`<span data-noi18n>${esc(L2('Reservation saved', 'Reserva guardada'))}</span>`); LF.at = 0; refresh();
+  };
 }
 function lfDiscard(id){
   const l = S.lost.find(x => x.id === id); if (!l) return;
@@ -5460,6 +5505,7 @@ function lfDiscard(id){
   };
 }
 document.querySelector('#view-lost').addEventListener('click', e => {
+  const g = e.target.closest('[data-lfg]'); if (g) { lfGuest(g.dataset.lfg); return; }
   const f = e.target.closest('[data-lff]'); if (f) { LF.f = f.dataset.lff; renderLost(); return; }
   const r = e.target.closest('[data-lfr]'); if (r) { LF.rf = r.dataset.lfr; LF.more = 30; lfRenderRec(); return; }
   if (e.target.closest('[data-lfmore]')) { LF.more += 30; lfRenderRec(); }
@@ -7723,8 +7769,11 @@ document.addEventListener('click', e => {
 });
 $('#lfForm').addEventListener('submit', async e => {
   e.preventDefault();
-  try { await call('sc_lf_add', {p_item: $('#lfItem').value, p_location: $('#lfLoc').value, p_room: $('#lfRoom').value, p_notes: $('#lfNotes').value});
-    ['#lfItem','#lfLoc','#lfRoom','#lfNotes'].forEach(s => $(s).value = ''); toast('Item saved'); refresh(); }
+  const a = {p_item: $('#lfItem').value, p_location: $('#lfLoc').value, p_room: $('#lfRoom').value, p_notes: $('#lfNotes').value};
+  const g = {p_conf: $('#lfConf').value.trim(), p_guest: $('#lfGuest').value.trim()};
+  try { try { await call('sc_lf_add', g.p_conf || g.p_guest ? {...a, ...g} : a); }
+    catch (e1) { if (!(g.p_conf || g.p_guest) || !/Could not find the function|PGRST202/.test(e1.message)) throw e1; await call('sc_lf_add', a); }
+    ['#lfItem','#lfLoc','#lfRoom','#lfConf','#lfGuest','#lfNotes'].forEach(s => $(s).value = ''); toast('Item saved'); refresh(); }
   catch (err) { toast(esc(err.message)); }
 });
 document.querySelector('#view-lost').addEventListener('click', async e => {
@@ -8126,8 +8175,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.84.0';
+const APP_VERSION = '1.85.0';
 const CHANGES = [
+  {v: '1.85.0', d: '2026-12-05', en: ["Lost & Found: each item can carry its reservation, the confirmation number and the guest's name, when it is logged or later with Add reservation. The record search finds them too", "Each item on hold shows how long it has been in Lost & Found, in hours the first day and then in days, colored red when recent and green when old"],
+    es: ["Lost & Found: cada artículo puede llevar su reserva, el número de confirmación y el nombre del huésped, al registrarlo o después con Agregar reserva. La búsqueda del registro también los encuentra", "Cada artículo guardado muestra cuánto tiempo lleva en Lost & Found, en horas el primer día y luego en días, en rojo cuando es reciente y en verde cuando es viejo"]},
   {v: '1.84.0', d: '2026-12-05', en: ["New Profile in Me: your photo, name, phone and email, and a My schedule button", "XP and levels: the work you already do in FrankShift (rooms, inspections, orders, Pass-on, packages, check-ins, laundry, readings, shifts with no attendance points) adds XP from launch day. Levels go from Rookie to Legend, with a celebration and a sound when you level up", "Stars (quality, last 30 days), badges, a tip of the day based on your own work, and a soft tick when your shift is almost over with rooms left or an order is late (can be turned off)", "Logros: each hotel's wall of level-ups, badges, perfect months and kudos, updated as they happen. Co-workers can clap", "Attendance points: an HK or FD supervisor or a manager marks late, early, call-out or no-show by hand; it stays pending, the person can add their side, and only a Manager or Sub manager confirms or excuses it. Supervisors see their department's XP, managers see everything and can give kudos"],
     es: ["Nuevo Profile en Me: tu foto, nombre, teléfono y email, y un botón Mi horario", "XP y niveles: el trabajo que ya haces en FrankShift (cuartos, inspecciones, órdenes, Pass-on, paquetes, check-ins, laundry, lecturas, turnos sin puntos de asistencia) suma XP desde el día de lanzamiento. Los niveles van de Novato a Leyenda, con celebración y sonido al subir", "Estrellas (calidad de los últimos 30 días), insignias, un consejo del día según tu propio trabajo, y un tic-tac suave cuando se acaba tu turno y quedan cuartos o una orden va tarde (se puede apagar)", "Logros: el muro de cada hotel con subidas de nivel, insignias, meses perfectos y reconocimientos, al momento. Los compañeros pueden aplaudir", "Puntos de asistencia: una supervisora de HK o FD o un gerente marca tarde, salida temprano, llamada tarde o no show a mano; queda pendiente, la persona puede escribir su versión, y solo un Gerente o Sub gerente lo confirma o lo excusa. Las supervisoras ven el XP de su departamento, los gerentes ven todo y pueden dar reconocimientos"]},
   {v: '1.83.0', d: '2026-12-05', en: ["Board: the printed sheet of each housekeeper is now portrait, one letter page each, and fills the page: bigger rows to write in, wider In and Out boxes, a narrower Note, and the signatures at the bottom."],
