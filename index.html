@@ -3496,6 +3496,55 @@ em.in,.n.in{color:#12A150}em.out,.n.out{color:#C2262E}
   .li-h1{font-size:22px}
 }
 
+/* 1.81.0 print the Board per housekeeper + vacant ready for Front desk */
+.bwltb{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bwpb{font-weight:700}
+.bwpi{all:unset;cursor:pointer;margin-left:auto;align-self:flex-start;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:16px;color:var(--ink-2)}
+.bwpi:hover{background:var(--accent-soft)}.bwpi:focus-visible{outline:2px solid var(--accent)}
+.bwpmod .bdbig{width:100%}
+.bwpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:10px}
+.bwpls .btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;text-align:left}
+.bwpls small{font-size:12px;color:var(--ink-2)}
+#bwpArea{display:none}
+.bwps{font-family:var(--f-body);color:#111;background:#fff;padding:0;max-width:760px}
+.bwph{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:3px solid #111;padding-bottom:8px}
+.bwph b{display:block;font:800 20px var(--f-body);letter-spacing:.02em;text-transform:uppercase}
+.bwph span{font-size:13px;color:#333}
+.bwpwho{text-align:right}.bwpwho small{display:block;font-size:11px;color:#555}.bwpwho b{font-size:24px;text-transform:none;letter-spacing:0}
+.bwpsum{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0 10px;font-size:13px}
+.bwpsum b{font-size:16px}
+.bwpt{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+.bwpt caption{text-align:left;font:800 13px var(--f-body);text-transform:uppercase;letter-spacing:.06em;padding:6px 8px;color:#fff;background:var(--bwco,#C2410C);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bwpt.so caption{background:var(--bwso,#2563EB)}
+.bwpt th{font-size:11px;text-align:left;color:#444;border-bottom:1.5px solid #111;padding:4px 6px}
+.bwpt td{border-bottom:1px solid #999;padding:0 6px;height:30px}
+.bwpt td:first-child{width:22px;color:#666;font-size:11px}
+.bwpt td:nth-child(5),.bwpt td:nth-child(6){width:64px;border-left:1px solid #ccc}
+.bwpt td.bwpok{width:40px;border-left:1px solid #ccc}
+.bwpok i{display:block;width:16px;height:16px;border:1.5px solid #111;border-radius:3px;margin:auto}
+.bwprm{font:800 17px var(--f-body);font-variant-numeric:tabular-nums;width:56px}
+.bwpnt{font-size:12px;color:#222}
+.bwps .bwlc{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bwpleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:11px;color:#333}
+.bwpleg span{display:inline-flex;align-items:center;gap:5px}
+.bwpsig{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:28px;font-size:12px;color:#333}
+.bwpsig span{border-top:1px solid #111;padding-top:4px}
+@media print{
+  html:has(body.bwpon),body.bwpon{height:auto!important;overflow:visible!important;background:#fff!important}
+  body.bwpon>*:not(#bwpArea){display:none!important}
+  body.bwpon #bwpArea{display:block!important}
+  .bwps{break-after:page;page-break-after:always;max-width:none}
+  .bwps:last-child{break-after:auto;page-break-after:auto}
+  .bwpt tr{break-inside:avoid}
+}
+.gprdy.on{border-color:#86EFAC;background:color-mix(in srgb,#DCFCE7 45%,var(--surface))}
+.gprdy .gppadc button{background:#DCFCE7;color:#15803D;display:inline-flex;flex-direction:column;align-items:center;line-height:1.1;padding:6px 12px}
+.gprdy .gppadc small{font:600 10.5px var(--f-body);opacity:.85}
+:root[data-theme="dark"] .gprdy.on{border-color:#166534;background:color-mix(in srgb,#14532D 35%,var(--surface))}
+:root[data-theme="dark"] .gprdy .gppadc button{background:#14532D;color:#BBF7D0}
+.gpchips button[data-k="ready"][aria-pressed="true"]{border-color:#16A34A}
+.gpr[data-k="done"]{background:color-mix(in srgb,#DCFCE7 30%,var(--surface))}
+
 </style>
 </head>
 <body>
@@ -7370,7 +7419,7 @@ async function bdQuickPass(id, el){
   if (el) el.disabled = true;
   try {
     bdSet(await call('sc_board_inspect', {p_id: id, p_items: Object.fromEntries(BD_CHECK.map(c => [c[0], true])), p_pass: true, p_note: null}), true);
-    fx('done'); toast(esc(L2('Room ', 'Cuarto ') + r.room + ': ' + L2('inspected · Ready to sell', 'inspeccionada · Lista para vender')), 'new');
+    fx('done'); toast(esc(L2('Room ', 'Cuarto ') + r.room + ': ' + L2('inspected · Ready to sell', 'inspeccionada · Lista para vender')), 'new'); bdReadyTell(r);
   } catch (e) { if (el) el.disabled = false; toast(esc(bdErr(e))); bdFetch(true); }
 }
 
@@ -7858,8 +7907,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.80.0';
+const APP_VERSION = '1.81.0';
 const CHANGES = [
+  {v: '1.81.0', d: '2026-12-05', en: ["Board: Print. The supervisor prints one page per housekeeper (one or all) with her check-outs and stayovers numbered, each room's code and note, and boxes for in, out and inspection, to hand on paper.", "Vacant ready: when the supervisor passes a check-out in inspection, Front desk gets an alert that it is vacant and ready to sell. HK Game Plan has a Vacant ready filter and a card with the rooms ready to sell, newest first."],
+    es: ["Board: Imprimir. La supervisora imprime una página por housekeeper (una o todas) con sus salidas y servicios numerados, el código y la nota de cada cuarto, y casillas para entrada, salida e inspección, para entregarla en papel.", "Vacías y listas: cuando la supervisora aprueba una salida en la inspección, Front desk recibe un aviso de que está vacía y lista para vender. HK Game Plan tiene el filtro Vacías y listas y una tarjeta con los cuartos listos para vender, los más nuevos primero."]},
   {v: '1.80.0', d: '2026-12-04', en: ["New Inventory in Housekeeping, for Managers, Sub managers and HK supervisors: each hotel's linen, with what should be in the hotel = last count + purchases received − discards", "Count linen place by place (in rooms, linen room, laundry, carts, new in boxes, other). In rooms comes filled with the standard, the count stays on the phone until you save it, and it shows what is missing against what was expected", "Receive purchase adds what arrived to the inventory, in pieces or boxes, with vendor, PO, invoice and cost", "New Linen discard in Laundry: pick the pieces (one or a whole pile), why, and take a photo. It comes out of the inventory right away and stays as a report", "Activity and Discards tabs: each month's reports with their photos, discards by item and reason with their value, download as CSV, and void with a note. Managers set par, cost and units per box"],
     es: ["Nuevo Inventory en Housekeeping, para Gerentes, Sub gerentes y supervisoras de HK: el linen de cada hotel, con lo que debe haber = último conteo + compras recibidas − descartes", "Contar linen lugar por lugar (en cuartos, cuarto de linen, laundry, carros, nuevo en cajas, otro). En cuartos viene lleno con el estándar, el conteo se guarda en el teléfono hasta que lo guardes, y te muestra lo que falta contra lo esperado", "Recibir compra suma lo que llegó al inventario, en piezas o cajas, con proveedor, PO, invoice y costo", "Nuevo Descarte de linen en Laundry: elige las piezas (una o un grupo), por qué, y toma una foto. Sale del inventario enseguida y queda como reporte", "Tabs Movimientos y Descartes: los reportes de cada mes con sus fotos, descartes por artículo y motivo con su valor, descarga en CSV y anular con nota. Los gerentes ponen par, costo y piezas por caja"]},
   {v: '1.79.0', d: '2026-12-04', en: ["Board on a computer: the Live board now looks like the paper Daily Room Distribution Board, live. One column per housekeeper with her check-outs numbered on top and her stayovers below, each room with its code (V/D, V/R, VCI, S/O, DND, L/O) in colour, totals on top and the legend below. Tap a room to change its status, inspect it, give it to someone else or open ⚑; drag a room to another column. Not assigned rooms are below. List brings back the old view.", "My rooms on the phone, for housekeepers: a coloured header with how many rooms are done, her table like the paper (tap a room to go to it), the room to do now on top in large, and big buttons on every room to report damage with a photo, a lost item or ask for things."],
@@ -10170,7 +10221,7 @@ function bdMasterHtml(){
           : ib ? `<span class="bdinsn">🔍 ${esc(ib.name)}</span>` : '';
         return `<div class="bdgrp"><div class="bdgh"><b>${esc(g.name)}</b><span>${esc(L2(`${bdDone(all)} of ${all.length} done`, `${bdDone(all)} de ${all.length} listos`) + ' · ' + bdCrTxt(bdCrSum(all)) + (avg != null ? ' · MPR ' + avg + ' min' : '') + (now ? ' · ' + L2('cleaning ', 'limpiando la ') + now.room : ''))}</span>${bdScore(bdAvgScore(all))}${isel}</div>${g.rooms.map(r => bdRow(r, boss)).join('')}</div>`; }).join('');
   const v = rooms.filter(r => r.verify).length;
-  return `<div class="card bdmaster"><div class="bdhead"><h3 class="srh">${esc(boss ? L2('Master board', 'Master board') : L2('All rooms', 'Todos los cuartos'))}</h3>${bwOn() ? `<div class="seg bwlsw" role="group" aria-label="${esc(L2('View', 'Vista'))}"><button type="button" data-bwlv="sheet" aria-pressed="false">${esc(L2('Sheet', 'Hoja'))}</button><button type="button" data-bwlv="list" aria-pressed="true">${esc(L2('List', 'Lista'))}</button></div>` : ''}${boss ? `<button class="btn sm" type="button" id="bdStats">📊 ${esc(L2('Scores', 'Puntajes'))}</button><button class="btn pri sm" type="button" id="bdAssign">${esc(L2('Assign rooms', 'Asignar cuartos'))}</button>` : ''}</div>
+  return `<div class="card bdmaster"><div class="bdhead"><h3 class="srh">${esc(boss ? L2('Master board', 'Master board') : L2('All rooms', 'Todos los cuartos'))}</h3>${boss ? bwpBtn() : ''}${bwOn() ? `<div class="seg bwlsw" role="group" aria-label="${esc(L2('View', 'Vista'))}"><button type="button" data-bwlv="sheet" aria-pressed="false">${esc(L2('Sheet', 'Hoja'))}</button><button type="button" data-bwlv="list" aria-pressed="true">${esc(L2('List', 'Lista'))}</button></div>` : ''}${boss ? `<button class="btn sm" type="button" id="bdStats">📊 ${esc(L2('Scores', 'Puntajes'))}</button><button class="btn pri sm" type="button" id="bdAssign">${esc(L2('Assign rooms', 'Asignar cuartos'))}</button>` : ''}</div>
     ${cnt('insp') ? `<button type="button" class="bdinsp" data-bdpv="insp">${esc(L2(`${cnt('insp')} ready to be inspected. Tap to see them.`, `${cnt('insp')} listos para inspección. Toca para verlos.`))}</button>` : ''}
     ${boss && v && BDView !== 'f:out' ? `<button type="button" class="bdverify" data-bdflow="out">${esc(L2(`${v} check-outs to verify. Tap to see them.`, `${v} salidas por verificar. Toca para verlas.`))}</button>` : ''}
     ${flow ? `<div class="bdday"><span>${esc(L2('Step: ', 'Paso: ') + L2(flow[1], flow[2]))}</span><button class="linkbtn" type="button" data-bdv="all">${esc(L2('See all', 'Ver todos'))}</button></div>` : rooms.length ? chips : ''}${body}</div>`;
@@ -10484,7 +10535,7 @@ function bdInspect(id){
       let bad = 0; for (const p of pics) { try { await call('sc_board_photo_add', {p_id: id, p_data: p}); } catch { bad++; } }
       if (pics.length) { try { bdSet(await call('sc_board', {p_date: BDDate || null}), true); } catch {} }
       closeModal(); const n = score();
-      if (pass) { fx('done'); toast(esc(L2('Room ', 'Cuarto ') + r.room + ': ' + bdSt('vacant') + ' · ' + n + '%'), 'new'); }
+      if (pass) { fx('done'); toast(esc(L2('Room ', 'Cuarto ') + r.room + ': ' + bdSt('vacant') + ' · ' + n + '%'), 'new'); bdReadyTell(r); }
       else { chime('edit'); toast(esc(L2('Room ', 'Cuarto ') + r.room + L2(' sent back to ', ' devuelto a ') + (r.to_name || L2('the housekeeper', 'la housekeeper')) + ' · ' + n + '%'
         + (bad ? L2(` · ${bad} photo(s) not saved`, ` · ${bad} foto(s) no se guardaron`) : '')), 'new'); }
     } catch (e) { btns.forEach(b => b.disabled = false); $('#bdkErr').textContent = bdErr(e); }
@@ -10906,16 +10957,90 @@ function bwlSheetHtml(){
   const block = (list, max) => Array.from({length: max}, (_, i) => bwlCell(list[i], i + 1)).join('');
   const colH = per.map(p => { const d = bdDone(p.all), now = p.all.find(r => r.status === 'cleaning');
     return `<section class="bwlcol" data-bwdrop="${esc(p.c.id)}" aria-label="${esc(p.c.name)}"><div class="bwlh"><span class="bwav" style="--av:${bwAv(p.c.id)}">${esc(initials(p.c.name).slice(0, 1))}</span><div><b>${esc(p.c.name)}</b>`
-      + `<small>${esc(`C/O ${p.co.length} · S/O ${p.so.length} · ` + L2(`${d} of ${p.all.length} done`, `${d} de ${p.all.length} listas`))}</small>${now ? `<small class="bwlnow">${esc(L2('Cleaning ', 'Limpiando ') + now.room)}</small>` : ''}</div></div>`
+      + `<small>${esc(`C/O ${p.co.length} · S/O ${p.so.length} · ` + L2(`${d} of ${p.all.length} done`, `${d} de ${p.all.length} listas`))}</small>${now ? `<small class="bwlnow">${esc(L2('Cleaning ', 'Limpiando ') + now.room)}</small>` : ''}</div><button type="button" class="bwpi" data-bwp="${esc(p.c.id)}" title="${esc(L2('Print ', 'Imprimir la hoja de ') + p.c.name)}" aria-label="${esc(L2('Print ', 'Imprimir la hoja de ') + p.c.name)}">🖨</button></div>`
       + `<div class="bwlsec">${esc(L2('Check-outs', 'Salidas'))}</div>${block(p.co, nCo)}<div class="bwlsec so">Stayovers</div>${block(p.so, nSo)}</section>`; }).join('');
   const tot = [['co', co, 'Total check out', 'Total check out'], ['so', so, 'Total stayover', 'Total stayover'], ['vr', n(r => r.status === 'insp'), 'To inspect (V/R)', 'Por inspeccionar (V/R)'],
     ['vci', n(r => r.status === 'vacant'), 'Inspected (VCI)', 'Inspeccionadas (VCI)'], ['dnd', n(r => r.status === 'refused' || r.status === 'dnd'), 'DND', 'DND'], ['free', free.length, 'Not assigned', 'Sin asignar']];
   const sw = `<div class="seg bwlsw" role="group" aria-label="${esc(L2('View', 'Vista'))}"><button type="button" data-bwlv="sheet" aria-pressed="true">${esc(L2('Sheet', 'Hoja'))}</button><button type="button" data-bwlv="list" aria-pressed="false">${esc(L2('List', 'Lista'))}</button></div>`;
-  return `<div class="card bwlsheet"><div class="bwltop"><div><h3>Daily Room Distribution Board</h3><span>${esc(day)}</span></div>${sw}</div>
+  return `<div class="card bwlsheet"><div class="bwltop"><div><h3>Daily Room Distribution Board</h3><span>${esc(day)}</span></div><div class="bwltb">${bwpBtn()}${sw}</div></div>
     <div class="bwltot">${tot.map(([k, v, en, es]) => `<div data-k="${k}"><b>${v}</b><span>${esc(L2(en, es))}</span></div>`).join('')}</div>
     ${cols.length ? `<div class="bwlgrid">${colH}</div>` : `<p class="small">${esc(L2('No housekeeper has rooms yet. Hand them out in Assign.', 'Ninguna housekeeper tiene cuartos todavía. Repártelos en Asignación.'))}</p>`}
     ${free.length ? `<section class="bwlfree" data-bwdrop="" aria-label="${esc(L2('Not assigned', 'Sin asignar'))}"><div class="bwlsec">${esc(L2(`Not assigned · ${free.length}`, `Sin asignar · ${free.length}`))}<span class="small"> ${esc(L2('Drag a room to a column, or tap it.', 'Arrastra un cuarto a una columna, o tócalo.'))}</span></div><div class="bwlfl">${free.map(r => bwlCell(r, '')).join('')}</div></section>` : ''}
     <div class="bwlleg">${BWL_LEGEND.map(([c, k, en, es]) => `<span><b class="bwlc" data-k="${k}">${esc(c)}</b>${esc(L2(en, es))}</span>`).join('')}</div></div>`;
+}
+/* 1.81.0 (Karen, Maingate):
+   1) Print the Board per housekeeper: one page each, with her check-outs and stayovers numbered, each room's code, its note
+      and boxes to write in and out times and the inspection, to hand on paper while the team learns the phone. One or all.
+   2) Vacant ready for Front desk: when the supervisor passes a check-out in inspection, Front desk gets "vacant and ready to sell",
+      and HK Game Plan has a "Vacant ready" filter and a card with the rooms ready to sell, newest first. */
+const bwpTeam = () => { const rooms = (BD && BD.rooms) || []; return bwCols().filter(c => rooms.some(r => r.to === c.id)); };
+const bwpBtn = () => `<button type="button" class="btn sm bwpb" data-bwp="pick">🖨 ${esc(L2('Print', 'Imprimir'))}</button>`;
+function bwpNote(r){
+  const n = [];
+  if (r.noshow) n.push('No Show');
+  if (r.ext === 'pending') n.push('Pending check out');
+  else if (r.ext === 'yes') n.push(L2('Extended', 'Extendida'));
+  if (bdLateOn(r)) n.push('Late ' + bdHM(r.late_at));
+  if (r.asg_note) n.push(r.asg_note);
+  return n.join(' · ');
+}
+function bwpTable(title, list, cls){
+  const row = (r, i) => { if (!r) return `<tr class="bwpblank"><td>${i}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
+    const [c, k] = bwlCode(r);
+    return `<tr><td>${i}</td><td class="bwprm">${esc(r.room)}</td><td><span class="bwlc" data-k="${k}">${esc(c)}</span></td><td class="bwpnt">${esc(bwpNote(r))}</td><td></td><td></td><td class="bwpok"><i></i></td></tr>`; };
+  const rows = list.map((r, i) => row(r, i + 1)).join('') + row(null, list.length + 1) + row(null, list.length + 2);
+  return `<table class="bwpt ${cls}"><caption>${esc(title)} · ${list.length}</caption><thead><tr><th>#</th><th>${esc(L2('Room', 'Hab.'))}</th><th>${esc(L2('Code', 'Código'))}</th><th>${esc(L2('Note', 'Nota'))}</th><th>${esc(L2('In', 'Entrada'))}</th><th>${esc(L2('Out', 'Salida'))}</th><th>${esc(L2('Insp.', 'Insp.'))}</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+function bwpSheet(c){
+  const all = ((BD && BD.rooms) || []).filter(r => r.to === c.id).sort(bwNum), co = all.filter(r => r.kind === 'co'), so = all.filter(r => r.kind !== 'co');
+  let day = BD.date; try { day = new Date(BD.date + 'T12:00:00').toLocaleDateString(LANG === 'es' ? 'es-US' : 'en-US', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}); } catch {}
+  const used = new Set(all.map(r => bwlCode(r)[1]));
+  const leg = BWL_LEGEND.filter(x => used.has(x[1])).map(([cd, k, en, es]) => `<span><b class="bwlc" data-k="${k}">${esc(cd)}</b>${esc(L2(en, es))}</span>`).join('');
+  return `<section class="bwps"><header class="bwph"><div><b>Daily Room Distribution Board</b><span>${esc(((S.hotel && S.hotel.name) || '') + ' · ' + day)}</span></div>
+      <div class="bwpwho"><small>Housekeeper</small><b>${esc(c.name)}</b></div></header>
+    <div class="bwpsum"><span>${esc(L2('Check-outs', 'Salidas'))} <b>${co.length}</b></span><span>${esc(L2('Stayovers', 'Servicios'))} <b>${so.length}</b></span><span>${esc(L2('Credits', 'Créditos'))} <b>${esc(bdCrSum(all))}</b></span><span>${esc(L2('Printed ', 'Impresa ') + fmtTime(Date.now()))}</span></div>
+    ${bwpTable(L2('Check-outs', 'Salidas (check-outs)'), co, 'co')}${bwpTable(L2('Stayovers', 'Servicios (stayovers)'), so, 'so')}
+    ${leg ? `<div class="bwpleg">${leg}</div>` : ''}
+    <div class="bwpsig"><span>${esc(L2('Housekeeper signature', 'Firma housekeeper'))}</span><span>${esc(L2('Supervisor signature', 'Firma supervisora'))}</span></div></section>`;
+}
+function bwpPrint(ids){
+  const team = bwpTeam().filter(c => !ids || ids.includes(c.id));
+  if (!team.length) return toast(esc(L2('No housekeeper has rooms yet.', 'Ninguna housekeeper tiene cuartos todavía.')));
+  let box = $('#bwpArea'); if (!box) { box = document.createElement('div'); box.id = 'bwpArea'; box.setAttribute('aria-hidden', 'true'); document.body.appendChild(box); }
+  box.innerHTML = team.map(bwpSheet).join('');
+  document.body.classList.add('bwpon');
+  const off = () => { document.body.classList.remove('bwpon'); box.innerHTML = ''; window.removeEventListener('afterprint', off); };
+  window.addEventListener('afterprint', off); window.print(); setTimeout(off, 60000);
+}
+function bwpPick(){
+  const team = bwpTeam();
+  if (!team.length) return toast(esc(L2('No housekeeper has rooms yet.', 'Ninguna housekeeper tiene cuartos todavía.')));
+  const rooms = BD.rooms || [];
+  openModal(`<div data-noi18n class="bwpmod"><h2>🖨 ${esc(L2('Print the sheets', 'Imprimir las hojas'))}</h2>
+    <p class="hint">${esc(L2('One page per housekeeper with her rooms of today, to hand on paper.', 'Una página por housekeeper con sus cuartos de hoy, para entregarla en papel.'))}</p>
+    <button class="btn pri bdbig" type="button" data-bwpgo="all">${esc(L2(`All · ${team.length} sheets`, `Todas · ${team.length} hojas`))}</button>
+    <div class="bwpls">${team.map(c => { const a = rooms.filter(r => r.to === c.id); return `<button class="btn" type="button" data-bwpgo="${esc(c.id)}"><b>${esc(c.name)}</b><small>C/O ${a.filter(r => r.kind === 'co').length} · S/O ${a.filter(r => r.kind !== 'co').length}</small></button>`; }).join('')}</div>
+    <div class="btnrow" style="margin-top:12px"><button class="btn" type="button" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
+  document.querySelectorAll('#modal [data-bwpgo]').forEach(b => b.onclick = () => { const v = b.dataset.bwpgo; closeModal(); setTimeout(() => bwpPrint(v === 'all' ? null : [v]), 80); });
+}
+$('#view-board').addEventListener('click', e => {
+  const p = e.target.closest('[data-bwp]'); if (!p) return;
+  e.stopPropagation();
+  return p.dataset.bwp === 'pick' ? bwpPick() : bwpPrint([p.dataset.bwp]);
+}, true);
+// 2) Vacant ready: tell Front desk when a check-out passes inspection
+function bdReadyTell(p){
+  if (!p || p.kind !== 'co' || p.status === 'vacant' || !bdBoss()) return;
+  const H = L2('Room ', 'Hab. ');
+  bdTell(`@front ✅ ${H}${p.room}: ` + L2(`vacant and ready to sell. Inspected by ${hxFirst(bdMeName())}.`, `vacía y lista para vender. La inspeccionó ${hxFirst(bdMeName())}.`), {staff: [], groups: ['fd']}, p.room)
+    .then(ok => { if (ok) toast(esc(H + p.room + L2(' · Front desk alerted: vacant ready', ' · Front desk avisado: vacía y lista')), 'new'); });
+}
+const gpReadyList = () => gpRooms().filter(r => r.kind === 'co' && r.status === 'vacant').sort((a, b) => bdT(b.inspected_at) - bdT(a.inspected_at) || +a.room - +b.room);
+function gpReadyCard(){
+  const list = gpReadyList();
+  return `<div class="gpcard gprdy${list.length ? ' on' : ''}"><h3>${esc(L2('Vacant ready to sell', 'Vacías y listas para vender'))} · ${list.length}</h3>
+    ${list.length ? `<p>${esc(L2('Inspected by the supervisor. The newest first.', 'Ya inspeccionadas por la supervisora. Las más nuevas primero.'))}</p><div class="gppadc">${list.map(r => `<button type="button" data-gpgo="${esc(r.id)}" title="${esc((r.inspected_by ? gpFirst(r.inspected_by) + ' · ' : '') + gpTm(r.inspected_at))}">${esc(r.room)}<small>${esc(gpTm(r.inspected_at))}</small></button>`).join('')}</div>`
+      : `<p>${esc(L2('None yet. They show here as soon as the supervisor passes them.', 'Ninguna todavía. Salen aquí en cuanto la supervisora las aprueba.'))}</p>`}</div>`;
 }
 const BWL_ST = [['dirty', 'V/D', 'Dirty', 'Sucia'], ['ready', '', 'Ready to clean', 'Lista para limpiar'], ['insp', 'V/R', 'To inspect', 'Por inspeccionar'], ['vacant', 'VCI', 'Inspected', 'Inspeccionada'],
   ['dnd', 'DND', 'DND, come back later', 'DND, volver luego'], ['refused', 'DND', 'DND, no service today', 'DND, sin servicio hoy']];
@@ -11368,7 +11493,7 @@ const gpNyMin = () => { try { const p = new Intl.DateTimeFormat('en-US', {timeZo
   const g = t => +((p.find(x => x.type === t) || {}).value || 0); return (g('hour') % 24) * 60 + g('minute'); } catch { const d = new Date(gpNow()); return d.getHours() * 60 + d.getMinutes(); } };
 const GP_F = [['all', 'All', 'Todas', r => r.kind === 'co' || r.ext !== 'none'], ['unconf', 'Check-out to confirm', 'Por confirmar salida', bdUnconf],
   ['pms', 'Vacant, still in the system', 'Vacías sin sacar del sistema', bdTakeOut], ['late', 'Late check out', 'Late check out', r => r.kind === 'co' && !!r.late_at],
-  ['ext', 'Extensions', 'Extensiones', r => r.ext !== 'none'], ['verify', 'Supervisor checks', 'Revisa la supervisora', r => !!r.verify]];
+  ['ext', 'Extensions', 'Extensiones', r => r.ext !== 'none'], ['verify', 'Supervisor checks', 'Revisa la supervisora', r => !!r.verify], ['ready', 'Vacant ready', 'Vacías y listas', r => r.kind === 'co' && r.status === 'vacant']];
 // the supervisor of the day, from the Room attendants plan when it has one
 function gpSup(){
   const p = HKD && HKD.plan, today = (GP.d && GP.d.today) || hkToday();
@@ -11459,7 +11584,7 @@ function gpSideHtml(){
   const keys = `<div class="gpcard gpkeys"><h3>${esc(L2('Keyboard shortcuts', 'Atajos de teclado'))}</h3>
       <p>${[['V', L2('Vacant', 'Vacía')], ['S', L2('Out of the system', 'Sacada del sistema')], ['L', 'Late check out'], ['E', L2('Extension', 'Extensión')], ['D', 'DND'], ['↑ ↓', L2('change room', 'cambiar habitación')], ['/', L2('search', 'buscar')]]
         .map(([k, t]) => `<span class="gpk">${k.split(' ').map(x => `<kbd>${esc(x)}</kbd>`).join(' ')} ${esc(t)}</span>`).join('')}</p></div>`;
-  return clk + pad + ext + keys;
+  return clk + gpReadyCard() + pad + ext + keys;
 }
 function gpSeg(){
   const n = gpRooms().filter(GP_F[0][3]).length;
@@ -14784,6 +14909,7 @@ async function bdTell(body, mentions, room){
 }
 function bdNews(p, act, st){
   if (!p || !S.me) return;
+  if ((act === 'set' && st === 'vacant') || act === 'inspect') bdReadyTell(p);
   const rm = p.room, H = L2('Room ', 'Hab. '), fd = {staff: [], groups: ['fd']};
   if (act === 'set' && p.to && p.to !== S.me.id && (bdDesk() || bdBoss()) && p.kind === 'so' && (st === 'refused' && p.status !== 'refused' || st === 'ready' && p.status === 'refused')) {
     const hk = hxFirst(p.to_name);
