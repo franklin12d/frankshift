@@ -3613,6 +3613,151 @@ em.in,.n.in{color:#12A150}em.out,.n.out{color:#C2262E}
 /* pending linen: several photos */
 .lnpphs{display:flex;gap:6px;flex-wrap:wrap}
 .lnpphs .lnpph{width:84px;height:64px}
+/* 1.84.0 Profile, XP, attendance, Logros */
+#pfBody{max-width:760px}
+#pfBody .av,.pf-pm .av,.pf-win .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;flex:none;background-size:cover;background-position:center}
+#pfBody .av.lg,.pf-pm .av.lg{width:72px;height:72px;font-size:24px}
+.pf-empty,.pf-muted{color:var(--ink-3);font-size:14px}
+.pf-muted{font-size:13px;margin:0}
+.pf-top{padding:16px}
+.pf-who{display:flex;align-items:center;gap:16px}
+.pf-ringw{position:relative;flex:none}
+.pf-ring{--p:0;width:88px;height:88px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--line) 0)}
+.pf-ring .av.lg{box-shadow:0 0 0 4px var(--surface)}
+.pf-lv{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);background:var(--accent);color:#fff;font:800 12px var(--f-body);padding:3px 9px;border-radius:999px;white-space:nowrap;box-shadow:0 0 0 3px var(--surface)}
+.pf-id{min-width:0}
+.pf-nm{font:800 21px var(--f-display);letter-spacing:-.02em;line-height:1.2}
+.pf-sub{color:var(--ink-2);font-size:13.5px;margin-top:2px}
+.pf-title{display:inline-block;margin-top:6px;font:700 12px var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.pf-stars{display:flex;gap:2px;margin-top:4px}
+.pf-stars i{display:inline-flex;width:20px;height:20px;color:var(--line)}
+.pf-stars i.on{color:#F5A524}
+.pf-stars svg{width:100%;height:100%}
+.pf-shint{font-size:12.5px;color:var(--ink-3);margin-top:2px}
+.pf-xpb{height:10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden;margin:18px 0 6px}
+.pf-xpb>div{height:100%;background:linear-gradient(90deg,var(--accent),#8B84FF);border-radius:999px;transition:width .6s ease}
+.pf-xprow{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink-3);font-weight:600}
+.pf-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pf-btns .btn{display:inline-flex;align-items:center;gap:6px}
+.pf-btns svg{width:16px;height:16px}
+.pf-tabs{margin:12px 0}
+.pf-n{display:inline-block;min-width:18px;padding:0 5px;border-radius:999px;background:var(--urgent);color:#fff;font-size:11.5px;line-height:18px;font-weight:700}
+.pf-dotn{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--urgent);vertical-align:middle}
+.pf-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 12px}
+.pf-stat{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 14px;box-shadow:var(--shadow);border-top:3px solid var(--accent)}
+.pf-stat .l{font-size:12.5px;color:var(--ink-3);font-weight:600}
+.pf-stat .v{font:800 24px var(--f-display);letter-spacing:-.02em;line-height:1.2}
+.pf-stat .s{font-size:12px;color:var(--ink-3)}
+.pf-coach{border-left:4px solid var(--accent);background:var(--accent-soft)}
+.pf-coach b{font-size:14px}
+.pf-coach p{margin:6px 0 0;font-size:14.5px;line-height:1.45}
+.pf-coach .pf-next{color:var(--ink-2);font-size:13.5px}
+.pf-press{display:flex;gap:12px;align-items:center;border-left:4px solid var(--ok)}
+.pf-press.hot{border-left-color:var(--urgent);background:var(--urgent-soft,#FDECEC)}
+.pf-press b{display:block;font-size:14.5px}
+.pf-press span:not(.pf-pi){font-size:13px;color:var(--ink-2)}
+.pf-pi{display:inline-flex;flex:none;width:38px;height:38px;border-radius:11px;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--accent)}
+.pf-pi svg{width:20px;height:20px}
+.pf-press.hot .pf-pi{background:#fff;color:var(--urgent)}
+.pf-ch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.pf-ch h3,.pf-rules h3,.pf-h3{font:700 13px var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin:4px 0}
+.pf-h3{margin:14px 0 6px}
+.pf-feed{list-style:none;margin:0;padding:0}
+.pf-feed li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.pf-feed li:first-child{border-top:0}
+.pf-fi{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--ok-soft);color:var(--ok);align-items:center;justify-content:center;flex:none}
+.pf-fi svg{width:14px;height:14px}
+.pf-ft{flex:1;min-width:0;font-size:14px}
+.pf-ft small{display:block;color:var(--ink-3);font-size:12px}
+.pf-feed em{font-style:normal;font-weight:800;color:var(--ok);font-size:14px}
+.pf-badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pf-bd{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:10px 6px;border-radius:14px;border:1px dashed var(--line);color:var(--ink-3)}
+.pf-bd span{display:inline-flex;width:40px;height:40px;border-radius:50%;align-items:center;justify-content:center;background:var(--surface-2)}
+.pf-bd span svg{width:22px;height:22px}
+.pf-bd b{font-size:13px}
+.pf-bd small{font-size:11.5px;line-height:1.3}
+.pf-bd.on{border:1px solid #F5A524;color:var(--ink);background:linear-gradient(180deg,#FFF7E6,transparent)}
+.pf-bd.on span{background:#F5A524;color:#fff}
+:root[data-theme="dark"] .pf-bd.on{background:linear-gradient(180deg,#3A2E14,transparent)}
+.pf-set{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pf-set b{display:block;font-size:14px}
+.pf-set span{font-size:12.5px;color:var(--ink-3)}
+.pf-att .pf-big{font:800 40px var(--f-display);letter-spacing:-.02em;color:var(--ink)}
+.pf-big small{font-size:16px;color:var(--ink-3);font-weight:600}
+.pf-big.ok{color:var(--ok)}.pf-big.warn{color:var(--urgent)}
+.pf-meter{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:12px}
+.pf-meter i{height:10px;border-radius:4px;background:var(--surface-2);border:1px solid var(--line)}
+.pf-meter i.on{background:#F5A524;border-color:#F5A524}
+.pf-meter i.on.hi{background:var(--urgent);border-color:var(--urgent)}
+.pf-steps{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-3);margin-top:4px}
+.pf-alist{list-style:none;margin:0;padding:0}
+.pf-ar{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.pf-ar:first-child{border-top:0}
+.pf-am{flex:1;min-width:0}
+.pf-at{font-size:14.5px}
+.pf-side{font-size:13px;background:var(--surface-2);border-radius:10px;padding:6px 10px;margin-top:6px}
+.pf-aact{margin-top:8px;gap:6px}
+.pf-pill{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap;background:var(--surface-2);color:var(--ink-2)}
+.pf-pill.pending{background:var(--high-soft,#FEF3E2);color:var(--high,#D97706)}
+.pf-pill.confirmed{background:var(--urgent-soft,#FDECEC);color:var(--urgent)}
+.pf-pill.excused{background:var(--ok-soft);color:var(--ok)}
+.pf-ap{font-style:normal;font-weight:800;font-size:15px;min-width:26px;text-align:right}
+.pf-tag{font-size:11px;font-weight:700;color:#fff;background:#111;padding:1px 6px;border-radius:6px;text-transform:uppercase}
+.pf-rules ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;line-height:1.6}
+.pf-wh{display:flex;gap:12px;align-items:center}
+.pf-wh b{display:block;font-size:15px}
+.pf-wh span:not(.pf-pi){font-size:13px;color:var(--ink-2)}
+.pf-wh .pf-pi{background:#FFF3D6;color:#B7791F}
+.pf-wins{list-style:none;margin:0 0 10px;padding:4px 14px}
+.pf-win{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.pf-win:first-child{border-top:0}
+.pf-wt{flex:1;min-width:0;font-size:14px;line-height:1.4}
+.pf-wt small{color:var(--ink-3);font-size:12px}
+.pf-wq{font-size:13.5px;color:var(--ink-2);font-style:italic;margin-top:2px}
+.pf-win.k-level .pf-wt b{color:var(--accent)}
+.pf-win.k-kudos .pf-wt b,.pf-win.k-perfect_month .pf-wt b{color:#B7791F}
+.pf-clap{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font:700 13px var(--f-body);cursor:pointer;flex:none}
+.pf-clap svg{width:18px;height:18px}
+.pf-clap[aria-pressed="true"]{background:#FFF3D6;border-color:#F5A524;color:#B7791F}
+.pf-clap:disabled{opacity:.55;cursor:default}
+.pf-more{display:block;margin:0 auto 12px}
+.pf-team{list-style:none;margin:0;padding:0}
+.pf-tr{display:flex;align-items:center;gap:10px;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:10px 2px;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.pf-team li:first-child .pf-tr{border-top:0}
+.pf-tn{flex:1;min-width:0}
+.pf-tn b{display:block;font-size:14.5px}
+.pf-tn small,.pf-tx small{font-size:12px;color:var(--ink-3)}
+.pf-tx{display:flex;flex-direction:column;align-items:flex-end}
+.pf-tx .pf-stars i{width:14px;height:14px}
+.pf-ta{position:relative;min-width:34px;text-align:center;font-weight:800;font-size:14px;padding:4px 6px;border-radius:10px;background:var(--surface-2)}
+.pf-ta.warn{background:var(--urgent-soft,#FDECEC);color:var(--urgent)}
+.pf-ta i{position:absolute;top:-6px;right:-6px;min-width:16px;height:16px;border-radius:999px;background:var(--high,#D97706);color:#fff;font:700 10.5px/16px var(--f-body);font-style:normal}
+.pf-kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pf-kind{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.pf-kind input{position:absolute;opacity:0;pointer-events:none}
+.pf-kind small{font-size:12px;color:var(--ink-3)}
+.pf-kind:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.pf-how{list-style:none;padding:0;margin:8px 0}
+.pf-how li{display:flex;flex-direction:column;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+.pf-how b{font-size:14px}
+.pf-pm .pf-stats{margin-top:14px}
+/* level-up */
+.pf-lvup{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(20,18,60,.55);backdrop-filter:blur(4px);overflow:hidden;animation:pfFade .25s ease}
+.pf-lvbox{position:relative;z-index:1;background:var(--surface);color:var(--ink);border-radius:24px;padding:28px 24px 22px;width:min(340px,88vw);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:pfPop .5s cubic-bezier(.2,1.4,.4,1)}
+.pf-lvbox h2{font:800 26px var(--f-display);margin:16px 0 6px;letter-spacing:-.02em}
+.pf-lvbox p{color:var(--ink-2);font-size:14.5px;margin:0 0 10px}
+.pf-lvring{width:104px;height:104px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#F5A524,#635BFF,#10B981,#EC4899,#F5A524);animation:pfSpin 3s linear infinite}
+.pf-lvring b{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:var(--surface);font:800 38px var(--f-display);color:var(--accent);animation:pfSpin 3s linear infinite reverse}
+.pf-lvstars{display:flex;justify-content:center;gap:4px;color:#F5A524;margin:4px 0 16px}
+.pf-lvstars svg{width:26px;height:26px}
+.pf-lvbox .btn{width:100%}
+.pf-cf{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:pfFall 2.4s ease-in forwards}
+@keyframes pfFall{to{transform:translateY(110vh) rotate(720deg);opacity:.9}}
+@keyframes pfPop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes pfFade{from{opacity:0}to{opacity:1}}
+@keyframes pfSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.pf-lvring,.pf-lvring b,.pf-lvbox,.pf-lvup{animation:none}}
+@media (max-width:520px){.pf-badges{grid-template-columns:repeat(2,1fr)}.pf-kinds{grid-template-columns:1fr}.pf-nm{font-size:19px}.pf-ring{width:80px;height:80px}#pfBody .av.lg{width:64px;height:64px}}
 
 </style>
 </head>
@@ -3646,6 +3791,7 @@ em.in,.n.in{color:#12A150}em.out,.n.out{color:#C2262E}
     <button role="tab" data-tab="board" aria-selected="false" id="boardTab"><span class="tic"><span class="cnt" id="bdCnt" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span><span class="tl" data-noi18n>Board</span></button>
     <button role="tab" data-tab="laundry" aria-selected="false" id="lnTab"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h.01M11 6h.01"/><circle cx="12" cy="13.5" r="5"/><path class="drum" d="M9.3 14c.9-.8 1.8-.8 2.7 0s1.8.8 2.7 0"/></svg></span><span class="tl">Laundry</span><span class="lnst" id="lnSt" data-noi18n></span></button>
     <button role="tab" data-tab="linv" aria-selected="false" id="liTab" class="menuoff"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v4H3z"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/><path d="M9 15h6"/><path d="M8 7V4h8v3"/></svg></span><span class="tl" data-noi18n>Inventory</span></button>
+    <button role="tab" data-tab="prof" aria-selected="false" id="pfTab"><span class="tic"><span class="cnt" id="pfCnt" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="m17.5 3 .7 1.5 1.6.2-1.2 1.1.3 1.6-1.4-.8-1.4.8.3-1.6-1.2-1.1 1.6-.2z" fill="currentColor" stroke="none"/></svg></span><span class="tl" data-noi18n>Profile</span></button>
     <button role="tab" data-tab="sched" aria-selected="false" id="shTab"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M7 14h4M7 17.5h7"/><circle cx="17" cy="15.5" r="2.5"/></svg></span><span class="tl" data-noi18n>Schedules</span></button>
     <button role="tab" data-tab="punch" aria-selected="false" id="mpTab"><span class="tic"><span class="cnt" id="mpCnt" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4"/><path d="M12 16.5h.01"/><path d="M9 2h6"/></svg></span><span class="tl" data-noi18n>Missing Punch</span></button>
     <button role="tab" data-tab="dayoff" aria-selected="false" id="dyTab"><span class="tic"><span class="cnt" id="dyCnt" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M9 15.5l2 2 4-4"/></svg></span><span class="tl" data-noi18n>Day off request</span></button>
@@ -3720,6 +3866,7 @@ em.in,.n.in{color:#12A150}em.out,.n.out{color:#C2262E}
   <section class="view" id="view-punch" hidden data-noi18n aria-label="Missing Punch"><div class="inner" id="mpBody"></div></section>
   <section class="view" id="view-home" hidden data-noi18n aria-label="Home"><div class="inner" id="hmBody"></div></section>
   <section class="view" id="view-dayoff" hidden data-noi18n aria-label="Day off request"><div class="inner" id="dyBody"></div></section>
+  <section class="view" id="view-prof" hidden data-noi18n aria-label="Profile"><div class="inner" id="pfBody"></div></section>
   <section class="view" id="view-sched" hidden data-noi18n aria-label="Schedules"><div class="inner" id="shBody"></div></section>
   <section class="view" id="view-hkplan" hidden data-noi18n aria-label="HK Game Plan"><div class="inner" id="hkBody"></div></section>
   <section class="view" id="view-board" hidden data-noi18n aria-label="Board"><div class="inner" id="bdBody"></div></section>
@@ -5515,7 +5662,7 @@ $('#avatarInput').addEventListener('change', async () => {
   const f = $('#avatarInput').files[0]; if (!f) return;
   try { const data = await squareAvatar(f);
     await call('sc_avatar_set', {p_staff: avatarFor, p_data: data});
-    closeModal(); toast('Photo saved', 'new'); await refresh(); if (S.tab === 'team') loadTeam(); }
+    closeModal(); toast('Photo saved', 'new'); await refresh(); if (S.tab === 'team') loadTeam(); if (S.tab === 'prof') { pfRender(); pfLoad(true); } }
   catch (e) { toast('Photo not saved: ' + esc(e.message)); }
 });
 
@@ -7057,7 +7204,8 @@ function enterApp(){
   if (location.hash === '#resv') setTab('resv');
   if (location.hash === '#dayoff') setTab('dayoff');
   if (location.hash === '#sched') setTab('sched');
-  menuFetch(); if (bdWatch()) bdFetch(true);
+  if (location.hash === '#prof') setTab('prof');
+  menuFetch(); if (bdWatch()) bdFetch(true); pfBoot();
   setTimeout(() => { if (location.hash === '#eng' || ((!location.hash || location.hash === '#orders') && engIsMe())) setTab('eng'); });
   // on a computer the rail shows the category of the page that is open; the phone Menu keeps the saved one
   setTimeout(() => { try { if (DESK_MQ.matches && catOf(S.tab || 'chat') !== S.cat) { S.cat = catOf(S.tab || 'chat'); catPaint(); } } catch {} });
@@ -7524,12 +7672,13 @@ function setTab(t){
   const inMain = t === 'chat' || t === 'orders', dash = desktop && t === 'orders';
   $('#main').hidden = !inMain || dash; $('#main').dataset.tab = t; $('#view-dash').hidden = !dash;
   if (dash) dashLoad();
-  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc','inv','linv'].forEach(v => $('#view-' + v).hidden = t !== v);
+  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc','inv','linv','prof'].forEach(v => $('#view-' + v).hidden = t !== v);
   if (t === 'kpi') setTimeout(kpiShow);
   if (t === 'raudit') setTimeout(raShow);
   if (t === 'livefc') setTimeout(lvShow);
   if (t === 'inv') setTimeout(ivShow);
   if (t === 'linv') setTimeout(liShow);
+  if (t === 'prof') setTimeout(pfShow);
   if (t === 'home') setTimeout(hmShow); else if (typeof hmLeave === 'function') hmLeave();
   if (t === 'guests') setTimeout(gqShow); else gqLeave();
   if (t === 'pkgs') setTimeout(pkShow); else pkLeave();
@@ -7977,8 +8126,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.83.0';
+const APP_VERSION = '1.84.0';
 const CHANGES = [
+  {v: '1.84.0', d: '2026-12-05', en: ["New Profile in Me: your photo, name, phone and email, and a My schedule button", "XP and levels: the work you already do in FrankShift (rooms, inspections, orders, Pass-on, packages, check-ins, laundry, readings, shifts with no attendance points) adds XP from launch day. Levels go from Rookie to Legend, with a celebration and a sound when you level up", "Stars (quality, last 30 days), badges, a tip of the day based on your own work, and a soft tick when your shift is almost over with rooms left or an order is late (can be turned off)", "Logros: each hotel's wall of level-ups, badges, perfect months and kudos, updated as they happen. Co-workers can clap", "Attendance points: an HK or FD supervisor or a manager marks late, early, call-out or no-show by hand; it stays pending, the person can add their side, and only a Manager or Sub manager confirms or excuses it. Supervisors see their department's XP, managers see everything and can give kudos"],
+    es: ["Nuevo Profile en Me: tu foto, nombre, teléfono y email, y un botón Mi horario", "XP y niveles: el trabajo que ya haces en FrankShift (cuartos, inspecciones, órdenes, Pass-on, paquetes, check-ins, laundry, lecturas, turnos sin puntos de asistencia) suma XP desde el día de lanzamiento. Los niveles van de Novato a Leyenda, con celebración y sonido al subir", "Estrellas (calidad de los últimos 30 días), insignias, un consejo del día según tu propio trabajo, y un tic-tac suave cuando se acaba tu turno y quedan cuartos o una orden va tarde (se puede apagar)", "Logros: el muro de cada hotel con subidas de nivel, insignias, meses perfectos y reconocimientos, al momento. Los compañeros pueden aplaudir", "Puntos de asistencia: una supervisora de HK o FD o un gerente marca tarde, salida temprano, llamada tarde o no show a mano; queda pendiente, la persona puede escribir su versión, y solo un Gerente o Sub gerente lo confirma o lo excusa. Las supervisoras ven el XP de su departamento, los gerentes ven todo y pueden dar reconocimientos"]},
   {v: '1.83.0', d: '2026-12-05', en: ["Board: the printed sheet of each housekeeper is now portrait, one letter page each, and fills the page: bigger rows to write in, wider In and Out boxes, a narrower Note, and the signatures at the bottom."],
     es: ["Board: la hoja impresa de cada housekeeper ahora sale en vertical, una página carta cada una, y llena la hoja: filas más grandes para escribir, casillas de Entrada y Salida más anchas, la Nota más angosta y las firmas abajo."]},
   {v: '1.82.0', d: '2026-12-05', en: ["New End of shift in Laundry: before leaving, Housekeeping shows what they leave to wash, to dry, ready for Fundamental and how the rooms are left, with several photos in each part, bags and a note. It replaces the photos in the WhatsApp groups", "Everyone at the laundry sees today's and yesterday's reports; managers, sub managers and HK supervisors see 30 days and get an alert when one is sent", "Photos are made small on the phone before sending, one by one, so phones with little memory keep up. They are kept 30 days", "Linen waiting to wash now takes up to 4 photos"],
@@ -17107,11 +17258,446 @@ $('#view-laundry').addEventListener('click', e => {
   if ((b = at('[data-lnppic]'))) { lnPicShow(b.dataset.lnppic); return; }
 });
 setInterval(() => { if (S.token && S.me && document.visibilityState === 'visible' && S.tab === 'laundry') ftLoad(true); }, 60000);
+/* 1.84.0 Profile (Me): your profile, XP and levels, stars, badges, a tip of the day, attendance points, and the hotel's Logros wall.
+   XP comes from the work people already do in FrankShift, counted from launch day; nothing extra to log.
+   Attendance points are marked by hand by a supervisor of that department or a manager, and only count once a Manager / Sub manager confirms them.
+   Who sees what: everyone sees their own; HK / FD supervisors see XP and level of their department; managers see everything at their hotels. */
+const PF = {d: null, at: 0, loading: false, missing: false, err: '', tab: 'prog', team: null, teamH: '', teamBusy: false, wins: null, winsH: '', winsBusy: false, winsMore: true, timer: 0, celebrating: false};
+try { const t = ls.get('sc.pfTab', 'prog'); PF.tab = ['prog', 'wins', 'att', 'team'].includes(t) ? t : 'prog'; } catch {}
+const pfPressOn = () => ls.get('sc.pfPress', true);
+const PF_TITLES = [[20, 'Legend', 'Leyenda'], [15, 'Elite', 'Élite'], [10, 'Star', 'Estrella'], [5, 'Pro', 'Pro'], [1, 'Rookie', 'Novato']];
+const pfTitle = lv => { const t = PF_TITLES.find(x => lv >= x[0]); return L2(t[1], t[2]); };
+const PF_ERR = {NOT_ALLOWED: ["You can't do that for this person.", 'No puedes hacer eso con esta persona.'], BAD_DATE: ['Pick a day from the last 7 days.', 'Elige un día de los últimos 7 días.'],
+  BAD_KIND: ['Pick what happened.', 'Elige qué pasó.'], ALREADY_MARKED: ['That point is already marked for that day.', 'Ese punto ya está marcado para ese día.'],
+  NOTE_REQUIRED: ['Write what happened.', 'Escribe qué pasó.'], NOTE_TOO_LONG: ['The note is too long.', 'La nota es muy larga.'], NOT_PENDING: ['It was already decided.', 'Ya se decidió.'],
+  REASON_REQUIRED: ['Write why, in a few words.', 'Escribe por qué, en pocas palabras.'], KUDOS_TODAY: ['You already gave this person kudos today.', 'Ya le diste un reconocimiento hoy.'],
+  OWN_WIN: ["That's your own win.", 'Ese logro es tuyo.'], NAME_REQUIRED: ['Write your first name.', 'Escribe tu nombre.'], NAME_TOO_LONG: ['The name is too long.', 'El nombre es muy largo.'],
+  BAD_PHONE: ['Check the phone number.', 'Revisa el teléfono.'], BAD_EMAIL: ['Check the email.', 'Revisa el email.'], DUPLICATE_NAME: ['Someone already has that name.', 'Alguien ya tiene ese nombre.']};
+const pfE = e => { const m = String(e && e.message || e), k = Object.keys(PF_ERR).find(x => m.includes(x) || (typeof ERR !== 'undefined' && ERR[x] && m === ERR[x])); return k ? L2(...PF_ERR[k]) : m; };
+const pfN = v => Number(v || 0).toLocaleString(LOC());
+const pfPts = v => { const n = Number(v || 0); return n % 1 ? (n | 0 ? (n | 0) + '½' : '½') : String(n); };
+const pfDay = d => d ? new Date(String(d).slice(0, 10) + 'T12:00:00Z').toLocaleDateString(LOC(), {timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric'}) : '';
+const pfTs = t => t ? new Date(t).toLocaleString(LOC(), {timeZone: TZ, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) : '';
+const pfAgo = t => { const m = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 6e4)); return m < 1 ? L2('now', 'ahora') : m < 60 ? m + ' min' : m < 1440 ? Math.round(m / 60) + ' h' : pfDay(new Date(t).toLocaleDateString('en-CA', {timeZone: TZ})); };
+const pfToday = () => new Date().toLocaleDateString('en-CA', {timeZone: TZ});
+const pfAddDays = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const pfMonth = ym => new Date(ym + '-15T12:00:00Z').toLocaleDateString(LOC(), {timeZone: 'UTC', month: 'long', year: 'numeric'});
+const pfHot = id => ['MGT', 'FDT', 'HWY'].includes(id) ? `var(--h-${id})` : 'var(--accent)';
+const pfHotels = () => (S.hotels || []).map(h => h.id).filter(Boolean);
+const PF_ITEM = {ac: ['AC', 'AC'], tv: ['TV', 'TV'], bed: ['Bed', 'Cama'], bath: ['Bathroom', 'Baño'], dust: ['Dust', 'Polvo'], floor: ['Floor', 'Piso'], smell: ['Smell', 'Olor'],
+  trash: ['Trash', 'Basura'], lights: ['Lights', 'Luces'], towels: ['Towels', 'Toallas'], mirrors: ['Mirrors', 'Espejos'], amenities: ['Amenities', 'Amenities']};
+const PF_KIND = {late: ['Late', 'Llegó tarde'], early: ['Left early', 'Salió temprano'], callout: ['Called out late', 'Llamó tarde para faltar'], noshow: ['No call, no show', 'No llamó y no vino']};
+const PF_KIND_HINT = {late: ['More than 7 minutes late · ½', 'Más de 7 minutos tarde · ½'], early: ['Without approval · ½', 'Sin aprobación · ½'],
+  callout: ['Less than 2 hours notice · 1', 'Menos de 2 horas de aviso · 1'], noshow: ['2 points', '2 puntos']};
+const PF_STATUS = {pending: ['Pending', 'Pendiente'], confirmed: ['Confirmed', 'Confirmado'], excused: ['Excused', 'Excusado'], cancelled: ['Cancelled', 'Cancelado']};
+const PF_BADGE = {perfect_month: ['Perfect month', 'Mes perfecto', 'A month with no attendance points', 'Un mes sin puntos de asistencia'],
+  rooms_100: ['100 rooms', '100 cuartos', '100 rooms cleaned', '100 cuartos limpios'], insp_100: ['Spotless', 'Impecable', '10 inspections at 100', '10 inspecciones con 100'],
+  orders_100: ['100 orders', '100 órdenes', '100 orders done', '100 órdenes hechas'], kudos_5: ['Team favorite', 'Favorita del equipo', '5 kudos from a manager', '5 reconocimientos'],
+  streak: ['On a roll', 'En racha', '20 shifts in a row with no points', '20 turnos seguidos sin puntos']};
+const PF_UNIT = {room: [10, 'check-outs', 'checkouts'], order: [10, 'orders', 'órdenes'], passon: [10, 'Pass-ons', 'Pass-on'], inspect: [2, 'inspections', 'inspecciones'],
+  load: [3, 'laundry loads', 'cargas'], shift: [10, 'clean shifts', 'turnos sin puntos']};
+const PF_ICO = {
+  star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>',
+  badge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',
+  cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>',
+  pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',
+  clap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 12.5 5 9a1.6 1.6 0 0 1 2.3-2.3l4.2 4.2"/><path d="M9.6 9.3 7.4 7.1a1.6 1.6 0 0 1 2.3-2.3l4.6 4.6"/><path d="m12.1 7.6-.4-.4A1.6 1.6 0 0 1 14 4.9l4.3 4.3a6 6 0 0 1-8.5 8.5l-4.3-4.3A1.6 1.6 0 0 1 7.8 11l1.9 1.9"/><path d="M18 3.5 19 2M20.5 6 22 5.2M15.5 2.5V1"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/></svg>',
+  trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>'};
+
+/* ---------- sounds: a bright ding for XP, a fanfare for a level-up, a soft tick when time is short ---------- */
+function pfSound(kind){
+  if (!S.sound) return; const c = audio(); if (!c) return; const t = c.currentTime + .03;
+  if (kind === 'xp') { [[1319, 0], [1976, .09]].forEach(([f, d], i) => note(c, t + d, f, i ? .45 : .18, .13, 'triangle')); if (navigator.vibrate) navigator.vibrate(35); }
+  else if (kind === 'level') {
+    [[523, 0], [659, .12], [784, .24], [1047, .36]].forEach(([f, d]) => note(c, t + d, f, .32, .17, 'triangle'));
+    note(c, t + .55, 1319, 1.1, .15); note(c, t + .55, 1568, 1.1, .09); note(c, t + .55, 2093, 1.2, .05);
+    if (navigator.vibrate) navigator.vibrate([60, 60, 60, 60, 180]);
+  } else if (kind === 'clap') { [0, .07].forEach(d => note(c, t + d, 1760, .05, .08, 'square')); }
+  else if (kind === 'tick') { for (let i = 0; i < 6; i++) note(c, t + i * .42, i % 2 ? 740 : 620, .07, .05, 'square'); if (navigator.vibrate) navigator.vibrate([25, 400, 25]); }
+}
+
+/* ---------- data ---------- */
+async function pfLoad(force){
+  if (PF.loading || PF.missing || !S.token || !S.me) return;
+  if (!force && PF.d && Date.now() - PF.at < 60e3) return;
+  PF.loading = true;
+  try { const d = await call('sc_xp_me', {}); const prev = PF.d; PF.d = d; PF.err = ''; pfAfterLoad(d, prev); }
+  catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) PF.missing = true; else PF.err = pfE(e); }
+  PF.loading = false; PF.at = Date.now(); pfBadge(); if (S.tab === 'prof') pfRender();
+}
+// level-ups celebrate once (the server remembers what this person has seen), a gain of XP gets a small ding
+function pfAfterLoad(d){
+  const seen = d.seen;
+  if (!seen) { call('sc_xp_seen', {p_level: d.level, p_xp: d.xp}).catch(() => {}); d.seen = {level: d.level, xp: d.xp}; if (d.level > 1) pfLevelUp(d.level); return; }
+  if (d.level > seen.level) { pfLevelUp(d.level); }
+  else if (d.xp > seen.xp) { const n = d.xp - seen.xp; toast(`<b>+${n} XP</b> · ${esc(pfFeedTxt(d.feed && d.feed[0]) || L2('Nice work', 'Buen trabajo'))}`, 'new'); pfSound('xp'); }
+  else return;
+  call('sc_xp_seen', {p_level: d.level, p_xp: d.xp}).catch(() => {}); d.seen = {level: d.level, xp: d.xp};
+}
+function pfLevelUp(lv){
+  if (PF.celebrating) return; PF.celebrating = true;
+  const el = document.createElement('div'); el.className = 'pf-lvup'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', L2('Level up', 'Subiste de nivel'));
+  el.innerHTML = `<div class="pf-lvbox"><div class="pf-lvring"><b>${lv}</b></div><h2>${esc(L2('Level up!', '¡Subiste de nivel!'))}</h2>
+    <p>${esc(L2('Level ' + lv + ' · ' + pfTitle(lv) + '. Your work shows in every room and every shift.', 'Nivel ' + lv + ' · ' + pfTitle(lv) + '. Tu trabajo se nota en cada cuarto y cada turno.'))}</p>
+    <div class="pf-lvstars" aria-hidden="true">${PF_ICO.star.repeat(5)}</div>
+    <button type="button" class="btn pri" data-pflvok>${esc(L2('Keep going', 'Seguir'))}</button></div>`;
+  document.body.appendChild(el); pfSound('level');
+  if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    const cols = ['#635BFF', '#F5A524', '#3B82F6', '#10B981', '#EC4899'];
+    for (let i = 0; i < 40; i++) { const c = document.createElement('i'); c.className = 'pf-cf'; c.style.left = Math.random() * 100 + '%'; c.style.background = cols[i % 5];
+      c.style.animationDelay = (Math.random() * .7).toFixed(2) + 's'; el.appendChild(c); }
+  }
+  const close = () => { el.remove(); PF.celebrating = false; };
+  el.querySelector('[data-pflvok]').onclick = close; el.addEventListener('click', e => { if (e.target === el) close(); });
+  setTimeout(() => { try { el.querySelector('[data-pflvok]').focus(); } catch {} }, 50);
+}
+// the count on the Profile tab: my pending points, plus points waiting for a manager's decision
+function pfBadge(){
+  const d = PF.d, el = $('#pfCnt'); if (!el) return;
+  const mine = d && d.att ? (d.att.list || []).filter(a => a.status === 'pending' && !a.emp_note).length : 0;
+  const n = mine + (d && d.to_decide || 0);
+  el.hidden = !n; el.textContent = n;
+  const dot = $('#pfDot'); if (dot) dot.hidden = !(d && d.wins_last && d.wins_last > (ls.get('sc.pfWinsSeen', '') || ''));
+}
+// a soft tick when time is short: housekeepers with rooms left in the last hour of the shift, engineering with late orders
+function pfPressure(){
+  const p = PF.d && PF.d.pressure; if (!p || !pfPressOn()) return;
+  const hot = p.k === 'rooms' ? p.left > 0 && p.min != null && p.min <= 60 && p.min > -30 : p.k === 'late' && p.left > 0;
+  if (!hot) return;
+  const last = Number(ls.get('sc.pfTick', 0)) || 0; if (Date.now() - last < 30 * 6e4) return;
+  ls.set('sc.pfTick', Date.now()); pfSound('tick');
+}
+function pfBoot(){
+  if (PF.timer) return;
+  setTimeout(() => pfLoad(true).then(pfPressure), 4000);
+  PF.timer = setInterval(() => { if (document.visibilityState === 'visible' && S.token) pfLoad(true).then(pfPressure); }, 5 * 6e4);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.token && Date.now() - PF.at > 60e3) pfLoad(true); });
+}
+function pfShow(){ pfRender(); pfLoad(true).then(() => { if (PF.tab === 'wins') pfWins(true); if (PF.tab === 'team') pfTeam(true); }); }
+
+/* ---------- words ---------- */
+function pfFeedTxt(f){
+  if (!f) return ''; const r = f.ref ? String(f.ref) : '';
+  switch (f.src) {
+    case 'room': return L2('Room ' + r + ' clean', 'Cuarto ' + r + ' limpio');
+    case 'insp_ok': return L2('Room ' + r + ' passed inspection', 'Cuarto ' + r + ' pasó inspección');
+    case 'insp_100': return L2('Room ' + r + ' scored 100', 'Cuarto ' + r + ' sacó 100');
+    case 'full_day': return L2('All your rooms done', 'Todos tus cuartos del día');
+    case 'inspect': return L2('Inspected room ' + r, 'Inspeccionaste el ' + r);
+    case 'order': return r ? L2('Order done in ' + r, 'Orden hecha en ' + r) : L2('Order done', 'Orden hecha');
+    case 'report': return L2('Reported a problem in ' + r, 'Reportaste un problema en ' + r);
+    case 'hm_task': return L2('Houseman task done', 'Tarea de houseman hecha');
+    case 'passon': return L2('Pass-on handed in', 'Pass-on entregado');
+    case 'package': return L2('Package received', 'Paquete recibido');
+    case 'checkin': return L2('Guest check-in processed', 'Check-in de huésped procesado');
+    case 'load': return L2('Laundry load', 'Carga de laundry');
+    case 'pending': return L2('Pending-to-wash done', 'Pendiente por lavar hecho');
+    case 'discard': return L2('Linen discard with photo', 'Descarte de linen con foto');
+    case 'rounds': return L2('Engineering readings', 'Lecturas de engineering');
+    case 'shift': return L2('Shift with no attendance points', 'Turno sin puntos de asistencia');
+    case 'perfect_month': return L2('Perfect month', 'Mes perfecto') + (r ? ' · ' + pfMonth(r) : '');
+    case 'kudos': return L2('Kudos: ', 'Reconocimiento: ') + r;
+    case 'profile': return L2('Profile complete', 'Perfil completo');
+  }
+  return f.src;
+}
+function pfCoachTxt(c){
+  if (!c) return '';
+  if (c.k === 'att_pend') return L2(`You have ${c.n} attendance point${c.n > 1 ? 's' : ''} pending. If something happened, add your side in Attendance.`, `Tienes ${c.n} punto${c.n > 1 ? 's' : ''} de asistencia pendiente${c.n > 1 ? 's' : ''}. Si pasó algo, escribe tu versión en Asistencia.`);
+  if (c.k === 'att_hi') return L2(`You have ${pfPts(c.pts)} active attendance points. Each shift with no points is +10 XP, and points expire after 6 months.`, `Tienes ${pfPts(c.pts)} puntos de asistencia activos. Cada turno sin puntos te da +10 XP, y los puntos vencen a los 6 meses.`);
+  if (c.k === 'insp_item') { const it = PF_ITEM[c.item] ? L2(...PF_ITEM[c.item]) : c.item;
+    return L2(`${it} failed in ${c.n} of your last 20 inspections. Check it before you mark the room ready.`, `${it} falló en ${c.n} de tus últimas 20 inspecciones. Revísalo antes de marcar el cuarto listo.`); }
+  if (c.k === 'returns') return L2(`${c.n} of your last 20 rooms came back. A last look at the bathroom and the bed saves the trip back.`, `${c.n} de tus últimos 20 cuartos volvieron. Una última mirada al baño y la cama te ahorra volver.`);
+  if (c.k === 'eng_late') return L2(`${c.v}% of your orders were on time this month. Urgent and guest orders: within 60 minutes; the rest within 4 hours.`, `${c.v}% de tus órdenes fueron a tiempo este mes. Urgentes y de huésped: en 60 minutos; las demás en 4 horas.`);
+  if (c.k === 'photo') return L2('Add your photo: your profile is complete and you get +50 XP.', 'Pon tu foto: tu perfil queda completo y ganas +50 XP.');
+  if (c.k === 'next') { const u = PF_UNIT[c.unit] || PF_UNIT.shift, k = Math.max(1, Math.ceil(c.left / u[0]));
+    return L2(`${pfN(c.left)} XP to level ${c.n}: about ${k} ${u[1]}.`, `Te faltan ${pfN(c.left)} XP para el nivel ${c.n}: unos ${k} ${u[2]}.`); }
+  return '';
+}
+function pfStarsTxt(s){
+  if (!s) return '';
+  if (s.m === 'insp') return L2(`Inspection average ${s.v}`, `Promedio de inspección ${s.v}`) + (s.ret ? L2(` · ${s.ret}% came back`, ` · ${s.ret}% volvieron`) : '');
+  if (s.m === 'ontime') return L2(`${s.v}% of orders on time`, `${s.v}% de órdenes a tiempo`);
+  if (s.m === 'passon') return L2(`Pass-on on ${s.v}% of shifts`, `Pass-on en ${s.v}% de los turnos`);
+  if (s.m === 'inspect') return L2(`${s.v} inspections per shift`, `${s.v} inspecciones por turno`);
+  return '';
+}
+const pfStarsHtml = s => `<span class="pf-stars" role="img" aria-label="${s ? s.stars + ' / 5' : L2('No stars yet', 'Sin estrellas todavía')}">${[1, 2, 3, 4, 5].map(i => `<i class="${s && i <= s.stars ? 'on' : ''}">${PF_ICO.star}</i>`).join('')}</span>`;
+function pfWinTxt(w){
+  const d = w.detail || {};
+  if (w.kind === 'level') return L2(`reached level ${d.level} · ${pfTitle(d.level)}`, `subió al nivel ${d.level} · ${pfTitle(d.level)}`);
+  if (w.kind === 'badge') { const b = PF_BADGE[d.badge]; return b ? L2('earned the badge ' + b[0], 'ganó la insignia ' + b[1]) : d.badge; }
+  if (w.kind === 'perfect_month') return L2('had a perfect month', 'tuvo un mes perfecto') + (d.month ? ' · ' + pfMonth(d.month) : '');
+  if (w.kind === 'kudos') return L2('got kudos from ' + (d.by || ''), 'recibió un reconocimiento de ' + (d.by || ''));
+  return w.kind;
+}
+const pfAv = (id, name, role, cls) => `<span class="av ${cls || 'sm'}${avClass(id)}" style="background:${roleColor(role || 'hk')}">${esc(initials(name))}</span>`;
+
+/* ---------- screen ---------- */
+function pfRender(){
+  const box = $('#pfBody'); if (!box) return;
+  const d = PF.d, me = S.me || {};
+  if (PF.missing) { box.innerHTML = `<div class="card pf-empty">${esc(L2('Profile turns on with the database update.', 'Profile se activa con la actualización de la base de datos.'))}</div>`; return; }
+  const lv = d ? d.level : 1, floor = d ? d.floor : 0, next = d ? d.next : 150, xp = d ? d.xp : 0;
+  const pct = Math.max(0, Math.min(100, Math.round((xp - floor) / Math.max(1, next - floor) * 100)));
+  const pos = posName(me.position || me.role), hot = S.hotel ? hotelShort(S.hotel.id) : '';
+  const top = `<div class="card pf-top">
+    <div class="pf-who">
+      <div class="pf-ringw"><div class="pf-ring" style="--p:${pct}">${pfAv(me.id, me.name, me.role, 'lg')}</div><span class="pf-lv">${esc(L2('Lvl', 'Niv'))} ${lv}</span></div>
+      <div class="pf-id"><div class="pf-nm">${esc(me.name || '')}</div><div class="pf-sub">${esc([pos, hot].filter(Boolean).join(' · '))}</div>
+        <div class="pf-title">${esc(pfTitle(lv))}</div>${pfStarsHtml(d && d.stars)}<div class="pf-shint">${esc(d && d.stars ? pfStarsTxt(d.stars) : L2('Stars show after a few weeks of work.', 'Las estrellas aparecen después de unas semanas de trabajo.'))}</div></div>
+    </div>
+    <div class="pf-xpb" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><div style="width:${pct}%"></div></div>
+    <div class="pf-xprow"><span>${pfN(xp)} XP</span><span>${esc(L2('Level ' + (lv + 1) + ' at ' + pfN(next), 'Nivel ' + (lv + 1) + ' en ' + pfN(next)))}</span></div>
+    <div class="pf-btns">
+      <button type="button" class="btn sm" data-pfedit>${PF_ICO.pen}${esc(L2('Edit profile', 'Editar perfil'))}</button>
+      <button type="button" class="btn sm" data-pfphoto>${PF_ICO.cam}${esc(hasAv(me.id) ? L2('Change photo', 'Cambiar foto') : L2('Add photo', 'Poner foto'))}</button>
+      <button type="button" class="btn sm pri" data-pfsched>${PF_ICO.cal}${esc(L2('My schedule', 'Mi horario'))}</button>
+    </div></div>`;
+  const lead = d && d.lead;
+  const segs = [['prog', L2('Progress', 'Progreso')], ['wins', L2('Wins', 'Logros')], ['att', L2('Attendance', 'Asistencia')]].concat(lead ? [['team', L2('Team', 'Equipo')]] : []);
+  if (PF.tab === 'team' && !lead) PF.tab = 'prog';
+  const myPend = d && d.att ? (d.att.list || []).filter(a => a.status === 'pending' && !a.emp_note).length : 0;
+  const tabs = `<div class="seg pf-tabs" role="tablist">${segs.map(([k, l]) => `<button type="button" role="tab" data-pftab="${k}" aria-pressed="${PF.tab === k}">${esc(l)}${k === 'att' && myPend ? ` <span class="pf-n">${myPend}</span>` : ''}${k === 'team' && d.to_decide ? ` <span class="pf-n">${d.to_decide}</span>` : ''}${k === 'wins' && d && d.wins_last && d.wins_last > (ls.get('sc.pfWinsSeen', '') || '') ? ' <span class="pf-dotn"></span>' : ''}</button>`).join('')}</div>`;
+  let body = '';
+  if (!d) body = `<div class="card pf-empty">${PF.err ? esc(PF.err) : esc(L2('Loading…', 'Cargando…'))}</div>`;
+  else if (PF.tab === 'wins') body = pfWinsHtml();
+  else if (PF.tab === 'att') body = pfAttHtml();
+  else if (PF.tab === 'team') body = pfTeamHtml();
+  else body = pfProgHtml();
+  box.innerHTML = top + tabs + (PF.err && d ? `<p class="err">${esc(PF.err)}</p>` : '') + body;
+}
+function pfProgHtml(){
+  const d = PF.d, coach = d.coach || [], first = coach.find(c => c.k !== 'next'), nx = coach.find(c => c.k === 'next');
+  const p = d.pressure;
+  const press = p ? (p.k === 'rooms' ? `<div class="card pf-press ${p.left && p.min != null && p.min <= 60 ? 'hot' : ''}"><span class="pf-pi">${PF_ICO.clock}</span><div><b>${esc(p.left ? L2(`${p.left} of ${p.total} rooms left today`, `Te quedan ${p.left} de ${p.total} cuartos hoy`) : L2(`All ${p.total} rooms done today`, `Terminaste tus ${p.total} cuartos de hoy`))}</b>${p.left && p.min != null ? `<span>${esc(p.min > 0 ? L2(`${Math.floor(p.min / 60) ? Math.floor(p.min / 60) + ' h ' : ''}${p.min % 60} min left in your shift`, `Quedan ${Math.floor(p.min / 60) ? Math.floor(p.min / 60) + ' h ' : ''}${p.min % 60} min de tu turno`) : L2('Your shift time is up', 'Se acabó el tiempo de tu turno'))}</span>` : ''}</div></div>`
+    : `<div class="card pf-press hot"><span class="pf-pi">${PF_ICO.clock}</span><div><b>${esc(L2(`${p.left} assigned order${p.left > 1 ? 's' : ''} past the target time`, `${p.left} orden${p.left > 1 ? 'es' : ''} asignada${p.left > 1 ? 's' : ''} pasada${p.left > 1 ? 's' : ''} del tiempo meta`))}</b><span>${esc(L2('Close them to keep your on-time stars.', 'Ciérralas para cuidar tus estrellas de a tiempo.'))}</span></div></div>`) : '';
+  const stats = `<div class="pf-stats"><div class="pf-stat"><span class="l">${esc(L2('Today', 'Hoy'))}</span><span class="v">+${pfN(d.today)}</span><span class="s">XP</span></div>
+    <div class="pf-stat"><span class="l">${esc(L2('This week', 'Esta semana'))}</span><span class="v">+${pfN(d.week)}</span><span class="s">XP</span></div>
+    <div class="pf-stat"><span class="l">${esc(L2('Streak', 'Racha'))}</span><span class="v">${pfN(d.streak)}</span><span class="s">${esc(L2('shifts with no points', 'turnos sin puntos'))}</span></div></div>`;
+  const tip = `<div class="card pf-coach"><b>${esc(L2('Your tip for today', 'Tu consejo de hoy'))}</b>${first ? `<p>${esc(pfCoachTxt(first))}</p>` : ''}${nx ? `<p class="pf-next">${esc(pfCoachTxt(nx))}</p>` : ''}</div>`;
+  const feed = (d.feed || []).length ? `<ul class="pf-feed">${d.feed.map(f => `<li><span class="pf-fi">${PF_ICO.check}</span><span class="pf-ft">${esc(pfFeedTxt(f))}<small>${esc(pfAgo(f.at))}</small></span><em>+${f.xp}</em></li>`).join('')}</ul>`
+    : `<p class="pf-muted">${esc(L2('Your XP starts counting today. Do your work in FrankShift as always and it adds up here.', 'Tu XP empieza a contar hoy. Haz tu trabajo en FrankShift como siempre y aquí se va sumando.'))}</p>`;
+  const have = d.badges || [];
+  const badges = `<div class="pf-badges">${Object.keys(PF_BADGE).map(k => { const b = PF_BADGE[k], on = have.includes(k);
+    return `<div class="pf-bd ${on ? 'on' : ''}" title="${esc(L2(b[2], b[3]))}"><span>${PF_ICO.badge}</span><b>${esc(L2(b[0], b[1]))}</b><small>${esc(L2(b[2], b[3]))}</small></div>`; }).join('')}</div>`;
+  return press + stats + tip + `<div class="card"><div class="pf-ch"><h3>${esc(L2('Latest XP', 'Último XP'))}</h3><button type="button" class="linkbtn" data-pfhow>${esc(L2('How XP works', 'Cómo funciona el XP'))}</button></div>${feed}</div>`
+    + `<div class="card"><div class="pf-ch"><h3>${esc(L2('Badges', 'Insignias'))}</h3><span class="pf-muted">${have.length} / ${Object.keys(PF_BADGE).length}</span></div>${badges}</div>`
+    + `<div class="card pf-set"><div><b>${esc(L2('Time-pressure tick', 'Tic-tac de tiempo'))}</b><span>${esc(L2('A soft tick when your shift is almost over with rooms left, or an order is late. Turns off with the app sound too.', 'Un tic-tac suave cuando se acaba tu turno y quedan cuartos, o una orden va tarde. También se apaga con el sonido de la app.'))}</span></div>${segHtml('pfpress', pfPressOn() ? 'on' : 'off', [['on', L2('On', 'Sí')], ['off', L2('Off', 'No')]])}</div>`;
+}
+function pfAttHtml(){
+  const d = PF.d, a = d.att || {active: 0, list: []}, act = Number(a.active || 0);
+  const steps = [[3, L2('coaching talk', 'conversación')], [4, L2('written warning', 'aviso escrito')], [5, L2('review', 'revisión')]];
+  const meter = `<div class="pf-meter" aria-hidden="true">${Array.from({length: 10}, (_, i) => `<i class="${(i + 1) / 2 <= act ? 'on' : ''} ${i >= 5 ? 'hi' : ''}"></i>`).join('')}</div>
+    <div class="pf-steps"><span>0</span>${steps.map(s => `<span>${s[0]} · ${esc(s[1])}</span>`).join('')}</div>`;
+  const top = `<div class="card pf-att"><div class="pf-big ${act >= 3 ? 'warn' : act ? '' : 'ok'}">${esc(pfPts(act))} <small>${esc(L2('of 5', 'de 5'))}</small></div>
+    <div class="pf-muted">${esc(L2('active attendance points (confirmed, last 6 months)', 'puntos de asistencia activos (confirmados, últimos 6 meses)'))}</div>${meter}
+    <p class="pf-muted" style="margin-top:8px">${esc(L2('FrankShift never disciplines anyone on its own: a manager decides. Fewer points is better.', 'FrankShift nunca sanciona por sí solo: decide un gerente. Menos puntos es mejor.'))}</p></div>`;
+  const list = (a.list || []).length ? `<ul class="pf-alist">${a.list.map(x => pfAttRow(x, 'me')).join('')}</ul>` : `<p class="pf-muted">${esc(L2('No attendance points. Keep it that way.', 'Sin puntos de asistencia. Así se hace.'))}</p>`;
+  const mark = d.lead ? `<button type="button" class="btn pri" data-pfmark>${esc(L2('Mark attendance', 'Marcar asistencia'))}</button>` : '';
+  return top + `<div class="card"><div class="pf-ch"><h3>${esc(L2('My points', 'Mis puntos'))}</h3>${mark}</div>${list}</div>`
+    + `<div class="card pf-rules"><h3>${esc(L2('How points work', 'Cómo funcionan los puntos'))}</h3><ul>${Object.keys(PF_KIND).map(k => `<li><b>${esc(L2(...PF_KIND[k]))}</b> ${esc(L2(...PF_KIND_HINT[k]))}</li>`).join('')}
+      <li>${esc(L2('Blackout day (in Schedules): double.', 'Día blackout (en Schedules): el doble.'))}</li><li>${esc(L2('Approved day off, PTO, accepted doctor note or approved swap: 0.', 'Day off aprobado, PTO, nota médica aceptada o cambio aprobado: 0.'))}</li>
+      <li>${esc(L2('Each point expires 6 months after the day.', 'Cada punto vence 6 meses después del día.'))}</li></ul></div>`;
+}
+// who: 'me' (my own list), 'boss' (can confirm / excuse), 'lead' (marked by me)
+function pfAttRow(x, who){
+  const st = x.status, exp = st === 'confirmed' ? pfAddDays(x.date, 180) : '';
+  const acts = who === 'me' && st === 'pending' ? `<button type="button" class="btn sm" data-pfside="${esc(x.id)}">${esc(x.emp_note ? L2('Edit my side', 'Editar mi versión') : L2('Add my side', 'Escribir mi versión'))}</button>`
+    : who === 'boss' ? `${st !== 'confirmed' ? `<button type="button" class="btn sm" data-pfdec="${esc(x.id)}" data-st="confirmed">${esc(L2('Confirm', 'Confirmar'))}</button>` : ''}${st !== 'excused' ? `<button type="button" class="btn sm" data-pfdec="${esc(x.id)}" data-st="excused">${esc(L2('Excuse', 'Excusar'))}</button>` : ''}${st === 'pending' ? `<button type="button" class="btn sm ghost" data-pfcan="${esc(x.id)}">${esc(L2('Cancel', 'Cancelar'))}</button>` : ''}`
+    : who === 'lead' && st === 'pending' && S.me && x.by_id === S.me.id ? `<button type="button" class="btn sm ghost" data-pfcan="${esc(x.id)}">${esc(L2('Cancel', 'Cancelar'))}</button>` : '';
+  return `<li class="pf-ar"><div class="pf-am"><div class="pf-at">${who !== 'me' ? `<b>${esc(x.name || '')}</b> · ` : ''}${esc(L2(...(PF_KIND[x.kind] || [x.kind, x.kind])))}${x.blackout ? ` <span class="pf-tag">${esc(L2('blackout', 'blackout'))}</span>` : ''}</div>
+    <div class="pf-muted">${esc(pfDay(x.date))} · ${esc(L2('marked by ', 'marcó ') + (x.by || ''))}${x.note ? ' · ' + esc(x.note) : ''}</div>
+    ${x.emp_note ? `<div class="pf-side"><b>${esc(L2('Their side', 'Su versión'))}:</b> ${esc(x.emp_note)}</div>` : ''}
+    ${x.decided_by && st !== 'pending' ? `<div class="pf-muted">${esc(L2(...PF_STATUS[st]) + ' · ' + x.decided_by)}${x.decided_note ? ' · ' + esc(x.decided_note) : ''}${exp ? ' · ' + esc(L2('expires ', 'vence ') + pfDay(exp)) : ''}</div>` : ''}
+    ${acts ? `<div class="btnrow pf-aact">${acts}</div>` : ''}</div>
+    <span class="pf-pill ${st}">${esc(L2(...PF_STATUS[st]))}</span><em class="pf-ap">${esc(pfPts(x.pts))}</em></li>`;
+}
+function pfHotelChips(cur, attr){
+  const hs = pfHotels(); if (hs.length < 2) return '';
+  return `<div class="li-hch" role="group" aria-label="Hotel">${hs.map(h => `<button type="button" class="li-chip" ${attr}="${esc(h)}" aria-pressed="${h === cur}" style="--hc:${pfHot(h)}"><i></i>${esc(hotelShort(h))}</button>`).join('')}</div>`;
+}
+function pfWinsHtml(){
+  const w = PF.wins, h = PF.winsH || (S.hotel && S.hotel.id);
+  const head = `<div class="card pf-wh"><span class="pf-pi">${PF_ICO.trophy}</span><div><b>${esc(L2('Wins', 'Logros') + ' · ' + hotelShort(h))}</b><span>${esc(L2('Level-ups, badges, perfect months and kudos, as they happen. Clap for your co-workers.', 'Subidas de nivel, insignias, meses perfectos y reconocimientos, al momento. Aplaude a tus compañeros.'))}</span></div></div>`;
+  if (!w) return pfHotelChips(h, 'data-pfwh') + head + `<div class="card pf-empty">${esc(L2('Loading…', 'Cargando…'))}</div>`;
+  const rows = (w.wins || []).map(x => `<li class="pf-win k-${esc(x.kind)}">${pfAv(x.staff, x.name, (S.staff || []).find(s => s.id === x.staff)?.role)}
+    <div class="pf-wt"><div><b>${esc(x.name)}</b> ${esc(pfWinTxt(x))}</div>${x.kind === 'kudos' && x.detail && x.detail.reason ? `<div class="pf-wq">“${esc(x.detail.reason)}”</div>` : ''}<small>${esc(pfAgo(x.at))}</small></div>
+    <button type="button" class="pf-clap" data-pfclap="${esc(x.id)}" aria-pressed="${!!x.mine}" ${x.own ? 'disabled' : ''} aria-label="${esc(L2('Clap', 'Aplaudir'))}">${PF_ICO.clap}<span>${x.claps || ''}</span></button></li>`).join('');
+  return pfHotelChips(w.hotel, 'data-pfwh') + head + (rows ? `<ul class="card pf-wins">${rows}</ul>` + (PF.winsMore ? `<button type="button" class="btn sm pf-more" data-pfwmore>${esc(L2('Show more', 'Ver más'))}</button>` : '')
+    : `<div class="card pf-empty">${esc(L2('No wins yet. The first level-up shows up here.', 'Todavía no hay logros. La primera subida de nivel sale aquí.'))}</div>`);
+}
+async function pfWins(force, more){
+  if (PF.winsBusy) return; const h = PF.winsH || (S.hotel && S.hotel.id);
+  if (!force && !more && PF.wins && PF.wins.hotel === h) return;
+  PF.winsBusy = true;
+  try {
+    const before = more && PF.wins && PF.wins.wins.length ? PF.wins.wins[PF.wins.wins.length - 1].at : null;
+    const r = await call('sc_xp_wins', {p_hotel: h || null, p_before: before});
+    if (more && PF.wins) PF.wins.wins = PF.wins.wins.concat(r.wins || []); else PF.wins = r;
+    PF.winsMore = (r.wins || []).length >= 40; PF.winsH = r.hotel;
+    if (PF.d && PF.d.wins_last) { ls.set('sc.pfWinsSeen', PF.d.wins_last); pfBadge(); }
+  } catch (e) { PF.err = pfE(e); }
+  PF.winsBusy = false; if (S.tab === 'prof' && PF.tab === 'wins') pfRender();
+}
+function pfTeamHtml(){
+  const t = PF.team, h = PF.teamH || (S.hotel && S.hotel.id);
+  if (!t) return pfHotelChips(h, 'data-pfth') + `<div class="card pf-empty">${esc(L2('Loading…', 'Cargando…'))}</div>`;
+  const boss = t.boss, pend = (t.points || []).filter(p => p.status === 'pending');
+  const dec = boss ? (pend.length ? `<div class="card"><div class="pf-ch"><h3>${esc(L2('Points to decide', 'Puntos por decidir'))}</h3></div><ul class="pf-alist">${pend.map(x => pfAttRow(x, 'boss')).join('')}</ul></div>` : '')
+    : (t.points || []).length ? `<div class="card"><div class="pf-ch"><h3>${esc(L2('Points I marked', 'Puntos que marqué'))}</h3></div><ul class="pf-alist">${t.points.map(x => pfAttRow(x, 'lead')).join('')}</ul></div>` : '';
+  const ppl = (t.people || []).slice().sort((a, b) => b.week - a.week || b.xp - a.xp);
+  const rows = ppl.map(p => `<li><button type="button" class="pf-tr" data-pfperson="${esc(p.id)}">${pfAv(p.id, p.name, p.role === 'laundry' || p.role === 'other' ? 'hk' : p.role)}
+    <span class="pf-tn"><b>${esc(p.name)}</b><small>${esc(posName(p.pos))} · ${esc(L2('Lvl ', 'Niv ') + p.level)}</small></span>
+    <span class="pf-tx">${pfStarsHtml(p.stars)}<small>${esc(pfN(p.xp))} XP · ${esc(L2('week ', 'semana ') + '+' + pfN(p.week))}</small></span>
+    ${boss ? `<span class="pf-ta ${Number(p.att) >= 3 ? 'warn' : ''}" title="${esc(L2('Active attendance points', 'Puntos de asistencia activos'))}">${esc(pfPts(p.att))}${p.pend ? `<i>${p.pend}</i>` : ''}</span>` : ''}</button></li>`).join('');
+  return pfHotelChips(t.hotel, 'data-pfth') + dec + `<div class="card"><div class="pf-ch"><h3>${esc(L2('Team this week', 'Equipo esta semana'))}</h3><button type="button" class="btn sm pri" data-pfmark>${esc(L2('Mark attendance', 'Marcar asistencia'))}</button></div>
+    ${rows ? `<ul class="pf-team">${rows}</ul>` : `<p class="pf-muted">${esc(L2('Nobody to show at this hotel.', 'No hay nadie para mostrar en este hotel.'))}</p>`}</div>`;
+}
+async function pfTeam(force){
+  if (PF.teamBusy || !PF.d || !PF.d.lead) return; const h = PF.teamH || (S.hotel && S.hotel.id);
+  if (!force && PF.team && PF.team.hotel === h) return;
+  PF.teamBusy = true;
+  try { PF.team = await call('sc_xp_team', {p_hotel: h}); PF.teamH = PF.team.hotel; } catch (e) { PF.err = pfE(e); }
+  PF.teamBusy = false; if (S.tab === 'prof' && PF.tab === 'team') pfRender();
+}
+
+/* ---------- modals ---------- */
+function pfEdit(){
+  const me = S.me || {};
+  openModal(`<h2>${esc(L2('Edit profile', 'Editar perfil'))}</h2><form id="pfEdForm" class="pfform" autocomplete="off" data-noi18n>
+    <div class="grid2"><div class="field"><label for="pfeFirst">${esc(L2('First name', 'Nombre'))}</label><input id="pfeFirst" maxlength="30" required value="${esc(me.first_name || '')}"></div>
+      <div class="field"><label for="pfeLast">${esc(L2('Last name', 'Apellido'))}</label><input id="pfeLast" maxlength="30" value="${esc(me.last_name || '')}"></div>
+      <div class="field"><label for="pfePhone">${esc(L2('Phone', 'Teléfono'))}</label><input id="pfePhone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel"></div>
+      <div class="field"><label for="pfeEmail">Email</label><input id="pfeEmail" type="email" inputmode="email" maxlength="120" autocomplete="email"></div></div>
+    <p class="hint">${esc(L2('Only you and your managers see your phone and email. Your user and PIN stay the same.', 'Solo tú y tus gerentes ven tu teléfono y email. Tu usuario y tu PIN no cambian.'))}</p>
+    <div class="err" id="pfeErr"></div>
+    <div class="btnrow"><button type="button" class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button><button class="btn pri" type="submit">${esc(L2('Save profile', 'Guardar perfil'))}</button></div></form>`);
+  call('sc_profile_get', {}).then(pf => { if (!$('#pfEdForm') || !pf) return; $('#pfeFirst').value = pf.first_name || ''; $('#pfeLast').value = pf.last_name || ''; $('#pfePhone').value = pf.phone || ''; $('#pfeEmail').value = pf.email || ''; }).catch(() => {});
+  $('#pfEdForm').onsubmit = async ev => {
+    ev.preventDefault(); $('#pfeErr').textContent = '';
+    try { const r = await call('sc_profile_save', {p_first: $('#pfeFirst').value.trim(), p_last: $('#pfeLast').value.trim(), p_phone: $('#pfePhone').value.trim(), p_email: $('#pfeEmail').value.trim()});
+      S.me = {...S.me, ...r}; ls.set('sc.me', S.me); render(); closeModal(); toast(esc(L2('Profile saved', 'Perfil guardado')), 'new'); pfRender(); }
+    catch (err) { $('#pfeErr').textContent = pfE(err); }
+  };
+}
+function pfHow(){
+  const rows = [[L2('Housekeeper', 'Housekeeper'), L2('Clean check-out 10 · stayover 6 · passed inspection +4 (100 gives +6) · all your rooms of the day (3 or more) +15', 'Checkout limpio 10 · stayover 6 · pasa inspección +4 (con 100, +6) · todos tus cuartos del día (3 o más) +15')],
+    [L2('Houseman', 'Houseman'), L2('Houseman task done 5 · order done 8, on time +4', 'Tarea de houseman 5 · orden hecha 8, a tiempo +4')],
+    [L2('HK supervisor', 'Supervisora HK'), L2('Each inspection 2', 'Cada inspección 2')],
+    [L2('Engineer', 'Engineer'), L2('Order done 8, on time +4, guest orders ×1.5 · readings of the day 10', 'Orden hecha 8, a tiempo +4, de huésped ×1.5 · lecturas del día 10')],
+    [L2('Front desk', 'Front desk'), L2('Pass-on 10 (2 a day) · order reported with a room 3 (10 a day) · package or guest check-in 2 (15 a day)', 'Pass-on 10 (2 al día) · orden reportada con cuarto 3 (10 al día) · paquete o check-in 2 (15 al día)')],
+    [L2('Laundry', 'Laundry'), L2('Load 3 · pending-to-wash done 2 · linen discard with photo 2', 'Carga 3 · pendiente por lavar hecho 2 · descarte con foto 2')],
+    [L2('Everyone', 'Todos'), L2('Shift with no attendance points 10 · perfect month 100 · kudos from a manager 25 · profile with photo 50 (once) · other orders done 3', 'Turno sin puntos 10 · mes perfecto 100 · reconocimiento de un gerente 25 · perfil con foto 50 (una vez) · otras órdenes hechas 3')]];
+  openModal(`<h2>${esc(L2('How XP works', 'Cómo funciona el XP'))}</h2><div data-noi18n><p class="lead">${esc(L2('You earn XP by doing your work in FrankShift, as always. Nothing extra to log.', 'Ganas XP haciendo tu trabajo en FrankShift, como siempre. No tienes que anotar nada extra.'))}</p>
+    <ul class="pf-how">${rows.map(r => `<li><b>${esc(r[0])}</b><span>${esc(r[1])}</span></li>`).join('')}</ul>
+    <p class="hint">${esc(L2('Levels: 1-4 Rookie, 5-9 Pro, 10-14 Star, 15-19 Elite, 20+ Legend. Each level asks a bit more XP than the last.', 'Niveles: 1-4 Novato, 5-9 Pro, 10-14 Estrella, 15-19 Élite, 20+ Leyenda. Cada nivel pide un poco más XP que el anterior.'))}</p>
+    <p class="hint">${esc(L2('XP only goes down in one case: if a point is confirmed for a shift that had already given you XP.', 'El XP solo baja en un caso: si se confirma un punto de asistencia de un turno que ya te había sumado.'))}</p></div>
+    <div class="btnrow"><button type="button" class="btn" data-close>${esc(L2('Close', 'Cerrar'))}</button></div>`);
+}
+function pfSide(id){
+  const x = ((PF.d && PF.d.att && PF.d.att.list) || []).find(a => a.id === id); if (!x) return;
+  openModal(`<h2>${esc(L2('My side', 'Mi versión'))}</h2><div data-noi18n><p class="lead">${esc(L2(...(PF_KIND[x.kind] || [x.kind, x.kind])) + ' · ' + pfDay(x.date))}</p>
+    <div class="field"><label for="pfSideTx">${esc(L2('What happened', 'Qué pasó'))}</label><textarea id="pfSideTx" maxlength="500" rows="4">${esc(x.emp_note || '')}</textarea></div>
+    <p class="hint">${esc(L2('Your manager reads this before deciding.', 'Tu gerente lo lee antes de decidir.'))}</p><div class="err" id="pfSideErr"></div>
+    <div class="btnrow"><button type="button" class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button><button type="button" class="btn pri" id="pfSideGo">${esc(L2('Send', 'Enviar'))}</button></div></div>`);
+  $('#pfSideGo').onclick = async () => {
+    try { await call('sc_att_side', {p_id: id, p_note: $('#pfSideTx').value.trim()}); closeModal(); toast(esc(L2('Sent', 'Enviado')), 'new'); pfLoad(true); }
+    catch (e) { $('#pfSideErr').textContent = pfE(e); }
+  };
+}
+async function pfMark(pre){
+  const h = PF.teamH || (S.hotel && S.hotel.id);
+  if (!PF.team || PF.team.hotel !== h) { try { PF.team = await call('sc_xp_team', {p_hotel: h}); PF.teamH = PF.team.hotel; } catch (e) { toast(esc(pfE(e))); return; } }
+  const ppl = (PF.team.people || []).slice().sort((a, b) => a.name.localeCompare(b.name)), td = pfToday();
+  const days = Array.from({length: 8}, (_, i) => pfAddDays(td, -i));
+  openModal(`<h2>${esc(L2('Mark attendance', 'Marcar asistencia'))} · ${esc(hotelShort(PF.team.hotel))}</h2><div data-noi18n>
+    <div class="field"><label for="pfmWho">${esc(L2('Who', 'Quién'))}</label><select id="pfmWho"><option value="">${esc(L2('Pick a person', 'Elige una persona'))}</option>${ppl.map(p => `<option value="${esc(p.id)}" ${p.id === pre ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div>
+    <div class="field"><label for="pfmDay">${esc(L2('Day', 'Día'))}</label><select id="pfmDay">${days.map(d => `<option value="${d}">${esc(pfDay(d))}${d === td ? ' · ' + esc(L2('today', 'hoy')) : ''}</option>`).join('')}</select></div>
+    <div class="field"><span class="lbl">${esc(L2('What happened', 'Qué pasó'))}</span><div class="pf-kinds">${Object.keys(PF_KIND).map(k => `<label class="pf-kind"><input type="radio" name="pfmKind" value="${k}"><b>${esc(L2(...PF_KIND[k]))}</b><small>${esc(L2(...PF_KIND_HINT[k]))}</small></label>`).join('')}</div></div>
+    <div class="field"><label for="pfmNote">${esc(L2('Note (optional)', 'Nota (opcional)'))}</label><input id="pfmNote" maxlength="300" placeholder="${esc(L2('e.g. arrived 9:20, called at 6:10', 'ej. llegó 9:20, llamó a las 6:10'))}"></div>
+    <p class="hint">${esc(L2('It stays pending until a Manager or Sub manager confirms or excuses it. The person sees it and can add their side. Blackout days count double.', 'Queda pendiente hasta que un Gerente o Sub gerente lo confirme o lo excuse. La persona lo ve y puede escribir su versión. Los días blackout cuentan doble.'))}</p>
+    <div class="err" id="pfmErr"></div>
+    <div class="btnrow"><button type="button" class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button><button type="button" class="btn pri" id="pfmGo">${esc(L2('Mark', 'Marcar'))}</button></div></div>`);
+  $('#pfmGo').onclick = async () => {
+    const who = $('#pfmWho').value, k = (document.querySelector('input[name="pfmKind"]:checked') || {}).value;
+    if (!who) { $('#pfmErr').textContent = L2('Pick a person.', 'Elige una persona.'); return; }
+    if (!k) { $('#pfmErr').textContent = L2('Pick what happened.', 'Elige qué pasó.'); return; }
+    $('#pfmGo').disabled = true;
+    try { const r = await call('sc_att_mark', {p_staff: who, p_hotel: PF.team.hotel, p_date: $('#pfmDay').value, p_kind: k, p_note: $('#pfmNote').value.trim()});
+      closeModal(); toast(esc(L2(`Marked: ${pfPts(r.pts)} point${r.pts == 1 ? '' : 's'}, pending`, `Marcado: ${pfPts(r.pts)} punto${r.pts == 1 ? '' : 's'}, pendiente`)) + (r.blackout ? ' · blackout' : ''), 'new'); pfTeam(true); pfLoad(true); }
+    catch (e) { $('#pfmErr').textContent = pfE(e); $('#pfmGo').disabled = false; }
+  };
+}
+async function pfPerson(id){
+  const h = PF.teamH || (S.hotel && S.hotel.id);
+  let p; try { p = await call('sc_xp_person', {p_staff: id, p_hotel: h}); } catch (e) { toast(esc(pfE(e))); return; }
+  const boss = PF.team && PF.team.boss, row = ((PF.team && PF.team.people) || []).find(x => x.id === id) || {};
+  const att = p.att ? `<h3 class="pf-h3">${esc(L2('Attendance', 'Asistencia'))} · ${esc(pfPts(p.att.active))} ${esc(L2('active', 'activos'))}</h3>${(p.att.list || []).length ? `<ul class="pf-alist">${p.att.list.map(x => pfAttRow({...x, name: ''}, 'boss').replace('<b></b> · ', '')).join('')}</ul>` : `<p class="pf-muted">${esc(L2('No points.', 'Sin puntos.'))}</p>`}` : '';
+  openModal(`<div class="pf-pm" data-noi18n><div class="pf-who">${pfAv(id, p.name, row.role === 'laundry' || row.role === 'other' ? 'hk' : row.role, 'lg')}<div class="pf-id"><div class="pf-nm">${esc(p.name)}</div>
+    <div class="pf-sub">${esc(L2('Level ', 'Nivel ') + p.level + ' · ' + pfTitle(p.level) + ' · ' + pfN(p.xp) + ' XP')}</div>${pfStarsHtml(p.stars)}<div class="pf-shint">${esc(pfStarsTxt(p.stars))}</div></div></div>
+    <div class="pf-stats"><div class="pf-stat"><span class="l">${esc(L2('Today', 'Hoy'))}</span><span class="v">+${pfN(p.today)}</span></div><div class="pf-stat"><span class="l">${esc(L2('Week', 'Semana'))}</span><span class="v">+${pfN(p.week)}</span></div><div class="pf-stat"><span class="l">${esc(L2('Streak', 'Racha'))}</span><span class="v">${pfN(p.streak)}</span></div></div>
+    <h3 class="pf-h3">${esc(L2('Latest XP', 'Último XP'))}</h3>${(p.feed || []).length ? `<ul class="pf-feed">${p.feed.slice(0, 8).map(f => `<li><span class="pf-fi">${PF_ICO.check}</span><span class="pf-ft">${esc(pfFeedTxt(f))}<small>${esc(pfAgo(f.at))}</small></span><em>+${f.xp}</em></li>`).join('')}</ul>` : `<p class="pf-muted">${esc(L2('Nothing yet.', 'Nada todavía.'))}</p>`}
+    ${att}
+    <div class="btnrow"><button type="button" class="btn" data-close>${esc(L2('Close', 'Cerrar'))}</button><button type="button" class="btn" data-pfmarkp="${esc(id)}">${esc(L2('Mark attendance', 'Marcar asistencia'))}</button>${boss ? `<button type="button" class="btn pri" data-pfkudos="${esc(id)}">${esc(L2('Give kudos', 'Dar reconocimiento'))}</button>` : ''}</div></div>`);
+  $('#modalBody').querySelectorAll('[data-pfdec],[data-pfcan]').forEach(b => b.addEventListener('click', () => setTimeout(() => pfPerson(id), 600)));
+}
+function pfKudos(id){
+  const p = ((PF.team && PF.team.people) || []).find(x => x.id === id) || {name: ''};
+  openModal(`<h2>${esc(L2('Kudos for ', 'Reconocimiento para ') + p.name)}</h2><div data-noi18n><p class="lead">${esc(L2('+25 XP, and it shows on the hotel Logros wall with your words.', '+25 XP, y sale en el muro de Logros del hotel con tus palabras.'))}</p>
+    <div class="field"><label for="pfkTx">${esc(L2('Why', 'Por qué'))}</label><input id="pfkTx" maxlength="140" placeholder="${esc(L2('e.g. Helped finish the 3rd floor before check-in', 'ej. Ayudó a terminar el 3er piso antes del check-in'))}"></div>
+    <div class="err" id="pfkErr"></div><div class="btnrow"><button type="button" class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button><button type="button" class="btn pri" id="pfkGo">${esc(L2('Give kudos', 'Dar reconocimiento'))}</button></div></div>`);
+  $('#pfkGo').onclick = async () => {
+    try { await call('sc_kudos_add', {p_staff: id, p_hotel: PF.teamH || (S.hotel && S.hotel.id), p_reason: $('#pfkTx').value.trim()}); closeModal(); toast(esc(L2('Kudos given', 'Reconocimiento dado')), 'new'); pfSound('xp'); PF.wins = null; pfTeam(true); }
+    catch (e) { $('#pfkErr').textContent = pfE(e); }
+  };
+}
+async function pfDecide(id, st){
+  try { await call('sc_att_decide', {p_id: id, p_status: st, p_note: null}); toast(esc(st === 'confirmed' ? L2('Point confirmed', 'Punto confirmado') : L2('Point excused', 'Punto excusado')), 'new'); }
+  catch (e) { toast(esc(pfE(e))); }
+  pfTeam(true); pfLoad(true);
+}
+async function pfCancel(id){
+  try { await call('sc_att_cancel', {p_id: id}); toast(esc(L2('Point cancelled', 'Punto cancelado'))); } catch (e) { toast(esc(pfE(e))); }
+  pfTeam(true); pfLoad(true);
+}
+async function pfClap(id, btn){
+  try { const r = await call('sc_xp_clap', {p_win: id}); const w = PF.wins && PF.wins.wins.find(x => x.id === id); if (w) { w.claps = r.claps; w.mine = r.mine; }
+    if (r.mine) pfSound('clap'); if (btn) { btn.setAttribute('aria-pressed', r.mine); btn.querySelector('span').textContent = r.claps || ''; } }
+  catch (e) { toast(esc(pfE(e))); }
+}
+
+/* ---------- clicks (one listener for the screen and its modals) ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-pftab],[data-pfedit],[data-pfphoto],[data-pfsched],[data-pfhow],[data-pfside],[data-pfmark],[data-pfmarkp],[data-pfperson],[data-pfkudos],[data-pfdec],[data-pfcan],[data-pfclap],[data-pfwh],[data-pfth],[data-pfwmore],[data-seg="pfpress"] button');
+  if (!t || !(t.closest('#pfBody') || t.closest('#modalBody'))) return;
+  const ds = t.dataset;
+  if (ds.pftab) { PF.tab = ds.pftab; ls.set('sc.pfTab', PF.tab); pfRender(); if (PF.tab === 'wins') pfWins(true); if (PF.tab === 'team') pfTeam(); return; }
+  if ('pfedit' in ds) return pfEdit();
+  if ('pfphoto' in ds) return pickAvatar(null);
+  if ('pfsched' in ds) return setTab('sched');
+  if ('pfhow' in ds) return pfHow();
+  if (ds.pfside) return pfSide(ds.pfside);
+  if ('pfmark' in ds) return pfMark();
+  if (ds.pfmarkp) { closeModal(); return pfMark(ds.pfmarkp); }
+  if (ds.pfperson) return pfPerson(ds.pfperson);
+  if (ds.pfkudos) return pfKudos(ds.pfkudos);
+  if (ds.pfdec) return pfDecide(ds.pfdec, ds.st);
+  if (ds.pfcan) return pfCancel(ds.pfcan);
+  if (ds.pfclap) return pfClap(ds.pfclap, t);
+  if (ds.pfwh) { PF.winsH = ds.pfwh; PF.wins = null; pfRender(); return pfWins(true); }
+  if (ds.pfth) { PF.teamH = ds.pfth; PF.team = null; pfRender(); return pfTeam(true); }
+  if ('pfwmore' in ds) return pfWins(false, true);
+  if (t.parentElement && t.parentElement.dataset.seg === 'pfpress') { ls.set('sc.pfPress', t.dataset.v === 'on'); if (t.dataset.v === 'on') pfSound('tick'); pfRender(); }
+});
 /* ---- the Menu's categories: Operations, Front Office and Housekeeping (1.19.0). 'res' stays the Front Office key so saved choices keep working ---- */
 // 1.29.0: a 'Me' group with what each person asks for themselves
 // 1.75.0: six groups (Arian's idea): Workspace, Shift Log, Front Desk, Housekeeping, Me, Management
 const MCATS = [['ops', 'Workspace', 'Workspace'], ['log', 'Shift Log', 'Shift Log'], ['res', 'Front Desk', 'Front Desk'], ['hk', 'Housekeeping', 'Housekeeping'], ['me', 'Me', 'Me'], ['mgmt', 'Management', 'Management']];
-const CAT_TABS = {log: ['passon', 'srep'], res: ['guests', 'pkgs', 'resv'], hk: ['hkplan', 'board', 'laundry', 'linv'], me: ['sched', 'punch', 'dayoff'], mgmt: ['kpi', 'raudit', 'livefc', 'inv', 'team']};
+const CAT_TABS = {log: ['passon', 'srep'], res: ['guests', 'pkgs', 'resv'], hk: ['hkplan', 'board', 'laundry', 'linv'], me: ['prof', 'sched', 'punch', 'dayoff'], mgmt: ['kpi', 'raudit', 'livefc', 'inv', 'team']};
 const RES_TABS = CAT_TABS.res;
 const catOf = t => t === 'lost' ? 'log' : (Object.keys(CAT_TABS).find(k => CAT_TABS[k].includes(t)) || 'ops');
 const catOk = c => MCATS.some(m => m[0] === c) ? c : 'ops';
@@ -17173,7 +17759,7 @@ function mnDef(){ const tabs = {}; MCATS.forEach(([g]) => { tabs[g] = []; }); do
 function mnMerge(sv){
   const d = mnDef(); if (!sv || typeof sv !== 'object') return d;
   const keep = (want, all) => Array.isArray(want) ? want.filter((k, i) => all.includes(k) && want.indexOf(k) === i).concat(all.filter(k => !want.includes(k))) : all;
-  const out = {groups: keep(sv.groups, d.groups), tabs: {}}; d.groups.forEach(g => { { const a = keep(sv.tabs && sv.tabs[g], d.tabs[g]); if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('home') && a.includes('home')) { a.splice(a.indexOf('home'), 1); a.unshift('home'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('raudit') && a.includes('raudit') && a.includes('kpi')) { a.splice(a.indexOf('raudit'), 1); a.splice(a.indexOf('kpi') + 1, 0, 'raudit'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('livefc') && a.includes('livefc')) { const af = a.includes('raudit') ? 'raudit' : a.includes('kpi') ? 'kpi' : ''; if (af) { a.splice(a.indexOf('livefc'), 1); a.splice(a.indexOf(af) + 1, 0, 'livefc'); } } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('inv') && a.includes('inv')) { const af = ['livefc', 'raudit', 'kpi'].find(x => a.includes(x)); if (af) { a.splice(a.indexOf('inv'), 1); a.splice(a.indexOf(af) + 1, 0, 'inv'); } } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('linv') && a.includes('linv') && a.includes('laundry')) { a.splice(a.indexOf('linv'), 1); a.splice(a.indexOf('laundry') + 1, 0, 'linv'); } out.tabs[g] = a; } }); return out;
+  const out = {groups: keep(sv.groups, d.groups), tabs: {}}; d.groups.forEach(g => { { const a = keep(sv.tabs && sv.tabs[g], d.tabs[g]); if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('home') && a.includes('home')) { a.splice(a.indexOf('home'), 1); a.unshift('home'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('raudit') && a.includes('raudit') && a.includes('kpi')) { a.splice(a.indexOf('raudit'), 1); a.splice(a.indexOf('kpi') + 1, 0, 'raudit'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('livefc') && a.includes('livefc')) { const af = a.includes('raudit') ? 'raudit' : a.includes('kpi') ? 'kpi' : ''; if (af) { a.splice(a.indexOf('livefc'), 1); a.splice(a.indexOf(af) + 1, 0, 'livefc'); } } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('inv') && a.includes('inv')) { const af = ['livefc', 'raudit', 'kpi'].find(x => a.includes(x)); if (af) { a.splice(a.indexOf('inv'), 1); a.splice(a.indexOf(af) + 1, 0, 'inv'); } } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('linv') && a.includes('linv') && a.includes('laundry')) { a.splice(a.indexOf('linv'), 1); a.splice(a.indexOf('laundry') + 1, 0, 'linv'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('prof') && a.includes('prof')) { a.splice(a.indexOf('prof'), 1); a.unshift('prof'); } out.tabs[g] = a; } }); return out;
 }
 const mnCur = () => MN.on && MN.draft ? MN.draft : mnMerge(ls.get(mnKey(), null));
 const mnColl = () => { const a = ls.get(mnCKey(), []); return new Set(Array.isArray(a) ? a : []); };
