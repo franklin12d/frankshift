@@ -3506,34 +3506,40 @@ em.in,.n.in{color:#12A150}em.out,.n.out{color:#C2262E}
 .bwpls .btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;text-align:left}
 .bwpls small{font-size:12px;color:var(--ink-2)}
 #bwpArea{display:none}
-.bwps{font-family:var(--f-body);color:#111;background:#fff;padding:0;max-width:760px}
-.bwph{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:3px solid #111;padding-bottom:8px}
-.bwph b{display:block;font:800 20px var(--f-body);letter-spacing:.02em;text-transform:uppercase}
-.bwph span{font-size:13px;color:#333}
-.bwpwho{text-align:right}.bwpwho small{display:block;font-size:11px;color:#555}.bwpwho b{font-size:24px;text-transform:none;letter-spacing:0}
-.bwpsum{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0 10px;font-size:13px}
-.bwpsum b{font-size:16px}
-.bwpt{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
-.bwpt caption{text-align:left;font:800 13px var(--f-body);text-transform:uppercase;letter-spacing:.06em;padding:6px 8px;color:#fff;background:var(--bwco,#C2410C);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+/* 1.83.0 the printed sheet: portrait letter, filling the page */
+.bwps{font-family:var(--f-body);color:#111;background:#fff;box-sizing:border-box;width:215.9mm;max-width:100%;min-height:278mm;padding:11mm 12mm 10mm;display:flex;flex-direction:column}
+.bwph{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:3px solid #111;padding-bottom:2.5mm}
+.bwph b{display:block;font:800 17pt var(--f-body);letter-spacing:.01em;text-transform:uppercase}
+.bwph span{font-size:10.5pt;color:#333}
+.bwpwho{text-align:right}.bwpwho small{display:block;font-size:8.5pt;color:#555;text-transform:uppercase;letter-spacing:.06em}.bwpwho b{font-size:20pt;text-transform:none;letter-spacing:0}
+.bwpsum{display:grid;grid-template-columns:repeat(5,1fr);border:1.5px solid #111;margin:3mm 0 1mm}
+.bwpsum span{padding:1.2mm 3mm;border-left:1px solid #999}.bwpsum span:first-child{border-left:0}
+.bwpsum small{display:block;font-size:8pt;color:#555;text-transform:uppercase;letter-spacing:.05em}
+.bwpsum b{font-size:14pt;font-variant-numeric:tabular-nums}
+.bwpt{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:4mm;font-size:10.5pt}
+.bwpc-n{width:7mm}.bwpc-r{width:20mm}.bwpc-c{width:19mm}.bwpc-t{width:25mm}.bwpc-i{width:14mm}
+.bwpt caption{text-align:left;font:800 10.5pt var(--f-body);text-transform:uppercase;letter-spacing:.06em;padding:1.6mm 2.5mm;color:#fff;background:var(--bwco,#C2410C);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .bwpt.so caption{background:var(--bwso,#2563EB)}
-.bwpt th{font-size:11px;text-align:left;color:#444;border-bottom:1.5px solid #111;padding:4px 6px}
-.bwpt td{border-bottom:1px solid #999;padding:0 6px;height:30px}
-.bwpt td:first-child{width:22px;color:#666;font-size:11px}
-.bwpt td:nth-child(5),.bwpt td:nth-child(6){width:64px;border-left:1px solid #ccc}
-.bwpt td.bwpok{width:40px;border-left:1px solid #ccc}
-.bwpok i{display:block;width:16px;height:16px;border:1.5px solid #111;border-radius:3px;margin:auto}
-.bwprm{font:800 17px var(--f-body);font-variant-numeric:tabular-nums;width:56px}
-.bwpnt{font-size:12px;color:#222}
+.bwpt th{font-size:8.5pt;text-align:left;color:#333;border-bottom:1.5px solid #111;padding:1.2mm 1.5mm;text-transform:uppercase;letter-spacing:.04em}
+.bwpt th:nth-child(n+5){text-align:center}
+.bwpt td{border-bottom:1px solid #888;padding:0 1.5mm;height:var(--bwprh,9mm);overflow:hidden}
+.bwpt td:first-child{color:#666;font-size:8.5pt}
+.bwpt td:nth-child(n+5){border-left:1px solid #888}
+.bwpt td:nth-child(5){border-left:1.5px solid #111}
+.bwpok i{display:block;width:4.5mm;height:4.5mm;border:1.5px solid #111;border-radius:1mm;margin:auto}
+.bwprm{font:800 15pt var(--f-body);font-variant-numeric:tabular-nums}
+.bwpnt{font-size:9.5pt;color:#222;line-height:1.2}
 .bwps .bwlc{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.bwpleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:11px;color:#333}
-.bwpleg span{display:inline-flex;align-items:center;gap:5px}
-.bwpsig{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:28px;font-size:12px;color:#333}
-.bwpsig span{border-top:1px solid #111;padding-top:4px}
+.bwpfoot{margin-top:auto;padding-top:5mm}
+.bwpleg{display:flex;flex-wrap:wrap;gap:1mm 4mm;font-size:8.5pt;color:#333}
+.bwpleg span{display:inline-flex;align-items:center;gap:1.5mm}
+.bwpsig{display:grid;grid-template-columns:1fr 1fr;gap:12mm;margin-top:8mm;font-size:9pt;color:#333}
+.bwpsig span{border-top:1px solid #111;padding-top:1mm}
 @media print{
-  html:has(body.bwpon),body.bwpon{height:auto!important;overflow:visible!important;background:#fff!important}
+  html:has(body.bwpon),body.bwpon{height:auto!important;overflow:visible!important;background:#fff!important;margin:0!important;padding:0!important}
   body.bwpon>*:not(#bwpArea){display:none!important}
   body.bwpon #bwpArea{display:block!important}
-  .bwps{break-after:page;page-break-after:always;max-width:none}
+  .bwps{width:auto;break-after:page;page-break-after:always}
   .bwps:last-child{break-after:auto;page-break-after:auto}
   .bwpt tr{break-inside:avoid}
 }
@@ -7971,8 +7977,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.82.0';
+const APP_VERSION = '1.83.0';
 const CHANGES = [
+  {v: '1.83.0', d: '2026-12-05', en: ["Board: the printed sheet of each housekeeper is now portrait, one letter page each, and fills the page: bigger rows to write in, wider In and Out boxes, a narrower Note, and the signatures at the bottom."],
+    es: ["Board: la hoja impresa de cada housekeeper ahora sale en vertical, una página carta cada una, y llena la hoja: filas más grandes para escribir, casillas de Entrada y Salida más anchas, la Nota más angosta y las firmas abajo."]},
   {v: '1.82.0', d: '2026-12-05', en: ["New End of shift in Laundry: before leaving, Housekeeping shows what they leave to wash, to dry, ready for Fundamental and how the rooms are left, with several photos in each part, bags and a note. It replaces the photos in the WhatsApp groups", "Everyone at the laundry sees today's and yesterday's reports; managers, sub managers and HK supervisors see 30 days and get an alert when one is sent", "Photos are made small on the phone before sending, one by one, so phones with little memory keep up. They are kept 30 days", "Linen waiting to wash now takes up to 4 photos"],
     es: ["Nuevo Fin de turno en Laundry: antes de irse, Housekeeping muestra lo que deja por lavar, por secar, listo para Fundamental y cómo quedan los cuartos, con varias fotos en cada parte, bolsas y una nota. Reemplaza las fotos en los grupos de WhatsApp", "Todos en la lavandería ven los reportes de hoy y de ayer; gerentes, sub gerentes y supervisoras de HK ven 30 días y reciben aviso cuando llega uno", "Las fotos se achican en el teléfono antes de enviarse, una por una, para que los teléfonos con poca memoria no se traben. Se guardan 30 días", "Pendientes por lavar ahora acepta hasta 4 fotos"]},
   {v: '1.81.0', d: '2026-12-05', en: ["Board: Print. The supervisor prints one page per housekeeper (one or all) with her check-outs and stayovers numbered, each room's code and note, and boxes for in, out and inspection, to hand on paper.", "Vacant ready: when the supervisor passes a check-out in inspection, Front desk gets an alert that it is vacant and ready to sell. HK Game Plan has a Vacant ready filter and a card with the rooms ready to sell, newest first."],
@@ -11054,31 +11062,38 @@ function bwpNote(r){
   return n.join(' · ');
 }
 function bwpTable(title, list, cls){
-  const row = (r, i) => { if (!r) return `<tr class="bwpblank"><td>${i}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
+  const row = (r, i) => { if (!r) return `<tr class="bwpblank"><td>${i}</td><td></td><td></td><td></td><td></td><td></td><td class="bwpok"><i></i></td></tr>`;
     const [c, k] = bwlCode(r);
     return `<tr><td>${i}</td><td class="bwprm">${esc(r.room)}</td><td><span class="bwlc" data-k="${k}">${esc(c)}</span></td><td class="bwpnt">${esc(bwpNote(r))}</td><td></td><td></td><td class="bwpok"><i></i></td></tr>`; };
   const rows = list.map((r, i) => row(r, i + 1)).join('') + row(null, list.length + 1) + row(null, list.length + 2);
-  return `<table class="bwpt ${cls}"><caption>${esc(title)} · ${list.length}</caption><thead><tr><th>#</th><th>${esc(L2('Room', 'Hab.'))}</th><th>${esc(L2('Code', 'Código'))}</th><th>${esc(L2('Note', 'Nota'))}</th><th>${esc(L2('In', 'Entrada'))}</th><th>${esc(L2('Out', 'Salida'))}</th><th>${esc(L2('Insp.', 'Insp.'))}</th></tr></thead><tbody>${rows}</tbody></table>`;
+  return `<table class="bwpt ${cls}"><colgroup><col class="bwpc-n"><col class="bwpc-r"><col class="bwpc-c"><col><col class="bwpc-t"><col class="bwpc-t"><col class="bwpc-i"></colgroup>`
+    + `<caption>${esc(title)} · ${list.length}</caption><thead><tr><th>#</th><th>${esc(L2('Room', 'Hab.'))}</th><th>${esc(L2('Code', 'Código'))}</th><th>${esc(L2('Note', 'Nota'))}</th><th>${esc(L2('In', 'Entrada'))}</th><th>${esc(L2('Out', 'Salida'))}</th><th>${esc(L2('Insp.', 'Insp.'))}</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
+// 1.83.0: portrait, one letter page per housekeeper. The rows grow to fill the page (6 to 13 mm each), so a short list
+// still uses the paper and a long one still fits; with very many rooms it goes on to a second page.
 function bwpSheet(c){
   const all = ((BD && BD.rooms) || []).filter(r => r.to === c.id).sort(bwNum), co = all.filter(r => r.kind === 'co'), so = all.filter(r => r.kind !== 'co');
   let day = BD.date; try { day = new Date(BD.date + 'T12:00:00').toLocaleDateString(LANG === 'es' ? 'es-US' : 'en-US', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}); } catch {}
   const used = new Set(all.map(r => bwlCode(r)[1]));
   const leg = BWL_LEGEND.filter(x => used.has(x[1])).map(([cd, k, en, es]) => `<span><b class="bwlc" data-k="${k}">${esc(cd)}</b>${esc(L2(en, es))}</span>`).join('');
-  return `<section class="bwps"><header class="bwph"><div><b>Daily Room Distribution Board</b><span>${esc(((S.hotel && S.hotel.name) || '') + ' · ' + day)}</span></div>
+  const rh = Math.min(13, Math.max(6, 150 / (all.length + 4))).toFixed(1);
+  const box = (l, v) => `<span><small>${esc(l)}</small><b>${esc(v)}</b></span>`;
+  return `<section class="bwps" style="--bwprh:${rh}mm"><header class="bwph"><div><b>Daily Room Distribution Board</b><span>${esc(((S.hotel && S.hotel.name) || '') + ' · ' + day)}</span></div>
       <div class="bwpwho"><small>Housekeeper</small><b>${esc(c.name)}</b></div></header>
-    <div class="bwpsum"><span>${esc(L2('Check-outs', 'Salidas'))} <b>${co.length}</b></span><span>${esc(L2('Stayovers', 'Servicios'))} <b>${so.length}</b></span><span>${esc(L2('Credits', 'Créditos'))} <b>${esc(bdCrSum(all))}</b></span><span>${esc(L2('Printed ', 'Impresa ') + fmtTime(Date.now()))}</span></div>
+    <div class="bwpsum">${box(L2('Check-outs', 'Salidas'), co.length)}${box(L2('Stayovers', 'Servicios'), so.length)}${box(L2('Rooms', 'Cuartos'), all.length)}${box(L2('Credits', 'Créditos'), bdCrSum(all))}${box(L2('Printed', 'Impresa'), fmtTime(Date.now()))}</div>
     ${bwpTable(L2('Check-outs', 'Salidas (check-outs)'), co, 'co')}${bwpTable(L2('Stayovers', 'Servicios (stayovers)'), so, 'so')}
-    ${leg ? `<div class="bwpleg">${leg}</div>` : ''}
-    <div class="bwpsig"><span>${esc(L2('Housekeeper signature', 'Firma housekeeper'))}</span><span>${esc(L2('Supervisor signature', 'Firma supervisora'))}</span></div></section>`;
+    <footer class="bwpfoot">${leg ? `<div class="bwpleg">${leg}</div>` : ''}
+    <div class="bwpsig"><span>${esc(L2('Housekeeper signature', 'Firma housekeeper'))}</span><span>${esc(L2('Supervisor signature', 'Firma supervisora'))}</span></div></footer></section>`;
 }
 function bwpPrint(ids){
   const team = bwpTeam().filter(c => !ids || ids.includes(c.id));
   if (!team.length) return toast(esc(L2('No housekeeper has rooms yet.', 'Ninguna housekeeper tiene cuartos todavía.')));
   let box = $('#bwpArea'); if (!box) { box = document.createElement('div'); box.id = 'bwpArea'; box.setAttribute('aria-hidden', 'true'); document.body.appendChild(box); }
   box.innerHTML = team.map(bwpSheet).join('');
+  // 1.83.0: portrait letter with no browser margins (so no date and address lines), only while these sheets print
+  let pg = $('#bwpPage'); if (!pg) { pg = document.createElement('style'); pg.id = 'bwpPage'; document.head.appendChild(pg); } pg.textContent = '@page{size:letter portrait;margin:0}';
   document.body.classList.add('bwpon');
-  const off = () => { document.body.classList.remove('bwpon'); box.innerHTML = ''; window.removeEventListener('afterprint', off); };
+  const off = () => { document.body.classList.remove('bwpon'); box.innerHTML = ''; pg.textContent = ''; window.removeEventListener('afterprint', off); };
   window.addEventListener('afterprint', off); window.print(); setTimeout(off, 60000);
 }
 function bwpPick(){
