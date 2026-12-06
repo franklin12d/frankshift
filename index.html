@@ -3776,6 +3776,92 @@ em.in,.n.in{color:#12A150}em.out,.n.out{color:#C2262E}
 @keyframes pfSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){.pf-lvring,.pf-lvring b,.pf-lvbox,.pf-lvup{animation:none}}
 @media (max-width:520px){.pf-badges{grid-template-columns:repeat(2,1fr)}.pf-kinds{grid-template-columns:1fr}.pf-nm{font-size:19px}.pf-ring{width:80px;height:80px}#pfBody .av.lg{width:64px;height:64px}}
+/* 1.87.0 Performance */
+#view-perf .inner{max-width:1320px}
+.pe-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin:6px 0 12px}
+.pe-h1{font:800 26px var(--f-display);letter-spacing:-.02em;margin:0;color:var(--ink)}
+.pe-lead{margin:2px 0 0;color:var(--ink-3);font-size:13.5px;max-width:620px}
+.pe-empty{padding:28px;text-align:center;color:var(--ink-3)}
+.pe-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.pe-st{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);text-align:left;font:inherit;color:var(--ink)}
+.pe-st b{font:800 24px var(--f-display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pe-st span{font-size:12.5px;color:var(--ink-3);line-height:1.3}
+.pe-stb{cursor:pointer}
+.pe-stb:hover{border-color:var(--accent)}
+.pe-warn{margin:0 0 12px;padding:9px 12px;border-radius:12px;background:color-mix(in srgb,#F59E0B 12%,var(--surface));border:1px solid color-mix(in srgb,#F59E0B 35%,var(--line));color:var(--ink-2);font-size:13px;line-height:1.45}
+.pe-tools{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.pe-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pe-tools2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pe-tools2 input[type=search]{flex:1;min-width:180px;max-width:320px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:500 14px var(--f-body)}
+.pe-tools2 .btn{margin-left:auto}
+.pe-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
+.pe-list{padding:6px 0;overflow:hidden}
+.pe-lh,.pe-row{display:grid;grid-template-columns:minmax(0,1fr) 150px 92px 104px 58px;gap:10px;align-items:center;padding:8px 14px}
+.pe-lh{font-size:11.5px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line)}
+.pe-row{cursor:pointer;border-bottom:1px solid var(--line);outline:none}
+.pe-row:last-child{border-bottom:0}
+.pe-row:hover{background:var(--surface-2)}
+.pe-row:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
+.pe-row.sel{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.pe-who{display:flex;align-items:center;gap:10px;min-width:0}
+.pe-id{display:flex;flex-direction:column;min-width:0}
+.pe-id b{font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pe-id small{font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pe-id h2{margin:0;font:800 21px var(--f-display);letter-spacing:-.01em;color:var(--ink)}
+.pe-main{display:flex;flex-direction:column;font:800 18px var(--f-display);color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.15}
+.pe-main small{font:500 11.5px var(--f-body);color:var(--ink-3)}
+.pe-main small.pe-up,.pe-main small.pe-dn{font-weight:700}
+.pe-na{color:var(--ink-3)}
+.pe-pad{padding:16px 14px;margin:0}
+.pe-up{color:var(--ok)}
+.pe-dn{color:var(--urgent)}
+.pe-sp{width:90px;height:28px;display:block}
+.pe-sp polyline{fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.pe-use{justify-self:start;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.pe-use.u-ok{background:var(--ok-soft);color:var(--ok)}
+.pe-use.u-part{background:var(--accent-soft);color:var(--accent)}
+.pe-use.u-low{background:color-mix(in srgb,#F59E0B 16%,var(--surface));color:#B45309}
+.pe-use.u-none,.pe-use.u-never{background:var(--surface-2);color:var(--ink-3)}
+:root[data-theme="dark"] .pe-use.u-low{color:#FBBF24}
+.pe-lv{display:flex;flex-direction:column;font-size:12.5px;font-weight:700;color:var(--ink-2)}
+.pe-lv small{font-size:11px;color:var(--urgent);font-weight:700}
+.pe-det{position:sticky;top:12px;padding:16px 18px;max-height:calc(100vh - 40px);overflow:auto}
+.pe-det>.pe-who{margin-bottom:12px}
+.pe-kp{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin:6px 0 14px}
+.pe-k{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:var(--surface-2)}
+.pe-k b{font:800 19px var(--f-display);color:var(--ink);font-variant-numeric:tabular-nums}
+.pe-k span{font-size:12px;color:var(--ink-3);line-height:1.3}
+.pe-k em{font-style:normal;font-size:12px;font-weight:700}
+.pe-k1{grid-column:1/-1;background:var(--accent-soft)}
+.pe-k1 b{font-size:28px;color:var(--accent)}
+.pe-h3{font:700 14px var(--f-display);color:var(--ink);margin:14px 0 6px}
+.pe-bars{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;align-items:end;height:110px;border-bottom:1px solid var(--line)}
+.pe-bar{position:relative;height:100%;display:flex;align-items:flex-end;border:0;padding:0;background:none;cursor:pointer;border-radius:4px 4px 0 0}
+.pe-bar i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--accent);min-height:2px}
+.pe-bar.off i{background:var(--line)}
+.pe-bar:hover i{filter:brightness(1.12)}
+.pe-bar.on{background:var(--accent-soft)}
+.pe-bar.on i{background:color-mix(in srgb,var(--accent) 80%,#000)}
+.pe-bar u{position:absolute;top:0;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--urgent);text-decoration:none}
+.pe-avg{position:absolute;left:0;right:0;border-top:2px dashed color-mix(in srgb,var(--ink-3) 70%,transparent);pointer-events:none}
+.pe-avg span{position:absolute;right:0;top:-18px;font-size:10.5px;font-weight:700;color:var(--ink-3);background:var(--surface);padding:0 4px;border-radius:4px}
+.pe-lbl{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;font-size:10.5px;color:var(--ink-3);margin-top:4px;text-align:center;white-space:nowrap}
+.pe-muted{color:var(--ink-3);font-size:12.5px;margin:6px 0}
+.pe-dl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.pe-dl li{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;padding:7px 10px;border-radius:10px;background:var(--surface-2);font-size:13px;color:var(--ink-2)}
+.pe-dl li b{color:var(--ink)}
+.pe-dl li span{margin-left:auto;color:var(--ink-3);font-size:12px}
+.pe-notes{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:6px}
+.pe-notes li{padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
+.pe-notes p{margin:0 0 3px;font-size:13.5px;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.pe-notes small{font-size:11.5px;color:var(--ink-3)}
+.pe-lnk{border:0;background:none;padding:0;font:inherit;color:var(--urgent);font-weight:700;cursor:pointer}
+.pe-nadd{display:flex;gap:8px;align-items:flex-end}
+.pe-nadd textarea{flex:1;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:500 13.5px var(--f-body);resize:vertical}
+.pe-acts{margin-top:14px;flex-wrap:wrap}
+@media (max-width:1100px){.pe-lh,.pe-row{grid-template-columns:minmax(0,1fr) 130px 104px 54px}.pe-lh span:nth-child(3),.pe-row .pe-sp{display:none}}
+@media (max-width:899px){.pe-grid{grid-template-columns:1fr}.pe-det{position:static;max-height:none}.pe-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.pe-lh{display:none}.pe-row{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}.pe-row .pe-main{grid-column:2;grid-row:1;text-align:right;align-items:flex-end}.pe-row .pe-use{grid-column:1}.pe-row .pe-lv{grid-column:2;align-items:flex-end}.pe-h1{font-size:22px}.pe-tools2 .btn{margin-left:0}.pe-nadd{flex-direction:column;align-items:stretch}}
 
 </style>
 </head>
@@ -3817,6 +3903,7 @@ em.in,.n.in{color:#12A150}em.out,.n.out{color:#C2262E}
     <button role="tab" data-tab="raudit" aria-selected="false" id="raTab" class="menuoff"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/><path d="m10 14 2 2 4-4"/></svg></span><span class="tl" data-noi18n>Rate Audit</span></button>
     <button role="tab" data-tab="livefc" aria-selected="false" id="lvTab" class="menuoff"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="m7 17 3-3 2 2 5-5"/></svg></span><span class="tl" data-noi18n>Live Forecast</span></button>
     <button role="tab" data-tab="inv" aria-selected="false" id="ivTab" class="menuoff"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15l-2.5-1.5L15 22l-2.5-1.5L10 22l-2.5-1.5L5 22V3a1 1 0 0 1 1-1z"/><path d="M9 8h4M9 12h6M9 16h3"/><path d="M15 2v5h5"/></svg></span><span class="tl" data-noi18n>Invoice</span></button>
+    <button role="tab" data-tab="perf" aria-selected="false" id="peTab" class="menuoff"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/><circle cx="19" cy="8" r="1.4" fill="currentColor" stroke="none"/></svg></span><span class="tl" data-noi18n>Performance</span></button>
     <button role="tab" data-tab="team" aria-selected="false" id="teamTab" hidden><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="cnt" id="teamCnt"></span></span><span class="tl">Manager</span></button>
   </nav>
   <div class="banner" id="pushBanner" hidden><span class="bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="grow" id="pushText"></span><button class="btn sm pri" id="pushBtn">Turn on</button><button class="linkbtn" id="pushLater">Not now</button></div>
@@ -3895,6 +3982,7 @@ em.in,.n.in{color:#12A150}em.out,.n.out{color:#C2262E}
   <section class="view" id="view-raudit" hidden data-noi18n aria-label="Rate Audit"><div class="inner" id="raBody"></div></section>
   <section class="view" id="view-livefc" hidden data-noi18n aria-label="Live Forecast"><div class="inner" id="lvBody"></div></section>
   <section class="view" id="view-inv" hidden data-noi18n aria-label="Invoice"><div class="inner" id="ivBody"></div></section>
+  <section class="view" id="view-perf" hidden data-noi18n aria-label="Performance"><div class="inner" id="peBody"></div></section>
 
   <section class="view" id="view-lost" hidden><div class="inner">
     <div><button type="button" class="btn sm" id="lfBack">‹ Pass-on</button></div>
@@ -6352,6 +6440,7 @@ function menuSet(d){
   { const rt = $('#raTab'); if (rt) rt.classList.toggle('menuoff', !kpiAllowed()); }
   { const lt = $('#lvTab'); if (lt) lt.classList.toggle('menuoff', !kpiAllowed()); }
   { const it = $('#ivTab'); if (it) it.classList.toggle('menuoff', !ivAllowed()); if (S.tab === 'inv' && !ivAllowed()) setTab('chat'); }
+  { const pt = $('#peTab'); if (pt) pt.classList.toggle('menuoff', !peAllowed()); if (S.tab === 'perf' && !peAllowed()) setTab('chat'); }
   { const li = $('#liTab'); if (li) li.classList.toggle('menuoff', !liAllowed()); if (S.tab === 'linv' && !liAllowed()) setTab('chat'); }
   { const kt = $('#kpTab'); if (kt) kt.classList.toggle('menuoff', !kpiAllowed()); } // KPI: Managers, the superuser and the people the superuser adds
   if (S.tab && hid.has(S.tab === 'lost' ? 'passon' : S.tab)) setTab('chat');
@@ -7259,6 +7348,7 @@ function enterApp(){
   if (location.hash === '#dayoff') setTab('dayoff');
   if (location.hash === '#sched') setTab('sched');
   if (location.hash === '#prof') setTab('prof');
+  if (location.hash === '#perf' && peAllowed()) setTab('perf');
   menuFetch(); if (bdWatch()) bdFetch(true); pfBoot();
   setTimeout(() => { if (location.hash === '#eng' || ((!location.hash || location.hash === '#orders') && engIsMe())) setTab('eng'); });
   // on a computer the rail shows the category of the page that is open; the phone Menu keeps the saved one
@@ -7726,11 +7816,12 @@ function setTab(t){
   const inMain = t === 'chat' || t === 'orders', dash = desktop && t === 'orders';
   $('#main').hidden = !inMain || dash; $('#main').dataset.tab = t; $('#view-dash').hidden = !dash;
   if (dash) dashLoad();
-  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc','inv','linv','prof'].forEach(v => $('#view-' + v).hidden = t !== v);
+  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc','inv','linv','prof','perf'].forEach(v => $('#view-' + v).hidden = t !== v);
   if (t === 'kpi') setTimeout(kpiShow);
   if (t === 'raudit') setTimeout(raShow);
   if (t === 'livefc') setTimeout(lvShow);
   if (t === 'inv') setTimeout(ivShow);
+  if (t === 'perf') setTimeout(peShow);
   if (t === 'linv') setTimeout(liShow);
   if (t === 'prof') setTimeout(pfShow);
   if (t === 'home') setTimeout(hmShow); else if (typeof hmLeave === 'function') hmLeave();
@@ -8183,8 +8274,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.86.1';
+const APP_VERSION = '1.87.0';
 const CHANGES = [
+  {v: '1.87.0', d: '2026-12-06', en: ["New Performance section in Management, only for Managers and Sub managers: how each employee is doing day by day at the 3 hotels, next to the average of their own department", "Each department has its own main number: rooms finished for housekeepers, inspections for HK supervisors, orders closed for maintenance, loads for laundry, app entries for front desk. Tap a person for their numbers, a day-by-day chart and that day's rooms or orders", "App use label: whoever doesn't mark their work in FrankShift shows No data or Never signed in, never as low performance", "Private notes per employee that only Managers and Sub managers see, plus Give kudos, Mark attendance and See XP from the same screen, and a CSV download"],
+    es: ["Nueva sección Performance en Management, solo para Gerentes y Sub gerentes: cómo va cada empleado día por día en los 3 hoteles, al lado del promedio de su propio departamento", "Cada departamento tiene su número principal: cuartos terminados para housekeepers, inspecciones para supervisoras de HK, órdenes cerradas para mantenimiento, cargas para laundry, registros en la app para front desk. Toca a una persona para ver sus números, una gráfica día por día y los cuartos u órdenes de ese día", "Etiqueta de uso de la app: quien no marca su trabajo en FrankShift sale Sin datos o Sin entrar, nunca como rendimiento bajo", "Notas privadas por empleado que solo ven Gerentes y Sub gerentes, además de Dar reconocimiento, Marcar asistencia y Ver XP desde la misma pantalla, y descarga en CSV"]},
   {v: '1.86.1', d: '2026-12-06', en: ["Invoice on the computer: the 'Drop the invoice here' box is now at the top, next to GL CODE. Drop a PDF or photos there (or click it) and a new entry opens already filled, with the filled fields in purple for you to check before saving"],
     es: ["Invoice en la computadora: el recuadro 'Arrastra el invoice aquí' ahora está arriba, junto a GL CODE. Suelta ahí un PDF o fotos (o haz clic) y se abre una partida nueva ya llena, con las casillas llenadas en morado para que las revises antes de guardar"]},
   {v: '1.86.0', d: '2026-12-05', en: ["Live Forecast: opening a day shows each hotel's check-ins, check-outs and stayovers, and the 3 hotels' totals. Past days and today too"],
@@ -17783,11 +17876,227 @@ document.addEventListener('click', e => {
   if ('pfwmore' in ds) return pfWins(false, true);
   if (t.parentElement && t.parentElement.dataset.seg === 'pfpress') { ls.set('sc.pfPress', t.dataset.v === 'on'); if (t.dataset.v === 'on') pfSound('tick'); pfRender(); }
 });
+/* ---- 1.87.0 Performance (Manager, Sub manager, superuser): each employee's work day by day, against the team.
+   Everything is computed on read from what FrankShift already stores (sc_perf / sc_perf_person). Notes are the only thing saved here. */
+const PE = {d: null, f: {h: '', dept: 'all', r: 14, sort: 'name', q: ''}, sel: null, det: null, detId: null, day: null, loading: false, missing: false, err: '', at: 0};
+try { const sv = JSON.parse(ls.get('sc.peF', '{}') || '{}'); if (sv && typeof sv === 'object') { if ([7, 14, 30].includes(sv.r)) PE.f.r = sv.r; if (typeof sv.h === 'string') PE.f.h = sv.h; if (typeof sv.dept === 'string') PE.f.dept = sv.dept; if (['name', 'best', 'use'].includes(sv.sort)) PE.f.sort = sv.sort; } } catch {}
+const peSave = () => { try { ls.set('sc.peF', JSON.stringify({r: PE.f.r, h: PE.f.h, dept: PE.f.dept, sort: PE.f.sort})); } catch {} };
+const peAllowed = () => !!(S.me && (S.owner || S.me.owner || ['mgr', 'sub'].includes(S.me.role)));
+const PE_ERR = {MANAGER_ONLY: ['Only managers can open Performance.', 'Solo los gerentes pueden abrir Performance.'], BAD_HOTEL: ["That hotel isn't one of yours.", 'Ese hotel no es tuyo.'],
+  NOT_FOUND: ["That person isn't in Performance.", 'Esa persona no está en Performance.'], NEED_NOTE: ['Write the note.', 'Escribe la nota.'], NOT_ALLOWED: ['Only its author or a Manager can delete it.', 'Solo quien la escribió o un Gerente la puede borrar.']};
+const peE = e => { const k = Object.keys(PE_ERR).find(x => String(e && e.message || e).includes(x)); return k ? L2(...PE_ERR[k]) : String(e && e.message || e); };
+const peToday = () => new Intl.DateTimeFormat('en-CA', {timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date());
+const peAdd = (d, n) => { const t = new Date(Date.parse(d + 'T12:00:00Z')); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+const peDays = (f, t) => { const a = []; for (let d = f; d <= t && a.length < 100; d = peAdd(d, 1)) a.push(d); return a; };
+const peDay = (d, o) => new Date(Date.parse(d + 'T12:00:00Z')).toLocaleDateString(LOC(), {timeZone: 'UTC', ...(o || {weekday: 'short', month: 'short', day: 'numeric'})});
+const peN = (v, k) => v == null || !isFinite(v) ? '—' : Number(v).toLocaleString(LOC(), {maximumFractionDigits: k == null ? 1 : k});
+const peMin = m => m == null || !isFinite(m) ? '—' : m >= 90 ? peN(m / 60, 1) + ' h' : Math.round(m) + ' min';
+const pePct = v => v == null || !isFinite(v) ? '—' : Math.round(v * 100) + '%';
+const peHot = id => ['MGT', 'FDT', 'HWY'].includes(id) ? `var(--h-${id})` : 'var(--accent)';
+const PE_DEPT = [['all', 'Everyone', 'Todos'], ['hk', 'Housekeepers', 'Housekeepers'], ['sup', 'HK supervisors', 'Supervisoras HK'], ['eng', 'Maintenance', 'Mantenimiento'],
+  ['hm', 'Houseman', 'Houseman'], ['fd', 'Front desk', 'Front desk'], ['ln', 'Laundry', 'Laundry'], ['bk', 'Breakfast', 'Desayuno']];
+const PE_ACT = ['as', 'dn', 'ip', 'if', 'in', 'od', 'rp', 'po', 'pk', 'ci', 'ld', 'lp', 'dc', 'fr', 'ht', 'er'];
+/* the one number each department is ranked by, per worked day */
+const PE_MAIN = {
+  hk: {u: ['rooms done', 'cuartos terminados'], v: o => o.dn || 0},
+  sup: {u: ['inspections', 'inspecciones'], v: o => o.in || 0},
+  eng: {u: ['orders closed', 'órdenes cerradas'], v: o => o.od || 0},
+  hm: {u: ['orders + tasks', 'órdenes + tareas'], v: o => (o.od || 0) + (o.ht || 0)},
+  fd: {u: ['app entries', 'registros en la app'], v: o => (o.po || 0) + (o.rp || 0) + (o.pk || 0) + (o.ci || 0) + (o.od || 0)},
+  ln: {u: ['loads', 'cargas'], v: o => o.ld || 0}};
+const peUse = {ok: ['Reliable', 'Confiable'], part: ['Partial', 'Parcial'], low: ['Little use', 'Poco uso'], none: ['No data', 'Sin datos'], never: ['Never signed in', 'Sin entrar']};
+const peSum = (days, k) => days.reduce((s, o) => s + (Number(o[k]) || 0), 0);
+/* one person's numbers over the chosen days */
+function peStats(p){
+  const all = peDays(PE.d.from, PE.d.to), m = PE_MAIN[p.dept];
+  const rows = all.map(d => ({d, o: (p.days || {})[d] || {}}));
+  const act = o => PE_ACT.some(k => (o[k] || 0) > 0);
+  const worked = rows.filter(r => r.o.sh || act(r.o)), active = rows.filter(r => act(r.o));
+  const os = worked.map(r => r.o);
+  const s = {rows, worked: worked.length, active: active.length, m, avg: null, per: null};
+  if (m && worked.length) { s.avg = os.reduce((t, o) => t + m.v(o), 0) / worked.length; }
+  const as = peSum(os, 'as'), dn = peSum(os, 'dn');
+  if (!p.pin || !p.seen) s.use = 'never';
+  else if (!m) s.use = 'none';
+  else if (p.dept === 'hk') s.use = !as ? 'none' : dn / as >= 0.6 ? 'ok' : dn / as >= 0.2 ? 'part' : 'low';
+  else s.use = !worked.length ? 'none' : active.length / worked.length >= 0.6 ? 'ok' : active.length / worked.length >= 0.25 ? 'part' : 'low';
+  if (!active.length && s.use !== 'never') s.use = 'none';
+  s.k = {as, dn, ex: peSum(os, 'ex'), cm: peSum(os, 'cm'), cn: peSum(os, 'cn'), sm: peSum(os, 'sm'), sn: peSum(os, 'sn'), rt: peSum(os, 'rt'), bp: peSum(os, 'bp'),
+    ip: peSum(os, 'ip'), if: peSum(os, 'if'), in: peSum(os, 'in'), ix: peSum(os, 'ix'), od: peSum(os, 'od'), os: peSum(os, 'os'), osn: peSum(os, 'osn'), oc: peSum(os, 'oc'),
+    ot: peSum(os, 'ot'), oe: peSum(os, 'oe'), rp: peSum(os, 'rp'), po: peSum(os, 'po'), pk: peSum(os, 'pk'), ci: peSum(os, 'ci'), ld: peSum(os, 'ld'), lp: peSum(os, 'lp'),
+    dc: peSum(os, 'dc'), fr: peSum(os, 'fr'), ht: peSum(os, 'ht'), er: peSum(os, 'er'), kd: peSum(rows.map(r => r.o), 'kd'), ap: peSum(rows.map(r => r.o), 'ap'), sh: peSum(rows.map(r => r.o), 'sh')};
+  return s;
+}
+const pePeople = () => ((PE.d && PE.d.people) || []).filter(p => PE.f.dept === 'all' || p.dept === PE.f.dept);
+/* team average per department: people whose data can be trusted (reliable or partial) */
+function peTeam(list){
+  const t = {}; list.forEach(p => { const s = p._s; if (s.avg != null && (s.use === 'ok' || s.use === 'part')) (t[p.dept] = t[p.dept] || []).push(s.avg); });
+  Object.keys(t).forEach(k => { t[k] = t[k].reduce((a, b) => a + b, 0) / t[k].length; }); return t;
+}
+async function peLoad(force){
+  if (PE.loading || PE.missing || (!force && PE.d && Date.now() - PE.at < 60e3)) return;
+  PE.loading = true; const want = JSON.stringify([PE.f.h, PE.f.r]);
+  try { const td = peToday(); const r = await call('sc_perf', {p_hotel: PE.f.h || null, p_from: peAdd(td, 1 - PE.f.r), p_to: td});
+    if (want === JSON.stringify([PE.f.h, PE.f.r])) { PE.d = r; PE.err = ''; } }
+  catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) PE.missing = true; else { PE.err = peE(e); if (/BAD_HOTEL/.test(e.message)) { PE.f.h = ''; peSave(); } } }
+  PE.loading = false; PE.at = Date.now(); if (S.tab === 'perf') peRender();
+}
+function peShow(){ if (!peAllowed()) { setTab('chat'); return; } peRender(); peLoad(true); }
+function peSpark(p){
+  const m = p._s.m; if (!m || p._s.use === 'never') return '<span class="pe-sp"></span>';
+  const rows = p._s.rows.slice(-14), v = rows.map(r => (r.o.sh || PE_ACT.some(k => r.o[k] > 0)) ? m.v(r.o) : null), mx = Math.max(1, ...v.filter(x => x != null));
+  const pts = v.map((x, i) => x == null ? null : `${(i * 90 / Math.max(1, v.length - 1)).toFixed(1)},${(25 - x / mx * 21).toFixed(1)}`).filter(Boolean);
+  return `<svg class="pe-sp" viewBox="0 0 90 28" preserveAspectRatio="none" aria-hidden="true">${pts.length > 1 ? `<polyline points="${pts.join(' ')}"/>` : ''}</svg>`;
+}
+function peRender(){
+  const box = $('#peBody'); if (!box) return;
+  if (!box.dataset.on) { box.dataset.on = '1'; box.addEventListener('click', peClick); box.addEventListener('input', peInput); box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-pesel]')) { e.preventDefault(); e.target.click(); } }); }
+  const head = `<div class="pe-head"><div><h1 class="pe-h1">Performance</h1><p class="pe-lead">${esc(L2('How each person is doing, day by day, next to their team. Only Managers and Sub managers see this.', 'Cómo va cada persona, día por día, al lado de su equipo. Solo lo ven Gerentes y Sub gerentes.'))}</p></div>
+    <div class="seg pe-rng" role="group" aria-label="${esc(L2('Period', 'Periodo'))}">${[7, 14, 30].map(r => `<button type="button" data-per="${r}" aria-pressed="${PE.f.r === r}">${r} ${esc(L2('days', 'días'))}</button>`).join('')}</div></div>`;
+  if (PE.missing) { box.innerHTML = head + `<div class="card pe-empty">${esc(L2('Performance turns on with the database update.', 'Performance se activa con la actualización de la base de datos.'))}</div>`; return; }
+  if (!PE.d) { box.innerHTML = head + `<div class="card pe-empty">${PE.err ? esc(PE.err) : esc(L2('Loading…', 'Cargando…'))}</div>`; return; }
+  const hs = PE.d.hotels || [];
+  const hch = hs.length > 1 ? `<div class="pe-chips" role="group" aria-label="Hotel"><button type="button" class="iv-chip" data-peh="" aria-pressed="${!PE.f.h}">${esc(L2('All hotels', 'Todos'))}</button>${hs.map(h =>
+    `<button type="button" class="iv-chip" data-peh="${esc(h)}" aria-pressed="${PE.f.h === h}" style="--hc:${peHot(h)}"><i></i>${esc(hotelShort(h))}</button>`).join('')}</div>` : '';
+  const all = (PE.d.people || []); all.forEach(p => { p._s = peStats(p); });
+  const cnt = k => k === 'all' ? all.length : all.filter(p => p.dept === k).length;
+  const dch = `<div class="pe-chips" role="group" aria-label="${esc(L2('Department', 'Departamento'))}">${PE_DEPT.filter(([k]) => k === 'all' || cnt(k)).map(([k, en, es]) =>
+    `<button type="button" class="iv-chip" data-ped="${k}" aria-pressed="${PE.f.dept === k}">${esc(L2(en, es))} <b>${cnt(k)}</b></button>`).join('')}</div>`;
+  let list = pePeople(); const team = peTeam(all), q = PE.f.q.trim().toLowerCase();
+  if (q) list = list.filter(p => p.name.toLowerCase().includes(q));
+  const vs = p => { const t = team[p.dept]; return p._s.avg != null && t ? p._s.avg / t - 1 : null; };
+  const rank = {ok: 0, part: 1, low: 2, none: 3, never: 4};
+  list.sort((a, b) => PE.f.sort === 'best' ? ((vs(b) ?? -9) - (vs(a) ?? -9)) || a.name.localeCompare(b.name)
+    : PE.f.sort === 'use' ? (rank[b._s.use] - rank[a._s.use]) || a.name.localeCompare(b.name) : a.name.localeCompare(b.name));
+  const trusted = list.filter(p => p._s.use === 'ok' || p._s.use === 'part').length, never = list.filter(p => p._s.use === 'never').length;
+  const tAvg = PE.f.dept !== 'all' && PE_MAIN[PE.f.dept] ? team[PE.f.dept] : null;
+  const hkAll = all.filter(p => p.dept === 'hk'), as = hkAll.reduce((s, p) => s + p._s.k.as, 0), dn = hkAll.reduce((s, p) => s + p._s.k.dn, 0);
+  const strip = `<div class="pe-strip">
+    <div class="pe-st"><b>${list.length}</b><span>${esc(L2('People', 'Personas'))}</span></div>
+    <div class="pe-st"><b>${trusted}</b><span>${esc(L2('With reliable data', 'Con dato confiable'))}</span></div>
+    <button type="button" class="pe-st pe-stb" data-pesort="use"><b>${never}</b><span>${esc(L2('Never signed in or no PIN', 'Nunca han entrado o sin PIN'))}</span></button>
+    <div class="pe-st"><b>${tAvg != null ? peN(tAvg) : '—'}</b><span>${tAvg != null ? esc(L2('Team average, ', 'Promedio del equipo, ') + L2(...PE_MAIN[PE.f.dept].u) + L2(' a day', ' al día')) : esc(L2('Pick a department for its average', 'Elige un departamento para ver su promedio'))}</span></div></div>
+    ${as ? `<p class="pe-warn">${esc(L2(`Only ${pePct(dn / as)} of assigned rooms were marked finished in the app in these days. Whoever doesn't mark their work shows "No data", never as low performance.`,
+      `Solo ${pePct(dn / as)} de los cuartos asignados se marcaron terminados en la app en estos días. Quien no marca su trabajo sale "Sin datos", nunca como rendimiento bajo.`))}</p>` : ''}`;
+  const tools = `<div class="pe-tools">${hch}${dch}<div class="pe-tools2"><input type="search" id="peQ" placeholder="${esc(L2('Search a name', 'Buscar un nombre'))}" value="${esc(PE.f.q)}" aria-label="${esc(L2('Search a name', 'Buscar un nombre'))}">
+    <div class="seg" role="group" aria-label="${esc(L2('Sort', 'Ordenar'))}">${[['name', 'A-Z', 'A-Z'], ['best', 'Best first', 'Mejor primero'], ['use', 'Least app use', 'Menos uso']].map(([k, en, es]) => `<button type="button" data-pesort="${k}" aria-pressed="${PE.f.sort === k}">${esc(L2(en, es))}</button>`).join('')}</div>
+    <button type="button" class="btn sm" data-pecsv>${esc(L2('Download CSV', 'Descargar CSV'))}</button></div></div>`;
+  if (PE.sel && !list.some(p => p.id === PE.sel)) PE.sel = null;
+  if (!PE.sel && list.length && window.matchMedia('(min-width:900px)').matches) PE.sel = (list.find(p => p._s.use === 'ok') || list[0]).id;
+  const rows = list.map(p => { const s = p._s, v = vs(p), m = s.m;
+    const main = !m || s.use === 'never' || s.avg == null ? '<span class="pe-na">—</span>' : `${peN(s.avg)}<small>${esc(L2(...m.u))} / ${esc(L2('day', 'día'))}</small>`;
+    const cmp = s.use === 'never' || s.use === 'none' || v == null ? '' : `<small class="${v >= 0 ? 'pe-up' : 'pe-dn'}">${v >= 0 ? '▲' : '▼'} ${Math.abs(Math.round(v * 100))}% ${esc(L2('vs team', 'vs equipo'))}</small>`;
+    return `<div class="pe-row${PE.sel === p.id ? ' sel' : ''}" role="button" tabindex="0" data-pesel="${esc(p.id)}"><div class="pe-who">${pfAv(p.id, p.name, ['laundry', 'other'].includes(p.role) ? 'hk' : p.role)}<div class="pe-id"><b>${esc(p.name)}</b><small>${esc(L2(p.pos_en || p.pos, p.pos_es || p.pos))} · ${esc(hotelShort(p.hotel))}${p.notes ? ' · ' + esc(L2(`${p.notes} note${p.notes > 1 ? 's' : ''}`, `${p.notes} nota${p.notes > 1 ? 's' : ''}`)) : ''}</small></div></div>
+      <div class="pe-main">${main}${cmp}</div>${peSpark(p)}<span class="pe-use u-${s.use}">${esc(L2(...peUse[s.use]))}</span><span class="pe-lv">${esc(L2('Lv ', 'Nv ') + p.level)}${p.att ? `<small>${esc(peN(p.att) + L2(' pts', ' pts'))}</small>` : ''}</span></div>`; }).join('');
+  const lst = `<div class="card pe-list"><div class="pe-lh"><span>${esc(L2('Employee', 'Empleado'))}</span><span>${esc(L2('Main number', 'Métrica principal'))}</span><span>${esc(L2('Trend', 'Tendencia'))}</span><span>App</span><span>XP</span></div>${rows || `<p class="pe-na pe-pad">${esc(L2('No one with these filters.', 'Nadie con esos filtros.'))}</p>`}</div>`;
+  box.innerHTML = head + strip + tools + (PE.err ? `<p class="err">${esc(PE.err)}</p>` : '') + `<div class="pe-grid">${lst}<div class="card pe-det" id="peDet">${peDetHtml(list.find(p => p.id === PE.sel), team)}</div></div>`;
+  if (PE.sel && PE.detId !== PE.sel) peLoadPerson(PE.sel);
+}
+const PE_K = {
+  hk: s => [[peN(s.k.as / Math.max(1, s.worked)), L2('Rooms assigned a day', 'Cuartos asignados al día')], [pePct(s.k.as ? s.k.dn / s.k.as : null), L2('Marked finished in the app', 'Marcados terminados en la app')],
+    [peMin(s.k.cn ? s.k.cm / s.k.cn : null), L2('Per check-out (no pauses)', 'Por checkout (sin pausas)')], [peMin(s.k.sn ? s.k.sm / s.k.sn : null), L2('Per stayover (no pauses)', 'Por stayover (sin pausas)')],
+    [pePct(s.k.ip + s.k.if ? s.k.ip / (s.k.ip + s.k.if) : null), L2('Inspections passed', 'Inspecciones pasadas')], [peN(s.k.rt, 0), L2('Rooms sent back', 'Cuartos devueltos')],
+    [peN(s.k.bp, 0), L2('Stayovers with before photos', 'Stayovers con fotos de antes')]],
+  sup: s => [[peN(s.k.in, 0), L2('Inspections', 'Inspecciones')], [peN(s.k.ix, 0), L2('Failed (sent back)', 'Fallidas (devueltas)')], [peN(s.k.od, 0), L2('Orders closed', 'Órdenes cerradas')], [peN(s.k.rp, 0), L2('Reports created', 'Reportes creados')]],
+  eng: s => [[pePct(s.k.od ? s.k.ot / s.k.od : null), L2('On time (1 h guest/urgent, 4 h others)', 'A tiempo (1 h huésped/urgente, 4 h las demás)')], [peMin(s.k.osn ? s.k.os / s.k.osn : null), L2('Until started', 'Hasta empezar')],
+    [peMin(s.k.od ? s.k.oc / s.k.od : null), L2('Until closed', 'Hasta cerrar')], [peN(s.k.oe, 0), L2('Escalated', 'Escaladas')], [peN(s.k.od, 0), L2('Orders closed', 'Órdenes cerradas')], [peN(s.k.er, 0), L2('Readings taken', 'Lecturas tomadas')]],
+  hm: s => [[peN(s.k.od, 0), L2('Orders closed', 'Órdenes cerradas')], [peN(s.k.ht, 0), L2('Houseman tasks', 'Tareas de houseman')], [pePct(s.k.od ? s.k.ot / s.k.od : null), L2('On time', 'A tiempo')], [peN(s.k.rp, 0), L2('Reports created', 'Reportes creados')]],
+  fd: s => [[peN(s.k.po, 0) + ' / ' + peN(s.k.sh, 0), L2('Pass-on / scheduled shifts', 'Pass-on / turnos programados')], [peN(s.k.rp, 0), L2('Reports and orders created', 'Reportes y órdenes creados')],
+    [peN(s.k.pk, 0), L2('Packages received', 'Paquetes recibidos')], [peN(s.k.od, 0), L2('Orders closed', 'Órdenes cerradas')], [peN(s.k.ci, 0), L2('Check-ins processed', 'Check-ins procesados')]],
+  ln: s => [[peN(s.k.ld, 0), L2('Loads', 'Cargas')], [peN(s.k.lp, 0), L2('Pending to wash done', 'Pendientes por lavar resueltos')], [peN(s.k.dc, 0), L2('Linen discards with photo', 'Descartes de linen con foto')], [peN(s.k.fr, 0), L2('End-of-shift reports', 'Reportes de fin de turno')]]};
+function peDetHtml(p, team){
+  if (!p) return `<p class="pe-na">${esc(L2('Pick someone on the list.', 'Elige a alguien de la lista.'))}</p>`;
+  const s = p._s, m = s.m, t = team[p.dept];
+  const top = `<div class="pe-who">${pfAv(p.id, p.name, ['laundry', 'other'].includes(p.role) ? 'hk' : p.role, 'lg')}<div class="pe-id"><h2>${esc(p.name)}</h2><small>${esc(L2(p.pos_en || p.pos, p.pos_es || p.pos))} · ${esc(hotelShort(p.hotel))} · ${esc(L2('Level ', 'Nivel ') + p.level + ' · ' + peN(p.xp, 0) + ' XP')}</small>
+    <small>${esc(L2('Last in the app: ', 'Última vez en la app: '))}${p.seen ? esc(new Date(p.seen).toLocaleString(LOC(), {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'})) : esc(L2('never', 'nunca'))}</small></div></div>`;
+  const acts = `<div class="btnrow pe-acts"><button type="button" class="btn pri" data-pekudos="${esc(p.id)}">${esc(L2('Give kudos', 'Dar reconocimiento'))}</button><button type="button" class="btn" data-pemark="${esc(p.id)}">${esc(L2('Mark attendance', 'Marcar asistencia'))}</button><button type="button" class="btn" data-pexp="${esc(p.id)}">${esc(L2('See XP', 'Ver XP'))}</button></div>`;
+  if (s.use === 'never') return top + `<p class="pe-warn">${esc(L2(p.pin ? "Hasn't signed in to FrankShift yet, so there is nothing to measure. Give them their start code in Team." : 'Has no PIN yet, so there is nothing to measure. Give them their start code in Team.',
+    p.pin ? 'Todavía no ha entrado a FrankShift, así que no hay nada que medir. Dale su código de inicio en Team.' : 'Todavía no tiene PIN, así que no hay nada que medir. Dale su código de inicio en Team.'))}</p>` + peNotesHtml(p) + acts;
+  const kp = [];
+  if (m) kp.push(`<div class="pe-k pe-k1"><b>${s.avg == null ? '—' : peN(s.avg)}</b><span>${esc(L2(...m.u))} ${esc(L2('a worked day', 'por día trabajado'))}</span>${t && s.avg != null && s.use !== 'none' ? `<em class="${s.avg >= t ? 'pe-up' : 'pe-dn'}">${s.avg >= t ? '▲' : '▼'} ${esc(L2('team ', 'equipo ') + peN(t))}</em>` : ''}</div>`);
+  (PE_K[p.dept] ? PE_K[p.dept](s) : []).forEach(([v, l]) => kp.push(`<div class="pe-k"><b>${esc(v)}</b><span>${esc(l)}</span></div>`));
+  kp.push(`<div class="pe-k"><b>${esc(peN(s.worked, 0))}</b><span>${esc(L2('Days worked', 'Días trabajados'))}</span></div>`, `<div class="pe-k"><b>${esc(peN(p.att))}</b><span>${esc(L2('Attendance points (active)', 'Puntos de asistencia (activos)'))}</span></div>`);
+  if (s.k.kd) kp.push(`<div class="pe-k"><b>${esc(peN(s.k.kd, 0))}</b><span>${esc(L2('Kudos in these days', 'Reconocimientos en estos días'))}</span></div>`);
+  let bars = '';
+  if (m) { const v = s.rows.map(r => ({d: r.d, w: !!(r.o.sh || PE_ACT.some(k => r.o[k] > 0)), x: m.v(r.o), ap: r.o.ap})), mx = Math.max(1, t || 0, ...v.map(x => x.x));
+    bars = `<h3 class="pe-h3">${esc(L2('Day by day', 'Día por día'))} · ${esc(L2(...m.u))}</h3><div class="pe-bars" style="--n:${v.length}">${v.map(x => `<button type="button" class="pe-bar${x.w ? '' : ' off'}${PE.day === x.d ? ' on' : ''}" data-peday="${x.d}" title="${esc(peDay(x.d) + ': ' + (x.w ? peN(x.x) : L2('off', 'libre')))}" aria-label="${esc(peDay(x.d) + ': ' + (x.w ? peN(x.x) : L2('off', 'libre')))}"><i style="height:${x.w ? Math.max(4, x.x / mx * 100) : 3}%"></i>${x.ap ? '<u></u>' : ''}</button>`).join('')}${t ? `<div class="pe-avg" style="bottom:${(t / mx * 100).toFixed(1)}%"><span>${esc(L2('team ', 'equipo ') + peN(t))}</span></div>` : ''}</div>
+      <div class="pe-lbl" style="--n:${v.length}">${v.map((x, i) => `<span>${i % Math.ceil(v.length / 10) === 0 ? esc(peDay(x.d, {day: 'numeric'})) : ''}</span>`).join('')}</div>
+      <p class="pe-muted">${esc(L2('Grey: day off or no shift in Schedules. Red mark: attendance point. Tap a day to see its rooms or orders.', 'Gris: libre o sin turno en Schedules. Marca roja: punto de asistencia. Toca un día para ver sus cuartos u órdenes.'))}</p>`; }
+  return top + (s.use === 'low' || s.use === 'none' ? `<p class="pe-warn">${esc(L2('Uses the app little in these days, so these numbers fall short of what they really did.', 'Usa poco la app en estos días, así que estos números se quedan cortos de lo que de verdad hizo.'))}</p>` : '')
+    + `<div class="pe-kp">${kp.join('')}</div>` + bars + `<div id="peDayBox">${peDayHtml(p)}</div>` + peNotesHtml(p) + acts;
+}
+function peDayHtml(p){
+  if (!PE.day || !p) return '';
+  const det = PE.detId === p.id ? PE.det : null;
+  if (!det) return `<p class="pe-muted">${esc(L2('Loading…', 'Cargando…'))}</p>`;
+  const rm = (det.rooms || []).filter(r => r.d === PE.day), ins = (det.insp || []).filter(r => r.d === PE.day), od = (det.orders || []).filter(r => r.d === PE.day);
+  const li = [];
+  rm.forEach(r => li.push(`<li><b>${esc(r.room)}</b> ${esc(r.kind === 'co' ? 'Check-out' : 'Stayover')}<span>${r.end ? esc(peMin(r.min)) : r.dnd ? 'DND' : r.ns ? 'No show' : esc(L2('not marked finished', 'sin marcar terminado'))}${r.ret ? ' · ' + esc(L2('sent back', 'devuelto')) : ''}${r.insp === true ? ' · ' + esc(L2('passed', 'pasó')) : r.insp === false ? ' · ' + esc(L2('failed', 'falló')) : ''}${r.before ? ' · ' + esc(L2('before photos', 'fotos de antes')) : ''}</span></li>`));
+  ins.forEach(r => li.push(`<li><b>${esc(r.room)}</b> ${esc(L2('Inspected', 'Inspeccionado'))}${r.hk ? ' · ' + esc(r.hk) : ''}<span>${esc(r.ok ? L2('passed', 'pasó') : L2('failed', 'falló'))}</span></li>`));
+  od.forEach(r => li.push(`<li><b>${esc(r.ticket || '')}${r.room ? ' · ' + esc(r.room) : ''}</b> ${esc(r.sum || '')}<span>${esc(L2('closed in ', 'cerrada en ') + peMin(r.m_close))}${r.m_start != null ? ' · ' + esc(L2('started in ', 'empezó en ') + peMin(r.m_start)) : ''}${r.guest ? ' · ' + esc(L2('guest', 'huésped')) : ''}${r.esc ? ' · ' + esc(L2('escalated', 'escalada')) : ''}</span></li>`));
+  return `<h3 class="pe-h3">${esc(peDay(PE.day, {weekday: 'long', month: 'long', day: 'numeric'}))}</h3>${li.length ? `<ul class="pe-dl">${li.join('')}</ul>` : `<p class="pe-muted">${esc(L2('Nothing marked in the app that day.', 'Nada marcado en la app ese día.'))}</p>`}`;
+}
+function peNotesHtml(p){
+  const det = PE.detId === p.id ? PE.det : null, ns = (det && det.notes) || [];
+  return `<h3 class="pe-h3">${esc(L2('Private notes', 'Notas privadas'))}</h3><p class="pe-muted">${esc(L2('Only Managers and Sub managers see these. The employee never does.', 'Solo las ven Gerentes y Sub gerentes. El empleado nunca.'))}</p>
+    ${ns.length ? `<ul class="pe-notes">${ns.map(n => `<li><p>${esc(n.note)}</p><small>${esc(n.by || '')} · ${esc(new Date(n.at).toLocaleDateString(LOC(), {month: 'short', day: 'numeric', year: 'numeric'}))}${(n.mine || S.me.role === 'mgr' || S.me.owner || S.owner) ? ` · <button type="button" class="pe-lnk" data-penotedel="${esc(n.id)}">${esc(L2('Delete', 'Borrar'))}</button>` : ''}</small></li>`).join('')}</ul>` : ''}
+    <div class="pe-nadd"><textarea id="peNote" rows="2" maxlength="1000" placeholder="${esc(L2('e.g. Talked about the 3rd floor times', 'ej. Hablamos de los tiempos del 3er piso'))}"></textarea><button type="button" class="btn sm" data-penote="${esc(p.id)}">${esc(L2('Save note', 'Guardar nota'))}</button></div>`;
+}
+async function peLoadPerson(id){
+  PE.detId = id; PE.det = null; const td = peToday();
+  try { const r = await call('sc_perf_person', {p_staff: id, p_from: peAdd(td, 1 - PE.f.r), p_to: td}); if (PE.detId === id) PE.det = r; }
+  catch (e) { if (PE.detId === id) PE.det = {rooms: [], insp: [], orders: [], notes: []}; toast(esc(peE(e))); }
+  if (S.tab === 'perf' && PE.sel === id) peRenderDet();
+}
+function peRenderDet(){
+  const el = $('#peDet'); if (!el || !PE.d) return;
+  const all = PE.d.people || [], p = all.find(x => x.id === PE.sel); if (!p) return;
+  const keep = $('#peNote') ? $('#peNote').value : '';
+  el.innerHTML = peDetHtml(p, peTeam(all)); if (keep && $('#peNote')) $('#peNote').value = keep;
+}
+function peHotelOf(p){ const hs = (PE.d && PE.d.hotels) || []; return hs.includes(p.hotel) ? p.hotel : PE.f.h || hs[0]; }
+async function pePrepTeam(h){ if (!PF.team || PF.team.hotel !== h) PF.team = await call('sc_xp_team', {p_hotel: h}); PF.teamH = h; }
+async function peClick(e){
+  const at = sel => e.target.closest(sel); let b;
+  if ((b = at('[data-per]'))) { PE.f.r = +b.dataset.per; peSave(); PE.d = null; PE.detId = null; PE.day = null; peRender(); peLoad(true); return; }
+  if ((b = at('[data-peh]'))) { PE.f.h = b.dataset.peh; peSave(); PE.d = null; PE.detId = null; PE.day = null; peRender(); peLoad(true); return; }
+  if ((b = at('[data-ped]'))) { PE.f.dept = b.dataset.ped; peSave(); peRender(); return; }
+  if ((b = at('[data-pesort]'))) { PE.f.sort = b.dataset.pesort; peSave(); peRender(); return; }
+  if ((b = at('[data-pecsv]'))) { peCsv(); return; }
+  if ((b = at('[data-pesel]'))) { PE.sel = b.dataset.pesel; PE.day = null; peRender(); if (!window.matchMedia('(min-width:900px)').matches) setTimeout(() => { const d = $('#peDet'); if (d) d.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 30); return; }
+  if ((b = at('[data-peday]'))) { PE.day = PE.day === b.dataset.peday ? null : b.dataset.peday; peRenderDet(); return; }
+  if ((b = at('[data-penote]'))) { const id = b.dataset.penote, p = (PE.d.people || []).find(x => x.id === id), tx = ($('#peNote') || {}).value || '';
+    if (!tx.trim()) { toast(esc(L2('Write the note.', 'Escribe la nota.'))); return; }
+    b.disabled = true; try { await call('sc_perf_note', {p_staff: id, p_hotel: peHotelOf(p), p_note: tx}); $('#peNote').value = ''; p.notes = (p.notes || 0) + 1; toast(esc(L2('Note saved', 'Nota guardada')), 'new'); await peLoadPerson(id); }
+    catch (er) { toast(esc(peE(er))); b.disabled = false; } return; }
+  if ((b = at('[data-penotedel]'))) { const id = b.dataset.penotedel; b.disabled = true;
+    try { await call('sc_perf_note_del', {p_id: id}); const p = (PE.d.people || []).find(x => x.id === PE.sel); if (p) p.notes = Math.max(0, (p.notes || 1) - 1); toast(esc(L2('Note deleted', 'Nota borrada')), 'new'); await peLoadPerson(PE.sel); }
+    catch (er) { toast(esc(peE(er))); b.disabled = false; } return; }
+  const pe = id => (PE.d.people || []).find(x => x.id === id);
+  if ((b = at('[data-pekudos]'))) { const p = pe(b.dataset.pekudos); try { await pePrepTeam(peHotelOf(p)); pfKudos(p.id); } catch (er) { toast(esc(pfE(er))); } return; }
+  if ((b = at('[data-pemark]'))) { const p = pe(b.dataset.pemark); PF.teamH = peHotelOf(p); pfMark(p.id); return; }
+  if ((b = at('[data-pexp]'))) { const p = pe(b.dataset.pexp); try { await pePrepTeam(peHotelOf(p)); pfPerson(p.id); } catch (er) { toast(esc(pfE(er))); } return; }
+}
+function peInput(e){
+  if (e.target.id === 'peQ') { PE.f.q = e.target.value; const pos = e.target.selectionStart; peRender(); const q = $('#peQ'); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch {} } }
+}
+function peCsv(){
+  if (!PE.d) return;
+  const q = v => { const s = String(v == null ? '' : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const all = PE.d.people || []; all.forEach(p => { p._s = p._s || peStats(p); }); const team = peTeam(all);
+  const head = ['Name', 'Hotel', 'Position', 'Department', 'App use', 'Days worked', 'Main number', 'Per day', 'Team per day', 'Rooms assigned', 'Rooms finished', 'Min per check-out', 'Min per stayover', 'Inspections passed', 'Inspections failed', 'Rooms sent back', 'Inspections done', 'Orders closed', 'On time', 'Escalated', 'Reports created', 'Pass-on', 'Packages', 'Loads', 'Attendance points', 'Level', 'XP'];
+  const lines = pePeople().map(p => { const s = p._s, k = s.k, m = s.m;
+    return [p.name, p.hotel, p.pos_en || p.pos, p.dept, peUse[s.use][0], s.worked, m ? m.u[0] : '', s.avg == null ? '' : s.avg.toFixed(2), team[p.dept] == null ? '' : team[p.dept].toFixed(2),
+      k.as, k.dn, k.cn ? (k.cm / k.cn).toFixed(1) : '', k.sn ? (k.sm / k.sn).toFixed(1) : '', k.ip, k.if, k.rt, k.in, k.od, k.ot, k.oe, k.rp, k.po, k.pk, k.ld, p.att, p.level, p.xp]; });
+  const csv = [head, ...lines].map(l => l.map(q).join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], {type: 'text/csv'})); a.download = `frankshift-performance-${PE.d.from}-to-${PE.d.to}${PE.f.h ? '-' + PE.f.h : ''}.csv`; document.body.appendChild(a); a.click(); a.remove();
+}
+setInterval(() => { if (S.me && S.tab === 'perf' && !document.hidden && $('#modal').hidden) peLoad(true); }, 300e3);
 /* ---- the Menu's categories: Operations, Front Office and Housekeeping (1.19.0). 'res' stays the Front Office key so saved choices keep working ---- */
 // 1.29.0: a 'Me' group with what each person asks for themselves
 // 1.75.0: six groups (Arian's idea): Workspace, Shift Log, Front Desk, Housekeeping, Me, Management
 const MCATS = [['ops', 'Workspace', 'Workspace'], ['log', 'Shift Log', 'Shift Log'], ['res', 'Front Desk', 'Front Desk'], ['hk', 'Housekeeping', 'Housekeeping'], ['me', 'Me', 'Me'], ['mgmt', 'Management', 'Management']];
-const CAT_TABS = {log: ['passon', 'srep'], res: ['guests', 'pkgs', 'resv'], hk: ['hkplan', 'board', 'laundry', 'linv'], me: ['prof', 'sched', 'punch', 'dayoff'], mgmt: ['kpi', 'raudit', 'livefc', 'inv', 'team']};
+const CAT_TABS = {log: ['passon', 'srep'], res: ['guests', 'pkgs', 'resv'], hk: ['hkplan', 'board', 'laundry', 'linv'], me: ['prof', 'sched', 'punch', 'dayoff'], mgmt: ['kpi', 'raudit', 'livefc', 'inv', 'perf', 'team']};
 const RES_TABS = CAT_TABS.res;
 const catOf = t => t === 'lost' ? 'log' : (Object.keys(CAT_TABS).find(k => CAT_TABS[k].includes(t)) || 'ops');
 const catOk = c => MCATS.some(m => m[0] === c) ? c : 'ops';
@@ -17849,7 +18158,7 @@ function mnDef(){ const tabs = {}; MCATS.forEach(([g]) => { tabs[g] = []; }); do
 function mnMerge(sv){
   const d = mnDef(); if (!sv || typeof sv !== 'object') return d;
   const keep = (want, all) => Array.isArray(want) ? want.filter((k, i) => all.includes(k) && want.indexOf(k) === i).concat(all.filter(k => !want.includes(k))) : all;
-  const out = {groups: keep(sv.groups, d.groups), tabs: {}}; d.groups.forEach(g => { { const a = keep(sv.tabs && sv.tabs[g], d.tabs[g]); if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('home') && a.includes('home')) { a.splice(a.indexOf('home'), 1); a.unshift('home'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('raudit') && a.includes('raudit') && a.includes('kpi')) { a.splice(a.indexOf('raudit'), 1); a.splice(a.indexOf('kpi') + 1, 0, 'raudit'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('livefc') && a.includes('livefc')) { const af = a.includes('raudit') ? 'raudit' : a.includes('kpi') ? 'kpi' : ''; if (af) { a.splice(a.indexOf('livefc'), 1); a.splice(a.indexOf(af) + 1, 0, 'livefc'); } } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('inv') && a.includes('inv')) { const af = ['livefc', 'raudit', 'kpi'].find(x => a.includes(x)); if (af) { a.splice(a.indexOf('inv'), 1); a.splice(a.indexOf(af) + 1, 0, 'inv'); } } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('linv') && a.includes('linv') && a.includes('laundry')) { a.splice(a.indexOf('linv'), 1); a.splice(a.indexOf('laundry') + 1, 0, 'linv'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('prof') && a.includes('prof')) { a.splice(a.indexOf('prof'), 1); a.unshift('prof'); } out.tabs[g] = a; } }); return out;
+  const out = {groups: keep(sv.groups, d.groups), tabs: {}}; d.groups.forEach(g => { { const a = keep(sv.tabs && sv.tabs[g], d.tabs[g]); if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('home') && a.includes('home')) { a.splice(a.indexOf('home'), 1); a.unshift('home'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('raudit') && a.includes('raudit') && a.includes('kpi')) { a.splice(a.indexOf('raudit'), 1); a.splice(a.indexOf('kpi') + 1, 0, 'raudit'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('livefc') && a.includes('livefc')) { const af = a.includes('raudit') ? 'raudit' : a.includes('kpi') ? 'kpi' : ''; if (af) { a.splice(a.indexOf('livefc'), 1); a.splice(a.indexOf(af) + 1, 0, 'livefc'); } } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('inv') && a.includes('inv')) { const af = ['livefc', 'raudit', 'kpi'].find(x => a.includes(x)); if (af) { a.splice(a.indexOf('inv'), 1); a.splice(a.indexOf(af) + 1, 0, 'inv'); } } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('linv') && a.includes('linv') && a.includes('laundry')) { a.splice(a.indexOf('linv'), 1); a.splice(a.indexOf('laundry') + 1, 0, 'linv'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('prof') && a.includes('prof')) { a.splice(a.indexOf('prof'), 1); a.unshift('prof'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('perf') && a.includes('perf') && a.includes('inv')) { a.splice(a.indexOf('perf'), 1); a.splice(a.indexOf('inv') + 1, 0, 'perf'); } out.tabs[g] = a; } }); return out;
 }
 const mnCur = () => MN.on && MN.draft ? MN.draft : mnMerge(ls.get(mnKey(), null));
 const mnColl = () => { const a = ls.get(mnCKey(), []); return new Set(Array.isArray(a) ? a : []); };
