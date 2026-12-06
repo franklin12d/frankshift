@@ -3862,6 +3862,10 @@ em.in,.n.in{color:#12A150}em.out,.n.out{color:#C2262E}
 @media (max-width:1100px){.pe-lh,.pe-row{grid-template-columns:minmax(0,1fr) 130px 104px 54px}.pe-lh span:nth-child(3),.pe-row .pe-sp{display:none}}
 @media (max-width:899px){.pe-grid{grid-template-columns:1fr}.pe-det{position:static;max-height:none}.pe-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.pe-lh{display:none}.pe-row{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}.pe-row .pe-main{grid-column:2;grid-row:1;text-align:right;align-items:flex-end}.pe-row .pe-use{grid-column:1}.pe-row .pe-lv{grid-column:2;align-items:flex-end}.pe-h1{font-size:22px}.pe-tools2 .btn{margin-left:0}.pe-nadd{flex-direction:column;align-items:stretch}}
+/* 1.87.1 Performance: round photos and initials, like Team */
+#peBody .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;flex:none;overflow:hidden;background-size:cover;background-position:center}
+#peBody .av.lg{width:64px;height:64px;font-size:22px;box-shadow:0 0 0 3px var(--surface),0 0 0 5px color-mix(in srgb,var(--accent) 35%,transparent)}
+@media (max-width:560px){#peBody .av{width:34px;height:34px;font-size:12px}#peBody .av.lg{width:56px;height:56px;font-size:19px}}
 
 </style>
 </head>
@@ -8274,8 +8278,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.87.0';
+const APP_VERSION = '1.87.1';
 const CHANGES = [
+  {v: '1.87.1', d: '2026-12-06', en: ["Performance: employee photos and initials are round, like in Team"],
+    es: ["Performance: las fotos e iniciales de los empleados se ven redondas, como en Team"]},
   {v: '1.87.0', d: '2026-12-06', en: ["New Performance section in Management, only for Managers and Sub managers: how each employee is doing day by day at the 3 hotels, next to the average of their own department", "Each department has its own main number: rooms finished for housekeepers, inspections for HK supervisors, orders closed for maintenance, loads for laundry, app entries for front desk. Tap a person for their numbers, a day-by-day chart and that day's rooms or orders", "App use label: whoever doesn't mark their work in FrankShift shows No data or Never signed in, never as low performance", "Private notes per employee that only Managers and Sub managers see, plus Give kudos, Mark attendance and See XP from the same screen, and a CSV download"],
     es: ["Nueva sección Performance en Management, solo para Gerentes y Sub gerentes: cómo va cada empleado día por día en los 3 hoteles, al lado del promedio de su propio departamento", "Cada departamento tiene su número principal: cuartos terminados para housekeepers, inspecciones para supervisoras de HK, órdenes cerradas para mantenimiento, cargas para laundry, registros en la app para front desk. Toca a una persona para ver sus números, una gráfica día por día y los cuartos u órdenes de ese día", "Etiqueta de uso de la app: quien no marca su trabajo en FrankShift sale Sin datos o Sin entrar, nunca como rendimiento bajo", "Notas privadas por empleado que solo ven Gerentes y Sub gerentes, además de Dar reconocimiento, Marcar asistencia y Ver XP desde la misma pantalla, y descarga en CSV"]},
   {v: '1.86.1', d: '2026-12-06', en: ["Invoice on the computer: the 'Drop the invoice here' box is now at the top, next to GL CODE. Drop a PDF or photos there (or click it) and a new entry opens already filled, with the filled fields in purple for you to check before saving"],
