@@ -2319,6 +2319,10 @@ body.hmvopen{overflow:hidden}
 .hmchip{border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:4px 10px;font:600 12.5px var(--f-body);cursor:pointer}
 .hmchip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .hmchip.hot.on{background:color-mix(in srgb,var(--hc) 14%,var(--surface));border-color:var(--hc);color:var(--hc)}
+.hmchip.hot{display:inline-flex;align-items:center;gap:5px}
+.hmchip.hot::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--hc)}
+.hmfromsel{gap:6px}.hmfromsel>span:first-child{font-weight:600;color:var(--ink-2)}.hmfromt{flex-basis:100%;margin-top:2px}
+.hmhchip.all{background:var(--accent-soft)}
 .hmprev{display:flex;align-items:center;gap:10px;margin:6px 0}.hmprev img{width:72px;height:72px;object-fit:cover;border-radius:10px}
 .hmpost{padding:12px 0;border-top:1px solid var(--line)}
 .hmpost:first-child{border-top:0;padding-top:2px}
@@ -8278,8 +8282,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.87.1';
+const APP_VERSION = '1.88.0';
 const CHANGES = [
+  {v: '1.88.0', d: '2026-12-06', en: ["Hotel News: the owner and managers of all 3 hotels can post from \"All Hotels\", a post for the 3 hotels, or from the hotel they are signed in to"],
+    es: ["Hotel News: el dueño y los gerentes de los 3 hoteles pueden publicar desde \"Todos los hoteles\", una publicación para los 3 hoteles, o desde el hotel donde entraron"]},
   {v: '1.87.1', d: '2026-12-06', en: ["Performance: employee photos and initials are round, like in Team"],
     es: ["Performance: las fotos e iniciales de los empleados se ven redondas, como en Team"]},
   {v: '1.87.0', d: '2026-12-06', en: ["New Performance section in Management, only for Managers and Sub managers: how each employee is doing day by day at the 3 hotels, next to the average of their own department", "Each department has its own main number: rooms finished for housekeepers, inspections for HK supervisors, orders closed for maintenance, loads for laundry, app entries for front desk. Tap a person for their numbers, a day-by-day chart and that day's rooms or orders", "App use label: whoever doesn't mark their work in FrankShift shows No data or Never signed in, never as low performance", "Private notes per employee that only Managers and Sub managers see, plus Give kudos, Mark attendance and See XP from the same screen, and a CSV download"],
@@ -14174,7 +14180,7 @@ $('#view-sched').addEventListener('click', e => {
   }
 });
 /* ===== Home: my week, today's numbers, quick buttons and the hotel's news feed ===== */
-const HM = {d: null, busy: false, at: 0, hotel: null, more: true, older: [], seen0: null, draft: {body: '', photo: null, hotels: null, pin: false}, sending: false, photos: new Map(), missing: false};
+const HM = {d: null, busy: false, at: 0, hotel: null, more: true, older: [], seen0: null, draft: {body: '', photo: null, hotels: null, pin: false, all: false}, sending: false, photos: new Map(), missing: false};
 const HM_EMO = ['👍', '❤️', '🎉', '👏', '😂'];
 const hmErr = e => { const m = String((e && e.message) || e);
   const E = {NOT_ALLOWED: ['Only managers can do that.', 'Solo los gerentes pueden hacer eso.'], EMPTY: ['Write something first.', 'Escribe algo primero.'],
@@ -14188,6 +14194,8 @@ const hmDay = (iso, o) => new Date(iso + 'T12:00:00Z').toLocaleDateString(LOC(),
 function hmClock(m){ const h = Math.floor(m / 60), mi = m % 60; return `${((h + 11) % 12) + 1}:${String(mi).padStart(2, '0')} ${h < 12 ? L2('AM', 'a. m.') : L2('PM', 'p. m.')}`; }
 const hmTime = x => x.start == null ? x.label : hmClock(x.start) + (x.end != null ? ' – ' + hmClock(x.end) : '');
 const hmHot = id => ['MGT', 'FDT', 'HWY'].includes(id) ? `var(--h-${id})` : 'var(--accent)';
+// 1.88.0: a post's 'from' is a hotel id or 'ALL' (All Hotels)
+const hmFromName = id => id === 'ALL' ? L2('All Hotels', 'Todos los hoteles') : hotelShort(id);
 function hmAgo(x){
   const s = Math.max(0, (Date.now() - Date.parse(x)) / 1000);
   if (s < 60) return L2('just now', 'ahora');
@@ -14261,7 +14269,7 @@ function hmPostHtml(p){
     return `<button type="button" class="hmre${mine ? ' on' : ''}${n ? '' : ' z'}" data-hmre="${esc(e)}" aria-pressed="${mine}" aria-label="${esc(e)} ${n}">${e}${n ? `<i>${n}</i>` : ''}</button>`; }).join('');
   const ph = p.photo ? HM.photos.get(p.id) : null;
   return `<article class="hmpost${p.pinned ? ' pin' : ''}${fresh ? ' fresh' : ''}" data-hmp="${esc(p.id)}">
-    <header><span class="av hmav${avClass(p.staff_id)}">${esc(initials(p.author))}</span><div class="grow"><b>${esc(p.author)}${from ? ` <span class="hmhchip" style="--hc:${hmHot(from)}">${esc(hotelShort(from))}</span>` : ''}</b>
+    <header><span class="av hmav${avClass(p.staff_id)}">${esc(initials(p.author))}</span><div class="grow"><b>${esc(p.author)}${from ? ` <span class="hmhchip${from === 'ALL' ? ' all' : ''}" style="--hc:${hmHot(from)}">${esc(hmFromName(from))}</span>` : ''}</b>
       <span class="hmmeta">${esc(hmAgo(p.at))}${p.edited ? ' · ' + esc(L2('edited', 'editado')) : ''}</span></div>
       ${p.pinned ? `<span class="hmpinb">📌 ${esc(L2('Pinned', 'Fijado'))}</span>` : ''}${fresh ? `<span class="hmnew">${esc(L2('New', 'Nuevo'))}</span>` : ''}
       ${p.can_edit || p.can_delete ? `<button type="button" class="iconbtn hmmore" data-hmmore aria-label="${esc(L2('Post options', 'Opciones'))}">⋯</button>` : ''}</header>
@@ -14277,7 +14285,11 @@ function hmComposerHtml(){
     <div class="hmcrow"><button type="button" class="iconbtn" data-hmphoto aria-label="${esc(L2('Add a photo', 'Agregar foto'))}" title="${esc(L2('Add a photo', 'Agregar foto'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
       <button type="button" class="hmchip${dr.pin ? ' on' : ''}" data-hmpin aria-pressed="${dr.pin}">📌 ${esc(L2('Pin', 'Fijar'))}</button>
       <span class="grow"></span><button type="submit" class="btn pri sm" ${HM.sending ? 'disabled' : ''}>${esc(L2('Post', 'Publicar'))}</button></div>
-    <p class="hmfrom">${esc(L2('Posts from', 'Se publica desde'))} <span class="hmhchip" style="--hc:${hmHot(d.hotel)}">${esc(hotelShort(d.hotel))}</span> ${esc(L2('and all 3 hotels see it.', 'y lo ven los 3 hoteles.'))}</p>
+    ${d.can_post_all ? `<div class="hmfrom hmfromsel" role="radiogroup" aria-label="${esc(L2('Post from', 'Publicar desde'))}"><span>${esc(L2('Post from', 'Publicar desde'))}</span>
+      <button type="button" role="radio" class="hmchip hot${dr.all ? '' : ' on'}" style="--hc:${hmHot(d.hotel)}" data-hmall="0" aria-checked="${!dr.all}">${esc(hotelShort(d.hotel))}</button>
+      <button type="button" role="radio" class="hmchip hot${dr.all ? ' on' : ''}" style="--hc:${hmHot('ALL')}" data-hmall="1" aria-checked="${!!dr.all}">${esc(hmFromName('ALL'))}</button>
+      <span class="hmfromt">${esc(dr.all ? L2('A post for the 3 hotels.', 'Una publicación para los 3 hoteles.') : L2('All 3 hotels see it.', 'Lo ven los 3 hoteles.'))}</span></div>`
+    : `<p class="hmfrom">${esc(L2('Posts from', 'Se publica desde'))} <span class="hmhchip" style="--hc:${hmHot(d.hotel)}">${esc(hotelShort(d.hotel))}</span> ${esc(L2('and all 3 hotels see it.', 'y lo ven los 3 hoteles.'))}</p>`}
     <input type="file" id="hmFile" accept="image/*" hidden></form>`;
 }
 function hmFeedHtml(){
@@ -14400,9 +14412,9 @@ async function hmSend(){
   const d = HM.d, dr = HM.draft, body = ($('#hmText').value || '').trim(); dr.body = $('#hmText').value;
   if (!body) return toast(esc(L2('Write something first.', 'Escribe algo primero.')));
   HM.sending = true; hmRender();
-  try { const p = await call('sc_feed_post', {p_body: body, p_photo: dr.photo, p_pinned: dr.pin});
+  try { const p = await call('sc_feed_post', {p_body: body, p_hotels: dr.all && d.can_post_all ? ['ALL'] : null, p_photo: dr.photo, p_pinned: dr.pin});
     if (dr.photo) HM.photos.set(p.id, dr.photo);
-    HM.draft = {body: '', photo: null, hotels: null, pin: false};
+    HM.draft = {body: '', photo: null, hotels: null, pin: false, all: false};
     if ($('#hmText')) $('#hmText').value = '';
     toast(esc(L2('Posted for all 3 hotels', 'Publicado para los 3 hoteles')), 'new');
     HM.sending = false; await hmLoad(true); }
@@ -14445,6 +14457,7 @@ document.addEventListener('click', async e => {
   if (e.target.closest('[data-hmphoto]')) { const f = $('#hmFile'); f.value = ''; f.click(); return; }
   if (e.target.closest('[data-hmphdel]')) { HM.draft.photo = null; hmRender(); return; }
   if (e.target.closest('[data-hmpin]')) { HM.draft.pin = !HM.draft.pin; hmRender(); return; }
+  const fa = e.target.closest('[data-hmall]'); if (fa) { const t = $('#hmText'); if (t) HM.draft.body = t.value; HM.draft.all = fa.dataset.hmall === '1'; hmRender(); return; }
   const cd = e.target.closest('[data-hmcdel]');
   if (cd && inModal) { cd.disabled = true; try { const x = await call('sc_feed_comment_delete', {p_comment: cd.dataset.hmcdel}); openModal(hmDetailHtml(x)); hmPut(x.post); } catch (err) { toast(esc(hmErr(err))); } return; }
   const act = e.target.closest('[data-hmact]');
