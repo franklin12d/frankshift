@@ -2801,6 +2801,11 @@ button.bdinsp{border:0;width:100%;text-align:left;cursor:pointer}
 .lv-dc .kpband{min-height:42px;padding:9px 14px}.lv-dc .kpfacts,.lv-dc .dnone{padding:0 14px 12px}
 .lv-dn2{display:flex;align-items:center;gap:10px;padding:10px 14px 6px}
 .lv-big{font:800 26px var(--f-display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}.lv-big.lv-over{color:var(--urgent)}
+.lv-mv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:2px 14px 10px}
+.lv-mv > div{border:1px solid var(--line);border-left:3px solid var(--hc,var(--accent));border-radius:10px;padding:7px 10px;background:color-mix(in srgb,var(--hc,var(--accent)) 6%,var(--surface))}
+.lv-mv b{display:block;font:800 20px var(--f-display);font-variant-numeric:tabular-nums;line-height:1.15}.lv-mv span{font-size:11.5px;color:var(--ink-3)}
+.lv-mvn{padding:0 14px 8px;margin-top:-4px;font-size:11px;color:var(--ink-3)}
+.lv-tot .lv-tmv{display:block;font-size:12.5px;opacity:.92;margin-top:2px}
 /* phone: an agenda list, one day per row */
 @media (max-width:620px){
   .lv-cal{grid-template-columns:1fr;gap:6px}.lv-wd,.lv-pad{display:none}
@@ -8175,8 +8180,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.85.0';
+const APP_VERSION = '1.86.0';
 const CHANGES = [
+  {v: '1.86.0', d: '2026-12-05', en: ["Live Forecast: opening a day shows each hotel's check-ins, check-outs and stayovers, and the 3 hotels' totals. Past days and today too"],
+    es: ["Live Forecast: al abrir un día se ven los check-ins, check-outs y stayovers de cada hotel, y el total de los 3 hoteles. También en los días que ya pasaron y hoy"]},
   {v: '1.85.0', d: '2026-12-05', en: ["Lost & Found: each item can carry its reservation, the confirmation number and the guest's name, when it is logged or later with Add reservation. The record search finds them too", "Each item on hold shows how long it has been in Lost & Found, in hours the first day and then in days, colored red when recent and green when old"],
     es: ["Lost & Found: cada artículo puede llevar su reserva, el número de confirmación y el nombre del huésped, al registrarlo o después con Agregar reserva. La búsqueda del registro también los encuentra", "Cada artículo guardado muestra cuánto tiempo lleva en Lost & Found, en horas el primer día y luego en días, en rojo cuando es reciente y en verde cuando es viejo"]},
   {v: '1.84.0', d: '2026-12-05', en: ["New Profile in Me: your photo, name, phone and email, and a My schedule button", "XP and levels: the work you already do in FrankShift (rooms, inspections, orders, Pass-on, packages, check-ins, laundry, readings, shifts with no attendance points) adds XP from launch day. Levels go from Rookie to Legend, with a celebration and a sound when you level up", "Stars (quality, last 30 days), badges, a tip of the day based on your own work, and a soft tick when your shift is almost over with rooms left or an order is late (can be turned off)", "Logros: each hotel's wall of level-ups, badges, perfect months and kudos, updated as they happen. Co-workers can clap", "Attendance points: an HK or FD supervisor or a manager marks late, early, call-out or no-show by hand; it stays pending, the person can add their side, and only a Manager or Sub manager confirms or excuses it. Supervisors see their department's XP, managers see everything and can give kudos"],
@@ -14712,6 +14719,15 @@ function lvCell(h, day){
   const v = f.v, occ = v.occ != null ? +v.occ : v.rentable ? v.sold / v.rentable * 100 : null;
   return {kind: day < D.today ? 'old' : 'otb', occ, ...v, as_of: f.as_of, at: f.at};
 }
+// 1.86.0 check-ins, check-outs and stayovers of one hotel on one day: today and past days from the server's 'mov'
+// (check-outs fall to 0 in the Forecast as guests leave), later days from the Forecast on the books
+function lvMov(h, day){
+  const D = LV.d; if (!D) return null;
+  if (day <= D.today) { const m = (D.mov || []).find(x => x.hotel === h && x.day === day);
+    return m && (m.arr != null || m.dep != null || m.stay != null) ? {arr: m.arr, dep: m.dep, stay: m.stay, past: day < D.today} : null; }
+  const f = (D.fc || []).find(x => x.hotel === h && x.day === day);
+  return f && f.v && (f.v.arr != null || f.v.dep != null || f.v.stay != null) ? {arr: f.v.arr, dep: f.v.dep, stay: f.v.stay} : null;
+}
 // pick-up for one hotel and day: since the report before, and in the last 24 hours (from the 3-hour runs, or the day-before forecast)
 function lvPick(h, day){
   const D = LV.d; if (!D) return {};
@@ -14792,16 +14808,20 @@ function lvRender(){
 function lvDayHtml(d){
   const D = LV.d, hs = lvHotels(), past = d < D.today;
   const title = new Date(Date.parse(d + 'T12:00:00Z')).toLocaleDateString(LOC(), {timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'});
-  let ts = 0, tr = 0, trev = 0, any = false;
-  const cards = hs.map(h => { const c = lvCell(h, d), p = lvPick(h, d);
-    if (!c) return `<div class="lv-dc" style="--hc:${kpHC(h)}"><div class="kpband" data-h="${esc(h)}"><b>${esc(hotelShort(h))}</b><span class="kpcode">${esc(h)}</span></div><div class="dnone">${esc(L2('No report for this day.', 'No hay reporte para este día.'))}</div></div>`;
+  let ts = 0, tr = 0, trev = 0, any = false, ma = 0, md = 0, mst = 0, mn = 0;
+  const mvT = (l, v) => `<div><span>${esc(l)}</span><b>${lvInt(v)}</b></div>`;
+  const mvHtml = mv => mv ? `<div class="lv-mv">${mvT('Check-ins', mv.arr)}${mvT('Check-outs', mv.dep)}${mvT('Stayovers', mv.stay)}</div>`
+    + (mv.past ? `<div class="lv-mvn">${esc(L2('Check-ins and stayovers from that day’s Forecast; check-outs are the rooms occupied the night before minus stayovers.', 'Check-ins y stayovers del Forecast de ese día; los check-outs son los cuartos ocupados la noche anterior menos los stayovers.'))}</div>` : '') : '';
+  const cards = hs.map(h => { const c = lvCell(h, d), p = lvPick(h, d), mv = lvMov(h, d);
+    if (mv) { mn++; ma += +mv.arr || 0; md += +mv.dep || 0; mst += +mv.stay || 0; }
+    if (!c) return `<div class="lv-dc" style="--hc:${kpHC(h)}"><div class="kpband" data-h="${esc(h)}"><b>${esc(hotelShort(h))}</b><span class="kpcode">${esc(h)}</span></div>${mvHtml(mv)}<div class="dnone">${esc(L2('No report for this day.', 'No hay reporte para este día.'))}</div></div>`;
     any = true; ts += +c.sold || 0; tr += +c.rentable || 0; trev += +c.rev || 0;
     const f = (l, v) => `<span><i>${esc(l)}</i> ${v}</span>`;
     const facts = c.kind === 'act'
       ? [f(L2('Occupied', 'Ocupados'), `${lvInt(c.sold)} ${L2('of', 'de')} ${lvInt(c.rentable)}`), f('OOO', lvInt(c.ooo)), f('ADR', lvMoney(c.adr)), f(L2('Room revenue', 'Ingreso de cuartos'), lvMoney0(c.rev)),
          f(L2('Last year', 'Año pasado'), lvPct(c.ly)), f(L2('ADR last year', 'ADR año pasado'), lvMoney(c.ly_adr))]
       : [f(L2('Sold', 'Vendidos'), `${lvInt(c.sold)} ${L2('of', 'de')} ${lvInt(c.rentable)}`), f(L2('Left to sell', 'Quedan por vender'), `<b class="${c.left < 0 ? 'dn' : ''}">${lvInt(c.left)}</b>`),
-         f(L2('Arrivals', 'Llegadas'), lvInt(c.arr)), f(L2('Departures', 'Salidas'), lvInt(c.dep)), f(L2('Stayovers', 'Continúan'), lvInt(c.stay)), f('OOO', lvInt(c.ooo)),
+         f('OOO', lvInt(c.ooo)),
          f('ADR', lvMoney(c.adr)), f(L2('Room revenue', 'Ingreso de cuartos'), lvMoney0(c.rev)), f(L2('Guaranteed', 'Garantizadas'), lvInt(c.gtd)), f(L2('Not guaranteed', 'No garantizadas'), lvInt(c.nongtd)),
          ...(c.group ? [f(L2('Group not picked up', 'Grupo sin levantar'), lvInt(c.group))] : []),
          ...(p.last != null ? [f(L2('Pick-up since last report', 'Pick-up desde el reporte anterior'), `<b class="${p.last > 0 ? 'up' : p.last < 0 ? 'dn' : ''}">${lvSign(p.last)}</b>` + (p.lastAt ? ' · ' + esc(lvHour(p.lastAt)) : p.prevAsOf ? ' · ' + esc(raD(p.prevAsOf)) : ''))] : []),
@@ -14809,8 +14829,9 @@ function lvDayHtml(d){
     const src = c.kind === 'act' ? L2('Statistics report (actual)', 'Reporte Statistics (real)') : L2('Forecast ', 'Forecast ') + lvTime(lvLastRun(h) || c.at);
     return `<div class="lv-dc" style="--hc:${kpHC(h)}"><div class="kpband" data-h="${esc(h)}"><b>${esc(hotelShort(h))}</b><span class="kpcode">${esc(h)}</span><span class="kprep">${esc(src)}</span></div>
       <div class="lv-dn2"><span class="lv-big lv-${lvLevel(c.occ)}">${lvPct(c.occ)}</span>${c.occ > 100 ? `<span class="lv-ov">${esc(L2(`Oversold by ${-c.left} ${-c.left === 1 ? 'room' : 'rooms'}`, `Sobrevendido por ${-c.left} ${-c.left === 1 ? 'cuarto' : 'cuartos'}`))}</span>` : ''}</div>
-      <div class="kpfacts">${facts.join('')}</div></div>`; }).join('');
-  const tot = any && hs.length > 1 ? `<div class="lv-tot">${esc(L2('3 hotels', '3 hoteles'))}: <b>${lvPct(tr ? ts / tr * 100 : null)}</b> · ${lvInt(ts)} ${esc(L2('of', 'de'))} ${lvInt(tr)} · ${lvMoney0(trev)}</div>` : '';
+      ${mvHtml(mv)}<div class="kpfacts">${facts.join('')}</div></div>`; }).join('');
+  const tmv = mn > 1 ? `<span class="lv-tmv">Check-ins <b>${lvInt(ma)}</b> · Check-outs <b>${lvInt(md)}</b> · Stayovers <b>${lvInt(mst)}</b></span>` : '';
+  const tot = any && hs.length > 1 ? `<div class="lv-tot">${esc(L2('3 hotels', '3 hoteles'))}: <b>${lvPct(tr ? ts / tr * 100 : null)}</b> · ${lvInt(ts)} ${esc(L2('of', 'de'))} ${lvInt(tr)} · ${lvMoney0(trev)}${tmv}</div>` : '';
   return `<div class="lv-det" data-noi18n data-lvdet="${d}"><h2>${esc(title.charAt(0).toUpperCase() + title.slice(1))}</h2>${past ? `<p class="small">${esc(L2('What really happened, from that night’s Statistics report.', 'Lo que realmente pasó, del reporte Statistics de esa noche.'))}</p>` : ''}${tot}
     <div class="lv-dcs">${cards}</div><div class="btnrow"><button type="button" class="btn" data-close>${esc(L2('Close', 'Cerrar'))}</button></div></div>`;
 }
@@ -14826,7 +14847,7 @@ function lvDayHtml(d){
   });
 })();
 setInterval(() => { if (S.me && S.tab === 'livefc' && !document.hidden && $('#modal').hidden) lvLoad(true); }, 300e3);
-window.__fsLv = {LV, lvLoad, lvRender, lvCell, lvPick, lvDayHtml};
+window.__fsLv = {LV, lvLoad, lvRender, lvCell, lvPick, lvMov, lvDayHtml};
 /* 1.70.0 Channel mix KPI inside Rate Audit (managers only, same rows as the audit, no server change).
    Each booking goes to one group: OTA, FIT (wholesale / tour operators), Wyndham (wyndhamhotels.com, app, metasearch,
    call center, Rewards points), Direct (made at the hotel in the PMS), Walk-in (PMS, booked the day it arrives), Other.
