@@ -3870,6 +3870,81 @@ em.in,.n.in{color:#12A150}em.out,.n.out{color:#C2262E}
 #peBody .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;flex:none;overflow:hidden;background-size:cover;background-position:center}
 #peBody .av.lg{width:64px;height:64px;font-size:22px;box-shadow:0 0 0 3px var(--surface),0 0 0 5px color-mix(in srgb,var(--accent) 35%,transparent)}
 @media (max-width:560px){#peBody .av{width:34px;height:34px;font-size:12px}#peBody .av.lg{width:56px;height:56px;font-size:19px}}
+/* 1.88+ Performance print */
+#ppArea{display:none}
+.pp-opts{display:flex;flex-direction:column;gap:8px;margin:6px 0 12px}
+.pp-opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.pp-opt:has(input[name="ppR"]:checked){border-color:var(--accent);background:var(--accent-soft)}
+.pp-opt>input{margin-top:3px;accent-color:var(--accent)}
+.pp-opt>span{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.pp-opt small{color:var(--ink-3);font-size:12.5px}
+.pp-opt select{align-self:flex-start;min-height:34px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:600 13px var(--f-body)}
+.pp-who2{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.pp-who2 label{display:flex;gap:6px;align-items:center}
+.pp-chk{display:flex;gap:8px;align-items:center;font-size:13.5px;margin:4px 0;color:var(--ink-2)}
+.pp-chk input{accent-color:var(--accent)}
+/* the paper (fixed colours, the same in light and dark theme) */
+#ppArea .pp-s{width:8.5in;height:11in;padding:.5in .55in .45in;display:flex;flex-direction:column;overflow:hidden;background:#fff;color:#16131F;font:10.5px/1.42 var(--f-body);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#ppArea .pp-sh{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:9px;border-bottom:2px solid #16131F}
+#ppArea .pp-brand{display:flex;align-items:center;gap:7px;font-weight:800;font-size:11.5px;letter-spacing:.02em}
+#ppArea .pp-brand i{width:15px;height:15px;border-radius:4px;background:#635BFF;display:inline-block}
+#ppArea h1{margin:5px 0 0;font:800 19px/1.15 var(--f-display);letter-spacing:-.01em;color:#16131F}
+#ppArea .pp-sub{color:#6B6880;margin-top:2px}
+#ppArea .pp-meta{text-align:right;color:#6B6880;font-size:9.5px;line-height:1.5;flex:none}
+#ppArea .pp-meta b{color:#16131F}
+#ppArea .pp-mut{color:#6B6880}
+#ppArea .pp-chip{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:9.5px;padding:0 7px;border-radius:999px;border:1px solid #E2E1EA;white-space:nowrap;color:#16131F}
+#ppArea .pp-chip i{width:6px;height:6px;border-radius:50%;background:var(--c)}
+#ppArea .pp-sec{margin-top:12px}
+#ppArea h2{margin:0 0 5px;font:700 9.5px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:#6B6880}
+#ppArea .pp-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}
+#ppArea .pp-t{border:1px solid #E2E1EA;border-radius:7px;padding:7px 9px}
+#ppArea .pp-t b{display:block;font:800 17px var(--f-display);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+#ppArea .pp-t span{display:block;color:#6B6880;font-size:9px;line-height:1.3}
+#ppArea .pp-t.hi{background:#F4F3FA;border-color:#D9D6F7}
+#ppArea .pp-t.hi b{color:#635BFF}
+#ppArea .pp-up{color:#0E8A5C;font-weight:700}
+#ppArea .pp-dn{color:#C2333A;font-weight:700}
+#ppArea .pp-wn{color:#A86400;font-weight:700}
+#ppArea .pp-tb{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#ppArea .pp-tb th{text-align:left;font-size:8.5px;letter-spacing:.05em;text-transform:uppercase;color:#6B6880;font-weight:700;padding:4px 5px;border-bottom:1px solid #16131F}
+#ppArea .pp-tb td{padding:3.5px 5px;border-bottom:1px solid #E2E1EA;vertical-align:middle}
+#ppArea .pp-tb .n{text-align:right}
+#ppArea .pp-tb td .pp-mut{font-size:9px}
+#ppArea .pp-grp td{background:#F4F3FA;font-weight:800;border-bottom:1px solid #D9D6F7}
+#ppArea .pp-meter{display:inline-block;width:46px;height:5px;border-radius:3px;background:#E2E1EA;vertical-align:middle;position:relative;overflow:hidden}
+#ppArea .pp-meter i{position:absolute;inset:0 auto 0 0;background:#635BFF}
+#ppArea .pp-use{font-size:8.5px;font-weight:700;padding:1px 6px;border-radius:999px;white-space:nowrap}
+#ppArea .pu-ok{background:#E3F5EC;color:#0E8A5C}#ppArea .pu-part{background:#ECEBFE;color:#635BFF}#ppArea .pu-low{background:#FDF1DE;color:#A86400}#ppArea .pu-none,#ppArea .pu-never{background:#F0F0F3;color:#6B6880}
+#ppArea .pp-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#ppArea .pp-box{border:1px solid #E2E1EA;border-radius:7px;padding:8px 10px}
+#ppArea .pp-box ul{margin:2px 0 0;padding-left:15px}
+#ppArea .pp-box li{margin:2px 0}
+#ppArea .pp-hb{display:grid;grid-template-columns:96px 1fr 96px;gap:9px;align-items:center;margin:3px 0}
+#ppArea .pp-hbar{height:10px;background:#EEEDF4;border-radius:5px;overflow:hidden}
+#ppArea .pp-hbar i{display:block;height:100%;border-radius:5px}
+#ppArea .pp-hb>span:last-child{text-align:right}
+#ppArea .pp-who{display:flex;gap:12px;align-items:center;margin-top:11px}
+#ppArea .pp-nm{font:800 16px var(--f-display)}
+#ppArea .av{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:17px;flex:none;background-size:cover;background-position:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#ppArea .pp-bars{width:100%;height:auto;display:block}
+#ppArea .pp-priv{border:1px dashed #C9C6DA;border-radius:7px;padding:6px 9px;color:#3B3850;display:flex;flex-direction:column;gap:2px}
+#ppArea .pp-plan{background:#F4F3FA;border-left:3px solid #635BFF;padding:8px 10px;border-radius:0 6px 6px 0}
+#ppArea .pp-lines{margin:2px 0 6px}
+#ppArea .pp-lines i{display:block;border-bottom:1px solid #BDBBC9;height:19px}
+#ppArea .pp-row2{display:flex;gap:26px}
+#ppArea .pp-sig{display:grid;grid-template-columns:1fr 1fr 110px;gap:20px;margin-top:22px}
+#ppArea .pp-sig span{border-top:1px solid #16131F;padding-top:3px;color:#6B6880;font-size:9px}
+#ppArea .pp-grow{flex:1}
+#ppArea .pp-foot{margin-top:8px;padding-top:6px;border-top:1px solid #E2E1EA;color:#6B6880;font-size:8.5px;display:flex;justify-content:space-between;gap:12px}
+#ppArea .pp-foot span:last-child{white-space:nowrap}
+@media print{
+  html:has(body.ppon),body.ppon{height:auto!important;overflow:visible!important;background:#fff!important;margin:0!important;padding:0!important}
+  body.ppon>*:not(#ppArea){display:none!important}
+  body.ppon #ppArea{display:block!important}
+  #ppArea .pp-s{break-after:page;page-break-after:always}
+  #ppArea .pp-s:last-child{break-after:auto;page-break-after:auto}
+}
 
 </style>
 </head>
@@ -8282,8 +8357,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.88.0';
+const APP_VERSION = '1.89.0';
 const CHANGES = [
+  {v: '1.89.0', d: '2026-12-06', en: ["Performance: new Print button with 4 letter reports: a team summary of every employee, one hotel, one department, or the employee sheet for coaching (one person or everyone on the list, one page each)", "The employee sheet shows their numbers next to their team, a day-by-day chart, attendance and kudos, strengths and things to improve from the numbers, room to write the goal and agreed actions, and signature lines. Managers' private notes print only if you tick that option"],
+    es: ["Performance: nuevo botón Imprimir con 4 reportes en papel carta: resumen general de todos los empleados, un hotel, un departamento, o la hoja del empleado para coaching (una persona o todos los de la lista, una página cada uno)", "La hoja del empleado muestra sus métricas al lado de su equipo, una gráfica día por día, asistencia y reconocimientos, fortalezas y puntos a mejorar sacados de los números, espacio para escribir la meta y las acciones acordadas, y líneas de firma. Las notas privadas del gerente solo se imprimen si marcas esa opción"]},
   {v: '1.88.0', d: '2026-12-06', en: ["Hotel News: the owner and managers of all 3 hotels can post from \"All Hotels\", a post for the 3 hotels, or from the hotel they are signed in to"],
     es: ["Hotel News: el dueño y los gerentes de los 3 hoteles pueden publicar desde \"Todos los hoteles\", una publicación para los 3 hoteles, o desde el hotel donde entraron"]},
   {v: '1.87.1', d: '2026-12-06', en: ["Performance: employee photos and initials are round, like in Team"],
@@ -17926,8 +18003,8 @@ const PE_MAIN = {
 const peUse = {ok: ['Reliable', 'Confiable'], part: ['Partial', 'Parcial'], low: ['Little use', 'Poco uso'], none: ['No data', 'Sin datos'], never: ['Never signed in', 'Sin entrar']};
 const peSum = (days, k) => days.reduce((s, o) => s + (Number(o[k]) || 0), 0);
 /* one person's numbers over the chosen days */
-function peStats(p){
-  const all = peDays(PE.d.from, PE.d.to), m = PE_MAIN[p.dept];
+function peStats(p, dd){
+  const R = dd || PE.d, all = peDays(R.from, R.to), m = PE_MAIN[p.dept];
   const rows = all.map(d => ({d, o: (p.days || {})[d] || {}}));
   const act = o => PE_ACT.some(k => (o[k] || 0) > 0);
   const worked = rows.filter(r => r.o.sh || act(r.o)), active = rows.filter(r => act(r.o));
@@ -17999,7 +18076,7 @@ function peRender(){
       `Solo ${pePct(dn / as)} de los cuartos asignados se marcaron terminados en la app en estos días. Quien no marca su trabajo sale "Sin datos", nunca como rendimiento bajo.`))}</p>` : ''}`;
   const tools = `<div class="pe-tools">${hch}${dch}<div class="pe-tools2"><input type="search" id="peQ" placeholder="${esc(L2('Search a name', 'Buscar un nombre'))}" value="${esc(PE.f.q)}" aria-label="${esc(L2('Search a name', 'Buscar un nombre'))}">
     <div class="seg" role="group" aria-label="${esc(L2('Sort', 'Ordenar'))}">${[['name', 'A-Z', 'A-Z'], ['best', 'Best first', 'Mejor primero'], ['use', 'Least app use', 'Menos uso']].map(([k, en, es]) => `<button type="button" data-pesort="${k}" aria-pressed="${PE.f.sort === k}">${esc(L2(en, es))}</button>`).join('')}</div>
-    <button type="button" class="btn sm" data-pecsv>${esc(L2('Download CSV', 'Descargar CSV'))}</button></div></div>`;
+    <button type="button" class="btn sm" data-pecsv>${esc(L2('Download CSV', 'Descargar CSV'))}</button><button type="button" class="btn sm pri" data-peprint>${esc(L2('Print', 'Imprimir'))}</button></div></div>`;
   if (PE.sel && !list.some(p => p.id === PE.sel)) PE.sel = null;
   if (!PE.sel && list.length && window.matchMedia('(min-width:900px)').matches) PE.sel = (list.find(p => p._s.use === 'ok') || list[0]).id;
   const rows = list.map(p => { const s = p._s, v = vs(p), m = s.m;
@@ -18028,7 +18105,7 @@ function peDetHtml(p, team){
   const s = p._s, m = s.m, t = team[p.dept];
   const top = `<div class="pe-who">${pfAv(p.id, p.name, ['laundry', 'other'].includes(p.role) ? 'hk' : p.role, 'lg')}<div class="pe-id"><h2>${esc(p.name)}</h2><small>${esc(L2(p.pos_en || p.pos, p.pos_es || p.pos))} · ${esc(hotelShort(p.hotel))} · ${esc(L2('Level ', 'Nivel ') + p.level + ' · ' + peN(p.xp, 0) + ' XP')}</small>
     <small>${esc(L2('Last in the app: ', 'Última vez en la app: '))}${p.seen ? esc(new Date(p.seen).toLocaleString(LOC(), {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'})) : esc(L2('never', 'nunca'))}</small></div></div>`;
-  const acts = `<div class="btnrow pe-acts"><button type="button" class="btn pri" data-pekudos="${esc(p.id)}">${esc(L2('Give kudos', 'Dar reconocimiento'))}</button><button type="button" class="btn" data-pemark="${esc(p.id)}">${esc(L2('Mark attendance', 'Marcar asistencia'))}</button><button type="button" class="btn" data-pexp="${esc(p.id)}">${esc(L2('See XP', 'Ver XP'))}</button></div>`;
+  const acts = `<div class="btnrow pe-acts"><button type="button" class="btn pri" data-pekudos="${esc(p.id)}">${esc(L2('Give kudos', 'Dar reconocimiento'))}</button><button type="button" class="btn" data-pemark="${esc(p.id)}">${esc(L2('Mark attendance', 'Marcar asistencia'))}</button><button type="button" class="btn" data-pexp="${esc(p.id)}">${esc(L2('See XP', 'Ver XP'))}</button><button type="button" class="btn" data-peprint1="${esc(p.id)}">${esc(L2('Print sheet', 'Imprimir hoja'))}</button></div>`;
   if (s.use === 'never') return top + `<p class="pe-warn">${esc(L2(p.pin ? "Hasn't signed in to FrankShift yet, so there is nothing to measure. Give them their start code in Team." : 'Has no PIN yet, so there is nothing to measure. Give them their start code in Team.',
     p.pin ? 'Todavía no ha entrado a FrankShift, así que no hay nada que medir. Dale su código de inicio en Team.' : 'Todavía no tiene PIN, así que no hay nada que medir. Dale su código de inicio en Team.'))}</p>` + peNotesHtml(p) + acts;
   const kp = [];
@@ -18082,6 +18159,8 @@ async function peClick(e){
   if ((b = at('[data-ped]'))) { PE.f.dept = b.dataset.ped; peSave(); peRender(); return; }
   if ((b = at('[data-pesort]'))) { PE.f.sort = b.dataset.pesort; peSave(); peRender(); return; }
   if ((b = at('[data-pecsv]'))) { peCsv(); return; }
+  if ((b = at('[data-peprint1]'))) { ppOpen({r: 'emp', who: 'sel'}); return; }
+  if ((b = at('[data-peprint]'))) { ppOpen(); return; }
   if ((b = at('[data-pesel]'))) { PE.sel = b.dataset.pesel; PE.day = null; peRender(); if (!window.matchMedia('(min-width:900px)').matches) setTimeout(() => { const d = $('#peDet'); if (d) d.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 30); return; }
   if ((b = at('[data-peday]'))) { PE.day = PE.day === b.dataset.peday ? null : b.dataset.peday; peRenderDet(); return; }
   if ((b = at('[data-penote]'))) { const id = b.dataset.penote, p = (PE.d.people || []).find(x => x.id === id), tx = ($('#peNote') || {}).value || '';
@@ -18111,6 +18190,225 @@ function peCsv(){
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], {type: 'text/csv'})); a.download = `frankshift-performance-${PE.d.from}-to-${PE.d.to}${PE.f.h ? '-' + PE.f.h : ''}.csv`; document.body.appendChild(a); a.click(); a.remove();
 }
 setInterval(() => { if (S.me && S.tab === 'perf' && !document.hidden && $('#modal').hidden) peLoad(true); }, 300e3);
+/* ---- Performance print (Managers, Sub managers, superuser): general summary, one hotel, one department, or employee coaching sheets.
+   Letter pages built here from sc_perf (all hotels, the period on screen) and, only for private notes, sc_perf_person. Nothing is saved. */
+const PP = {r: 'gen', h: '', dept: 'hk', who: 'sel', priv: false, sig: true, busy: false};
+const PP_HC = {MGT: '#E5484D', FDT: '#12A150', HWY: '#2F6BFF'};
+const ppHot = h => `<span class="pp-chip" style="--c:${PP_HC[h] || '#635BFF'}"><i></i>${esc(hotelShort(h))}</span>`;
+const PP_DN = {hk: ['Housekeeping', 'Housekeeping'], sup: ['HK supervisors', 'Supervisoras HK'], eng: ['Maintenance', 'Mantenimiento'], hm: ['Houseman', 'Houseman'], fd: ['Front desk', 'Front desk'], ln: ['Laundry', 'Laundry'], bk: ['Breakfast', 'Desayuno'], other: ['Other', 'Otros']};
+const PP_ORD = ['hk', 'sup', 'eng', 'hm', 'fd', 'ln', 'bk', 'other'];
+const ppDn = d => L2(...(PP_DN[d] || PP_DN.other));
+const ppUse = u => `<span class="pp-use pu-${u}">${esc(L2(...peUse[u]))}</span>`;
+const ppRate = (a, b) => b ? a / b : null;
+/* each department's numbers on the sheet: [label, value from stats, format, better: 1 higher, -1 lower, 0 just shown] */
+const PP_K = {
+  hk: [[['Rooms finished a worked day', 'Cuartos terminados por día trabajado'], s => ppRate(s.k.dn, s.worked), 'n', 1], [['Rooms assigned a worked day', 'Cuartos asignados por día trabajado'], s => ppRate(s.k.as, s.worked), 'n', 0],
+    [['Marked finished in the app', 'Marcados terminados en la app'], s => ppRate(s.k.dn, s.k.as), '%', 1], [['Minutes per check-out (no pauses)', 'Minutos por checkout (sin pausas)'], s => ppRate(s.k.cm, s.k.cn), 'm', -1],
+    [['Minutes per stayover (no pauses)', 'Minutos por stayover (sin pausas)'], s => ppRate(s.k.sm, s.k.sn), 'm', -1], [['Inspections passed', 'Inspecciones pasadas'], s => ppRate(s.k.ip, s.k.ip + s.k.if), '%', 1],
+    [['Rooms sent back, per 100 finished', 'Cuartos devueltos por cada 100 terminados'], s => s.k.dn ? s.k.rt / s.k.dn * 100 : null, 'n', -1], [['Stayovers with before photos', 'Stayovers con fotos de antes'], s => s.k.bp, 'i', 0]],
+  sup: [[['Inspections a worked day', 'Inspecciones por día trabajado'], s => ppRate(s.k.in, s.worked), 'n', 1], [['Inspections failed (sent back)', 'Inspecciones fallidas (devueltas)'], s => ppRate(s.k.ix, s.k.in), '%', 0],
+    [['Orders closed', 'Órdenes cerradas'], s => s.k.od, 'i', 0], [['Reports and orders created', 'Reportes y órdenes creados'], s => s.k.rp, 'i', 0]],
+  eng: [[['Orders closed a worked day', 'Órdenes cerradas por día trabajado'], s => ppRate(s.k.od, s.worked), 'n', 1], [['On time (1 h guest/urgent, 4 h others)', 'A tiempo (1 h huésped/urgente, 4 h las demás)'], s => ppRate(s.k.ot, s.k.od), '%', 1],
+    [['Minutes until started', 'Minutos hasta empezar'], s => ppRate(s.k.os, s.k.osn), 'm', -1], [['Minutes until closed', 'Minutos hasta cerrar'], s => ppRate(s.k.oc, s.k.od), 'm', -1],
+    [['Escalated', 'Escaladas'], s => s.k.oe, 'i', 0], [['Readings taken', 'Lecturas tomadas'], s => s.k.er, 'i', 0]],
+  hm: [[['Orders + tasks a worked day', 'Órdenes + tareas por día trabajado'], s => ppRate(s.k.od + s.k.ht, s.worked), 'n', 1], [['On time', 'A tiempo'], s => ppRate(s.k.ot, s.k.od), '%', 1],
+    [['Orders closed', 'Órdenes cerradas'], s => s.k.od, 'i', 0], [['Houseman tasks', 'Tareas de houseman'], s => s.k.ht, 'i', 0], [['Reports created', 'Reportes creados'], s => s.k.rp, 'i', 0]],
+  fd: [[['App entries a worked day', 'Registros en la app por día trabajado'], s => ppRate(s.k.po + s.k.rp + s.k.pk + s.k.ci + s.k.od, s.worked), 'n', 1], [['Pass-on per scheduled shift', 'Pass-on por turno programado'], s => s.k.sh ? Math.min(1, s.k.po / s.k.sh) : null, '%', 1],
+    [['Reports and orders created', 'Reportes y órdenes creados'], s => s.k.rp, 'i', 0], [['Packages received', 'Paquetes recibidos'], s => s.k.pk, 'i', 0], [['Check-ins processed', 'Check-ins procesados'], s => s.k.ci, 'i', 0], [['Orders closed', 'Órdenes cerradas'], s => s.k.od, 'i', 0]],
+  ln: [[['Loads a worked day', 'Cargas por día trabajado'], s => ppRate(s.k.ld, s.worked), 'n', 1], [['End-of-shift reports per worked day', 'Reportes de fin de turno por día trabajado'], s => s.worked ? Math.min(1, s.k.fr / s.worked) : null, '%', 1],
+    [['Pending to wash done', 'Pendientes por lavar resueltos'], s => s.k.lp, 'i', 0], [['Linen discards with photo', 'Descartes de linen con foto'], s => s.k.dc, 'i', 0]]};
+const ppF = (v, f) => v == null || !isFinite(v) ? '—' : f === '%' ? Math.round(v * 100) + '%' : f === 'm' ? Math.round(v) + ' min' : f === 'i' ? peN(v, 0) : peN(v);
+/* difference against the team, in words the sheet can show */
+function ppDiff(v, t, f, dir){
+  if (v == null || t == null || !isFinite(v) || !isFinite(t) || !dir) return {txt: '', good: null, rel: null};
+  const rel = t ? (v - t) / Math.abs(t) : null, good = dir > 0 ? v >= t : v <= t;
+  const txt = f === '%' ? `${Math.abs(Math.round((v - t) * 100))} ${L2('pts', 'pts')}` : f === 'm' ? `${Math.abs(Math.round(v - t))} min ${v > t ? L2('more', 'más') : L2('less', 'menos')}` : `${Math.abs(Math.round((rel || 0) * 100))}%`;
+  return {txt, good, rel: rel == null ? null : rel * dir};
+}
+/* everyone's stats for one data set, plus team values per department (people with reliable or partial data, the 3 hotels) */
+function ppPrep(d){
+  const all = d.people || []; all.forEach(p => { p._s = peStats(p, d); });
+  const team = peTeam(all), tk = {};
+  Object.keys(PP_K).forEach(dp => { tk[dp] = PP_K[dp].map(([, fn]) => { const v = all.filter(p => p.dept === dp && (p._s.use === 'ok' || p._s.use === 'part')).map(p => fn(p._s)).filter(x => x != null && isFinite(x)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }); });
+  return {d, all, team, tk};
+}
+const ppVs = (X, p) => { const t = X.team[p.dept]; return p._s.avg != null && t && p._s.use !== 'none' && p._s.use !== 'never' ? p._s.avg / t - 1 : null; };
+const ppVsH = (X, p) => { const v = ppVs(X, p); return v == null ? '<span class="pp-mut">—</span>' : `<span class="${v >= 0 ? 'pp-up' : 'pp-dn'}">${v >= 0 ? '▲' : '▼'} ${Math.abs(Math.round(v * 100))}%</span>`; };
+const ppRank = (X, l) => l.slice().sort((a, b) => ((ppVs(X, b) ?? -9) - (ppVs(X, a) ?? -9)) || a.name.localeCompare(b.name));
+function ppQual(p){ const k = p._s.k;
+  if (p.dept === 'hk') return k.ip + k.if ? Math.round(k.ip / (k.ip + k.if) * 100) + '% ' + L2('passed', 'pasadas') : '—';
+  if (['eng', 'hm'].includes(p.dept)) return k.od ? Math.round(k.ot / k.od * 100) + '% ' + L2('on time', 'a tiempo') : '—';
+  if (p.dept === 'sup') return k.in ? Math.round(k.ix / k.in * 100) + '% ' + L2('failed', 'fallidas') : '—';
+  return '—'; }
+const ppMain = p => !p._s.m || p._s.avg == null || p._s.use === 'never' ? '<span class="pp-mut">—</span>' : `${peN(p._s.avg)} <span class="pp-mut">${esc(L2(...p._s.m.u))}</span>`;
+function ppHead(X, title, sub){
+  const d = X.d, by = esc((S.me && (S.me.name || [S.me.first_name, S.me.last_name].filter(Boolean).join(' '))) || '');
+  const per = `${peDay(d.from, {month: 'short', day: 'numeric'})} – ${peDay(d.to, {month: 'short', day: 'numeric', year: 'numeric'})} (${peDays(d.from, d.to).length} ${L2('days', 'días')})`;
+  return `<header class="pp-sh"><div><div class="pp-brand"><i></i>FrankShift · Performance</div><h1>${title}</h1>${sub ? `<div class="pp-sub">${sub}</div>` : ''}</div>
+    <div class="pp-meta">${esc(L2('Period', 'Periodo'))} <b>${esc(per)}</b><br>${esc(L2('Printed', 'Impreso'))} ${esc(new Date().toLocaleString(LOC(), {month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit'}))}<br>${by ? `${esc(L2('by', 'por'))} <b>${by}</b> · ` : ''}${esc(L2('Confidential', 'Confidencial'))}</div></header>`;
+}
+const ppFoot = (i, n) => `<footer class="pp-foot"><span>${esc(L2('Based on what each person marked in FrankShift. Whoever does not mark their work shows "No data", not low performance. Compared with the average of their department at the 3 hotels (reliable or partial data only).', 'Basado en lo que cada persona marcó en FrankShift. Quien no marca su trabajo sale "Sin datos", no como bajo rendimiento. Comparado con el promedio de su departamento en los 3 hoteles (solo datos confiables o parciales).'))}</span><span>${esc(L2('Page', 'Página'))} ${i} ${esc(L2('of', 'de'))} ${n}</span></footer>`;
+const ppTile = (v, l, hi) => `<div class="pp-t${hi ? ' hi' : ''}"><b>${v}</b><span>${esc(l)}</span></div>`;
+function ppTiles(X, l){
+  const tr = l.filter(p => p._s.use === 'ok' || p._s.use === 'part').length, hk = l.filter(p => p.dept === 'hk'), as = hk.reduce((s, p) => s + p._s.k.as, 0), dn = hk.reduce((s, p) => s + p._s.k.dn, 0), ap = l.reduce((s, p) => s + p._s.k.ap, 0);
+  return `<div class="pp-tiles">${ppTile(l.length, L2('Employees measured', 'Empleados medidos'), 1)}${ppTile(l.length ? Math.round(tr / l.length * 100) + '%' : '—', L2('With reliable or partial data', 'Con dato confiable o parcial'))}${ppTile(as ? Math.round(dn / as * 100) + '%' : '—', L2('Assigned rooms marked finished', 'Cuartos asignados marcados terminados'))}${ppTile(peN(ap), L2('Attendance points in the period', 'Puntos de asistencia en el periodo'))}</div>`;
+}
+function ppStars(X, l){ const a = [];
+  PP_ORD.forEach(dp => { const r = ppRank(X, l.filter(p => p.dept === dp && p._s.use === 'ok')); const p = r[0], v = p && ppVs(X, p);
+    if (p && v > 0) a.push(`<li><b>${esc(p.name)}</b>, ${esc(ppDn(dp))} ${ppHot(p.hotel)}: ${peN(p._s.avg)} ${esc(L2(...p._s.m.u))} ${esc(L2('a day', 'al día'))}, <span class="pp-up">▲ ${Math.round(v * 100)}%</span></li>`); });
+  return a.join('') || `<li>${esc(L2('No one with enough data yet.', 'Nadie con datos suficientes todavía.'))}</li>`; }
+function ppAttn(X, l, max){ const a = [];
+  l.forEach(p => { const v = ppVs(X, p);
+    if (p._s.use === 'never') a.push([0, `<b>${esc(p.name)}</b> (${esc(ppDn(p.dept))}, ${esc(hotelShort(p.hotel))}): ${esc(p.pin ? L2('has never signed in to FrankShift.', 'nunca ha entrado a FrankShift.') : L2('has no PIN yet.', 'todavía no tiene PIN.'))}`]);
+    else if (p._s.use === 'none' && p._s.m) a.push([1, `<b>${esc(p.name)}</b> (${esc(ppDn(p.dept))}, ${esc(hotelShort(p.hotel))}): ${esc(L2('does not mark their work in the app.', 'no marca su trabajo en la app.'))}`]);
+    if (p._s.k.ap >= 2 || (p.att || 0) >= 3) a.push([2, `<b>${esc(p.name)}</b>: ${esc(peN(Math.max(p._s.k.ap, p.att || 0)))} ${esc(L2('attendance points.', 'puntos de asistencia.'))}`]);
+    if (v != null && v <= -0.25 && p._s.use === 'ok') a.push([3, `<b>${esc(p.name)}</b> (${esc(ppDn(p.dept))}): ${Math.abs(Math.round(v * 100))}% ${esc(L2('below their team. A coaching candidate.', 'por debajo de su equipo. Candidato a coaching.'))}`]); });
+  a.sort((x, y) => x[0] - y[0]); const more = a.length - max;
+  return (a.slice(0, max).map(x => `<li>${x[1]}</li>`).join('') || `<li>${esc(L2('Nothing to look at.', 'Nada que atender.'))}</li>`) + (more > 0 ? `<li class="pp-mut">${esc(L2(`and ${more} more`, `y ${more} más`))}</li>` : ''); }
+function ppMatrix(X, hs){
+  const deps = PP_ORD.filter(dp => PE_MAIN[dp] && X.all.some(p => p.dept === dp));
+  return `<table class="pp-tb"><thead><tr><th>${esc(L2('Department', 'Departamento'))}</th>${hs.map(h => `<th class="n">${esc(hotelShort(h))}</th>`).join('')}<th class="n">${esc(L2('Team average', 'Promedio equipo'))}</th><th class="n">${esc(L2('Reliable data', 'Dato confiable'))}</th></tr></thead><tbody>${deps.map(dp => {
+    const l = X.all.filter(p => p.dept === dp), tr = l.filter(p => p._s.use === 'ok' || p._s.use === 'part').length;
+    return `<tr><td><b>${esc(ppDn(dp))}</b><br><span class="pp-mut">${esc(L2(...PE_MAIN[dp].u))} / ${esc(L2('day', 'día'))}</span></td>${hs.map(h => { const x = l.filter(p => p.hotel === h && (p._s.use === 'ok' || p._s.use === 'part') && p._s.avg != null);
+      return `<td class="n">${x.length ? peN(x.reduce((s, p) => s + p._s.avg, 0) / x.length) : '—'}<br><span class="pp-mut">${l.filter(p => p.hotel === h).length} ${esc(L2('ppl.', 'pers.'))}</span></td>`; }).join('')}
+      <td class="n"><b>${X.team[dp] != null ? peN(X.team[dp]) : '—'}</b></td><td class="n">${tr} ${esc(L2('of', 'de'))} ${l.length} <span class="pp-meter"><i style="width:${l.length ? Math.round(tr / l.length * 100) : 0}%"></i></span></td></tr>`; }).join('')}</tbody></table>`;
+}
+/* the employee list, cut into pages of rows */
+const ppTh = hot => `<thead><tr><th>${esc(L2('Employee', 'Empleado'))}</th>${hot ? `<th>Hotel</th>` : ''}<th class="n">${esc(L2('Days', 'Días'))}</th><th class="n">${esc(L2('Main number / day', 'Métrica principal / día'))}</th><th class="n">${esc(L2('vs team', 'vs equipo'))}</th><th class="n">${esc(L2('Quality', 'Calidad'))}</th><th class="n">${esc(L2('Att.', 'Asist.'))}</th><th>App</th></tr></thead>`;
+const ppTr = (X, p, hot) => `<tr><td><b>${esc(p.name)}</b><br><span class="pp-mut">${esc(L2(p.pos_en || p.pos, p.pos_es || p.pos))}</span></td>${hot ? `<td>${ppHot(p.hotel)}</td>` : ''}<td class="n">${p._s.worked}</td><td class="n">${ppMain(p)}</td><td class="n">${ppVsH(X, p)}</td><td class="n">${esc(ppQual(p))}</td><td class="n">${p.att ? `<span class="pp-wn">${esc(peN(p.att))}</span>` : '0'}</td><td>${ppUse(p._s.use)}</td></tr>`;
+function ppRows(X, l, hot, grp){ const r = [];
+  PP_ORD.forEach(dp => { const x = ppRank(X, l.filter(p => p.dept === dp)); if (!x.length) return;
+    if (grp) r.push(`<tr class="pp-grp"><td colspan="${hot ? 8 : 7}">${esc(ppDn(dp))}${X.team[dp] != null ? ` · ${esc(L2('team average', 'promedio del equipo'))} ${peN(X.team[dp])} ${esc(L2(...PE_MAIN[dp].u))} / ${esc(L2('day', 'día'))}` : ''}</td></tr>`);
+    x.forEach(p => r.push(ppTr(X, p, hot))); });
+  return r; }
+function ppPaged(rows, first, per){ const pages = []; let i = 0, n = first; while (i < rows.length) { pages.push(rows.slice(i, i + n)); i += n; n = per; } return pages; }
+const ppSheet = (X, head, body, i, n) => `<section class="pp-s">${head}${body}<div class="pp-grow"></div>${ppFoot(i, n)}</section>`;
+function ppGen(X){
+  const hs = X.d.hotels || [], l = X.all;
+  const p1 = ppTiles(X, l) + `<div class="pp-sec"><h2>${esc(L2('Average by department and hotel (main number a worked day)', 'Promedio por departamento y hotel (métrica principal por día trabajado)'))}</h2>${ppMatrix(X, hs)}</div>
+    <div class="pp-two pp-sec"><div class="pp-box"><h2>${esc(L2('Standouts', 'Destacados del periodo'))}</h2><ul>${ppStars(X, l)}</ul></div><div class="pp-box"><h2>${esc(L2('To look at', 'Para atender'))}</h2><ul>${ppAttn(X, l, 8)}</ul></div></div>`;
+  const pg = ppPaged(ppRows(X, l, true, true), 26, 26), n = 1 + pg.length;
+  return ppSheet(X, ppHead(X, esc(L2('Team summary', 'Resumen general del equipo')), esc(L2('All hotels · all departments', 'Todos los hoteles · todos los departamentos'))), p1, 1, n)
+    + pg.map((r, i) => ppSheet(X, ppHead(X, esc(L2('All employees', 'Todos los empleados')), esc(L2('By department, best to lowest against their team', 'Por departamento, de mejor a menor contra su equipo'))), `<div class="pp-sec"><table class="pp-tb">${ppTh(true)}<tbody>${r.join('')}</tbody></table></div>`, i + 2, n)).join('');
+}
+function ppHotel(X, h){
+  const l = X.all.filter(p => p.hotel === h), hk = l.filter(p => p.dept === 'hk'), k = s => hk.reduce((t, p) => t + p._s.k[s], 0);
+  const insp = k('ip') + k('if');
+  const tiles = `<div class="pp-tiles">${ppTile(l.length, L2('Employees measured', 'Empleados medidos'), 1)}${ppTile(k('as') ? Math.round(k('dn') / k('as') * 100) + '%' : '—', L2('Assigned rooms marked finished', 'Cuartos asignados marcados terminados'))}${ppTile(k('cn') ? Math.round(k('cm') / k('cn')) + ' min' : '—', L2('Per check-out (no pauses)', 'Por checkout (sin pausas)'))}${ppTile(insp ? Math.round(k('ip') / insp * 100) + '%' : '—', L2('Inspections passed', 'Inspecciones pasadas'))}</div>`;
+  const pg = ppPaged(ppRows(X, l, false, true), 15, 26);
+  const sub = ppHot(h) + ' · ' + esc(L2(`${l.length} employees, against the average of their department at the 3 hotels`, `${l.length} empleados, contra el promedio de su departamento en los 3 hoteles`));
+  const head = ppHead(X, esc(L2('Hotel report: ', 'Reporte del hotel: ') + hotelShort(h)), sub);
+  const first = tiles + `<div class="pp-box pp-sec"><h2>${esc(L2('To look at', 'Para atender'))}</h2><ul>${ppAttn(X, l, 6)}</ul></div>` + (pg[0] ? `<div class="pp-sec"><table class="pp-tb">${ppTh(false)}<tbody>${pg[0].join('')}</tbody></table></div>` : '');
+  return ppSheet(X, head, first, 1, Math.max(1, pg.length)) + pg.slice(1).map((r, i) => ppSheet(X, head, `<div class="pp-sec"><table class="pp-tb">${ppTh(false)}<tbody>${r.join('')}</tbody></table></div>`, i + 2, pg.length)).join('');
+}
+function ppDept(X, dp){
+  const l = X.all.filter(p => p.dept === dp), hs = X.d.hotels || [], m = PE_MAIN[dp];
+  const hb = hs.map(h => { const x = l.filter(p => p.hotel === h && (p._s.use === 'ok' || p._s.use === 'part') && p._s.avg != null); return [h, x.length ? x.reduce((s, p) => s + p._s.avg, 0) / x.length : null, l.filter(p => p.hotel === h).length]; });
+  const mx = Math.max(1e-9, ...hb.map(x => x[1] || 0));
+  const kt = (PP_K[dp] || []).slice(0, 4).map(([lb, , f], i) => ppTile(ppF(X.tk[dp][i], f), L2(...lb) + (i ? '' : ' · ' + L2('team', 'equipo')), !i)).join('');
+  const comp = m ? `<div class="pp-sec"><h2>${esc(L2('Hotels side by side', 'Comparación entre hoteles'))} · ${esc(L2(...m.u))} / ${esc(L2('day', 'día'))}</h2>${hb.map(([h, v, n]) => `<div class="pp-hb">${ppHot(h)}<div class="pp-hbar"><i style="width:${v == null ? 0 : Math.round(v / mx * 100)}%;background:${PP_HC[h] || '#635BFF'}"></i></div><span><b>${v == null ? '—' : peN(v)}</b> · ${n} ${esc(L2('ppl.', 'pers.'))}</span></div>`).join('')}</div>` : '';
+  const rows = ppRank(X, l).map(p => ppTr(X, p, true)), pg = ppPaged(rows, 14, 26);
+  const head = ppHead(X, esc(L2('Department report: ', 'Reporte de departamento: ') + ppDn(dp)), esc(L2(`${hs.length > 1 ? 'The ' + hs.length + ' hotels' : hotelShort(hs[0] || '')} · ${l.length} people`, `${hs.length > 1 ? 'Los ' + hs.length + ' hoteles' : hotelShort(hs[0] || '')} · ${l.length} personas`)));
+  const first = (kt ? `<div class="pp-tiles">${kt}</div>` : '') + comp + `<div class="pp-box pp-sec"><h2>${esc(L2('To look at', 'Para atender'))}</h2><ul>${ppAttn(X, l, 5)}</ul></div>` + (pg[0] ? `<div class="pp-sec"><h2>${esc(L2('Ranking against the team', 'Ranking contra el equipo'))}</h2><table class="pp-tb">${ppTh(true)}<tbody>${pg[0].join('')}</tbody></table></div>` : '');
+  const n = Math.max(1, pg.length);
+  return ppSheet(X, head, first, 1, n) + pg.slice(1).map((r, i) => ppSheet(X, head, `<div class="pp-sec"><table class="pp-tb">${ppTh(true)}<tbody>${r.join('')}</tbody></table></div>`, i + 2, n)).join('');
+}
+function ppBars(X, p){
+  const m = p._s.m; if (!m) return '';
+  const v = p._s.rows.map(r => ({d: r.d, w: !!(r.o.sh || PE_ACT.some(k => r.o[k] > 0)), x: m.v(r.o)})), t = X.team[p.dept];
+  const W = 700, H = 104, mx = Math.max(1, (t || 0) * 1.3, ...v.map(x => x.x)), bw = W / v.length, step = Math.ceil(v.length / 16);
+  const y = val => H - val / mx * H;
+  return `<svg class="pp-bars" viewBox="0 0 ${W} ${H + 20}" role="img" aria-label="${esc(L2('Day by day', 'Día por día'))}">${v.map((x, i) => { const bh = x.w ? Math.max(3, x.x / mx * H) : 3, X0 = i * bw + bw * .14, w = bw * .72;
+    return `<rect x="${X0.toFixed(1)}" y="${(H - bh).toFixed(1)}" width="${w.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${x.w ? '#635BFF' : '#DDDCE5'}"/>${x.w && v.length <= 16 ? `<text x="${(X0 + w / 2).toFixed(1)}" y="${(H - bh - 3).toFixed(1)}" font-size="10" text-anchor="middle" font-weight="700" fill="#16131F">${esc(peN(x.x))}</text>` : ''}${i % step === 0 ? `<text x="${(X0 + w / 2).toFixed(1)}" y="${H + 14}" font-size="9.5" text-anchor="middle" fill="#6B6880">${esc(peDay(x.d, {day: 'numeric'}))}</text>` : ''}`; }).join('')}
+    ${t ? `<line x1="0" x2="${W}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}" stroke="#16131F" stroke-width="1.2" stroke-dasharray="5 4"/><text x="${W - 2}" y="${(y(t) - 4).toFixed(1)}" font-size="10" text-anchor="end" font-weight="700" fill="#16131F">${esc(L2('team ', 'equipo ') + peN(t))}</text>` : ''}</svg>`;
+}
+function ppEmp(X, p, notes){
+  const s = p._s, m = s.m, t = X.team[p.dept], v = ppVs(X, p), ks = PP_K[p.dept] || [], tv = X.tk[p.dept] || [];
+  const peers = ppRank(X, X.all.filter(x => x.dept === p.dept && (x._s.use === 'ok' || x._s.use === 'part') && x._s.avg != null)), pos = peers.findIndex(x => x.id === p.id);
+  const first = (p.name || '').split(' ')[0];
+  const lvl = esc(L2('Level ', 'Nivel ') + p.level + ' · ' + peN(p.xp, 0) + ' XP');
+  const seen = p.seen ? esc(new Date(p.seen).toLocaleString(LOC(), {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'})) : esc(L2('never', 'nunca'));
+  const who = `<div class="pp-who">${pfAv(p.id, p.name, ['laundry', 'other'].includes(p.role) ? 'hk' : p.role, 'lg')}<div><div class="pp-nm">${esc(p.name)}</div><div class="pp-mut">${esc(L2(p.pos_en || p.pos, p.pos_es || p.pos))} · ${ppHot(p.hotel)} · ${lvl} · ${esc(L2('Last in the app: ', 'Última vez en la app: '))}${seen}</div></div></div>`;
+  const tiles = `<div class="pp-tiles">${ppTile(m && s.avg != null && s.use !== 'never' ? peN(s.avg) : '—', m ? L2(...m.u) + ' ' + L2('a worked day', 'por día trabajado') : L2('No main number for this position', 'Sin métrica principal para este puesto'), 1)}
+    ${ppTile(v == null ? '—' : `<span class="${v >= 0 ? 'pp-up' : 'pp-dn'}">${v >= 0 ? '▲' : '▼'} ${Math.abs(Math.round(v * 100))}%</span>`, t != null ? L2('Against the team', 'Contra el equipo') + ' (' + peN(t) + ')' : L2('Against the team', 'Contra el equipo'))}
+    ${ppTile(pos >= 0 ? `${pos + 1} ${esc(L2('of', 'de'))} ${peers.length}` : '—', L2('Place in ', 'Lugar en ') + ppDn(p.dept))}
+    ${ppTile(peN(s.worked, 0), L2('Days worked · App: ', 'Días trabajados · App: ') + L2(...peUse[s.use]))}</div>`;
+  const kr = ks.map(([lb, fn, f, dir], i) => { const val = fn(s), d = ppDiff(val, tv[i], f, dir);
+    return {lb: L2(...lb), val, f, t: tv[i], d}; });
+  const table = kr.length ? `<div class="pp-sec"><h2>${esc(L2('Numbers against their team', 'Métricas contra su equipo'))}</h2><table class="pp-tb"><thead><tr><th>${esc(L2('Measure', 'Métrica'))}</th><th class="n">${esc(first)}</th><th class="n">${esc(L2('Team', 'Equipo'))} ${esc(ppDn(p.dept))}</th><th class="n">${esc(L2('Difference', 'Diferencia'))}</th></tr></thead><tbody>${kr.map(r => `<tr><td>${esc(r.lb)}</td><td class="n"><b>${esc(ppF(r.val, r.f))}</b></td><td class="n">${esc(ppF(r.t, r.f))}</td><td class="n">${r.d.good == null ? '<span class="pp-mut">—</span>' : `<span class="${r.d.good ? 'pp-up' : 'pp-dn'}">${r.d.good ? '▲' : '▼'} ${esc(r.d.txt)}</span>`}</td></tr>`).join('')}</tbody></table></div>` : '';
+  const bars = m && s.use !== 'never' ? `<div class="pp-sec"><h2>${esc(L2('Day by day', 'Día por día'))} · ${esc(L2(...m.u))} (${esc(L2('grey: day off or no shift', 'gris: libre o sin turno'))})</h2>${ppBars(X, p)}</div>` : '';
+  const good = kr.filter(r => r.d.rel != null && r.d.rel >= 0.05 && r.val != null).sort((a, b) => b.d.rel - a.d.rel).slice(0, 2);
+  const bad = kr.filter(r => r.d.rel != null && r.d.rel <= -0.05 && r.val != null).sort((a, b) => a.d.rel - b.d.rel).slice(0, 2);
+  const say = [];
+  good.forEach(r => say.push(`<li class="pp-up">${esc(L2('Strength: ', 'Fortaleza: ') + r.lb.toLowerCase() + ', ' + ppF(r.val, r.f) + L2(' vs team ', ' vs equipo ') + ppF(r.t, r.f))}</li>`));
+  bad.forEach(r => say.push(`<li class="pp-dn">${esc(L2('To improve: ', 'A mejorar: ') + r.lb.toLowerCase() + ', ' + ppF(r.val, r.f) + L2(' vs team ', ' vs equipo ') + ppF(r.t, r.f))}</li>`));
+  if (s.use === 'never') say.push(`<li class="pp-dn">${esc(p.pin ? L2('To improve: has never signed in to FrankShift, so nothing can be measured.', 'A mejorar: nunca ha entrado a FrankShift, así que no se puede medir.') : L2('To improve: has no PIN yet. Give them their start code in Team.', 'A mejorar: todavía no tiene PIN. Dale su código de inicio en Team.'))}</li>`);
+  else if (s.use === 'low' || s.use === 'none') say.push(`<li class="pp-dn">${esc(L2('To improve: mark the work in the app as it happens, so the numbers show what they really do.', 'A mejorar: marcar su trabajo en la app al momento, para que los números muestren lo que de verdad hace.'))}</li>`);
+  if (!say.length) say.push(`<li>${esc(L2('In line with the team on every measure.', 'Al nivel del equipo en todas las métricas.'))}</li>`);
+  const att = `<li>${esc(L2('Active attendance points: ', 'Puntos de asistencia activos: '))}<b>${esc(peN(p.att || 0))}</b>${s.k.ap ? ` · ${esc(L2('in this period: ', 'en este periodo: '))}<b>${esc(peN(s.k.ap))}</b>` : ''}</li><li>${esc(L2('Kudos in this period: ', 'Reconocimientos en este periodo: '))}<b>${esc(peN(s.k.kd, 0))}</b></li><li>${esc(L2('Scheduled shifts in the period: ', 'Turnos programados en el periodo: '))}<b>${esc(peN(s.k.sh, 0))}</b></li>`;
+  const two = `<div class="pp-two pp-sec"><div class="pp-box"><h2>${esc(L2('Attendance and recognition', 'Asistencia y reconocimiento'))}</h2><ul>${att}</ul></div><div class="pp-box"><h2>${esc(L2('What the numbers say', 'Lo que dicen los números'))}</h2><ul>${say.join('')}</ul></div></div>`;
+  const nt = notes && notes.length ? `<div class="pp-sec"><h2>${esc(L2('Manager private notes (do not show the employee)', 'Notas privadas del gerente (no mostrar al empleado)'))}</h2><div class="pp-priv">${notes.slice(0, 3).map(n => `<div>${esc(new Date(n.at).toLocaleDateString(LOC(), {month: 'short', day: 'numeric'}))} · ${esc(n.by || '')}: ${esc(String(n.note || '').length > 220 ? String(n.note).slice(0, 219) + '…' : n.note)}</div>`).join('')}${notes.length > 3 ? `<div class="pp-mut">${esc(L2(`and ${notes.length - 3} more in the app`, `y ${notes.length - 3} más en la app`))}</div>` : ''}</div></div>` : '';
+  const plan = `<div class="pp-sec pp-plan"><h2>${esc(L2('Coaching plan', 'Plan de coaching'))}</h2><b>${esc(L2('Goal for the next period:', 'Meta para el próximo periodo:'))}</b><div class="pp-lines"><i></i></div><b>${esc(L2('Agreed actions:', 'Acciones acordadas:'))}</b><div class="pp-lines"><i></i><i></i>${nt ? '' : '<i></i>'}</div><div class="pp-row2"><span><b>${esc(L2('Next review:', 'Próxima revisión:'))}</b> ____ / ____ / ______</span><span><b>${esc(L2('Employee comment:', 'Comentario del empleado:'))}</b></span></div><div class="pp-lines"><i></i></div></div>`;
+  const sig = PP.sig ? `<div class="pp-sig"><span>${esc(L2('Manager signature', 'Firma del gerente'))}</span><span>${esc(L2('Employee signature', 'Firma del empleado'))}</span><span>${esc(L2('Date', 'Fecha'))}</span></div>` : '';
+  return `<section class="pp-s">${ppHead(X, esc(L2('Employee performance sheet', 'Hoja de desempeño del empleado')), esc(L2('For the coaching meeting', 'Para la reunión de coaching')))}${who}${tiles}${table}${bars}${two}${nt}${plan}${sig}<div class="pp-grow"></div>${ppFoot(1, 1)}</section>`;
+}
+/* the data for printing: always every hotel you run, for the period on screen */
+async function ppData(){
+  if (PE.d && !PE.f.h) return PE.d;
+  const td = peToday(); return await call('sc_perf', {p_hotel: null, p_from: peAdd(td, 1 - PE.f.r), p_to: td});
+}
+async function ppNotes(ids){
+  const out = {}, td = peToday(); let i = 0;
+  const one = async () => { while (i < ids.length) { const id = ids[i++]; try { const r = await call('sc_perf_person', {p_staff: id, p_from: peAdd(td, 1 - PE.f.r), p_to: td}); out[id] = r.notes || []; } catch { out[id] = []; } } };
+  await Promise.all([one(), one(), one(), one()]); return out;
+}
+function ppOpen(pre){
+  if (!PE.d) return;
+  if (pre) Object.assign(PP, pre);
+  const hs = PE.d.hotels || [], deps = PP_ORD.filter(dp => PE_MAIN[dp] && (PE.d.people || []).some(p => p.dept === dp));
+  if (!hs.includes(PP.h)) PP.h = PE.f.h || hs[0] || ''; if (!deps.includes(PP.dept)) PP.dept = deps[0] || 'hk';
+  const sel = (PE.d.people || []).find(p => p.id === PE.sel), cnt = pePeople().filter(p => !PE.f.q.trim() || p.name.toLowerCase().includes(PE.f.q.trim().toLowerCase())).length;
+  if (PP.who === 'sel' && !sel) PP.who = 'all';
+  const opt = (k, en, es, hint, extra) => `<label class="pp-opt"><input type="radio" name="ppR" value="${k}" ${PP.r === k ? 'checked' : ''}><span><b>${esc(L2(en, es))}</b><small>${esc(hint)}</small>${extra || ''}</span></label>`;
+  openModal(`<h2>${esc(L2('Print Performance', 'Imprimir Performance'))}</h2><div data-noi18n><p class="lead">${esc(L2(`Period on screen: last ${PE.f.r} days. Letter paper, one sheet per page.`, `Periodo de la pantalla: últimos ${PE.f.r} días. Papel carta, una hoja por página.`))}</p>
+    <div class="pp-opts">${opt('gen', 'Team summary', 'Resumen general', L2('All hotels and departments, then every employee on one line', 'Todos los hoteles y departamentos, y luego cada empleado en una línea'))}
+    ${hs.length ? opt('hot', 'One hotel', 'Por hotel', L2('Its departments, ranking and what to look at', 'Sus departamentos, ranking y qué atender'), hs.length > 1 ? `<select id="ppH" aria-label="Hotel">${hs.map(h => `<option value="${esc(h)}" ${PP.h === h ? 'selected' : ''}>${esc(hotelShort(h))}</option>`).join('')}</select>` : '') : ''}
+    ${deps.length ? opt('dep', 'One department', 'Por departamento', L2('Hotels side by side and ranking', 'Comparación entre hoteles y ranking'), `<select id="ppD" aria-label="${esc(L2('Department', 'Departamento'))}">${deps.map(dp => `<option value="${dp}" ${PP.dept === dp ? 'selected' : ''}>${esc(ppDn(dp))}</option>`).join('')}</select>`) : ''}
+    ${opt('emp', 'Employee sheet', 'Hoja del empleado', L2('For the coaching meeting, with signatures', 'Para la reunión de coaching, con firmas'), `<span class="pp-who2">${sel ? `<label><input type="radio" name="ppW" value="sel" ${PP.who === 'sel' ? 'checked' : ''}> ${esc(sel.name)}</label>` : ''}<label><input type="radio" name="ppW" value="all" ${PP.who === 'all' ? 'checked' : ''}> ${esc(L2(`Everyone on the list (${cnt}), one sheet each`, `Todos los de la lista (${cnt}), una hoja cada uno`))}</label></span>`)}</div>
+    <label class="pp-chk"><input type="checkbox" id="ppPriv" ${PP.priv ? 'checked' : ''}> ${esc(L2('Include managers\' private notes (employee sheet)', 'Incluir notas privadas del gerente (hoja del empleado)'))}</label>
+    <label class="pp-chk"><input type="checkbox" id="ppSig" ${PP.sig ? 'checked' : ''}> ${esc(L2('Signature lines (employee sheet)', 'Líneas de firma (hoja del empleado)'))}</label>
+    <div class="err" id="ppErr"></div>
+    <div class="btnrow"><button type="button" class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button><button type="button" class="btn pri" id="ppGo">${esc(L2('Print', 'Imprimir'))}</button></div></div>`);
+  $('#modalBody').querySelectorAll('.pp-opt select, .pp-who2 input').forEach(el => el.addEventListener('change', () => { const r = el.closest('.pp-opt').querySelector('input[name="ppR"]'); if (r) r.checked = true; }));
+  $('#ppGo').onclick = async () => {
+    PP.r = (document.querySelector('input[name="ppR"]:checked') || {}).value || 'gen'; PP.h = ($('#ppH') || {}).value || PP.h; PP.dept = ($('#ppD') || {}).value || PP.dept;
+    PP.who = (document.querySelector('input[name="ppW"]:checked') || {}).value || 'all'; PP.priv = $('#ppPriv').checked; PP.sig = $('#ppSig').checked;
+    const go = $('#ppGo'); go.disabled = true; go.textContent = L2('Preparing…', 'Preparando…');
+    try { await ppPrint(); closeModal(); } catch (e) { $('#ppErr').textContent = peE(e); go.disabled = false; go.textContent = L2('Print', 'Imprimir'); }
+  };
+}
+async function ppPrint(){
+  if (PP.busy) return; PP.busy = true;
+  try {
+    const X = ppPrep(await ppData()); let html = '';
+    if (PP.r === 'hot') html = ppHotel(X, PP.h);
+    else if (PP.r === 'dep') html = ppDept(X, PP.dept);
+    else if (PP.r === 'emp') {
+      const q = PE.f.q.trim().toLowerCase();
+      const ids = PP.who === 'sel' && PE.sel ? [PE.sel] : pePeople().filter(p => !q || p.name.toLowerCase().includes(q)).sort((a, b) => a.name.localeCompare(b.name)).map(p => p.id);
+      const ppl = ids.map(id => X.all.find(p => p.id === id)).filter(Boolean);
+      if (!ppl.length) throw new Error(L2('No one to print with these filters.', 'Nadie para imprimir con esos filtros.'));
+      const notes = PP.priv ? await ppNotes(ppl.map(p => p.id)) : {};
+      html = ppl.map(p => ppEmp(X, p, notes[p.id])).join('');
+    } else html = ppGen(X);
+    let box = $('#ppArea'); if (!box) { box = document.createElement('div'); box.id = 'ppArea'; box.setAttribute('aria-hidden', 'true'); document.body.appendChild(box); }
+    box.innerHTML = html;
+    let pg = $('#ppPage'); if (!pg) { pg = document.createElement('style'); pg.id = 'ppPage'; document.head.appendChild(pg); } pg.textContent = '@page{size:letter portrait;margin:0}';
+    document.body.classList.add('ppon');
+    const off = () => { document.body.classList.remove('ppon'); box.innerHTML = ''; pg.textContent = ''; window.removeEventListener('afterprint', off); };
+    window.addEventListener('afterprint', off); setTimeout(() => { window.print(); setTimeout(off, 60000); }, 60);
+  } finally { PP.busy = false; }
+}
 /* ---- the Menu's categories: Operations, Front Office and Housekeeping (1.19.0). 'res' stays the Front Office key so saved choices keep working ---- */
 // 1.29.0: a 'Me' group with what each person asks for themselves
 // 1.75.0: six groups (Arian's idea): Workspace, Shift Log, Front Desk, Housekeeping, Me, Management
