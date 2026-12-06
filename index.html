@@ -3188,6 +3188,9 @@ body.hqon{overflow:hidden}
 @keyframes ivpulse{50%{opacity:.35}}
 .iv-dropst{font-size:13px;color:var(--ink-2);margin:0 0 10px;min-height:0}.iv-dropst:empty{display:none}
 .iv-dropst.ok{color:var(--accent);font-weight:600}.iv-dropst.err{color:var(--danger, #b42318)}
+.iv-hdrop{flex:1 1 320px;max-width:470px;margin:0 8px;padding:10px 16px;align-self:center}
+.iv-hdrop b{font-size:14.5px}.iv-hdrop svg{width:26px;height:26px}
+@media (max-width:899px){.iv-hdrop{display:none}}
 .iv-auto{outline:2px solid var(--accent);outline-offset:1px;background:var(--accent-soft)}
 .seg.iv-auto{border-radius:12px}
 .iv-ph{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -8180,8 +8183,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.86.0';
+const APP_VERSION = '1.86.1';
 const CHANGES = [
+  {v: '1.86.1', d: '2026-12-06', en: ["Invoice on the computer: the 'Drop the invoice here' box is now at the top, next to GL CODE. Drop a PDF or photos there (or click it) and a new entry opens already filled, with the filled fields in purple for you to check before saving"],
+    es: ["Invoice en la computadora: el recuadro 'Arrastra el invoice aquí' ahora está arriba, junto a GL CODE. Suelta ahí un PDF o fotos (o haz clic) y se abre una partida nueva ya llena, con las casillas llenadas en morado para que las revises antes de guardar"]},
   {v: '1.86.0', d: '2026-12-05', en: ["Live Forecast: opening a day shows each hotel's check-ins, check-outs and stayovers, and the 3 hotels' totals. Past days and today too"],
     es: ["Live Forecast: al abrir un día se ven los check-ins, check-outs y stayovers de cada hotel, y el total de los 3 hoteles. También en los días que ya pasaron y hoy"]},
   {v: '1.85.0', d: '2026-12-05', en: ["Lost & Found: each item can carry its reservation, the confirmation number and the guest's name, when it is logged or later with Add reservation. The record search finds them too", "Each item on hold shows how long it has been in Lost & Found, in hours the first day and then in days, colored red when recent and green when old"],
@@ -15501,6 +15506,7 @@ function ivRender(){
   const box = $('#ivBody'); if (!box) return;
   if (!IV.m) IV.m = ivMonth0();
   const head = `<div class="iv-head"><div><h1 class="iv-h1">Invoice</h1><p class="iv-lead">${esc(L2('What we order and pay each month, ready to hold against the P&L.', 'Lo que pedimos y pagamos cada mes, listo para comparar con el P&L.'))}</p></div>
+    ${IV.missing ? '' : `<label class="iv-drop iv-hdrop" data-ivhdrop><input type="file" accept="application/pdf,.pdf,image/*" multiple hidden data-ivhdropin>${IV_DROP_ICON}<span><b>${esc(L2('Drop the invoice here', 'Arrastra el invoice aquí'))}</b><small>${esc(L2('PDF or photos · or click to choose. It opens a new entry filled for you to check.', 'PDF o fotos · o haz clic para elegir. Abre una partida nueva llena para que la revises.'))}</small></span></label>`}
     <div class="iv-month"><button type="button" class="btn sm iv-glbtn" data-ivlook>${IV_LOOK_ICON}GL CODE</button><button type="button" class="btn sm" data-ivm="-1" aria-label="${esc(L2('Previous month', 'Mes anterior'))}">‹</button><b>${esc(ivMonthName(IV.m))}</b><button type="button" class="btn sm" data-ivm="1" aria-label="${esc(L2('Next month', 'Mes siguiente'))}">›</button>${IV.m !== ivMonth0() ? `<button type="button" class="btn sm" data-ivm="0">${esc(L2('This month', 'Este mes'))}</button>` : ''}</div></div>`;
   if (IV.missing) { box.innerHTML = head + `<div class="card iv-empty">${esc(L2('Invoice turns on with the database update.', 'Invoice se activa con la actualización de la base de datos.'))}</div>`; return; }
   if (!IV.d || IV.d.month !== IV.m) { box.innerHTML = head + `<div class="card iv-empty">${IV.err ? esc(IV.err) : esc(L2('Loading…', 'Cargando…'))}</div>`; return; }
@@ -16470,10 +16476,17 @@ function ivDropWire(ph){
     } catch (e) { const k = Object.keys(IV_READ_ERR).find(x => String(e && e.message || e).includes(x)); say(k ? L2(...IV_READ_ERR[k]) : L2(...IV_READ_ERR.READ_FAILED), 'err'); }
     finally { busy = false; z.classList.remove('busy'); }
   };
+  IV.dropGo = go;
   z.addEventListener('change', e => { if (e.target.matches('[data-ivdropin]')) { go(e.target.files); e.target.value = ''; } });
   ['dragenter', 'dragover'].forEach(t => z.addEventListener(t, e => { e.preventDefault(); z.classList.add('over'); }));
   ['dragleave', 'dragend'].forEach(t => z.addEventListener(t, () => z.classList.remove('over')));
   z.addEventListener('drop', e => { e.preventDefault(); z.classList.remove('over'); go(e.dataTransfer && e.dataTransfer.files); });
+}
+// header box (desktop): open New entry and hand it the dropped files
+function ivHeadDrop(list){
+  if (!list || !list.length) return;
+  IV.dropGo = null; ivEdit(null);
+  if (IV.dropGo) IV.dropGo(list);
 }
 function ivPhotoField(id, has){
   return `<div class="field"><label>${esc(L2('Invoice photo (optional)', 'Foto del invoice (opcional)'))}</label><div class="iv-ph" id="${id}">${has ? `<button type="button" class="btn sm" data-ivphsee>${esc(L2('See photo', 'Ver foto'))}</button><button type="button" class="btn sm" data-ivphdel>${esc(L2('Remove', 'Quitar'))}</button>` : ''}<label class="btn sm">${esc(has ? L2('Replace', 'Cambiar') : L2('Add photo', 'Agregar foto'))}<input type="file" accept="image/*" capture="environment" hidden data-ivphin></label><span class="small" data-ivphst></span></div></div>`;
@@ -16604,6 +16617,11 @@ async function ivMark(ids, what){
 }
 (function ivWire(){
   const v = $('#view-inv'); if (!v) return;
+  const hz = e => e.target.closest && e.target.closest('[data-ivhdrop]');
+  v.addEventListener('change', e => { if (e.target.matches('[data-ivhdropin]')) { const fs = [...e.target.files]; e.target.value = ''; ivHeadDrop(fs); } });
+  ['dragenter', 'dragover'].forEach(t => v.addEventListener(t, e => { const z = hz(e); if (z) { e.preventDefault(); z.classList.add('over'); } }));
+  v.addEventListener('dragleave', e => { const z = hz(e); if (z && !z.contains(e.relatedTarget)) z.classList.remove('over'); });
+  v.addEventListener('drop', e => { const z = hz(e); if (!z) return; e.preventDefault(); z.classList.remove('over'); ivHeadDrop(e.dataTransfer && [...e.dataTransfer.files]); });
   v.addEventListener('click', e => {
     const t = e.target, at = s => t.closest(s);
     let b;
