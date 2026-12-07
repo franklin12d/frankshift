@@ -1,6 +1,7 @@
-// FrankShift service worker: push notifications only (no offline cache, so staff always get the latest version).
+// FrankShift service worker: push notifications, and (since 1.92.0) a saved copy of the app so it opens at once.
+// The saved copy is checked against version.json every time the app opens, so staff still get each new version.
 // The phone plays its own notification sound; FrankShift's in-app tones play while the app is open.
-self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(refreshShell().catch(() => {})); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 
 // The app saves the language the person picked, so alerts come in that language.
@@ -100,3 +101,82 @@ function openAt(url){
     return self.clients.openWindow(url);
   });
 }
+
+/* ===== 1.92.0: open fast. The phone keeps the app's three pieces (index.html, app.css, app.js) and opens from them at once.
+   Every open also asks version.json in the background; when there is a new version it downloads the whole new set, checks
+   that the pieces belong together, and uses it from the next open (the app's "New version" bar still shows, and its
+   Update button loads the new version straight from the network). Supabase, version.json and the other pages
+   (mapa, qr, registro, firma) always go to the network, as before. The fonts are kept too, so the text shows at once. ===== */
+const SHELL = 'fs-shell-';
+const BASE = () => self.registration.scope;                      // https://frankshift.app/
+const META = () => BASE() + '__shell';                           // marks a complete saved copy
+const vnum = v => String(v).split('.').map(Number);
+const vcmp = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
+
+// the newest complete saved copy, or null
+async function shellCache(){
+  const names = (await caches.keys()).filter(n => n.startsWith(SHELL)).sort((a, b) => vcmp(b.slice(SHELL.length), a.slice(SHELL.length)));
+  for (const n of names) { const c = await caches.open(n); if (await c.match(META())) return { c, v: n.slice(SHELL.length) }; }
+  return null;
+}
+
+// download a new saved copy when version.json (or the Update button) names a version the phone doesn't have yet
+let refreshing = null;
+function refreshShell(want){ if (!refreshing) refreshing = saveShell(want).catch(() => {}).finally(() => { refreshing = null; }); return refreshing; }
+async function saveShell(want){
+  const base = BASE();
+  if (!want) { const r = await fetch(base + 'version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; want = String((await r.json()).version || ''); }
+  if (!/^\d+\.\d+\.\d+$/.test(want)) return;
+  const cur = await shellCache(); if (cur && cur.v === want) return;
+  const idx = await fetch(base, { cache: 'no-cache' }); if (!idx.ok || idx.redirected) return;
+  const html = await idx.clone().text();
+  const m = html.match(/window\.FS_SHELL='([^']+)'/);
+  if (!m || m[1] !== want) return;                               // the site isn't all on the new version yet: try at the next open
+  const parts = [...html.matchAll(/(?:href|src)="(app\.(?:css|js)\?v=[^"]+)"/g)].map(x => new URL(x[1], base).href);
+  if (parts.length !== 2) return;
+  const res = await Promise.all(parts.map(u => fetch(u, { cache: 'no-cache' })));
+  if (res.some(r => !r.ok)) return;
+  const js = await res[parts.findIndex(u => /\/app\.js\?/.test(u))].clone().text();
+  if (!js.includes("const APP_VERSION = '" + want + "'")) return; // app.js isn't the same version as index.html: don't keep it
+  const c = await caches.open(SHELL + want);
+  await c.put(base, idx);
+  await Promise.all(parts.map((u, i) => c.put(u, res[i])));
+  await c.put(META(), new Response(want));
+  for (const n of await caches.keys()) if (n.startsWith(SHELL) && n !== SHELL + want) await caches.delete(n);
+}
+
+async function openApp(e, u){
+  const v = u.searchParams.get('v');
+  const cur = await shellCache().catch(() => null);
+  if (cur && (!v || v === cur.v)) {
+    const r = await cur.c.match(BASE());
+    if (r) { e.waitUntil(refreshShell()); return r; }
+  }
+  // nothing saved yet, or the Update button asked for a version the phone doesn't have: go to the network, as before
+  try { const r = await fetch(e.request); e.waitUntil(refreshShell(v)); return r; }
+  catch (err) { const r = cur && await cur.c.match(BASE()); if (r) return r; throw err; }
+}
+
+async function appPart(req){
+  const hit = await caches.match(req);
+  return hit || fetch(req, { cache: 'no-cache' });
+}
+
+// fonts: the saved copy at once, refreshed in the background
+async function keepFont(e, req){
+  const c = await caches.open('fs-fonts'), hit = await c.match(req);
+  const net = fetch(req).then(r => { if (r.ok) c.put(req, r.clone()).catch(() => {}); return r; });
+  if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
+  return net;
+}
+
+self.addEventListener('fetch', e => {
+  const req = e.request; if (req.method !== 'GET') return;
+  const u = new URL(req.url), root = new URL(BASE()).pathname;
+  if (u.origin === self.location.origin) {
+    if (req.mode === 'navigate' && (u.pathname === root || u.pathname === root + 'index.html')) { e.respondWith(openApp(e, u)); return; }
+    if (u.pathname === root + 'app.js' || u.pathname === root + 'app.css') { e.respondWith(appPart(req)); return; }
+    return;
+  }
+  if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') e.respondWith(keepFont(e, req));
+});
