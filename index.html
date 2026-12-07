@@ -3780,6 +3780,78 @@ em.in,.n.in{color:#12A150}em.out,.n.out{color:#C2262E}
 @keyframes pfSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){.pf-lvring,.pf-lvring b,.pf-lvbox,.pf-lvup{animation:none}}
 @media (max-width:520px){.pf-badges{grid-template-columns:repeat(2,1fr)}.pf-kinds{grid-template-columns:1fr}.pf-nm{font-size:19px}.pf-ring{width:80px;height:80px}#pfBody .av.lg{width:64px;height:64px}}
+/* 1.90.0 XP y motivación (superuser) + Profile challenges, promos, tasks */
+#view-xpadm .inner{max-width:1100px}
+.xa-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin:6px 0 12px}
+.xa-lock{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:999px;margin-bottom:6px}
+.xa-lock svg{width:14px;height:14px}
+.xa-tabs{margin:4px 0 12px}
+.xa-seg{margin-bottom:8px}
+.xa-q{width:100%;margin:2px 0 8px}
+.xa-chips{display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow:auto;padding:2px 0}
+.xa-chip{border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.xa-chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.xa-pick{display:block}
+.xa-tbl{width:100%;border-collapse:collapse;font-size:14px}
+.xa-tbl th{font:700 11.5px var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+.xa-tbl td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.xa-tbl .n{text-align:center;width:84px}
+.xa-tbl tr.off .xa-tn,.xa-tbl tr.off .xa-num{opacity:.45}
+.xa-tn{font-weight:700;color:var(--ink)}
+.xa-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);vertical-align:middle}
+.xa-ovs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+.xa-ov{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 4px 2px 10px}
+.xa-ov button{border:0;background:none;color:inherit;font-size:15px;line-height:1;cursor:pointer;padding:0 6px}
+.xa-fac{display:block;color:var(--ink-3);font-size:11.5px;margin-top:4px}
+.xa-hm{color:var(--ink-2);font-size:13px;white-space:nowrap}
+.xa-num{width:70px;text-align:center;padding:6px 4px}
+.xa-sw{position:relative;width:42px;height:24px;border-radius:999px;border:0;background:var(--line);cursor:pointer;padding:0;transition:background .2s}
+.xa-sw i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .2s}
+.xa-sw[aria-pressed="true"]{background:var(--ok)}
+.xa-sw[aria-pressed="true"] i{left:21px}
+.xa-save{position:sticky;bottom:0;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding:12px 0 2px;background:var(--surface)}
+.xa-save .pf-muted{margin-right:auto}
+.xa-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.xa-bar .pf-muted{max-width:640px}
+.xa-card{border-left:4px solid var(--line)}
+.xa-card.on{border-left-color:var(--ok)}
+.xa-card.next{border-left-color:var(--accent)}
+.xa-card.end{opacity:.7}
+.xa-row{display:flex;align-items:center;gap:12px}
+.xa-grow{flex:1;min-width:0}
+.xa-grow b{font-size:15px}
+.xa-big{font:800 22px var(--f-display);color:var(--accent);min-width:56px;text-align:center}
+.xa-big.neg,.xa-neg{color:var(--urgent)!important}
+.xa-pill{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;background:var(--surface-2);color:var(--ink-2)}
+.xa-pill.on{background:var(--ok-soft);color:var(--ok)}
+.xa-pill.next{background:var(--accent-soft);color:var(--accent)}
+.xa-acts{margin-top:10px}
+.xa-pb{margin:0!important}
+.xa-ck{display:flex;align-items:center;gap:8px;font-size:14px;margin:6px 0}
+.xa-sect .btn{margin-top:6px}
+@media (max-width:640px){.xa-hm{display:none}.xa-tbl .n{width:64px}.xa-num{width:56px}}
+/* Profile: promos, challenges, tasks */
+.pf-promo{display:flex;gap:12px;align-items:center;border-left:4px solid var(--accent)}
+.pf-promo.on{background:linear-gradient(90deg,var(--accent-soft),var(--surface) 70%)}
+.pf-promo b{display:block;font-size:14.5px}
+.pf-promo span:not(.pf-pi){font-size:13px;color:var(--ink-2)}
+.pf-chl{list-style:none;margin:0;padding:0}
+.pf-chl li{padding:10px 0;border-top:1px solid var(--line)}
+.pf-chl li:first-child{border-top:0}
+.pf-chh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.pf-chh em{font-style:normal;font-weight:800;color:var(--ok);white-space:nowrap}
+.pf-chl .pf-xpb{margin:6px 0 4px;height:8px}
+.pf-chl li.done .pf-xpb>div{background:var(--ok)}
+.pf-tk{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.pf-tk:first-child{border-top:0}
+.pf-tk>div{flex:1;min-width:0}
+.pf-tk small{display:block;color:var(--ink-3);font-size:12.5px}
+.pf-tklist{list-style:none;margin:0;padding:0}
+.pf-feed em.neg{color:var(--urgent)}
+.pf-feed .pf-ptag{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:1px 6px;border-radius:6px}
+.pf-phprev{display:block;max-width:100%;max-height:220px;border-radius:12px;margin-top:8px}
+.pf-awimg{display:block;max-width:100%;border-radius:12px}
+.pf-gives{display:flex;flex-wrap:wrap;gap:6px}
 /* 1.87.0 Performance */
 #view-perf .inner{max-width:1320px}
 .pe-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin:6px 0 12px}
@@ -4069,6 +4141,7 @@ em.in,.n.in{color:#12A150}em.out,.n.out{color:#C2262E}
   <section class="view" id="view-livefc" hidden data-noi18n aria-label="Live Forecast"><div class="inner" id="lvBody"></div></section>
   <section class="view" id="view-inv" hidden data-noi18n aria-label="Invoice"><div class="inner" id="ivBody"></div></section>
   <section class="view" id="view-perf" hidden data-noi18n aria-label="Performance"><div class="inner" id="peBody"></div></section>
+  <section class="view" id="view-xpadm" hidden data-noi18n aria-label="XP"><div class="inner" id="xaBody"></div></section>
 
   <section class="view" id="view-lost" hidden><div class="inner">
     <div><button type="button" class="btn sm" id="lfBack">‹ Pass-on</button></div>
@@ -7382,6 +7455,7 @@ function openSettings(){
   <div class="sect setsect"><h3>Chat pip</h3><p class="hint">A soft pip for each new chat message. Alerts meant for you keep their own tone.</p>${segHtml('pip', pipOn() ? 'on' : 'off', [['on', 'On'], ['off', 'Off']])}</div>
   <div class="sect setsect"><h3>Language</h3>${segHtml('lang', LANG, [['en', 'English'], ['es', 'Español']])}</div>
   <div class="sect setsect"><h3>Appearance</h3><p class="hint">Auto follows your phone: light by day, dark if your phone is in dark mode. The whole app, chat included, uses the same colors.</p>${segHtml('theme', THEME, [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']])}</div>
+  ${S.owner ? `<div class="sect setsect xa-sect" data-noi18n><h3>${esc(L2('XP and motivation', 'XP y motivación'))}</h3><p class="hint">${esc(L2('Only your account sees this. XP per task, promos, challenges, and tasks that give or take XP, by department, position or person.', 'Solo tu cuenta ve esto. XP por tarea, promos, retos y tareas que dan o quitan XP, por departamento, puesto o persona.'))}</p><button type="button" class="btn sm pri" data-xaopen>${esc(L2('Open', 'Abrir'))}</button></div>` : ''}
   <div class="sect setsect"><h3>About</h3><div class="verrow"><span>FrankShift <span class="vtag" data-noi18n>v${APP_VERSION}</span></span><button class="btn sm" id="sNew">What's new</button></div></div>
   <div class="btnrow" style="margin-top:16px"><button class="btn" data-close>Close</button></div>`);
   call('sc_profile_get', {}).then(pf => {
@@ -7902,12 +7976,13 @@ function setTab(t){
   const inMain = t === 'chat' || t === 'orders', dash = desktop && t === 'orders';
   $('#main').hidden = !inMain || dash; $('#main').dataset.tab = t; $('#view-dash').hidden = !dash;
   if (dash) dashLoad();
-  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc','inv','linv','prof','perf'].forEach(v => $('#view-' + v).hidden = t !== v);
+  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc','inv','linv','prof','perf','xpadm'].forEach(v => $('#view-' + v).hidden = t !== v);
   if (t === 'kpi') setTimeout(kpiShow);
   if (t === 'raudit') setTimeout(raShow);
   if (t === 'livefc') setTimeout(lvShow);
   if (t === 'inv') setTimeout(ivShow);
   if (t === 'perf') setTimeout(peShow);
+  if (t === 'xpadm') setTimeout(xaShow);
   if (t === 'linv') setTimeout(liShow);
   if (t === 'prof') setTimeout(pfShow);
   if (t === 'home') setTimeout(hmShow); else if (typeof hmLeave === 'function') hmLeave();
@@ -8360,8 +8435,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.89.1';
+const APP_VERSION = '1.90.0';
 const CHANGES = [
+  {v: '1.90.0', d: '2026-12-07', en: ["Settings: new XP and motivation area, only for the superuser account: change the XP and daily cap of each task, turn a task off, or give a department, position or person a different value", "Promos: multiply or add XP between two dates, for everyone or for some, with an optional prize, and they show on the Logros wall", "Challenges: a goal per day, week, month or dates, for each person or the team together; reaching it gives the XP by itself and posts it on the Logros wall", "Tasks, bonuses and deductions: tasks show in Profile, the employee marks them done (with photo or note if asked) and a supervisor or manager confirms them in Team; bonuses and deductions are given from the person card. XP never goes below 0", "Profile shows running promos, challenges with their progress, tasks that give XP, and How XP works uses the current values"],
+    es: ["Ajustes: nueva área XP y motivación, solo para la cuenta del superusuario: cambia el XP y el tope al día de cada tarea, apaga una tarea, o dale un valor distinto a un departamento, puesto o persona", "Promos: multiplica o suma XP entre dos fechas, para todos o para algunos, con premio opcional, y salen en el muro de Logros", "Retos: una meta por día, semana, mes o fechas, por persona o equipo junto; al cumplirla el XP se da solo y sale en el muro de Logros", "Tareas, bonos y descuentos: las tareas salen en Profile, el empleado las marca hechas (con foto o nota si se pide) y una supervisora o gerente las confirma en Equipo; los bonos y descuentos se dan desde la ficha de la persona. El XP nunca baja de 0", "Profile muestra las promos activas, los retos con su avance, las tareas que dan XP, y Cómo funciona el XP usa los valores actuales"]},
   {v: '1.89.1', d: '2026-12-06', en: ["Performance: a print icon at the top right of the employee card prints just that person's sheet, straight away"],
     es: ["Performance: un icono de imprimir en la esquina superior derecha de la ficha del empleado imprime solo la hoja de esa persona, directo"]},
   {v: '1.89.0', d: '2026-12-06', en: ["Performance: new Print button with 4 letter reports: a team summary of every employee, one hotel, one department, or the employee sheet for coaching (one person or everyone on the list, one page each)", "The employee sheet shows their numbers next to their team, a day-by-day chart, attendance and kudos, strengths and things to improve from the numbers, room to write the goal and agreed actions, and signature lines. Managers' private notes print only if you tick that option"],
@@ -17556,7 +17633,9 @@ const PF_ERR = {NOT_ALLOWED: ["You can't do that for this person.", 'No puedes h
   NOTE_REQUIRED: ['Write what happened.', 'Escribe qué pasó.'], NOTE_TOO_LONG: ['The note is too long.', 'La nota es muy larga.'], NOT_PENDING: ['It was already decided.', 'Ya se decidió.'],
   REASON_REQUIRED: ['Write why, in a few words.', 'Escribe por qué, en pocas palabras.'], KUDOS_TODAY: ['You already gave this person kudos today.', 'Ya le diste un reconocimiento hoy.'],
   OWN_WIN: ["That's your own win.", 'Ese logro es tuyo.'], NAME_REQUIRED: ['Write your first name.', 'Escribe tu nombre.'], NAME_TOO_LONG: ['The name is too long.', 'El nombre es muy largo.'],
-  BAD_PHONE: ['Check the phone number.', 'Revisa el teléfono.'], BAD_EMAIL: ['Check the email.', 'Revisa el email.'], DUPLICATE_NAME: ['Someone already has that name.', 'Alguien ya tiene ese nombre.']};
+  BAD_PHONE: ['Check the phone number.', 'Revisa el teléfono.'], BAD_EMAIL: ['Check the email.', 'Revisa el email.'], DUPLICATE_NAME: ['Someone already has that name.', 'Alguien ya tiene ese nombre.'],
+  PHOTO_REQUIRED: ['Add the photo.', 'Pon la foto.'], BAD_PHOTO: ['That photo could not be used, try another.', 'Esa foto no sirve, prueba otra.'],
+  TASK_TODAY: ['You already marked this task today.', 'Ya marcaste esta tarea hoy.'], NO_XP_TO_TAKE: ['This person has 0 XP, there is nothing to take.', 'Esta persona tiene 0 XP, no hay qué quitar.']};
 const pfE = e => { const m = String(e && e.message || e), k = Object.keys(PF_ERR).find(x => m.includes(x) || (typeof ERR !== 'undefined' && ERR[x] && m === ERR[x])); return k ? L2(...PF_ERR[k]) : m; };
 const pfN = v => Number(v || 0).toLocaleString(LOC());
 const pfPts = v => { const n = Number(v || 0); return n % 1 ? (n | 0 ? (n | 0) + '½' : '½') : String(n); };
@@ -17642,7 +17721,7 @@ function pfLevelUp(lv){
 function pfBadge(){
   const d = PF.d, el = $('#pfCnt'); if (!el) return;
   const mine = d && d.att ? (d.att.list || []).filter(a => a.status === 'pending' && !a.emp_note).length : 0;
-  const n = mine + (d && d.to_decide || 0);
+  const n = mine + (d && d.to_decide || 0) + (d && d.to_confirm || 0);
   el.hidden = !n; el.textContent = n;
   const dot = $('#pfDot'); if (dot) dot.hidden = !(d && d.wins_last && d.wins_last > (ls.get('sc.pfWinsSeen', '') || ''));
 }
@@ -17685,6 +17764,10 @@ function pfFeedTxt(f){
     case 'perfect_month': return L2('Perfect month', 'Mes perfecto') + (r ? ' · ' + pfMonth(r) : '');
     case 'kudos': return L2('Kudos: ', 'Reconocimiento: ') + r;
     case 'profile': return L2('Profile complete', 'Perfil completo');
+    case 'challenge': return L2('Challenge done: ', 'Reto cumplido: ') + r;
+    case 'award': return r || L2('Task confirmed', 'Tarea confirmada');
+    case 'manual': return r || L2('XP from a manager', 'XP de un gerente');
+    case 'minus': return L2('Deduction: ', 'Descuento: ') + r;
   }
   return f.src;
 }
@@ -17716,6 +17799,10 @@ function pfWinTxt(w){
   if (w.kind === 'badge') { const b = PF_BADGE[d.badge]; return b ? L2('earned the badge ' + b[0], 'ganó la insignia ' + b[1]) : d.badge; }
   if (w.kind === 'perfect_month') return L2('had a perfect month', 'tuvo un mes perfecto') + (d.month ? ' · ' + pfMonth(d.month) : '');
   if (w.kind === 'kudos') return L2('got kudos from ' + (d.by || ''), 'recibió un reconocimiento de ' + (d.by || ''));
+  if (w.kind === 'challenge') return d.team ? L2(`and the team reached the challenge ${d.name} · +${d.xp} XP each`, `y el equipo cumplieron el reto ${d.name} · +${d.xp} XP cada uno`) + (d.prize ? ' · ' + d.prize : '')
+    : L2(`reached the challenge ${d.name} · +${d.xp} XP`, `cumplió el reto ${d.name} · +${d.xp} XP`) + (d.prize ? ' · ' + d.prize : '');
+  if (w.kind === 'bonus') return L2(`got the bonus ${d.name || ''} · +${d.xp} XP`, `recibió el bono ${d.name || ''} · +${d.xp} XP`) + (d.by ? L2(' from ', ' de ') + d.by : '');
+  if (w.kind === 'promo') return L2(`started the promo ${d.name} · ${d.kind === 'mult' ? '×' + d.val : '+' + d.val} XP`, `lanzó la promo ${d.name} · ${d.kind === 'mult' ? '×' + d.val : '+' + d.val} XP`) + ' · ' + pfTs(d.starts) + ' → ' + pfTs(d.ends) + (d.prize ? ' · ' + d.prize : '');
   return w.kind;
 }
 const pfAv = (id, name, role, cls) => `<span class="av ${cls || 'sm'}${avClass(id)}" style="background:${roleColor(role || 'hk')}">${esc(initials(name))}</span>`;
@@ -17745,7 +17832,7 @@ function pfRender(){
   const segs = [['prog', L2('Progress', 'Progreso')], ['wins', L2('Wins', 'Logros')], ['att', L2('Attendance', 'Asistencia')]].concat(lead ? [['team', L2('Team', 'Equipo')]] : []);
   if (PF.tab === 'team' && !lead) PF.tab = 'prog';
   const myPend = d && d.att ? (d.att.list || []).filter(a => a.status === 'pending' && !a.emp_note).length : 0;
-  const tabs = `<div class="seg pf-tabs" role="tablist">${segs.map(([k, l]) => `<button type="button" role="tab" data-pftab="${k}" aria-pressed="${PF.tab === k}">${esc(l)}${k === 'att' && myPend ? ` <span class="pf-n">${myPend}</span>` : ''}${k === 'team' && d.to_decide ? ` <span class="pf-n">${d.to_decide}</span>` : ''}${k === 'wins' && d && d.wins_last && d.wins_last > (ls.get('sc.pfWinsSeen', '') || '') ? ' <span class="pf-dotn"></span>' : ''}</button>`).join('')}</div>`;
+  const tabs = `<div class="seg pf-tabs" role="tablist">${segs.map(([k, l]) => `<button type="button" role="tab" data-pftab="${k}" aria-pressed="${PF.tab === k}">${esc(l)}${k === 'att' && myPend ? ` <span class="pf-n">${myPend}</span>` : ''}${k === 'team' && (d.to_decide || d.to_confirm) ? ` <span class="pf-n">${(d.to_decide || 0) + (d.to_confirm || 0)}</span>` : ''}${k === 'wins' && d && d.wins_last && d.wins_last > (ls.get('sc.pfWinsSeen', '') || '') ? ' <span class="pf-dotn"></span>' : ''}</button>`).join('')}</div>`;
   let body = '';
   if (!d) body = `<div class="card pf-empty">${PF.err ? esc(PF.err) : esc(L2('Loading…', 'Cargando…'))}</div>`;
   else if (PF.tab === 'wins') body = pfWinsHtml();
@@ -17763,12 +17850,12 @@ function pfProgHtml(){
     <div class="pf-stat"><span class="l">${esc(L2('This week', 'Esta semana'))}</span><span class="v">+${pfN(d.week)}</span><span class="s">XP</span></div>
     <div class="pf-stat"><span class="l">${esc(L2('Streak', 'Racha'))}</span><span class="v">${pfN(d.streak)}</span><span class="s">${esc(L2('shifts with no points', 'turnos sin puntos'))}</span></div></div>`;
   const tip = `<div class="card pf-coach"><b>${esc(L2('Your tip for today', 'Tu consejo de hoy'))}</b>${first ? `<p>${esc(pfCoachTxt(first))}</p>` : ''}${nx ? `<p class="pf-next">${esc(pfCoachTxt(nx))}</p>` : ''}</div>`;
-  const feed = (d.feed || []).length ? `<ul class="pf-feed">${d.feed.map(f => `<li><span class="pf-fi">${PF_ICO.check}</span><span class="pf-ft">${esc(pfFeedTxt(f))}<small>${esc(pfAgo(f.at))}</small></span><em>+${f.xp}</em></li>`).join('')}</ul>`
+  const feed = (d.feed || []).length ? `<ul class="pf-feed">${d.feed.map(f => `<li><span class="pf-fi">${PF_ICO.check}</span><span class="pf-ft">${esc(pfFeedTxt(f))}${f.p ? `<span class="pf-ptag">${esc(f.p)}</span>` : ''}<small>${esc(pfAgo(f.at))}</small></span><em class="${f.xp < 0 ? 'neg' : ''}">${pfSg(f.xp)}</em></li>`).join('')}</ul>`
     : `<p class="pf-muted">${esc(L2('Your XP starts counting today. Do your work in FrankShift as always and it adds up here.', 'Tu XP empieza a contar hoy. Haz tu trabajo en FrankShift como siempre y aquí se va sumando.'))}</p>`;
   const have = d.badges || [];
   const badges = `<div class="pf-badges">${Object.keys(PF_BADGE).map(k => { const b = PF_BADGE[k], on = have.includes(k);
     return `<div class="pf-bd ${on ? 'on' : ''}" title="${esc(L2(b[2], b[3]))}"><span>${PF_ICO.badge}</span><b>${esc(L2(b[0], b[1]))}</b><small>${esc(L2(b[2], b[3]))}</small></div>`; }).join('')}</div>`;
-  return press + stats + tip + `<div class="card"><div class="pf-ch"><h3>${esc(L2('Latest XP', 'Último XP'))}</h3><button type="button" class="linkbtn" data-pfhow>${esc(L2('How XP works', 'Cómo funciona el XP'))}</button></div>${feed}</div>`
+  return press + pfBoostHtml(d) + stats + tip + `<div class="card"><div class="pf-ch"><h3>${esc(L2('Latest XP', 'Último XP'))}</h3><button type="button" class="linkbtn" data-pfhow>${esc(L2('How XP works', 'Cómo funciona el XP'))}</button></div>${feed}</div>`
     + `<div class="card"><div class="pf-ch"><h3>${esc(L2('Badges', 'Insignias'))}</h3><span class="pf-muted">${have.length} / ${Object.keys(PF_BADGE).length}</span></div>${badges}</div>`
     + `<div class="card pf-set"><div><b>${esc(L2('Time-pressure tick', 'Tic-tac de tiempo'))}</b><span>${esc(L2('A soft tick when your shift is almost over with rooms left, or an order is late. Turns off with the app sound too.', 'Un tic-tac suave cuando se acaba tu turno y quedan cuartos, o una orden va tarde. También se apaga con el sonido de la app.'))}</span></div>${segHtml('pfpress', pfPressOn() ? 'on' : 'off', [['on', L2('On', 'Sí')], ['off', L2('Off', 'No')]])}</div>`;
 }
@@ -17806,7 +17893,7 @@ function pfHotelChips(cur, attr){
 }
 function pfWinsHtml(){
   const w = PF.wins, h = PF.winsH || (S.hotel && S.hotel.id);
-  const head = `<div class="card pf-wh"><span class="pf-pi">${PF_ICO.trophy}</span><div><b>${esc(L2('Wins', 'Logros') + ' · ' + hotelShort(h))}</b><span>${esc(L2('Level-ups, badges, perfect months and kudos, as they happen. Clap for your co-workers.', 'Subidas de nivel, insignias, meses perfectos y reconocimientos, al momento. Aplaude a tus compañeros.'))}</span></div></div>`;
+  const head = `<div class="card pf-wh"><span class="pf-pi">${PF_ICO.trophy}</span><div><b>${esc(L2('Wins', 'Logros') + ' · ' + hotelShort(h))}</b><span>${esc(L2('Level-ups, badges, perfect months, kudos, challenges, bonuses and promos, as they happen. Clap for your co-workers.', 'Subidas de nivel, insignias, meses perfectos, reconocimientos, retos, bonos y promos, al momento. Aplaude a tus compañeros.'))}</span></div></div>`;
   if (!w) return pfHotelChips(h, 'data-pfwh') + head + `<div class="card pf-empty">${esc(L2('Loading…', 'Cargando…'))}</div>`;
   const rows = (w.wins || []).map(x => `<li class="pf-win k-${esc(x.kind)}">${pfAv(x.staff, x.name, (S.staff || []).find(s => s.id === x.staff)?.role)}
     <div class="pf-wt"><div><b>${esc(x.name)}</b> ${esc(pfWinTxt(x))}</div>${x.kind === 'kudos' && x.detail && x.detail.reason ? `<div class="pf-wq">“${esc(x.detail.reason)}”</div>` : ''}<small>${esc(pfAgo(x.at))}</small></div>
@@ -17838,7 +17925,7 @@ function pfTeamHtml(){
     <span class="pf-tn"><b>${esc(p.name)}</b><small>${esc(posName(p.pos))} · ${esc(L2('Lvl ', 'Niv ') + p.level)}</small></span>
     <span class="pf-tx">${pfStarsHtml(p.stars)}<small>${esc(pfN(p.xp))} XP · ${esc(L2('week ', 'semana ') + '+' + pfN(p.week))}</small></span>
     ${boss ? `<span class="pf-ta ${Number(p.att) >= 3 ? 'warn' : ''}" title="${esc(L2('Active attendance points', 'Puntos de asistencia activos'))}">${esc(pfPts(p.att))}${p.pend ? `<i>${p.pend}</i>` : ''}</span>` : ''}</button></li>`).join('');
-  return pfHotelChips(t.hotel, 'data-pfth') + dec + `<div class="card"><div class="pf-ch"><h3>${esc(L2('Team this week', 'Equipo esta semana'))}</h3><button type="button" class="btn sm pri" data-pfmark>${esc(L2('Mark attendance', 'Marcar asistencia'))}</button></div>
+  return pfHotelChips(t.hotel, 'data-pfth') + dec + pfConfHtml(t) + `<div class="card"><div class="pf-ch"><h3>${esc(L2('Team this week', 'Equipo esta semana'))}</h3><button type="button" class="btn sm pri" data-pfmark>${esc(L2('Mark attendance', 'Marcar asistencia'))}</button></div>
     ${rows ? `<ul class="pf-team">${rows}</ul>` : `<p class="pf-muted">${esc(L2('Nobody to show at this hotel.', 'No hay nadie para mostrar en este hotel.'))}</p>`}</div>`;
 }
 async function pfTeam(force){
@@ -17877,9 +17964,9 @@ function pfHow(){
     [L2('Laundry', 'Laundry'), L2('Load 3 · pending-to-wash done 2 · linen discard with photo 2', 'Carga 3 · pendiente por lavar hecho 2 · descarte con foto 2')],
     [L2('Everyone', 'Todos'), L2('Shift with no attendance points 10 · perfect month 100 · kudos from a manager 25 · profile with photo 50 (once) · other orders done 3', 'Turno sin puntos 10 · mes perfecto 100 · reconocimiento de un gerente 25 · perfil con foto 50 (una vez) · otras órdenes hechas 3')]];
   openModal(`<h2>${esc(L2('How XP works', 'Cómo funciona el XP'))}</h2><div data-noi18n><p class="lead">${esc(L2('You earn XP by doing your work in FrankShift, as always. Nothing extra to log.', 'Ganas XP haciendo tu trabajo en FrankShift, como siempre. No tienes que anotar nada extra.'))}</p>
-    <ul class="pf-how">${rows.map(r => `<li><b>${esc(r[0])}</b><span>${esc(r[1])}</span></li>`).join('')}</ul>
+    <ul class="pf-how">${(PF.d && PF.d.boost && PF.d.boost.rules ? pfHowRules(PF.d.boost.rules) : rows).map(r => `<li><b>${esc(r[0])}</b><span>${esc(r[1])}</span></li>`).join('')}</ul>
     <p class="hint">${esc(L2('Levels: 1-4 Rookie, 5-9 Pro, 10-14 Star, 15-19 Elite, 20+ Legend. Each level asks a bit more XP than the last.', 'Niveles: 1-4 Novato, 5-9 Pro, 10-14 Estrella, 15-19 Élite, 20+ Leyenda. Cada nivel pide un poco más XP que el anterior.'))}</p>
-    <p class="hint">${esc(L2('XP only goes down in one case: if a point is confirmed for a shift that had already given you XP.', 'El XP solo baja en un caso: si se confirma un punto de asistencia de un turno que ya te había sumado.'))}</p></div>
+    <p class="hint">${esc(L2('Promos, challenges and tasks that give XP show in Progress when there are any. XP can go down if an attendance point is confirmed for a shift that already gave you XP, or with a deduction from a manager. It never goes below 0.', 'Promos, retos y tareas que dan XP salen en Progreso cuando hay. El XP puede bajar si se confirma un punto de asistencia de un turno que ya te sumó, o con un descuento de un gerente. Nunca baja de 0.'))}</p></div>
     <div class="btnrow"><button type="button" class="btn" data-close>${esc(L2('Close', 'Cerrar'))}</button></div>`);
 }
 function pfSide(id){
@@ -17919,13 +18006,14 @@ async function pfMark(pre){
 async function pfPerson(id){
   const h = PF.teamH || (S.hotel && S.hotel.id);
   let p; try { p = await call('sc_xp_person', {p_staff: id, p_hotel: h}); } catch (e) { toast(esc(pfE(e))); return; }
+  PF.person = p;
   const boss = PF.team && PF.team.boss, row = ((PF.team && PF.team.people) || []).find(x => x.id === id) || {};
   const att = p.att ? `<h3 class="pf-h3">${esc(L2('Attendance', 'Asistencia'))} · ${esc(pfPts(p.att.active))} ${esc(L2('active', 'activos'))}</h3>${(p.att.list || []).length ? `<ul class="pf-alist">${p.att.list.map(x => pfAttRow({...x, name: ''}, 'boss').replace('<b></b> · ', '')).join('')}</ul>` : `<p class="pf-muted">${esc(L2('No points.', 'Sin puntos.'))}</p>`}` : '';
   openModal(`<div class="pf-pm" data-noi18n><div class="pf-who">${pfAv(id, p.name, row.role === 'laundry' || row.role === 'other' ? 'hk' : row.role, 'lg')}<div class="pf-id"><div class="pf-nm">${esc(p.name)}</div>
     <div class="pf-sub">${esc(L2('Level ', 'Nivel ') + p.level + ' · ' + pfTitle(p.level) + ' · ' + pfN(p.xp) + ' XP')}</div>${pfStarsHtml(p.stars)}<div class="pf-shint">${esc(pfStarsTxt(p.stars))}</div></div></div>
     <div class="pf-stats"><div class="pf-stat"><span class="l">${esc(L2('Today', 'Hoy'))}</span><span class="v">+${pfN(p.today)}</span></div><div class="pf-stat"><span class="l">${esc(L2('Week', 'Semana'))}</span><span class="v">+${pfN(p.week)}</span></div><div class="pf-stat"><span class="l">${esc(L2('Streak', 'Racha'))}</span><span class="v">${pfN(p.streak)}</span></div></div>
-    <h3 class="pf-h3">${esc(L2('Latest XP', 'Último XP'))}</h3>${(p.feed || []).length ? `<ul class="pf-feed">${p.feed.slice(0, 8).map(f => `<li><span class="pf-fi">${PF_ICO.check}</span><span class="pf-ft">${esc(pfFeedTxt(f))}<small>${esc(pfAgo(f.at))}</small></span><em>+${f.xp}</em></li>`).join('')}</ul>` : `<p class="pf-muted">${esc(L2('Nothing yet.', 'Nada todavía.'))}</p>`}
-    ${att}
+    <h3 class="pf-h3">${esc(L2('Latest XP', 'Último XP'))}</h3>${(p.feed || []).length ? `<ul class="pf-feed">${p.feed.slice(0, 8).map(f => `<li><span class="pf-fi">${PF_ICO.check}</span><span class="pf-ft">${esc(pfFeedTxt(f))}${f.p ? `<span class="pf-ptag">${esc(f.p)}</span>` : ''}<small>${esc(pfAgo(f.at))}</small></span><em class="${f.xp < 0 ? 'neg' : ''}">${pfSg(f.xp)}</em></li>`).join('')}</ul>` : `<p class="pf-muted">${esc(L2('Nothing yet.', 'Nada todavía.'))}</p>`}
+    ${pfPersonXp(id, p)}${att}
     <div class="btnrow"><button type="button" class="btn" data-close>${esc(L2('Close', 'Cerrar'))}</button><button type="button" class="btn" data-pfmarkp="${esc(id)}">${esc(L2('Mark attendance', 'Marcar asistencia'))}</button>${boss ? `<button type="button" class="btn pri" data-pfkudos="${esc(id)}">${esc(L2('Give kudos', 'Dar reconocimiento'))}</button>` : ''}</div></div>`);
   $('#modalBody').querySelectorAll('[data-pfdec],[data-pfcan]').forEach(b => b.addEventListener('click', () => setTimeout(() => pfPerson(id), 600)));
 }
@@ -17977,6 +18065,466 @@ document.addEventListener('click', e => {
   if ('pfwmore' in ds) return pfWins(false, true);
   if (t.parentElement && t.parentElement.dataset.seg === 'pfpress') { ls.set('sc.pfPress', t.dataset.v === 'on'); if (t.dataset.v === 'on') pfSound('tick'); pfRender(); }
 });
+/* ---- 1.90.0 XP y motivación (superuser only, opened from Settings): XP per task, promos, challenges, tasks that add or take XP.
+   Everything is saved on the server (sc_xpadm_*); changes count from the moment they are saved, XP already earned keeps its value. */
+const XA = {d: null, tab: 'rules', loading: false, missing: false, err: '', rules: [], dirty: 0, pk: {}, busy: false};
+try { const t = ls.get('sc.xaTab', 'rules'); XA.tab = ['rules', 'promos', 'ch', 'items'].includes(t) ? t : 'rules'; } catch {}
+const XA_ERR = {OWNER_ONLY: ['Only the superuser can open this.', 'Solo el superusuario puede abrir esto.'], BAD_TASK: ['Pick a task.', 'Elige una tarea.'],
+  BAD_TARGET: ['Pick who it is for.', 'Elige para quién es.'], BAD_XP: ['Check the XP (1 to 1,000).', 'Revisa el XP (1 a 1,000).'], BAD_CAP: ['The daily cap goes from 1 to 100.', 'El tope al día va de 1 a 100.'],
+  DUPLICATE_RULE: ['That person or group already has a value for this task.', 'Esa persona o grupo ya tiene un valor para esta tarea.'], NAME_REQUIRED: ['Write a name (3 to 60 letters).', 'Escribe un nombre (3 a 60 letras).'],
+  BAD_VALUE: ['Multiply from ×1.1 to ×5, or add from 1 to 500 XP.', 'Multiplica de ×1.1 a ×5, o suma de 1 a 500 XP.'], BAD_HOTEL: ['Check the hotels.', 'Revisa los hoteles.'],
+  BAD_DATES: ['Check the dates: the end goes after the start and after now, 92 days at most for a promo.', 'Revisa las fechas: el fin va después del inicio y de ahora, máximo 92 días para una promo.'],
+  PRIZE_TOO_LONG: ['The prize is too long (80 letters).', 'El premio es muy largo (80 letras).'], NOT_EDITABLE: ['It already ended, it can’t change.', 'Ya terminó, no se puede cambiar.'],
+  BAD_GOAL: ['The goal goes from 1 to 10,000.', 'La meta va de 1 a 10,000.'], BAD_PERIOD: ['Pick the period.', 'Elige el periodo.'], BAD_KIND: ['Pick the type.', 'Elige el tipo.'],
+  NOTE_REQUIRED: ['Write the reason (3 letters or more).', 'Escribe el motivo (3 letras o más).'], NO_XP_TO_TAKE: ['This person has 0 XP, there is nothing to take.', 'Esta persona tiene 0 XP, no hay qué quitar.'],
+  NOT_ALLOWED: ["You can't do that for this person.", 'No puedes hacer eso con esta persona.'], BAD_RULES: ['Too many changes at once.', 'Demasiados cambios a la vez.']};
+const xaE = e => { const m = String(e && e.message || e), k = Object.keys(XA_ERR).find(x => m.includes(x)); return k ? L2(...XA_ERR[k]) : m; };
+const XA_DEPT = {hk: ['Housekeeping', 'Housekeeping'], fd: ['Front desk', 'Recepción'], eng: ['Maintenance', 'Mantenimiento'], hm: ['Houseman', 'Houseman'], mgmt: ['Management', 'Gerencia'],
+  laundry: ['Laundry', 'Laundry'], all: ['Everyone', 'Todos']};
+const XA_WHO = {sup: ['Supervisors and managers', 'Supervisoras y gerentes'], mgr: ['Managers only', 'Solo gerentes'], owner: ['Only me', 'Solo yo']};
+const XA_NEEDS = {none: ['Nothing', 'Nada'], note: ['Note', 'Nota'], photo: ['Photo', 'Foto'], both: ['Photo and note', 'Foto y nota']};
+const XA_KIND = {task: ['Task', 'Tarea'], bonus: ['Bonus', 'Bono'], minus: ['Deduction', 'Descuento']};
+const XA_PER = {day: ['Day', 'Día'], week: ['Week', 'Semana'], month: ['Month', 'Mes'], range: ['Dates', 'Fechas']};
+const XA_ST = {on: ['Running', 'Activa', 'on'], next: ['Scheduled', 'Programada', 'next'], end: ['Ended', 'Terminada', 'end'], void: ['Cancelled', 'Cancelada', 'end']};
+const xaAllowed = () => !!(S.me && (S.owner || S.me.owner));
+const xaN = v => Number(v || 0).toLocaleString(LOC());
+const xaSign = v => (Number(v) > 0 ? '+' : Number(v) < 0 ? '−' : '') + xaN(Math.abs(Number(v || 0)));
+const xaTs = t => t ? new Date(t).toLocaleString(LOC(), {timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) : '';
+const xaLocal = t => { const d = t ? new Date(t) : new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
+const xaIso = v => v ? new Date(v).toISOString() : null;
+const xaSrcName = k => { if (!k) return ''; if (k.startsWith('item:')) { const i = ((XA.d && XA.d.items) || []).find(x => x.id === k.slice(5)); return i ? i.name : L2('A task', 'Una tarea'); }
+  const s = ((XA.d && XA.d.src) || []).find(x => x.k === k); return s ? L2(s.en, s.es) : k; };
+const xaPosName = id => { const p = ((XA.d && XA.d.positions) || []).find(x => x.id === id); return p ? L2(p.en, p.es) : posName(id); };
+const xaStaffName = id => { const s = ((XA.d && XA.d.staff) || []).find(x => x.id === id); return s ? s.name : L2('Someone who left', 'Alguien que ya no está'); };
+function xaScopeTxt(scope, ids){
+  ids = ids || [];
+  if (!scope || scope === 'all') return L2('Everyone', 'Todos');
+  if (scope === 'dept') return ids.map(i => L2(...(XA_DEPT[i] || [i, i]))).join(', ');
+  if (scope === 'pos') return ids.map(xaPosName).join(', ');
+  return ids.map(xaStaffName).join(', ');
+}
+const xaHotTxt = hs => !hs || !hs.length ? L2('All hotels', 'Todos los hoteles') : hs.map(hotelShort).join(', ');
+
+/* ---------- data ---------- */
+async function xaLoad(){
+  if (XA.loading || XA.missing) return; XA.loading = true;
+  try { XA.d = await call('sc_xpadm_get', {}); XA.err = ''; xaRulesFromD(); }
+  catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) XA.missing = true; else XA.err = xaE(e); }
+  XA.loading = false; if (S.tab === 'xpadm') xaRender();
+}
+function xaRulesFromD(){
+  XA.rules = ((XA.d && XA.d.rules) || []).map(r => ({k: r.k, scope: r.scope, id: r.id_ || null, xp: r.xp, cap: r.cap, off: !!r.off}));
+  (XA.d.src || []).forEach(s => { if (!XA.rules.some(r => r.k === s.k && r.scope === 'all')) XA.rules.push({k: s.k, scope: 'all', id: null, xp: s.xp, cap: s.cap, off: false}); });
+  XA.dirty = 0;
+}
+function xaShow(){ if (!xaAllowed()) { setTab('chat'); return; } xaRender(); xaLoad(); }
+
+/* ---------- who it is for: everyone, departments, positions or people ---------- */
+function xaPickHtml(p){
+  const st = XA.pk[p] || (XA.pk[p] = {scope: 'all', ids: [], q: ''});
+  const seg = `<div class="seg xa-seg" role="group">${[['all', L2('Everyone', 'Todos')], ['dept', L2('Department', 'Departamento')], ['pos', L2('Position', 'Puesto')], ['staff', L2('Person', 'Persona')]]
+    .map(([v, l]) => `<button type="button" data-xps="${p}" data-v="${v}" aria-pressed="${st.scope === v}">${esc(l)}</button>`).join('')}</div>`;
+  let opts = [];
+  if (st.scope === 'dept') opts = ['hk', 'fd', 'eng', 'hm', 'mgmt'].map(k => [k, L2(...XA_DEPT[k])]);
+  if (st.scope === 'pos') opts = ((XA.d && XA.d.positions) || []).map(x => [x.id, L2(x.en, x.es)]);
+  if (st.scope === 'staff') { const q = st.q.trim().toLowerCase();
+    opts = ((XA.d && XA.d.staff) || []).filter(s => st.ids.includes(s.id) || !q || s.name.toLowerCase().includes(q)).slice(0, q ? 60 : 30).map(s => [s.id, s.name + ' · ' + hotelShort(s.hotel)]); }
+  const search = st.scope === 'staff' ? `<input class="xa-q" data-xpq="${p}" value="${esc(st.q)}" placeholder="${esc(L2('Search by name', 'Busca por nombre'))}" aria-label="${esc(L2('Search by name', 'Busca por nombre'))}">` : '';
+  const chips = opts.length ? `<div class="xa-chips">${opts.map(([v, l]) => `<button type="button" class="xa-chip" data-xpi="${p}" data-id="${esc(v)}" aria-pressed="${st.ids.includes(v)}">${esc(l)}</button>`).join('')}</div>` : '';
+  return seg + search + chips;
+}
+const xaPickWrap = p => `<div id="xaP-${p}" class="xa-pick">${xaPickHtml(p)}</div>`;
+const xaPickRedraw = p => { const el = document.getElementById('xaP-' + p); if (el) { const q = el.querySelector('.xa-q'), had = q && document.activeElement === q; el.innerHTML = xaPickHtml(p); if (had) { const n = el.querySelector('.xa-q'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); } } };
+const xaPickVal = p => { const st = XA.pk[p] || {scope: 'all', ids: []}; return {scope: st.scope, ids: st.scope === 'all' ? [] : st.ids.slice()}; };
+const xaChipsHtml = (name, list, sel) => `<div class="xa-chips">${list.map(([v, l]) => `<button type="button" class="xa-chip" data-xach="${name}" data-id="${esc(v)}" aria-pressed="${(sel || []).includes(v)}">${esc(l)}</button>`).join('')}</div>`;
+const xaChipsVal = name => [...document.querySelectorAll(`#modalBody [data-xach="${name}"][aria-pressed="true"]`)].map(b => b.dataset.id);
+
+/* ---------- screen ---------- */
+function xaRender(){
+  const box = $('#xaBody'); if (!box) return;
+  const head = `<div class="xa-head"><div><div class="xa-lock">${PF_ICO.badge}${esc(L2('Superuser · only you see this', 'Superusuario · solo tú ves esto'))}</div>
+    <h1 class="pe-h1">${esc(L2('XP and motivation', 'XP y motivación'))}</h1><p class="pe-lead">${esc(L2('Changes count from the moment you save. What each person already earned stays as it is.', 'Los cambios cuentan desde que guardas. Lo que ya ganó cada quien no cambia.'))}</p></div>
+    <button type="button" class="btn sm" data-xaback>${esc(L2('Back to Settings', 'Volver a Ajustes'))}</button></div>`;
+  if (!xaAllowed()) { box.innerHTML = head + `<div class="card pf-empty">${esc(L2(...XA_ERR.OWNER_ONLY))}</div>`; return; }
+  if (XA.missing) { box.innerHTML = head + `<div class="card pf-empty">${esc(L2('This turns on with the database update.', 'Esto se activa con la actualización de la base de datos.'))}</div>`; return; }
+  if (!XA.d) { box.innerHTML = head + `<div class="card pf-empty">${XA.err ? esc(XA.err) : esc(L2('Loading…', 'Cargando…'))}</div>`; return; }
+  const tabs = `<div class="seg pf-tabs xa-tabs" role="tablist">${[['rules', L2('XP per task', 'Puntos por tarea')], ['promos', L2('Promos', 'Promos')], ['ch', L2('Challenges', 'Retos')], ['items', L2('Tasks + and −', 'Tareas + y −')]]
+    .map(([k, l]) => `<button type="button" role="tab" data-xatab="${k}" aria-pressed="${XA.tab === k}">${esc(l)}</button>`).join('')}</div>`;
+  const body = XA.tab === 'promos' ? xaPromosHtml() : XA.tab === 'ch' ? xaChHtml() : XA.tab === 'items' ? xaItemsHtml() : xaRulesHtml();
+  box.innerHTML = head + tabs + (XA.err ? `<p class="err">${esc(XA.err)}</p>` : '') + body;
+}
+
+/* XP per task: the value for everyone, plus values for a department, position or person */
+function xaRulesHtml(){
+  const src = XA.d.src || [];
+  const rows = src.map(s => {
+    const b = XA.rules.find(r => r.k === s.k && r.scope === 'all'), ov = XA.rules.filter(r => r.k === s.k && r.scope !== 'all');
+    const chg = b.xp !== s.xp || (b.cap || null) !== (s.cap || null) || b.off;
+    return `<tr class="${b.off ? 'off' : ''}"><td><div class="xa-tn">${esc(L2(s.en, s.es))}${chg ? ` <span class="xa-dot" title="${esc(L2('Changed', 'Cambiado'))}"></span>` : ''}</div>
+      <div class="xa-ovs">${ov.map(r => `<span class="xa-ov">${esc(xaScopeTxt(r.scope, [r.id]))}: ${r.off ? esc(L2('no XP', 'sin XP')) : xaN(r.xp) + ' XP' + (r.cap ? ' · ' + esc(L2('cap ', 'tope ')) + r.cap : '')}<button type="button" data-xaovdel="${esc(s.k)}|${r.scope}|${esc(r.id)}" aria-label="${esc(L2('Remove', 'Quitar'))}">×</button></span>`).join('')}
+        <button type="button" class="linkbtn" data-xaov="${esc(s.k)}">+ ${esc(L2('Different value for someone', 'Valor distinto para alguien'))}</button></div>
+      <small class="xa-fac">${esc(L2('Factory', 'De fábrica'))}: ${s.xp}${s.cap ? ' · ' + esc(L2('cap ', 'tope ')) + s.cap : ''}</small></td>
+      <td class="xa-hm">${esc(L2(...(XA_DEPT[s.dept] || [s.dept, s.dept])))}</td>
+      <td class="n"><input class="xa-num" type="number" inputmode="numeric" min="0" max="1000" data-xak="${esc(s.k)}" value="${b.xp}" aria-label="XP"></td>
+      <td class="n"><input class="xa-num" type="number" inputmode="numeric" min="1" max="100" data-xac="${esc(s.k)}" value="${b.cap || ''}" placeholder="—" aria-label="${esc(L2('Daily cap', 'Tope al día'))}"></td>
+      <td class="n"><button type="button" class="xa-sw" data-xaoff="${esc(s.k)}" aria-pressed="${!b.off}" aria-label="${esc(L2('Gives XP', 'Da XP'))}"><i></i></button></td></tr>`;
+  }).join('');
+  return `<div class="card"><div class="pf-ch"><p class="pf-muted">${esc(L2('Change a number, or turn a task off so it gives no XP. Empty cap = no daily limit. The most specific value wins: person, then position, then department, then everyone.', 'Cambia un número, o apaga una tarea para que no dé XP. Tope vacío = sin límite al día. Gana el valor más específico: persona, luego puesto, luego departamento, luego todos.'))}</p>
+    <button type="button" class="btn sm" data-xareset>${esc(L2('Back to factory values', 'Volver a los de fábrica'))}</button></div>
+    <div class="scroll-x"><table class="xa-tbl"><thead><tr><th>${esc(L2('Task', 'Tarea'))}</th><th class="xa-hm">${esc(L2('Dept.', 'Depto.'))}</th><th class="n">XP</th><th class="n">${esc(L2('Cap a day', 'Tope al día'))}</th><th class="n">${esc(L2('Gives XP', 'Da XP'))}</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="xa-save"><span class="pf-muted" id="xaRMsg">${XA.dirty ? esc(L2(`${XA.dirty} change${XA.dirty > 1 ? 's' : ''} not saved`, `${XA.dirty} cambio${XA.dirty > 1 ? 's' : ''} sin guardar`)) : ''}</span>
+      <button type="button" class="btn" data-xarundo ${XA.dirty ? '' : 'disabled'}>${esc(L2('Undo', 'Deshacer'))}</button><button type="button" class="btn pri" data-xarsave ${XA.dirty ? '' : 'disabled'}>${esc(L2('Save changes', 'Guardar cambios'))}</button></div></div>
+    <div class="card pf-rules"><h3>${esc(L2('Good to know', 'Bueno saber'))}</h3><ul>
+      <li>${esc(L2('Order done by maintenance or houseman: on time ×1.5, guest order ×1.5, on top of the value here.', 'Orden de mantenimiento o houseman: a tiempo ×1.5, de huésped ×1.5, sobre el valor de aquí.'))}</li>
+      <li>${esc(L2('What everyone sees in “How XP works” updates by itself.', 'Lo que todos ven en “Cómo funciona el XP” se actualiza solo.'))}</li></ul></div>`;
+}
+const xaMark = () => { XA.dirty = (XA.dirty || 0) + 1; const m = $('#xaRMsg'); if (m) m.textContent = L2(`${XA.dirty} change${XA.dirty > 1 ? 's' : ''} not saved`, `${XA.dirty} cambio${XA.dirty > 1 ? 's' : ''} sin guardar`);
+  document.querySelectorAll('[data-xarsave],[data-xarundo]').forEach(b => b.disabled = false); };
+function xaOvForm(k){
+  const s = (XA.d.src || []).find(x => x.k === k); if (!s) return; const b = XA.rules.find(r => r.k === k && r.scope === 'all');
+  XA.pk.ov = {scope: 'pos', ids: [], q: ''};
+  openModal(`<h2>${esc(L2(s.en, s.es))}</h2><div data-noi18n><p class="lead">${esc(L2('A different value for a department, a position or a person.', 'Un valor distinto para un departamento, un puesto o una persona.'))}</p>
+    <div class="field"><span class="lbl">${esc(L2('For', 'Para'))}</span>${xaPickWrap('ov')}</div>
+    <div class="grid2"><div class="field"><label for="xaOX">XP</label><input id="xaOX" type="number" inputmode="numeric" min="0" max="1000" value="${b.xp}"></div>
+      <div class="field"><label for="xaOC">${esc(L2('Cap a day (optional)', 'Tope al día (opcional)'))}</label><input id="xaOC" type="number" inputmode="numeric" min="1" max="100" value="${b.cap || ''}"></div></div>
+    <label class="xa-ck"><input type="checkbox" id="xaOO"> ${esc(L2('Gives no XP for them', 'No les da XP'))}</label>
+    <div class="err" id="xaOErr"></div><div class="btnrow"><button type="button" class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button><button type="button" class="btn pri" id="xaOGo">${esc(L2('Add', 'Agregar'))}</button></div></div>`);
+  $('#xaOGo').onclick = () => {
+    const w = xaPickVal('ov'), xp = parseInt($('#xaOX').value, 10), cap = $('#xaOC').value === '' ? null : parseInt($('#xaOC').value, 10);
+    if (w.scope === 'all' || !w.ids.length) { $('#xaOErr').textContent = L2('Pick at least one.', 'Elige al menos uno.'); return; }
+    if (!(xp >= 0 && xp <= 1000)) { $('#xaOErr').textContent = L2(...XA_ERR.BAD_XP); return; }
+    if (cap != null && !(cap >= 1 && cap <= 100)) { $('#xaOErr').textContent = L2(...XA_ERR.BAD_CAP); return; }
+    w.ids.forEach(id => { XA.rules = XA.rules.filter(r => !(r.k === k && r.scope === w.scope && r.id === id)); XA.rules.push({k, scope: w.scope, id, xp, cap, off: $('#xaOO').checked}); });
+    closeModal(); XA.dirty++; xaRender();
+  };
+}
+async function xaRulesSave(reset){
+  if (XA.busy) return; XA.busy = true;
+  const src = XA.d.src || [];
+  const list = reset ? [] : XA.rules.filter(r => { if (r.scope !== 'all') return true; const s = src.find(x => x.k === r.k); return !s || r.xp !== s.xp || (r.cap || null) !== (s.cap || null) || r.off; })
+    .map(r => ({k: r.k, scope: r.scope, id: r.id, xp: r.xp, cap: r.cap || null, off: !!r.off}));
+  try { await call('sc_xpadm_rules_save', {p_rules: list}); toast(esc(reset ? L2('Back to factory values', 'Valores de fábrica otra vez') : L2('XP per task saved', 'Puntos por tarea guardados')), 'new'); XA.d = null; XA.busy = false; await xaLoad(); PF.at = 0; }
+  catch (e) { XA.busy = false; toast(esc(xaE(e))); }
+}
+
+/* promos */
+function xaPromosHtml(){
+  const ps = XA.d.promos || [];
+  const cards = ps.map(p => { const st = XA_ST[p.state] || XA_ST.end;
+    return `<div class="card xa-card ${st[2]}"><div class="xa-row"><div class="xa-big">${p.kind === 'mult' ? '×' + esc(String(p.val)) : '+' + esc(String(p.val))}</div>
+      <div class="xa-grow"><b>${esc(p.name)}</b><div class="pf-muted">${esc(p.srcs && p.srcs.length ? p.srcs.map(xaSrcName).join(', ') : L2('Every task', 'Todas las tareas'))} · ${esc(xaScopeTxt(p.scope, p.ids))} · ${esc(xaHotTxt(p.hotels))}</div>
+        <div class="pf-muted">${esc(xaTs(p.starts))} → ${esc(xaTs(p.ends))}${p.prize ? ' · ' + esc(L2('Prize: ', 'Premio: ') + p.prize) : ''}</div></div>
+      <span class="xa-pill ${st[2]}">${esc(L2(st[0], st[1]))}</span></div>
+      ${p.state === 'on' || p.state === 'next' ? `<div class="btnrow xa-acts"><button type="button" class="btn sm" data-xapedit="${esc(p.id)}">${esc(L2('Edit', 'Editar'))}</button><button type="button" class="btn sm ghost" data-xapend="${esc(p.id)}">${esc(p.state === 'next' ? L2('Cancel', 'Cancelar') : L2('End now', 'Terminar ya'))}</button></div>` : ''}</div>`; }).join('');
+  return `<div class="xa-bar"><p class="pf-muted">${esc(L2('A promo multiplies or adds XP between two dates. If two promos touch the same task, the higher one counts, not both.', 'Una promo multiplica o suma XP entre dos fechas. Si dos promos tocan la misma tarea, cuenta la más alta, no las dos.'))}</p>
+    <button type="button" class="btn pri" data-xapnew>+ ${esc(L2('New promo', 'Nueva promo'))}</button></div>`
+    + (cards || `<div class="card pf-empty">${esc(L2('No promos yet.', 'Todavía no hay promos.'))}</div>`);
+}
+function xaPromoForm(id){
+  const p = id ? (XA.d.promos || []).find(x => x.id === id) : null, run = p && p.state === 'on';
+  const now = new Date(), sat = new Date(now); sat.setDate(now.getDate() + ((6 - now.getDay() + 7) % 7 || 7)); sat.setHours(0, 0, 0, 0); const sun = new Date(sat); sun.setDate(sat.getDate() + 1); sun.setHours(23, 59, 0, 0);
+  XA.pk.pr = {scope: p ? p.scope : 'all', ids: p ? (p.ids || []).slice() : [], q: ''};
+  openModal(`<h2>${esc(p ? L2('Edit promo', 'Editar promo') : L2('New promo', 'Nueva promo'))}</h2><div data-noi18n>
+    <div class="field"><label for="xaPN">${esc(L2('Name', 'Nombre'))}</label><input id="xaPN" maxlength="60" value="${esc(p ? p.name : '')}" placeholder="${esc(L2('e.g. Double XP weekend', 'ej. XP doble el fin de semana'))}"></div>
+    <div class="grid2"><div class="field"><label for="xaPK">${esc(L2('What it gives', 'Qué da'))}</label><select id="xaPK"><option value="mult" ${!p || p.kind === 'mult' ? 'selected' : ''}>${esc(L2('Multiplies (×)', 'Multiplica (×)'))}</option><option value="add" ${p && p.kind === 'add' ? 'selected' : ''}>${esc(L2('Adds XP (+)', 'Suma XP (+)'))}</option></select></div>
+      <div class="field"><label for="xaPV">${esc(L2('Value', 'Valor'))}</label><input id="xaPV" type="number" inputmode="decimal" step="0.1" min="1" value="${p ? esc(String(p.val)) : 2}"></div></div>
+    <div class="field"><span class="lbl">${esc(L2('On which tasks (none picked = all)', 'En qué tareas (sin elegir = todas)'))}</span>${xaChipsHtml('psrc', (XA.d.src || []).map(s => [s.k, L2(s.en, s.es)]), p && p.srcs)}</div>
+    <div class="field"><span class="lbl">${esc(L2('For whom', 'Para quién'))}</span>${xaPickWrap('pr')}</div>
+    <div class="field"><span class="lbl">${esc(L2('Hotels (none picked = all)', 'Hoteles (sin elegir = todos)'))}</span>${xaChipsHtml('phot', pfHotels().map(h => [h, hotelShort(h)]), p && p.hotels)}</div>
+    <div class="grid2"><div class="field"><label for="xaPF">${esc(L2('From', 'Desde'))}</label><input id="xaPF" type="datetime-local" value="${xaLocal(p ? p.starts : sat)}" ${run ? 'disabled' : ''}></div>
+      <div class="field"><label for="xaPU">${esc(L2('Until', 'Hasta'))}</label><input id="xaPU" type="datetime-local" value="${xaLocal(p ? p.ends : sun)}"></div></div>
+    <div class="field"><label for="xaPP">${esc(L2('Prize on top (optional)', 'Premio aparte (opcional)'))}</label><input id="xaPP" maxlength="80" value="${esc(p && p.prize || '')}" placeholder="${esc(L2('e.g. Pizza for the shift', 'ej. Pizza para el turno'))}"></div>
+    <label class="xa-ck"><input type="checkbox" id="xaPA" ${!p || p.announce ? 'checked' : ''}> ${esc(L2('Post it on the Logros wall so everyone sees it', 'Ponerla en el muro de Logros para que todos la vean'))}</label>
+    ${run ? `<p class="hint">${esc(L2('It is running: the start stays as it was. What already counted does not change.', 'Ya está activa: el inicio se queda igual. Lo que ya contó no cambia.'))}</p>` : ''}
+    <div class="err" id="xaPErr"></div><div class="btnrow"><button type="button" class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button><button type="button" class="btn pri" id="xaPGo">${esc(p ? L2('Save', 'Guardar') : L2('Create promo', 'Crear promo'))}</button></div></div>`);
+  $('#xaPGo').onclick = async () => {
+    const w = xaPickVal('pr');
+    const body = {id: p ? p.id : null, name: $('#xaPN').value.trim(), kind: $('#xaPK').value, val: Number($('#xaPV').value), srcs: xaChipsVal('psrc'), scope: w.scope, ids: w.ids,
+      hotels: xaChipsVal('phot'), starts: xaIso($('#xaPF').value), ends: xaIso($('#xaPU').value), prize: $('#xaPP').value.trim(), announce: $('#xaPA').checked};
+    if (w.scope !== 'all' && !w.ids.length) { $('#xaPErr').textContent = L2(...XA_ERR.BAD_TARGET); return; }
+    $('#xaPGo').disabled = true;
+    try { await call('sc_xpadm_promo_save', {p: body}); closeModal(); toast(esc(L2('Promo saved', 'Promo guardada')), 'new'); PF.wins = null; PF.at = 0; xaLoad(); }
+    catch (e) { $('#xaPErr').textContent = xaE(e); $('#xaPGo').disabled = false; }
+  };
+}
+
+/* challenges */
+function xaChHtml(){
+  const cs = XA.d.challenges || [];
+  const cards = cs.map(c => { const st = XA_ST[c.state] || XA_ST.end, team = c.mode === 'team';
+    const prog = team && c.team_n != null ? `<div class="xa-row" style="margin-top:8px"><div class="xa-grow pf-xpb xa-pb"><div style="width:${Math.min(100, Math.round(c.team_n / c.goal * 100))}%"></div></div><span class="pf-muted">${xaN(c.team_n)} / ${xaN(c.goal)}</span></div>` : '';
+    return `<div class="card xa-card ${st[2]}"><div class="xa-row"><div class="xa-grow"><b>${esc(c.name)}</b>
+      <div class="pf-muted">${esc(xaSrcName(c.rk))} · ${esc(L2('goal ', 'meta ') + xaN(c.goal) + ' ' + L2('per ', 'por ') + L2(...XA_PER[c.period]).toLowerCase())} · ${esc(team ? L2('Team together', 'Equipo junto') : L2('Each person', 'Cada persona'))}</div>
+      <div class="pf-muted">${esc(xaScopeTxt(c.scope, c.ids))} · ${esc(xaHotTxt(c.hotels))} · ${esc(xaTs(c.starts))}${c.ends ? ' → ' + esc(xaTs(c.ends)) : ''}</div>
+      ${c.prize ? `<div class="pf-muted">${esc(L2('Prize: ', 'Premio: ') + c.prize)}</div>` : ''}
+      <div class="pf-muted">${esc(L2(`Won ${c.won} · this period ${c.won_now}`, `Lo ganaron ${c.won} · este periodo ${c.won_now}`))}</div></div>
+      <div class="xa-big">+${xaN(c.reward)}</div><span class="xa-pill ${st[2]}">${esc(L2(st[0], st[1]))}</span></div>${prog}
+      ${c.state === 'on' || c.state === 'next' ? `<div class="btnrow xa-acts"><button type="button" class="btn sm" data-xacedit="${esc(c.id)}">${esc(L2('Edit', 'Editar'))}</button><button type="button" class="btn sm ghost" data-xacend="${esc(c.id)}">${esc(L2('End', 'Terminar'))}</button></div>` : ''}</div>`; }).join('');
+  return `<div class="xa-bar"><p class="pf-muted">${esc(L2('Reaching a challenge gives its XP by itself and posts it on the Logros wall. Team together: everyone picked adds up, and they all win when the goal is reached.', 'Al cumplir un reto el XP se da solo y sale en el muro de Logros. Equipo junto: suman todos los elegidos y todos ganan al llegar a la meta.'))}</p>
+    <button type="button" class="btn pri" data-xacnew>+ ${esc(L2('New challenge', 'Nuevo reto'))}</button></div>`
+    + (cards || `<div class="card pf-empty">${esc(L2('No challenges yet.', 'Todavía no hay retos.'))}</div>`);
+}
+function xaChForm(id){
+  const c = id ? (XA.d.challenges || []).find(x => x.id === id) : null, run = c && c.state === 'on', dis = run ? 'disabled' : '';
+  XA.pk.ch = {scope: c ? c.scope : 'all', ids: c ? (c.ids || []).slice() : [], q: ''};
+  const tasks = (XA.d.src || []).map(s => [s.k, L2(s.en, s.es)]).concat((XA.d.items || []).filter(i => !i.void && i.kind !== 'minus').map(i => ['item:' + i.id, i.name + ' (' + L2(...XA_KIND[i.kind]).toLowerCase() + ')']));
+  openModal(`<h2>${esc(c ? L2('Edit challenge', 'Editar reto') : L2('New challenge', 'Nuevo reto'))}</h2><div data-noi18n>
+    ${run ? `<p class="hint">${esc(L2('It already started: only the name, the XP, the prize and the end can change.', 'Ya empezó: solo cambian el nombre, el XP, el premio y el fin.'))}</p>` : ''}
+    <div class="field"><label for="xaCN">${esc(L2('Name', 'Nombre'))}</label><input id="xaCN" maxlength="60" value="${esc(c ? c.name : '')}" placeholder="${esc(L2('e.g. 10 rooms passed first time this week', 'ej. 10 cuartos pasados a la primera esta semana'))}"></div>
+    <div class="grid2"><div class="field"><label for="xaCS">${esc(L2('What counts', 'Qué cuenta'))}</label><select id="xaCS" ${dis}>${tasks.map(([v, l]) => `<option value="${esc(v)}" ${c && c.rk === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
+      <div class="field"><label for="xaCG">${esc(L2('Goal', 'Meta'))}</label><input id="xaCG" type="number" inputmode="numeric" min="1" max="10000" value="${c ? c.goal : 10}" ${dis}></div>
+      <div class="field"><label for="xaCP">${esc(L2('Period', 'Periodo'))}</label><select id="xaCP" ${dis}>${Object.keys(XA_PER).map(k => `<option value="${k}" ${(c ? c.period : 'week') === k ? 'selected' : ''}>${esc(L2(...XA_PER[k]))}</option>`).join('')}</select></div>
+      <div class="field"><label for="xaCM">${esc(L2('How it is won', 'Cómo se gana'))}</label><select id="xaCM" ${dis}><option value="solo">${esc(L2('Each person', 'Cada persona'))}</option><option value="team" ${c && c.mode === 'team' ? 'selected' : ''}>${esc(L2('Team together', 'Equipo junto'))}</option></select></div></div>
+    <div class="field"><span class="lbl">${esc(L2('For whom', 'Para quién'))}</span>${run ? `<p class="pf-muted">${esc(xaScopeTxt(c.scope, c.ids))}</p>` : xaPickWrap('ch')}</div>
+    ${run ? '' : `<div class="field"><span class="lbl">${esc(L2('Hotels (none picked = all)', 'Hoteles (sin elegir = todos)'))}</span>${xaChipsHtml('chot', pfHotels().map(h => [h, hotelShort(h)]), c && c.hotels)}</div>`}
+    <div class="grid2"><div class="field"><label for="xaCX">${esc(L2('XP prize', 'XP de premio'))}</label><input id="xaCX" type="number" inputmode="numeric" min="1" max="1000" value="${c ? c.reward : 50}"></div>
+      <div class="field"><label for="xaCR">${esc(L2('Prize on top (optional)', 'Premio aparte (opcional)'))}</label><input id="xaCR" maxlength="80" value="${esc(c && c.prize || '')}"></div>
+      <div class="field"><label for="xaCF">${esc(L2('Starts', 'Empieza'))}</label><input id="xaCF" type="datetime-local" value="${xaLocal(c ? c.starts : null)}" ${dis}></div>
+      <div class="field"><label for="xaCU">${esc(L2('Ends (optional, needed for Dates)', 'Termina (opcional, obligatorio en Fechas)'))}</label><input id="xaCU" type="datetime-local" value="${c && c.ends ? xaLocal(c.ends) : ''}"></div></div>
+    <div class="err" id="xaCErr"></div><div class="btnrow"><button type="button" class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button><button type="button" class="btn pri" id="xaCGo">${esc(c ? L2('Save', 'Guardar') : L2('Create challenge', 'Crear reto'))}</button></div></div>`);
+  $('#xaCGo').onclick = async () => {
+    const w = run ? {scope: c.scope, ids: c.ids} : xaPickVal('ch');
+    if (w.scope !== 'all' && !(w.ids || []).length) { $('#xaCErr').textContent = L2(...XA_ERR.BAD_TARGET); return; }
+    const body = {id: c ? c.id : null, name: $('#xaCN').value.trim(), rk: $('#xaCS').value, goal: parseInt($('#xaCG').value, 10), period: $('#xaCP').value, mode: $('#xaCM').value,
+      reward: parseInt($('#xaCX').value, 10), prize: $('#xaCR').value.trim(), scope: w.scope, ids: w.ids, hotels: run ? c.hotels : xaChipsVal('chot'),
+      starts: xaIso($('#xaCF').value), ends: xaIso($('#xaCU').value)};
+    $('#xaCGo').disabled = true;
+    try { await call('sc_xpadm_ch_save', {p: body}); closeModal(); toast(esc(L2('Challenge saved', 'Reto guardado')), 'new'); PF.at = 0; xaLoad(); }
+    catch (e) { $('#xaCErr').textContent = xaE(e); $('#xaCGo').disabled = false; }
+  };
+}
+
+/* tasks, bonuses and deductions; give or take XP now; what was given */
+function xaItemsHtml(){
+  const its = (XA.d.items || []).filter(i => !i.void);
+  const cards = its.map(i => `<div class="card xa-card"><div class="xa-row"><div class="xa-big ${i.kind === 'minus' ? 'neg' : ''}">${i.kind === 'minus' ? '−' : '+'}${xaN(i.xp)}</div>
+    <div class="xa-grow"><b>${esc(i.name)}</b><div class="pf-muted">${esc(L2(...XA_KIND[i.kind]))} · ${esc(L2('for ', 'para ') + xaScopeTxt(i.scope, i.ids))} · ${esc(i.kind === 'task' ? L2('confirms: ', 'confirma: ') : L2('gives: ', 'la da: '))}${esc(L2(...XA_WHO[i.who]).toLowerCase())} · ${esc(L2('asks for: ', 'pide: ') + L2(...XA_NEEDS[i.needs]).toLowerCase())}</div>
+      <div class="pf-muted">${esc(L2(`Given ${i.used} times`, `Dada ${i.used} veces`))}</div></div></div>
+    <div class="btnrow xa-acts"><button type="button" class="btn sm" data-xaiedit="${esc(i.id)}">${esc(L2('Edit', 'Editar'))}</button><button type="button" class="btn sm ghost" data-xaioff="${esc(i.id)}">${esc(L2('Turn off', 'Apagar'))}</button></div></div>`).join('');
+  const ppl = (XA.d.staff || []);
+  const give = `<div class="card"><h3 class="pf-h3" style="margin-top:0">${esc(L2('Give or take XP now', 'Dar o quitar XP ahora'))}</h3>
+    <div class="grid2"><div class="field"><label for="xaGP">${esc(L2('Person', 'Persona'))}</label><select id="xaGP"><option value="">${esc(L2('Pick a person', 'Elige una persona'))}</option>${ppl.map(s => `<option value="${esc(s.id)}">${esc(s.name + ' · ' + hotelShort(s.hotel))}</option>`).join('')}</select></div>
+      <div class="field"><label for="xaGX">${esc(L2('XP (+ or −)', 'XP (+ o −)'))}</label><input id="xaGX" type="number" inputmode="numeric" min="-1000" max="1000" value="25"></div></div>
+    <div class="field"><label for="xaGN">${esc(L2('Reason (the person reads it)', 'Motivo (lo ve la persona)'))}</label><input id="xaGN" maxlength="300"></div>
+    <p class="hint">${esc(L2('XP never goes below 0: a deduction takes at most what the person has. A plus also goes on the Logros wall.', 'El XP nunca baja de 0: un descuento quita como mucho lo que la persona tiene. Un más también sale en el muro de Logros.'))}</p>
+    <div class="err" id="xaGErr"></div><div class="btnrow"><button type="button" class="btn pri" data-xagive>${esc(L2('Apply', 'Aplicar'))}</button></div></div>`;
+  const aw = (XA.d.awards || []);
+  const awl = aw.length ? `<ul class="pf-alist">${aw.map(a => `<li class="pf-ar"><div class="pf-am"><div class="pf-at"><b>${esc(a.name || '')}</b> · ${esc(a.label || a.note || '')}</div>
+      <div class="pf-muted">${esc(xaTs(a.at))} · ${esc(L2('by ', 'por ') + (a.by || ''))}${a.label && a.note ? ' · ' + esc(a.note) : ''}${a.decided_by && a.status !== 'ok' && a.decided_by !== a.by ? ' · ' + esc(a.decided_by) : ''}${a.decided_note ? ' · ' + esc(a.decided_note) : ''}${a.asked !== a.xp && a.status === 'ok' ? ' · ' + esc(L2(`asked ${xaSign(a.asked)}, only had ${xaN(Math.abs(a.xp))}`, `pedía ${xaSign(a.asked)}, solo tenía ${xaN(Math.abs(a.xp))}`)) : ''}</div>
+      ${a.status === 'ok' || a.status === 'pending' ? `<div class="btnrow pf-aact"><button type="button" class="btn sm ghost" data-xavoid="${esc(a.id)}">${esc(L2('Undo', 'Deshacer'))}</button></div>` : ''}</div>
+      <span class="pf-pill ${a.status === 'ok' ? 'excused' : a.status === 'pending' ? 'pending' : ''}">${esc(L2(...({ok: ['Counts', 'Cuenta'], pending: ['Pending', 'Pendiente'], rejected: ['Rejected', 'Rechazada'], void: ['Undone', 'Deshecha']}[a.status] || [a.status, a.status])))}</span>
+      <em class="pf-ap ${a.xp < 0 ? 'xa-neg' : ''}">${xaSign(a.xp)}</em></li>`).join('')}</ul>` : `<p class="pf-muted">${esc(L2('Nothing given yet.', 'Nada dado todavía.'))}</p>`;
+  return `<div class="xa-bar"><p class="pf-muted">${esc(L2('Task: shows on the employee’s Profile, they mark it done and a supervisor or manager confirms it. Bonus or deduction: a supervisor or manager gives it to a person from the Team list.', 'Tarea: sale en el Profile del empleado, la marca hecha y una supervisora o gerente la confirma. Bono o descuento: una supervisora o gerente se lo da a una persona desde Equipo.'))}</p>
+    <button type="button" class="btn pri" data-xainew>+ ${esc(L2('New', 'Nueva'))}</button></div>`
+    + (cards || `<div class="card pf-empty">${esc(L2('No tasks, bonuses or deductions yet.', 'Todavía no hay tareas, bonos ni descuentos.'))}</div>`)
+    + give + `<div class="card"><h3 class="pf-h3" style="margin-top:0">${esc(L2('Latest given', 'Lo último que se dio'))}</h3>${awl}</div>`;
+}
+function xaItemForm(id){
+  const i = id ? (XA.d.items || []).find(x => x.id === id) : null;
+  XA.pk.it = {scope: i ? i.scope : 'all', ids: i ? (i.ids || []).slice() : [], q: ''};
+  openModal(`<h2>${esc(i ? L2('Edit', 'Editar') : L2('New task, bonus or deduction', 'Nueva tarea, bono o descuento'))}</h2><div data-noi18n>
+    <div class="grid2"><div class="field"><label for="xaIK">${esc(L2('Type', 'Tipo'))}</label><select id="xaIK">${Object.keys(XA_KIND).map(k => `<option value="${k}" ${(i ? i.kind : 'task') === k ? 'selected' : ''}>${esc(L2(...XA_KIND[k]))}</option>`).join('')}</select></div>
+      <div class="field"><label for="xaIX">XP</label><input id="xaIX" type="number" inputmode="numeric" min="1" max="1000" value="${i ? i.xp : 15}"></div></div>
+    <div class="field"><label for="xaIN">${esc(L2('Name', 'Nombre'))}</label><input id="xaIN" maxlength="60" value="${esc(i ? i.name : '')}" placeholder="${esc(L2('e.g. Deep clean of a room', 'ej. Limpieza profunda de un cuarto'))}"></div>
+    <div class="field"><span class="lbl">${esc(L2('For whom', 'Para quién'))}</span>${xaPickWrap('it')}</div>
+    <div class="grid2"><div class="field"><label for="xaIW">${esc(L2('Who confirms or gives it', 'Quién la confirma o la da'))}</label><select id="xaIW">${Object.keys(XA_WHO).map(k => `<option value="${k}" ${(i ? i.who : 'sup') === k ? 'selected' : ''}>${esc(L2(...XA_WHO[k]))}</option>`).join('')}</select></div>
+      <div class="field"><label for="xaIR">${esc(L2('Asks for', 'Pide'))}</label><select id="xaIR">${Object.keys(XA_NEEDS).map(k => `<option value="${k}" ${(i ? i.needs : 'none') === k ? 'selected' : ''}>${esc(L2(...XA_NEEDS[k]))}</option>`).join('')}</select></div></div>
+    <p class="hint">${esc(L2('A deduction always asks for a note. Editing changes what it gives from now on; what was given keeps its XP.', 'Un descuento siempre pide nota. Editar cambia lo que da desde ahora; lo ya dado se queda igual.'))}</p>
+    <div class="err" id="xaIErr"></div><div class="btnrow"><button type="button" class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button><button type="button" class="btn pri" id="xaIGo">${esc(i ? L2('Save', 'Guardar') : L2('Create', 'Crear'))}</button></div></div>`);
+  $('#xaIGo').onclick = async () => {
+    const w = xaPickVal('it');
+    if (w.scope !== 'all' && !w.ids.length) { $('#xaIErr').textContent = L2(...XA_ERR.BAD_TARGET); return; }
+    $('#xaIGo').disabled = true;
+    try { await call('sc_xpadm_item_save', {p: {id: i ? i.id : null, name: $('#xaIN').value.trim(), kind: $('#xaIK').value, xp: parseInt($('#xaIX').value, 10), scope: w.scope, ids: w.ids, who: $('#xaIW').value, needs: $('#xaIR').value}});
+      closeModal(); toast(esc(L2('Saved', 'Guardado')), 'new'); PF.at = 0; xaLoad(); }
+    catch (e) { $('#xaIErr').textContent = xaE(e); $('#xaIGo').disabled = false; }
+  };
+}
+function xaConfirm(title, txt, go, danger){
+  openModal(`<h2>${esc(title)}</h2><div data-noi18n><p class="lead">${esc(txt)}</p><div class="err" id="xaKErr"></div>
+    <div class="btnrow"><button type="button" class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button><button type="button" class="btn ${danger ? 'danger' : 'pri'}" id="xaKGo">${esc(L2('Yes', 'Sí'))}</button></div></div>`);
+  $('#xaKGo').onclick = async () => { $('#xaKGo').disabled = true; try { await go(); closeModal(); } catch (e) { $('#xaKErr').textContent = xaE(e); $('#xaKGo').disabled = false; } };
+}
+
+/* ---------- clicks and typing ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-xatab],[data-xaback],[data-xaoff],[data-xaov],[data-xaovdel],[data-xareset],[data-xarsave],[data-xarundo],[data-xapnew],[data-xapedit],[data-xapend],[data-xacnew],[data-xacedit],[data-xacend],[data-xainew],[data-xaiedit],[data-xaioff],[data-xagive],[data-xavoid],[data-xps],[data-xpi],[data-xach],[data-xaopen]');
+  if (!t || !(t.closest('#xaBody') || t.closest('#modalBody'))) return;
+  const ds = t.dataset;
+  if ('xaopen' in ds) { closeModal(); return setTab('xpadm'); }
+  if (ds.xps) { const st = XA.pk[ds.xps]; if (st.scope !== ds.v) { st.scope = ds.v; st.ids = []; } return xaPickRedraw(ds.xps); }
+  if (ds.xpi) { const st = XA.pk[ds.xpi], i = st.ids.indexOf(ds.id); if (i >= 0) st.ids.splice(i, 1); else st.ids.push(ds.id); t.setAttribute('aria-pressed', i < 0); return; }
+  if (ds.xach) { t.setAttribute('aria-pressed', t.getAttribute('aria-pressed') !== 'true'); return; }
+  if (ds.xatab) { XA.tab = ds.xatab; ls.set('sc.xaTab', XA.tab); return xaRender(); }
+  if ('xaback' in ds) { setTab('chat'); return openSettings(); }
+  if (ds.xaoff) { const b = XA.rules.find(r => r.k === ds.xaoff && r.scope === 'all'); b.off = !b.off; t.setAttribute('aria-pressed', !b.off); t.closest('tr').classList.toggle('off', b.off); return xaMark(); }
+  if (ds.xaov) return xaOvForm(ds.xaov);
+  if (ds.xaovdel) { const [k, sc, id] = ds.xaovdel.split('|'); XA.rules = XA.rules.filter(r => !(r.k === k && r.scope === sc && r.id === id)); XA.dirty++; return xaRender(); }
+  if ('xarundo' in ds) { xaRulesFromD(); return xaRender(); }
+  if ('xarsave' in ds) return xaRulesSave(false);
+  if ('xareset' in ds) return xaConfirm(L2('Back to factory values?', '¿Volver a los de fábrica?'), L2('Every task goes back to its original XP and cap, for everyone, from now on. XP already earned stays.', 'Cada tarea vuelve a su XP y tope originales, para todos, desde ahora. El XP ya ganado se queda.'), () => xaRulesSave(true));
+  if ('xapnew' in ds) return xaPromoForm(null);
+  if (ds.xapedit) return xaPromoForm(ds.xapedit);
+  if (ds.xapend) { const p = (XA.d.promos || []).find(x => x.id === ds.xapend);
+    return xaConfirm(p.state === 'next' ? L2('Cancel this promo?', '¿Cancelar esta promo?') : L2('End this promo now?', '¿Terminar esta promo ya?'), p.name, async () => { await call('sc_xpadm_promo_end', {p_id: p.id}); PF.wins = null; xaLoad(); }); }
+  if ('xacnew' in ds) return xaChForm(null);
+  if (ds.xacedit) return xaChForm(ds.xacedit);
+  if (ds.xacend) { const c = (XA.d.challenges || []).find(x => x.id === ds.xacend);
+    return xaConfirm(L2('End this challenge?', '¿Terminar este reto?'), c.name + '. ' + L2('What was already won stays.', 'Lo que ya se ganó se queda.'), async () => { await call('sc_xpadm_ch_end', {p_id: c.id}); xaLoad(); }); }
+  if ('xainew' in ds) return xaItemForm(null);
+  if (ds.xaiedit) return xaItemForm(ds.xaiedit);
+  if (ds.xaioff) { const i = (XA.d.items || []).find(x => x.id === ds.xaioff);
+    return xaConfirm(L2('Turn this off?', '¿Apagar esto?'), i.name + '. ' + L2('What was given stays. Tasks waiting to be confirmed are rejected.', 'Lo que ya se dio se queda. Las tareas esperando confirmación se rechazan.'), async () => { await call('sc_xpadm_item_off', {p_id: i.id}); xaLoad(); }); }
+  if ('xagive' in ds) {
+    const who = $('#xaGP').value, x = parseInt($('#xaGX').value, 10), note = $('#xaGN').value.trim();
+    if (!who) { $('#xaGErr').textContent = L2('Pick a person.', 'Elige una persona.'); return; }
+    if (!x || x < -1000 || x > 1000) { $('#xaGErr').textContent = L2(...XA_ERR.BAD_XP); return; }
+    if (note.length < 3) { $('#xaGErr').textContent = L2(...XA_ERR.NOTE_REQUIRED); return; }
+    return xaConfirm(x > 0 ? L2('Give XP?', '¿Dar XP?') : L2('Take XP?', '¿Quitar XP?'), `${xaStaffName(who)}: ${xaSign(x)} XP · ${note}`, async () => {
+      const r = await call('sc_xpadm_give', {p_staff: who, p_xp: x, p_note: note});
+      toast(esc(r.xp !== x ? L2(`Done: ${xaSign(r.xp)} XP (all they had)`, `Listo: ${xaSign(r.xp)} XP (todo lo que tenía)`) : L2('Done', 'Listo')), 'new'); PF.wins = null; xaLoad(); });
+  }
+  if (ds.xavoid) { const a = (XA.d.awards || []).find(x => x.id === ds.xavoid);
+    return xaConfirm(L2('Undo this?', '¿Deshacer esto?'), `${a.name}: ${xaSign(a.xp)} XP · ${a.label || a.note || ''}`, async () => { await call('sc_xpadm_award_void', {p_id: a.id}); PF.wins = null; xaLoad(); }); }
+});
+document.addEventListener('input', e => {
+  const t = e.target; if (!t.closest || !(t.closest('#xaBody') || t.closest('#modalBody'))) return;
+  if (t.dataset.xpq) { XA.pk[t.dataset.xpq].q = t.value; return xaPickRedraw(t.dataset.xpq); }
+  if (t.dataset.xak || t.dataset.xac) {
+    const k = t.dataset.xak || t.dataset.xac, b = XA.rules.find(r => r.k === k && r.scope === 'all'), v = t.value === '' ? null : parseInt(t.value, 10);
+    if (t.dataset.xak) b.xp = Math.max(0, Math.min(1000, v || 0)); else b.cap = v == null ? null : Math.max(1, Math.min(100, v));
+    xaMark();
+  }
+});
+
+/* ---- 1.90.0 Profile: promos, challenges, tasks that give XP, and what supervisors confirm or give ---- */
+const pfSg = v => (Number(v) < 0 ? '−' : '+') + pfN(Math.abs(Number(v || 0)));
+const PF_NEEDS = {none: ['', ''], note: ['note', 'nota'], photo: ['photo', 'foto'], both: ['photo and note', 'foto y nota']};
+const PF_AWST = {ok: ['Counts', 'Cuenta', 'excused'], pending: ['Waiting for OK', 'Por confirmar', 'pending'], rejected: ['Not accepted', 'No aceptada', 'confirmed']};
+const pfRuleName = (k, rules) => { const r = (rules || (PF.d && PF.d.boost && PF.d.boost.rules) || []).find(x => x.k === k); return r ? L2(r.en, r.es) : k; };
+function pfBoostHtml(d){
+  const b = d.boost; if (!b) return '';
+  const promos = (b.promos || []).map(p => `<div class="card pf-promo ${p.on ? 'on' : ''}"><span class="pf-pi">${PF_ICO.star}</span><div><b>${esc(p.name)} · ${esc(p.kind === 'mult' ? '×' + p.val + ' XP' : '+' + p.val + ' XP')}</b>
+    <span>${esc(p.on ? L2('Until ', 'Hasta ') + pfTs(p.ends) : L2('Starts ', 'Empieza ') + pfTs(p.starts))} · ${esc(p.srcs && p.srcs.length ? p.srcs.map(k => pfRuleName(k, b.rules)).join(', ') : L2('every task', 'todas las tareas'))}${p.prize ? ' · ' + esc(L2('Prize: ', 'Premio: ') + p.prize) : ''}</span></div></div>`).join('');
+  const chs = b.challenges || [];
+  const ch = chs.length ? `<div class="card"><div class="pf-ch"><h3>${esc(L2('Challenges', 'Retos'))}</h3></div><ul class="pf-chl">${chs.map(c => {
+      const team = c.mode === 'team', n = team ? Number(c.n || 0) : Number(c.mine || 0), pct = c.done ? 100 : Math.min(100, Math.round(n / Math.max(1, c.goal) * 100));
+      const what = c.item || (String(c.rk).startsWith('item:') ? L2('a task', 'una tarea') : pfRuleName(c.rk, b.rules));
+      return `<li class="${c.done ? 'done' : ''}"><div class="pf-chh"><b>${esc(c.name)}</b><em>+${pfN(c.reward)} XP</em></div>
+        <div class="pf-xpb" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><div style="width:${pct}%"></div></div>
+        <div class="pf-muted">${esc(c.done ? L2('Done! The XP is yours.', '¡Lo lograste! El XP ya es tuyo.') : pfN(Math.min(n, c.goal)) + ' / ' + pfN(c.goal))}${team ? ' · ' + esc(L2('team together, you: ', 'equipo junto, tú: ') + pfN(c.mine)) : ''} · ${esc(what)}${c.ends ? ' · ' + esc(L2('ends ', 'termina ') + pfTs(c.ends)) : ''}${c.prize ? ' · ' + esc(L2('Prize: ', 'Premio: ') + c.prize) : ''}</div></li>`; }).join('')}</ul></div>` : '';
+  const tasks = b.tasks || [], aws = (b.awards || []).slice(0, 6);
+  const tk = tasks.length || aws.length ? `<div class="card"><div class="pf-ch"><h3>${esc(L2('Tasks that give XP', 'Tareas que dan XP'))}</h3></div>
+    ${tasks.length ? `<ul class="pf-tklist">${tasks.map(t => `<li class="pf-tk"><div><b>${esc(t.name)}</b><small>+${pfN(t.xp)} XP${t.needs && t.needs !== 'none' ? ' · ' + esc(L2('asks for ', 'pide ') + L2(...PF_NEEDS[t.needs])) : ''}</small></div>
+      ${t.today === 'ok' ? `<span class="pf-pill excused">${esc(L2('Done today', 'Hecha hoy'))}</span>` : t.today === 'pending' ? `<span class="pf-pill pending">${esc(L2('Waiting for OK', 'Por confirmar'))}</span>`
+        : `<button type="button" class="btn sm pri" data-pftask="${esc(t.id)}">${PF_ICO.check}${esc(L2('Done', 'Hecha'))}</button>`}</li>`).join('')}</ul>
+      <p class="hint">${esc(L2('A supervisor or manager confirms it, then the XP counts. One a day per task.', 'Una supervisora o gerente la confirma y entonces cuenta el XP. Una al día por tarea.'))}</p>` : ''}
+    ${aws.length ? `<h3 class="pf-h3">${esc(L2('Latest', 'Lo último'))}</h3><ul class="pf-alist">${aws.map(a => { const st = PF_AWST[a.status] || [a.status, a.status, ''];
+      return `<li class="pf-ar"><div class="pf-am"><div class="pf-at">${esc(a.label || a.note || '')}</div>
+        <div class="pf-muted">${esc(pfTs(a.at))}${a.by ? ' · ' + esc(a.by) : ''}${a.label && a.note ? ' · ' + esc(a.note) : ''}${a.decided_note && a.status !== 'ok' ? ' · ' + esc(a.decided_note) : ''}${a.asked !== a.xp && a.status === 'ok' ? ' · ' + esc(L2('you had less XP than the deduction', 'tenías menos XP que el descuento')) : ''}</div></div>
+        <span class="pf-pill ${st[2]}">${esc(L2(st[0], st[1]))}</span><em class="pf-ap ${a.xp < 0 ? 'xa-neg' : ''}">${a.status === 'rejected' ? '0' : pfSg(a.xp)}</em></li>`; }).join('')}</ul>` : ''}</div>` : '';
+  return promos + ch + tk;
+}
+function pfPhotoField(pre, need){
+  return `<div class="field"><span class="lbl">${esc(L2('Photo', 'Foto') + (need ? '' : L2(' (optional)', ' (opcional)')))}</span>
+    <button type="button" class="btn sm" id="${pre}PhB">${PF_ICO.cam}${esc(L2('Take photo', 'Tomar foto'))}</button><input type="file" id="${pre}PhF" accept="image/*" hidden>
+    <img id="${pre}PhI" class="pf-phprev" hidden alt=""></div>`;
+}
+function pfPhotoWire(pre, set){
+  const b = $('#' + pre + 'PhB'), f = $('#' + pre + 'PhF'), im = $('#' + pre + 'PhI'); if (!b) return;
+  b.onclick = () => f.click();
+  f.onchange = async () => { const x = f.files && f.files[0]; if (!x) return;
+    try { const d = await shrink(x, 1100, .7); set(d); im.src = d; im.hidden = false; b.lastChild.textContent = L2('Change photo', 'Cambiar foto'); } catch (e) { toast(esc(e.message)); } };
+}
+function pfTaskDone(id){
+  const t = ((PF.d && PF.d.boost && PF.d.boost.tasks) || []).find(x => x.id === id); if (!t) return;
+  const nn = t.needs === 'note' || t.needs === 'both', np = t.needs === 'photo' || t.needs === 'both'; let photo = null;
+  openModal(`<h2>${esc(t.name)}</h2><div data-noi18n><p class="lead">${esc(L2(`+${t.xp} XP once a supervisor or manager confirms it.`, `+${t.xp} XP cuando una supervisora o gerente la confirme.`))}</p>
+    <div class="field"><label for="pftNote">${esc(L2('Note', 'Nota') + (nn ? '' : L2(' (optional)', ' (opcional)')))}</label><input id="pftNote" maxlength="300" placeholder="${esc(L2('e.g. room 214', 'ej. cuarto 214'))}"></div>
+    ${pfPhotoField('pft', np)}<div class="err" id="pftErr"></div>
+    <div class="btnrow"><button type="button" class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button><button type="button" class="btn pri" id="pftGo">${esc(L2('Mark done', 'Marcar hecha'))}</button></div></div>`);
+  pfPhotoWire('pft', d => { photo = d; });
+  $('#pftGo').onclick = async () => {
+    const note = $('#pftNote').value.trim();
+    if (nn && note.length < 3) { $('#pftErr').textContent = L2(...PF_ERR.NOTE_REQUIRED); return; }
+    if (np && !photo) { $('#pftErr').textContent = L2(...PF_ERR.PHOTO_REQUIRED); return; }
+    $('#pftGo').disabled = true;
+    try { await call('sc_xp_task_done', {p_item: id, p_hotel: S.hotel && S.hotel.id, p_note: note, p_photo: photo}); closeModal(); toast(esc(L2('Sent for confirmation', 'Enviada para confirmar')), 'new'); pfLoad(true); }
+    catch (e) { $('#pftErr').textContent = pfE(e); $('#pftGo').disabled = false; }
+  };
+}
+// Team: tasks people marked done, waiting for my OK
+function pfConfHtml(t){
+  const ts = t.tasks || []; if (!ts.length) return '';
+  return `<div class="card"><div class="pf-ch"><h3>${esc(L2('Tasks to confirm', 'Tareas por confirmar'))}</h3></div><ul class="pf-alist">${ts.map(a => `<li class="pf-ar"><div class="pf-am">
+    <div class="pf-at"><b>${esc(a.name || '')}</b> · ${esc(a.label || '')}</div><div class="pf-muted">${esc(pfTs(a.at))}${a.note ? ' · ' + esc(a.note) : ''}</div>
+    <div class="btnrow pf-aact">${a.photo ? `<button type="button" class="btn sm" data-pfawph="${esc(a.id)}">${PF_ICO.cam}${esc(L2('Photo', 'Foto'))}</button>` : ''}<button type="button" class="btn sm pri" data-pfawok="${esc(a.id)}">${esc(L2('Confirm', 'Confirmar'))}</button><button type="button" class="btn sm ghost" data-pfawno="${esc(a.id)}">${esc(L2('Reject', 'Rechazar'))}</button></div></div>
+    <em class="pf-ap">+${pfN(a.xp)}</em></li>`).join('')}</ul></div>`;
+}
+async function pfAwPhoto(id){
+  openModal(`<h2>${esc(L2('Photo', 'Foto'))}</h2><p class="lead" id="pfawL">${esc(L2('Loading…', 'Cargando…'))}</p><div class="btnrow"><button type="button" class="btn" data-close>${esc(L2('Close', 'Cerrar'))}</button></div>`);
+  try { const d = await call('sc_xp_award_photo', {p_id: id}); const l = $('#pfawL'); if (l) l.outerHTML = d ? `<img class="pf-awimg" src="${esc(d)}" alt="${esc(L2('Task photo', 'Foto de la tarea'))}">` : `<p class="lead">${esc(L2('No photo.', 'Sin foto.'))}</p>`; }
+  catch (e) { const l = $('#pfawL'); if (l) l.textContent = pfE(e); }
+}
+async function pfAwDecide(id, ok){
+  if (ok) {
+    try { await call('sc_xp_award_decide', {p_id: id, p_ok: true, p_note: null}); toast(esc(L2('Confirmed: the XP counts', 'Confirmada: el XP cuenta')), 'new'); }
+    catch (e) { toast(esc(pfE(e))); }
+    pfTeam(true); pfLoad(true); return;
+  }
+  openModal(`<h2>${esc(L2('Reject this task', 'Rechazar esta tarea'))}</h2><div data-noi18n><div class="field"><label for="pfanTx">${esc(L2('Why (the person reads it)', 'Por qué (lo ve la persona)'))}</label><input id="pfanTx" maxlength="300"></div>
+    <div class="err" id="pfanErr"></div><div class="btnrow"><button type="button" class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button><button type="button" class="btn danger" id="pfanGo">${esc(L2('Reject', 'Rechazar'))}</button></div></div>`);
+  $('#pfanGo').onclick = async () => {
+    const n = $('#pfanTx').value.trim(); if (n.length < 3) { $('#pfanErr').textContent = L2(...PF_ERR.REASON_REQUIRED); return; }
+    try { await call('sc_xp_award_decide', {p_id: id, p_ok: false, p_note: n}); closeModal(); toast(esc(L2('Rejected', 'Rechazada'))); pfTeam(true); pfLoad(true); }
+    catch (e) { $('#pfanErr').textContent = pfE(e); }
+  };
+}
+// a supervisor or manager gives a bonus, a deduction or a task done to one person
+function pfGive(sid, iid){
+  const p = PF.person || {}, i = (p.items || []).find(x => x.id === iid); if (!i) return;
+  const minus = i.kind === 'minus', nn = minus || i.needs === 'note' || i.needs === 'both', np = i.needs === 'photo' || i.needs === 'both'; let photo = null;
+  openModal(`<h2>${esc(i.name)}</h2><div data-noi18n><p class="lead">${esc(p.name + ' · ' + (minus ? '−' : '+') + pfN(i.xp) + ' XP')}</p>
+    <div class="field"><label for="pfgNote">${esc(L2('Note, the person reads it', 'Nota, la persona la ve') + (nn ? '' : L2(' (optional)', ' (opcional)')))}</label><input id="pfgNote" maxlength="300"></div>
+    ${pfPhotoField('pfg', np)}
+    ${minus ? `<p class="hint">${esc(L2('XP never goes below 0: it takes at most what the person has.', 'El XP nunca baja de 0: quita como mucho lo que la persona tiene.'))}</p>` : i.kind === 'bonus' ? `<p class="hint">${esc(L2('It also shows on the hotel Logros wall.', 'También sale en el muro de Logros del hotel.'))}</p>` : ''}
+    <div class="err" id="pfgErr"></div><div class="btnrow"><button type="button" class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button><button type="button" class="btn ${minus ? 'danger' : 'pri'}" id="pfgGo">${esc(minus ? L2('Take XP', 'Quitar XP') : L2('Give XP', 'Dar XP'))}</button></div></div>`);
+  pfPhotoWire('pfg', d => { photo = d; });
+  $('#pfgGo').onclick = async () => {
+    const note = $('#pfgNote').value.trim();
+    if (nn && note.length < 3) { $('#pfgErr').textContent = L2(...PF_ERR.NOTE_REQUIRED); return; }
+    if (np && !photo) { $('#pfgErr').textContent = L2(...PF_ERR.PHOTO_REQUIRED); return; }
+    $('#pfgGo').disabled = true;
+    try { const r = await call('sc_xp_give_item', {p_staff: sid, p_hotel: PF.teamH || (S.hotel && S.hotel.id), p_item: iid, p_note: note, p_photo: photo});
+      toast(esc(L2(`Done: ${pfSg(r.xp)} XP`, `Listo: ${pfSg(r.xp)} XP`)), 'new'); if (r.xp > 0) pfSound('xp'); PF.wins = null; pfTeam(true); pfPerson(sid); }
+    catch (e) { $('#pfgErr').textContent = pfE(e); $('#pfgGo').disabled = false; }
+  };
+}
+function pfHowRules(rules){
+  const g = {}; (rules || []).forEach(r => { (g[r.dept] = g[r.dept] || []).push(r); });
+  const DN = {hk: ['Housekeeping', 'Housekeeping'], fd: ['Front desk', 'Front desk'], eng: ['Maintenance and houseman', 'Mantenimiento y houseman'], hm: ['Houseman', 'Houseman'], laundry: ['Laundry', 'Laundry'], all: ['Everyone', 'Todos']};
+  return ['hk', 'hm', 'eng', 'fd', 'laundry', 'all'].filter(k => g[k]).map(k => [L2(...DN[k]), g[k].map(r => L2(r.en, r.es) + ' ' + (r.off ? L2('no XP', 'sin XP') : r.xp + (r.cap ? L2(` (${r.cap} a day)`, ` (${r.cap} al día)`) : ''))).join(' · ')]);
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-pftask],[data-pfawph],[data-pfawok],[data-pfawno],[data-pfgive]');
+  if (!t || !(t.closest('#pfBody') || t.closest('#modalBody'))) return;
+  const ds = t.dataset;
+  if (ds.pftask) return pfTaskDone(ds.pftask);
+  if (ds.pfawph) return pfAwPhoto(ds.pfawph);
+  if (ds.pfawok) { t.disabled = true; return pfAwDecide(ds.pfawok, true); }
+  if (ds.pfawno) return pfAwDecide(ds.pfawno, false);
+  if (ds.pfgive) { const [sid, iid] = ds.pfgive.split('|'); return pfGive(sid, iid); }
+});
+// in the person card: what I can give them, and their recent tasks, bonuses and deductions
+function pfPersonXp(id, p){
+  const its = p.items || [], aws = (p.awards || []).slice(0, 8);
+  const give = its.length ? `<h3 class="pf-h3">${esc(L2('Give or take XP', 'Dar o quitar XP'))}</h3><div class="pf-gives">${its.map(i => `<button type="button" class="btn sm ${i.kind === 'minus' ? 'ghost' : ''}" data-pfgive="${esc(id)}|${esc(i.id)}">${i.kind === 'minus' ? '−' : '+'}${pfN(i.xp)} · ${esc(i.name)}</button>`).join('')}</div>` : '';
+  const aw = aws.length ? `<h3 class="pf-h3">${esc(L2('Tasks, bonuses and deductions', 'Tareas, bonos y descuentos'))}</h3><ul class="pf-alist">${aws.map(a => { const st = PF_AWST[a.status] || [a.status, a.status, ''];
+    return `<li class="pf-ar"><div class="pf-am"><div class="pf-at">${esc(a.label || a.note || '')}</div><div class="pf-muted">${esc(pfTs(a.at))}${a.by ? ' · ' + esc(a.by) : ''}${a.label && a.note ? ' · ' + esc(a.note) : ''}${a.decided_note && a.status !== 'ok' ? ' · ' + esc(a.decided_note) : ''}</div></div>
+      <span class="pf-pill ${st[2]}">${esc(L2(st[0], st[1]))}</span><em class="pf-ap ${a.xp < 0 ? 'xa-neg' : ''}">${a.status === 'rejected' ? '0' : pfSg(a.xp)}</em></li>`; }).join('')}</ul>` : '';
+  return give + aw;
+}
+
 /* ---- 1.87.0 Performance (Manager, Sub manager, superuser): each employee's work day by day, against the team.
    Everything is computed on read from what FrankShift already stores (sc_perf / sc_perf_person). Notes are the only thing saved here. */
 const PE = {d: null, f: {h: '', dept: 'all', r: 14, sort: 'name', q: ''}, sel: null, det: null, detId: null, day: null, loading: false, missing: false, err: '', at: 0};
@@ -18420,7 +18968,7 @@ async function ppPrint(){
 // 1.29.0: a 'Me' group with what each person asks for themselves
 // 1.75.0: six groups (Arian's idea): Workspace, Shift Log, Front Desk, Housekeeping, Me, Management
 const MCATS = [['ops', 'Workspace', 'Workspace'], ['log', 'Shift Log', 'Shift Log'], ['res', 'Front Desk', 'Front Desk'], ['hk', 'Housekeeping', 'Housekeeping'], ['me', 'Me', 'Me'], ['mgmt', 'Management', 'Management']];
-const CAT_TABS = {log: ['passon', 'srep'], res: ['guests', 'pkgs', 'resv'], hk: ['hkplan', 'board', 'laundry', 'linv'], me: ['prof', 'sched', 'punch', 'dayoff'], mgmt: ['kpi', 'raudit', 'livefc', 'inv', 'perf', 'team']};
+const CAT_TABS = {log: ['passon', 'srep'], res: ['guests', 'pkgs', 'resv'], hk: ['hkplan', 'board', 'laundry', 'linv'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm'], mgmt: ['kpi', 'raudit', 'livefc', 'inv', 'perf', 'team']};
 const RES_TABS = CAT_TABS.res;
 const catOf = t => t === 'lost' ? 'log' : (Object.keys(CAT_TABS).find(k => CAT_TABS[k].includes(t)) || 'ops');
 const catOk = c => MCATS.some(m => m[0] === c) ? c : 'ops';
