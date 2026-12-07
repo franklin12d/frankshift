@@ -1921,6 +1921,51 @@ body{background:var(--bg)}
   .desktitle .dth i,.chathead .hsw i{width:8px;height:8px;border-radius:50%;background:var(--hotel,var(--accent));display:inline-block}
 }
 
+/* 1.91.0 "Lo último": desktop bell and floating panel of the latest notifications */
+.fdbell,.fdpanel{display:none}
+@media (min-width:900px){
+  .fdbell{display:grid;place-items:center;position:relative;width:40px;height:40px;border-radius:50%;border:1px solid color-mix(in srgb,var(--accent) 22%,var(--line));background:var(--accent-soft);color:var(--accent);cursor:pointer;flex:none;padding:0}
+  .fdbell:hover{background:color-mix(in srgb,var(--accent) 16%,var(--surface))}
+  .fdbell[aria-expanded="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .fdbell svg{width:20px;height:20px}
+  .fdbell .fdn{position:absolute;top:-3px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#DC2626;color:#fff;font:700 11px/18px var(--f-body);text-align:center;box-shadow:0 0 0 2px var(--surface)}
+  .fdbell .fdn[hidden]{display:none}
+  .desktitle .fdbell{margin-left:auto}
+  .desktitle .fdbell + .dth{margin-left:0}
+  .fdpanel{display:flex;flex-direction:column;position:fixed;top:72px;right:16px;width:380px;max-width:calc(100vw - 272px);max-height:calc(100vh - 96px);z-index:40;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 48px rgba(15,23,42,.18),0 2px 6px rgba(15,23,42,.08);overflow:hidden}
+  .fdpanel[hidden]{display:none}
+  .fdhd{display:flex;align-items:flex-start;gap:8px;padding:14px 12px 6px 18px}
+  .fdhd > div{flex:1;display:flex;flex-direction:column;gap:3px}
+  .fdhd b{font:700 17px var(--f-display);letter-spacing:-.01em}
+  .fdlive{display:inline-flex;align-items:center;gap:6px;font:600 11.5px var(--f-body);color:#16A34A}
+  .fdlive i{width:7px;height:7px;border-radius:50%;background:#16A34A;animation:fdpulse 2s ease-in-out infinite}
+  @keyframes fdpulse{50%{opacity:.35}}
+  .fdx{width:34px;height:34px;border-radius:50%;border:0;background:none;color:var(--ink-2);display:grid;place-items:center;cursor:pointer}
+  .fdx:hover{background:var(--surface-2);color:var(--ink)}
+  .fdx svg{width:18px;height:18px}
+  .fdf{display:flex;gap:6px;padding:6px 18px 12px;border-bottom:1px solid var(--line)}
+  .fdf button{border:0;border-radius:999px;padding:5px 12px;background:var(--surface-2);color:var(--ink-2);font:600 12.5px var(--f-body);cursor:pointer}
+  .fdf button[aria-pressed="true"]{background:var(--accent);color:#fff}
+  .fdl{overflow-y:auto;overscroll-behavior:contain;padding:6px;flex:1;min-height:80px}
+  .fdi{display:grid;grid-template-columns:12px minmax(0,1fr);column-gap:10px;row-gap:2px;width:100%;text-align:left;border:0;background:none;color:inherit;border-radius:10px;padding:9px 10px;cursor:pointer;font:inherit}
+  .fdi:hover,.fdi:focus-visible{background:var(--surface-2);outline:none}
+  .fdi.nw{background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+  .fdi > i{grid-row:1;width:9px;height:9px;border-radius:50%;margin-top:5px;background:var(--fdc,var(--accent))}
+  .fdt,.fds,.fdm{grid-column:2}
+  .fdt{display:flex;gap:8px;align-items:baseline;min-width:0}
+  .fdt b{flex:1;min-width:0;font:600 13.5px var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fdt em{font:500 11px var(--f-body);font-style:normal;color:var(--ink-3);white-space:nowrap}
+  .fds{font-size:12.5px;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+  .fdm{font:500 11px var(--f-body);color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fdi.c-urg{--fdc:#DC2626}.fdi.c-eng{--fdc:#2563EB}.fdi.c-new{--fdc:var(--accent)}.fdi.c-start{--fdc:#F59E0B}.fdi.c-done{--fdc:#16A34A}
+  .fdi.c-closed{--fdc:#9CA3AF}.fdi.c-edit{--fdc:#6B7280}.fdi.c-at{--fdc:#7C3AED}.fdi.c-chat{--fdc:var(--ink-3)}.fdi.c-lost{--fdc:#0EA5E9}
+  .fdi.c-urg .fdt b{color:#DC2626}
+  .fde{margin:18px 12px;color:var(--ink-3);font-size:13px;text-align:center}
+  .fdft{margin:0;padding:8px 18px 10px;border-top:1px solid var(--line);font:500 11px var(--f-body);color:var(--ink-3)}
+  .msg.fdflash{animation:fdflash 2.2s ease}
+  @keyframes fdflash{0%,40%{background:color-mix(in srgb,var(--accent) 16%,transparent)}100%{background:transparent}}
+}
+
 /* ===== FrankShift theme v10 (1.26.0): lavender and white with purple, orange as the second color; dark is near black with purple and yellow ===== */
 :root[data-theme="light"],:root:not([data-theme]){
   --bg:#F1EEFB; --surface:#FFFFFF; --surface-2:#F5F2FD; --line:#E6E0F5;
@@ -5916,6 +5961,7 @@ async function refresh(){
     if (S.firstLoad || sig !== S.lastSig) { S.lastSig = sig; render(); }
     S.firstLoad = false; failCount = 0;
     renderAlarmBar(); pollAlarms(); if (S.tab === 'passon' && Date.now() - S.poAt > 20000) loadPassons();
+    if (typeof fdTick === 'function') fdTick();
   } catch (e) {
     if (S.token && ++failCount === 3) toast('Connection problem. Retrying…');
   } finally { busy = false; }
@@ -8435,8 +8481,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.90.0';
+const APP_VERSION = '1.91.0';
 const CHANGES = [
+  {v: '1.91.0', d: '2026-12-07', en: ["Desktop: a bell next to the hotel name opens Latest, a live panel with what just happened: new and urgent orders, who took them, what got done or changed, your mentions, the chat and Lost & Found", "Filters for All, Orders, For me and Chat; click a line to open that order or message. It floats on the right without blocking the page, and closes with the X, Esc or the bell", "A red number on the bell counts what's new since you last looked. Each person only sees what they can already see in the app. Phones don't change"],
+    es: ["Escritorio: una campana junto al nombre del hotel abre Lo último, un panel en vivo con lo que acaba de pasar: órdenes nuevas y urgentes, quién las tomó, qué se terminó o cambió, tus menciones, el chat y Objetos perdidos", "Filtros Todo, Órdenes, Para mí y Chat; toca una línea para abrir esa orden o mensaje. Flota a la derecha sin bloquear la página y se cierra con la X, Esc o la campana", "Un número rojo en la campana cuenta lo nuevo desde la última vez que miraste. Cada persona ve solo lo que ya puede ver en la app. El teléfono no cambia"]},
   {v: '1.90.0', d: '2026-12-07', en: ["Settings: new XP and motivation area, only for the superuser account: change the XP and daily cap of each task, turn a task off, or give a department, position or person a different value", "Promos: multiply or add XP between two dates, for everyone or for some, with an optional prize, and they show on the Logros wall", "Challenges: a goal per day, week, month or dates, for each person or the team together; reaching it gives the XP by itself and posts it on the Logros wall", "Tasks, bonuses and deductions: tasks show in Profile, the employee marks them done (with photo or note if asked) and a supervisor or manager confirms them in Team; bonuses and deductions are given from the person card. XP never goes below 0", "Profile shows running promos, challenges with their progress, tasks that give XP, and How XP works uses the current values"],
     es: ["Ajustes: nueva área XP y motivación, solo para la cuenta del superusuario: cambia el XP y el tope al día de cada tarea, apaga una tarea, o dale un valor distinto a un departamento, puesto o persona", "Promos: multiplica o suma XP entre dos fechas, para todos o para algunos, con premio opcional, y salen en el muro de Logros", "Retos: una meta por día, semana, mes o fechas, por persona o equipo junto; al cumplirla el XP se da solo y sale en el muro de Logros", "Tareas, bonos y descuentos: las tareas salen en Profile, el empleado las marca hechas (con foto o nota si se pide) y una supervisora o gerente las confirma en Equipo; los bonos y descuentos se dan desde la ficha de la persona. El XP nunca baja de 0", "Profile muestra las promos activas, los retos con su avance, las tareas que dan XP, y Cómo funciona el XP usa los valores actuales"]},
   {v: '1.89.1', d: '2026-12-06', en: ["Performance: a print icon at the top right of the employee card prints just that person's sheet, straight away"],
@@ -10166,6 +10214,127 @@ function deskSync(){
   dh.setAttribute('aria-label', multi ? L2('Switch hotel', 'Cambiar de hotel') + ': ' + (h.name || '') : (h.name || ''));
   if (multi) dh.removeAttribute('tabindex'); else dh.tabIndex = -1;
 }
+
+/* 1.91.0 "Lo último" (desktop only): a bell beside the hotel name opens a floating panel with what just happened.
+   Built from what this person's app already loads (orders, chat, Lost & Found), so everyone sees only what they can
+   already see; a section hidden from their menu stays out. No overlay: the page keeps working behind it. */
+const FD = { open: false, f: 'all', seen: ls.get('sc.fdSeen', 0) || 0 };
+if (!FD.seen) { FD.seen = Date.now(); ls.set('sc.fdSeen', FD.seen); } // first time: start from now, not a pile of 24 hours
+const ICO_BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+const fdHid = t => (S.menuHid || []).includes(t);
+const fdName = id => { const s = (S.staff || []).find(x => x.id === id); return s ? s.name : ''; };
+const fdSum = s => LANG === 'es' ? (trSummary(s || '') || s || '') : (s || '');
+const fdRoom = r => r ? L2(' · Room ', ' · Hab. ') + r : '';
+// just what was asked ("2 towels"), for lines that already say who did it
+const fdWhat = s => { const t = fdSum(s), m = t.match(/^(?:.+?) (?:needs|reports|necesita|reporta) (.+?)(?: (?:in|for) room \S+| en la hab\. \S+)?$/); return m ? m[1] : t; };
+function fdAgo(ms){
+  const m = Math.max(0, Math.round((Date.now() - ms) / 60000));
+  if (m < 1) return L2('now', 'ahora');
+  if (m < 60) return L2(m + ' min ago', 'hace ' + m + ' min');
+  if (m < 1440) { const h = Math.floor(m / 60); return L2(h + ' h ago', 'hace ' + h + ' h'); }
+  return new Date(ms).toLocaleDateString(LANG === 'es' ? 'es-US' : 'en-US', { month: 'short', day: 'numeric', timeZone: TZ }) + ' · ' + fmtTime(ms);
+}
+function fdItems(){
+  if (!S.me) return [];
+  const me = S.me.id, out = [], since = Date.now() - 24 * 3600e3;
+  const push = x => { if (x.at && x.at >= since) out.push(x); };
+  (S.orders || []).forEach(o => {
+    const eng = o.category === 'maintenance';
+    if (fdHid(eng ? 'eng' : 'orders') && fdHid('orders')) return;
+    if (isLater(o)) return;
+    const urg = (o.status === 'open' || o.status === 'in_progress') && prioOf(o).level === 'urgent';
+    const mine = o.created_by === me || o.assigned_to === me || ((o.status === 'open') && orderForMe(o, urg));
+    const sum = fdSum(o.summary), base = { oid: o.id, ord: true, mine, ticket: o.ticket };
+    const now = o.status === 'open' ? (o.assigned_to ? L2((o.assigned_name || 'Someone') + ' has it', 'la tiene ' + (o.assigned_name || 'alguien')) : L2('nobody has taken it', 'nadie la ha tomado'))
+      : o.status === 'in_progress' ? L2((o.assigned_name || 'Someone') + ' is on it', (o.assigned_name || 'Alguien') + ' la está atendiendo') : '';
+    const head = urg ? (eng ? L2('Urgent maintenance', 'Mantenimiento urgente') : L2('Urgent', 'Urgente')) : eng ? L2('Maintenance', 'Mantenimiento') : o.guest ? L2('Guest request', 'Pedido de huésped') : L2('New request', 'Pedido nuevo');
+    push({ ...base, at: o.scheduled_for && o.scheduled_for > o.created_at ? o.scheduled_for : o.created_at, by: o.created_by, c: urg ? 'urg' : eng ? 'eng' : 'new',
+      t: head + fdRoom(o.room), s: sum, m: [o.ticket, now].filter(Boolean).join(' · ') });
+    if (o.started_at) push({ ...base, at: o.started_at, by: o.assigned_to, c: 'start', t: L2('On it', 'En proceso') + fdRoom(o.room),
+      s: L2((o.assigned_name || o.done_by || 'Someone') + ' is on it: ', (o.assigned_name || o.done_by || 'Alguien') + ' la está atendiendo: ') + fdWhat(o.summary), m: [o.ticket, o.created_by === me ? L2('you asked for it', 'pedido por ti') : ''].filter(Boolean).join(' · ') });
+    if (o.done_at && (o.status === 'done' || o.status === 'dismissed')) {
+      const ok = o.status === 'done', mins = o.created_at ? Math.max(0, Math.round((o.done_at - o.created_at) / 60000)) : null;
+      push({ ...base, at: o.done_at, by: o.done_by_id, c: ok ? 'done' : 'closed', t: (ok ? L2('Done', 'Listo') : L2('Closed', 'Cerrado')) + fdRoom(o.room),
+        s: ok ? L2((o.done_by || 'Someone') + ' finished it: ', (o.done_by || 'Alguien') + ' lo terminó: ') + fdWhat(o.summary) : L2((o.done_by || 'Someone') + ' marked it not a task', (o.done_by || 'Alguien') + ' lo marcó como no es tarea'),
+        m: [o.ticket, ok && mins != null ? L2('in ' + mins + ' min', 'en ' + mins + ' min') : ''].filter(Boolean).join(' · ') });
+    }
+    if (o.edited_at && T(o.edited_at) > (o.created_at || 0) + 60e3) push({ ...base, at: T(o.edited_at), byName: o.edited_by, c: 'edit', t: L2('Order changed', 'Orden cambiada') + fdRoom(o.room),
+      s: L2((o.edited_by || 'Someone') + ' changed it: ', (o.edited_by || 'Alguien') + ' la cambió: ') + fdWhat(o.summary), m: o.ticket });
+  });
+  if (!fdHid('chat')) {
+    const fromOrder = new Set((S.orders || []).map(o => o.message_id).filter(Boolean));
+    (S.messages || []).forEach(m => {
+      if (fromOrder.has(m.id) || m.staff_id === me) return;
+      const tome = mentionsMe(m), txt = m.body ? (m.body.length > 140 ? m.body.slice(0, 140) + '…' : m.body) : L2('Sent a photo', 'Envió una foto');
+      push({ mid: m.id, at: m.created_at, by: m.staff_id, c: tome ? 'at' : 'chat', mine: tome, chat: true,
+        t: (tome ? '@ ' : '') + (m.author || ''), s: txt, m: tome ? L2('Chat · mentioned you', 'Chat · te mencionó') : m.kind === 'handoff' ? L2('Shift handoff', 'Entrega de turno') : 'Chat' });
+    });
+  }
+  if (!fdHid('passon')) (S.lost || []).forEach(l => push({ lid: l.id, at: l.created_at, by: l.found_by_id, c: 'lost', t: L2('Lost & Found', 'Objetos perdidos'),
+    s: (l.item || '') + (l.room ? L2(' · room ', ' · hab. ') + l.room : l.location ? ' · ' + l.location : ''), m: l.found_by ? L2('Logged by ', 'Lo registró ') + l.found_by : '' }));
+  return out.sort((a, b) => b.at - a.at).slice(0, 80);
+}
+// new since the panel was last opened: everything but chat and your own actions (a mention of you counts)
+const fdNew = list => list.filter(x => x.at > FD.seen && x.by !== S.me.id && (!x.byName || x.byName !== S.me.name) && (!x.chat || x.c === 'at')).length;
+function fdRender(){
+  const pn = $('#fdPanel'); if (!pn) return;
+  const all = fdItems(), n = fdNew(all);
+  document.querySelectorAll('.fdbell').forEach(b => {
+    const c = b.querySelector('.fdn'); c.textContent = n > 9 ? '9+' : n; c.hidden = !n || FD.open;
+    b.setAttribute('aria-expanded', FD.open); b.setAttribute('aria-label', L2('Latest notifications', 'Últimas notificaciones') + (n ? ' · ' + n : ''));
+    b.title = L2('Latest notifications', 'Últimas notificaciones');
+  });
+  pn.hidden = !FD.open || !DESK_MQ.matches; if (pn.hidden) return;
+  const F = [['all', L2('All', 'Todo')], ['ord', L2('Orders', 'Órdenes')], ['me', L2('For me', 'Para mí')], ['chat', 'Chat']];
+  const list = all.filter(x => FD.f === 'all' || (FD.f === 'ord' ? x.ord : FD.f === 'me' ? x.mine : x.chat));
+  const empty = FD.f === 'me' ? L2('Nothing for you in the last 24 hours.', 'Nada para ti en las últimas 24 horas.') : L2('Nothing in the last 24 hours.', 'Nada en las últimas 24 horas.');
+  pn.innerHTML = `<div class="fdhd"><div><b>${esc(L2('Latest', 'Lo último'))}</b><span class="fdlive"><i></i>${esc(L2('Live · updates by itself', 'En vivo · se actualiza solo'))}</span></div>
+    <button type="button" class="fdx" aria-label="${esc(L2('Close', 'Cerrar'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="fdf" role="group" aria-label="${esc(L2('Filter', 'Filtrar'))}">${F.map(([k, t]) => `<button type="button" data-fdf="${k}" aria-pressed="${FD.f === k}">${esc(t)}</button>`).join('')}</div>
+    <div class="fdl">${list.length ? list.map(x => `<button type="button" class="fdi c-${x.c}${x.at > FD.seenShown && x.by !== S.me.id ? ' nw' : ''}" ${x.oid ? `data-fdo="${esc(x.oid)}"` : x.mid ? `data-fdm="${esc(x.mid)}"` : `data-fdl="${esc(x.lid)}"`}>
+      <i></i><span class="fdt"><b>${esc(x.t)}</b><em>${esc(fdAgo(x.at))}</em></span><span class="fds">${esc(x.s)}</span>${x.m ? `<span class="fdm">${esc(x.m)}</span>` : ''}</button>`).join('') : `<p class="fde">${esc(empty)}</p>`}</div>
+    <p class="fdft">${esc(L2('Click one to open it · Esc to close', 'Toca una para abrirla · Esc para cerrar'))}</p>`;
+}
+function fdOpen(on){
+  FD.open = on;
+  if (on) FD.seenShown = FD.seen;
+  FD.seen = Date.now(); ls.set('sc.fdSeen', FD.seen); // opening or closing: what was on screen counts as seen
+  fdRender();
+  if (on) { const x = $('#fdPanel .fdx'); x && x.focus({ preventScroll: true }); }
+}
+function fdTick(){ try { fdRender(); } catch {} }
+function fdGoMsg(mid){
+  setTab('chat');
+  setTimeout(() => {
+    const el = [...document.querySelectorAll('#feed .msg[data-mid]')].find(x => x.dataset.mid === mid);
+    if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('fdflash'); setTimeout(() => el.classList.remove('fdflash'), 2200); }
+  }, 60);
+}
+(function fdBuild(){
+  const dt = document.querySelector('.desktitle'), ch = document.querySelector('.chathead'); if (!dt || !ch) return;
+  const bell = () => { const b = document.createElement('button'); b.type = 'button'; b.className = 'fdbell'; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-controls', 'fdPanel');
+    b.innerHTML = ICO_BELL + '<span class="fdn" hidden></span>'; b.onclick = e => { e.stopPropagation(); fdOpen(!FD.open); }; return b; };
+  dt.insertBefore(bell(), dt.querySelector('.dth'));
+  ch.insertBefore(bell(), ch.querySelector('.hsw'));
+  const pn = document.createElement('section'); pn.className = 'fdpanel deskonly'; pn.id = 'fdPanel'; pn.hidden = true; pn.setAttribute('role', 'dialog'); pn.setAttribute('aria-modal', 'false');
+  pn.setAttribute('aria-label', 'Lo último'); pn.setAttribute('data-noi18n', ''); document.body.appendChild(pn);
+  pn.addEventListener('click', e => {
+    if (e.target.closest('.fdx')) { fdOpen(false); return; }
+    const f = e.target.closest('[data-fdf]'); if (f) { FD.f = f.dataset.fdf; fdRender(); return; }
+    const o = e.target.closest('[data-fdo]'); if (o) { orderDetail(o.dataset.fdo); return; }
+    const m = e.target.closest('[data-fdm]'); if (m) { fdGoMsg(m.dataset.fdm); return; }
+    if (e.target.closest('[data-fdl]')) setTab('lost');
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || !FD.open || e.defaultPrevented) return;
+    // a window opened on top (an order, a photo) closes first
+    if ([...document.querySelectorAll('[aria-modal="true"]')].some(d => !d.hidden && d.offsetParent !== null && d.id !== 'fdPanel')) return;
+    fdOpen(false);
+  });
+  DESK_MQ.addEventListener && DESK_MQ.addEventListener('change', fdTick);
+  setInterval(fdTick, 30000);
+  fdTick();
+})();
 
 /* Missing Punch: ask a manager to fix a punch you missed. Stays in the app: only you and the hotel's managers see it;
    a manager marks it Fixed once the punch is corrected. */
