@@ -4276,8 +4276,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.93.2';
+const APP_VERSION = '1.93.3';
 const CHANGES = [
+  {v: '1.93.3', d: '2026-12-08', en: ['Invoice: New entry has a Debit card type. It turns the entry into a charge on that hotel\'s debit card, and a saved entry moves there when you save', 'The receipt box now reads which card paid: in New entry a receipt paid with *2767, *3002 or *1544 becomes that card\'s charge, and New debit card charge has its own box that picks the card'],
+    es: ['Invoice: New entry tiene el tipo Debit card. Pasa la partida a un cargo de la debit card de ese hotel, y una partida ya guardada se mueve allí al guardar', 'El recuadro del recibo ahora ve con qué tarjeta se pagó: en New entry un recibo pagado con *2767, *3002 o *1544 se vuelve cargo de esa tarjeta, y New debit card charge tiene su propio recuadro que elige la tarjeta']},
   {v: '1.93.2', d: '2026-12-08', en: ['Invoice: drop a PDF with many receipts on the box at the top. Each receipt is read on its own; the ones paid with a hotel debit card (*2767, *3002, *1544) go to that card, the rest to Orders and services. Check the list and save them all at once', 'Every entry and charge keeps its own pages as its copy; the paperclip shows them, now on debit card charges too'],
     es: ['Invoice: suelta un PDF con muchos recibos en el recuadro de arriba. Cada recibo se lee por separado; los pagados con una debit card del hotel (*2767, *3002, *1544) van a esa tarjeta y lo demás a Orders and services. Revisa la lista y guárdalos todos de una vez', 'Cada partida y cada cargo guarda sus propias páginas como copia; el clip las muestra, ahora también en los cargos de debit card']},
   {v: '1.93.1', d: '2026-12-08', en: ['Faster and steadier when many screens are open: the app now checks every few seconds whether anything changed and downloads the full list only when something is new. Nothing changes on screen'],
@@ -12699,11 +12701,6 @@ const IV_READ_ERR = {NO_KEY: ["Invoice reading isn't connected yet (the Anthropi
   TOO_BIG: ['Files are too big (10 MB max).', 'Los archivos pesan mucho (máximo 10 MB).'], TOO_MANY_FILES: ['Up to 4 files at a time.', 'Hasta 4 archivos a la vez.'],
   BAD_FILE: ['Use a PDF or photos.', 'Usa un PDF o fotos.'], MANAGER_ONLY: ['Only managers can use Invoice.', 'Solo los gerentes pueden usar Invoice.'],
   SESSION_EXPIRED: ['Your session ended. Sign in again.', 'Tu sesión terminó. Vuelve a entrar.']};
-function ivDropField(){
-  return `<label class="iv-drop" id="ivfDrop"><input type="file" accept="application/pdf,.pdf,image/*" multiple hidden data-ivdropin>${IV_DROP_ICON}
-    <span><b>${esc(L2('Drop the invoice here', 'Arrastra el invoice aquí'))}</b><small>${esc(L2('PDF or photos · or tap to choose. It fills the form for you to check.', 'PDF o fotos · o toca para elegir. Llena el registro para que lo revises.'))}</small></span></label>
-    <div class="iv-dropst" id="ivfDropSt" role="status" aria-live="polite"></div>`;
-}
 const ivB64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
 async function ivPdfPage1(buf, n){
   const doc = await (await ivPdfLib()).getDocument({data: new Uint8Array(buf)}).promise, pg = await doc.getPage(Math.min(Math.max(1, n || 1), doc.numPages)), v0 = pg.getViewport({scale: 1});
@@ -12735,40 +12732,95 @@ function ivDropFill(f, ph){
   marked.forEach(el => el.addEventListener(el.classList.contains('seg') ? 'click' : 'input', () => el.classList.remove('iv-auto'), {once: true}));
   return marked.length;
 }
-function ivDropWire(ph){
-  const z = $('#ivfDrop'), st = $('#ivfDropSt'); if (!z) return; let busy = false;
+// 1.93.3 the drop box sits in New entry and in New debit card charge. It reads the file as receipts (mode "multi"), so the
+// card that paid it comes back: in New entry a receipt paid with a hotel debit card turns the form into that card's charge;
+// in the charge form it picks the card. A PDF with several receipts opens the review list, as the header box does.
+function ivDropField(p, tx){
+  p = p || 'ivf';
+  return `<label class="iv-drop" id="${p}Drop"><input type="file" accept="application/pdf,.pdf,image/*" multiple hidden data-ivdropin>${IV_DROP_ICON}
+    <span><b>${esc(tx ? L2('Drop the receipt here', 'Arrastra el recibo aquí') : L2('Drop the invoice here', 'Arrastra el invoice aquí'))}</b><small>${esc(tx ? L2('PDF or photo · or tap to choose. It finds the card and fills the charge for you to check.', 'PDF o foto · o toca para elegir. Ve la tarjeta y llena el cargo para que lo revises.') : L2('PDF or photos · or tap to choose. It fills the form for you to check.', 'PDF o fotos · o toca para elegir. Llena el registro para que lo revises.'))}</small></span></label>
+    <div class="iv-dropst" id="${p}DropSt" role="status" aria-live="polite"></div>`;
+}
+const ivCards = () => (IV.d && IV.d.cards) || [];
+const ivCardsCtx = () => ivCards().map(c => ({last4: String(c.last4), hotel: c.hotel, name: hotelShort(c.hotel)}));
+const ivL4 = v => { const d = String(v || '').replace(/\D/g, '').slice(-4); return d.length === 4 ? d : ''; };
+const ivCardOf = v => { const d = ivL4(v); return d ? ivCards().find(c => String(c.last4) === d) || null : null; };
+const IV_OK_PIC = ['Original ready, it saves with the rest.', 'Original listo, se guarda con lo demás.'];
+// fill New debit card charge from a read receipt; writes its own status line
+function ivTxFill(f){
+  const marked = [], mark = el => { if (el) { el.classList.add('iv-auto'); marked.push(el); } };
+  const put = (s, v) => { const el = $(s); if (el && v != null && String(v).trim()) { el.value = String(v).trim(); mark(el); } };
+  const day = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : '';
+  const l4 = ivL4(f.card_last4), card = ivCardOf(l4) || (!l4 && ivCards().find(c => c.hotel === f.hotel_id)) || null, g = $('#ivtC');
+  if (card && g) { const b = g.querySelector(`button[data-v="${card.id}"]`); if (b) { b.click(); mark(g); } }
+  put('#ivtD', day(f.date || f.invoice_date || f.order_date));
+  const a = String(f.total || '').replace(/[$,\s]/g, ''); if (/^-?\d+(\.\d{1,2})?$/.test(a)) put('#ivtA', Number(a).toFixed(2));
+  put('#ivtV', f.vendor); put('#ivtI', f.invoice_number); put('#ivtN', f.note);
+  const inp = $('#ivtG'); if (inp) {
+    const dept = IV_DEPT.some(d => d[0] === f.dept) ? f.dept : '', own = ivGlOwn().find(x => x.c && x.c === f.gl_code), hit = own || (f.gl_hint ? ivGlFind(f.gl_hint, dept, 1)[0] : null);
+    if (hit) { inp.dataset.c = hit.c || ''; inp.dataset.n = hit.n || ''; inp.value = ivGlTxt(hit.c, hit.n); const x = $('#ivtGW .iv-glsx'); if (x) x.hidden = false; mark(inp); }
+  }
+  marked.forEach(el => el.addEventListener(el.classList.contains('seg') ? 'click' : 'input', () => el.classList.remove('iv-auto'), {once: true}));
+  const n = marked.length, st = $('#ivtDropSt'), z = $('#ivtDrop'); if (z) z.classList.add('done');
+  const cardTxt = ivCardOf(l4) ? L2(`Paid with *${l4}.`, `Pagado con *${l4}.`)
+    : l4 ? L2(`Check: it was paid with *${l4}, which is not one of the hotel cards.`, `Ojo: lo pagaron con *${l4}, que no es una de las tarjetas de los hoteles.`)
+    : L2("I didn't see the card on it: check which one.", 'No vi la tarjeta en el recibo: revisa cuál es.');
+  if (st) { st.textContent = (n ? cardTxt + ' ' + L2(`Filled ${n} fields. Check the ones marked in purple, then save.`, `Llené ${n} casillas. Revisa las marcadas en morado y guarda.`) : L2("I couldn't find the details. Fill it in by hand.", 'No encontré los datos. Llénalo a mano.'))
+    + (f.note ? ' ' + L2('Check: ', 'Ojo: ') + f.note : ''); st.className = 'iv-dropst ' + (n && (ivCardOf(l4) || !l4) ? 'ok' : 'err'); }
+  return n;
+}
+function ivDropWire(ph, o){
+  o = o || {}; const p = o.p || 'ivf', tx = !!o.tx;
+  const z = $('#' + p + 'Drop'), st = $('#' + p + 'DropSt'); if (!z) return; let busy = false;
   const say = (t, cls) => { st.textContent = t; st.className = 'iv-dropst' + (cls ? ' ' + cls : ''); };
+  const picSet = pic => { if (pic && ph) { ph.photo = pic; const s2 = document.querySelector('#' + p + 'Ph [data-ivphst]'); if (s2) s2.textContent = L2(...IV_OK_PIC); } };
   const go = async list => {
     const fs = [...(list || [])].filter(f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name) || /^image\//.test(f.type));
     if (!fs.length) { say(L2('Use a PDF or photos.', 'Usa un PDF o fotos.'), 'err'); return; }
     if (busy) return; if (fs.length > 4) { say(L2(...IV_READ_ERR.TOO_MANY_FILES), 'err'); return; }
-    busy = true; z.classList.add('busy'); say(L2('Reading the invoice…', 'Leyendo el invoice…'));
+    busy = true; z.classList.add('busy'); say(tx ? L2('Reading the receipt…', 'Leyendo el recibo…') : L2('Reading the invoice…', 'Leyendo el invoice…'));
     try {
-      const files = []; let keep = null;
+      const files = []; let keep = null, one = null;
       for (const f of fs) {
         if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) { const buf = await f.arrayBuffer(); if (buf.byteLength > 10e6) throw new Error('TOO_BIG');
-          files.push({type: 'application/pdf', data: ivB64(buf)}); // page 1 becomes the saved picture; drawn while the invoice is read, given up after 15 s
+          files.push({type: 'application/pdf', data: ivB64(buf)}); if (fs.length === 1) one = {file: f, buf: buf.slice(0), b64: files[0].data};
           const full = 'data:application/pdf;base64,' + files[files.length - 1].data;
           if (!keep) keep = full.length <= IV_PDF_MAX ? Promise.resolve(full) : Promise.race([ivPdfPage1(buf.slice(0)), new Promise(r => setTimeout(() => r(null), 15000))]).catch(() => null); }
         else { const d = await shrink(f, 1800, .82); files.push({type: 'image/jpeg', data: d.split(',')[1]}); if (!keep) keep = shrink(f, 1400, .72).catch(() => null); }
       }
-      const res = await fetch(API + '/functions/v1/invoice-read', {method: 'POST', headers: {'Content-Type': 'application/json', apikey: KEY}, body: JSON.stringify({token: S.token, files, ...ivReadCtx()})});
+      const res = await fetch(API + '/functions/v1/invoice-read', {method: 'POST', headers: {'Content-Type': 'application/json', apikey: KEY},
+        body: JSON.stringify({token: S.token, mode: 'multi', files, cards: ivCardsCtx(), ...ivReadCtx()})});
       const j = await res.json().catch(() => ({}));
-      if (!res.ok || !j.fields) throw new Error(j.error || 'READ_FAILED');
-      if (j.fields.is_invoice === false) { say(L2("That doesn't look like an invoice. Nothing was filled.", 'Eso no parece un invoice. No llené nada.'), 'err'); return; }
-      const n = ivDropFill(j.fields, ph); z.classList.add('done');
-      say((n ? L2(`Filled ${n} fields. Check the ones marked in purple, then save.`, `Llené ${n} casillas. Revisa las marcadas en morado y guarda.`) : L2("I couldn't find the details. Fill it in by hand.", 'No encontré los datos. Llénalo a mano.'))
-        + (j.fields.note ? ' ' + L2('Check: ', 'Ojo: ') + j.fields.note : ''), n ? 'ok' : 'err');
-      keep = await keep;
-      if (keep && ph) { ph.photo = keep; const s2 = document.querySelector('#ivfPh [data-ivphst]'); if (s2) s2.textContent = L2('Original ready, it saves with the rest.', 'Original listo, se guarda con lo demás.'); }
+      if (!z.isConnected) return; // the form was closed meanwhile
+      if (!res.ok) throw new Error(j.error || 'READ_FAILED');
+      let f;
+      if (Array.isArray(j.receipts)) {
+        const list = j.receipts.filter(x => x && (x.total || x.vendor));
+        if (!list.length) { say(L2("I didn't find a receipt or invoice here. Nothing was filled.", 'No encontré un recibo ni un invoice aquí. No llené nada.'), 'err'); return; }
+        if (list.length > 1 && one) { ivMulti(one.file, {buf: one.buf, b64: one.b64, receipts: list}); return; } // several receipts: the review list
+        f = {...list[0], invoice_date: list[0].date, order_date: list[0].date};
+      } else if (j.fields) { // a reader without the receipt list
+        if (j.fields.is_invoice === false) { say(L2("That doesn't look like an invoice. Nothing was filled.", 'Eso no parece un invoice. No llené nada.'), 'err'); return; }
+        f = j.fields;
+      } else throw new Error('READ_FAILED');
+      const card = ivCardOf(f.card_last4);
+      if (!tx && card) { const pic = await keep; if (!z.isConnected) return; ivTxEdit(null, card.id, {f, pic: pic || null, row: o.row || null}); return; }
+      if (tx) ivTxFill(f);
+      else { const n = ivDropFill(f, ph), l4 = ivL4(f.card_last4); z.classList.add('done');
+        say((n ? L2(`Filled ${n} fields. Check the ones marked in purple, then save.`, `Llené ${n} casillas. Revisa las marcadas en morado y guarda.`) : L2("I couldn't find the details. Fill it in by hand.", 'No encontré los datos. Llénalo a mano.'))
+          + (l4 ? ' ' + L2(`Paid with *${l4}, which is not one of the hotel debit cards.`, `Pagado con *${l4}, que no es de las debit cards de los hoteles.`) : '')
+          + (f.note ? ' ' + L2('Check: ', 'Ojo: ') + f.note : ''), n ? 'ok' : 'err'); }
+      picSet(await keep);
     } catch (e) { const k = Object.keys(IV_READ_ERR).find(x => String(e && e.message || e).includes(x)); say(k ? L2(...IV_READ_ERR[k]) : L2(...IV_READ_ERR.READ_FAILED), 'err'); }
     finally { busy = false; z.classList.remove('busy'); }
   };
-  IV.dropGo = go;
-  // a receipt already read elsewhere (the header drop): fill the form with it and keep its copy
-  IV.dropPut = (f, pic) => { const n = ivDropFill(f, ph); z.classList.add('done');
-    say(n ? L2(`Filled ${n} fields. Check the ones marked in purple, then save.`, `Llené ${n} casillas. Revisa las marcadas en morado y guarda.`) : L2("I couldn't find the details. Fill it in by hand.", 'No encontré los datos. Llénalo a mano.'), n ? 'ok' : 'err');
-    if (pic && ph) { ph.photo = pic; const s2 = document.querySelector('#ivfPh [data-ivphst]'); if (s2) s2.textContent = L2('Original ready, it saves with the rest.', 'Original listo, se guarda con lo demás.'); } };
+  if (p === 'ivf') {
+    IV.dropGo = go;
+    // a receipt already read elsewhere (the header drop): fill the form with it and keep its copy
+    IV.dropPut = (f, pic) => { const n = ivDropFill(f, ph); z.classList.add('done');
+      say(n ? L2(`Filled ${n} fields. Check the ones marked in purple, then save.`, `Llené ${n} casillas. Revisa las marcadas en morado y guarda.`) : L2("I couldn't find the details. Fill it in by hand.", 'No encontré los datos. Llénalo a mano.'), n ? 'ok' : 'err');
+      picSet(pic); };
+  }
   z.addEventListener('change', e => { if (e.target.matches('[data-ivdropin]')) { go(e.target.files); e.target.value = ''; } });
   ['dragenter', 'dragover'].forEach(t => z.addEventListener(t, e => { e.preventDefault(); z.classList.add('over'); }));
   ['dragleave', 'dragend'].forEach(t => z.addEventListener(t, () => z.classList.remove('over')));
@@ -12814,19 +12866,21 @@ function ivMultiRow(f, copy){
     po: String(f.po_number || '').slice(0, 40), concept: String(f.concept || '').slice(0, 160), dept, kind: ['order', 'service', 'labor', 'commission'].includes(f.kind) ? f.kind : 'order',
     gl_code: gl ? gl.c || '' : '', gl_name: gl ? gl.n || '' : '', note: String(f.note || '').slice(0, 200), dup: ivDupe(f.vendor, amount, day) ? 'month' : '', on: true, st: '', err: ''};
 }
-async function ivMulti(file){
+async function ivMulti(file, got){
   openModal(`<h2>${IV_CLIP_ICON} ${esc(L2('Reading the PDF', 'Leyendo el PDF'))}</h2><p class="lead">${esc(file.name || 'PDF')}</p>
     <div class="iv-dropst" id="ivmSt" role="status" aria-live="polite">${esc(L2('Looking for each receipt… a PDF with many can take a minute.', 'Buscando cada recibo… un PDF con muchos puede tardar un minuto.'))}</div>
     <div class="btnrow"><button class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div>`);
   const st = $('#ivmSt'), say = (t, cls) => { st.textContent = t; st.className = 'iv-dropst' + (cls ? ' ' + cls : ''); };
   try {
-    const buf = await file.arrayBuffer(); if (buf.byteLength > 10e6) throw new Error('TOO_BIG');
-    const b64 = ivB64(buf), cards = ((IV.d && IV.d.cards) || []).map(c => ({last4: String(c.last4), hotel: c.hotel, name: hotelShort(c.hotel)}));
-    const res = await fetch(API + '/functions/v1/invoice-read', {method: 'POST', headers: {'Content-Type': 'application/json', apikey: KEY},
-      body: JSON.stringify({token: S.token, mode: 'multi', files: [{type: 'application/pdf', data: b64}], cards, ...ivReadCtx()})});
-    const j = await res.json().catch(() => ({}));
-    if (!st.isConnected) return; // closed meanwhile
-    if (!res.ok) throw new Error(j.error || 'READ_FAILED');
+    let buf, b64, j;
+    if (got) { buf = got.buf; b64 = got.b64; j = {receipts: got.receipts}; }
+    else { buf = await file.arrayBuffer(); if (buf.byteLength > 10e6) throw new Error('TOO_BIG');
+      b64 = ivB64(buf);
+      const res = await fetch(API + '/functions/v1/invoice-read', {method: 'POST', headers: {'Content-Type': 'application/json', apikey: KEY},
+        body: JSON.stringify({token: S.token, mode: 'multi', files: [{type: 'application/pdf', data: b64}], cards: ivCardsCtx(), ...ivReadCtx()})});
+      j = await res.json().catch(() => ({}));
+      if (!st.isConnected) return; // closed meanwhile
+      if (!res.ok) throw new Error(j.error || 'READ_FAILED'); }
     const full = 'data:application/pdf;base64,' + b64, whole = full.length <= IV_PDF_MAX ? full : null;
     if (!Array.isArray(j.receipts)) { // a reader without the receipt list read it as one invoice: fill New entry as before
       if (!j.fields || j.fields.is_invoice === false) { say(L2("That doesn't look like an invoice. Nothing was filled.", 'Eso no parece un invoice. No llené nada.'), 'err'); return; }
@@ -12839,6 +12893,7 @@ async function ivMulti(file){
     const rows = list.map((f, i) => ivMultiRow(f, copies[i]));
     rows.forEach((r, i) => { if (!r.dup && rows.slice(0, i).some(p => p.amount && p.amount === r.amount && p.date === r.date && ivFold(p.vendor) === ivFold(r.vendor))) r.dup = 'pdf'; if (r.dup) r.on = false; });
     if (rows.length === 1 && rows[0].dest.startsWith('o:') && !rows[0].dup) { ivEdit(null); if (IV.dropPut) IV.dropPut({...list[0], invoice_date: list[0].date, order_date: list[0].date}, copies[0]); return; }
+    if (rows.length === 1 && rows[0].dest.startsWith('c:') && !rows[0].dup) { ivTxEdit(null, rows[0].dest.slice(2), {f: list[0], pic: copies[0] || null}); return; }
     ivMultiShow(rows, file.name || 'PDF');
   } catch (e) { if (!st.isConnected) return; const k = Object.keys(IV_READ_ERR).find(x => String(e && e.message || e).includes(x)); say(k ? L2(...IV_READ_ERR[k]) : L2(...IV_READ_ERR.READ_FAILED), 'err'); }
 }
@@ -12916,22 +12971,22 @@ function ivPhotoWire(boxId, getPhoto){
   });
   return st;
 }
-function ivEdit(id, kind){
-  const r = id ? ((IV.d && IV.d.rows) || []).find(x => x.id === id) : null; if (id && !r) return;
-  const hs = ivHotels(), h0 = r ? r.hotel : IV.f.hotel || (hs.includes(S.me.hotel_id) ? S.me.hotel_id : hs[0]), k0 = r ? r.kind : kind || IV.f.kind || 'order';
+function ivEdit(id, kind, pre){
+  pre = pre || {}; const r = id ? ((IV.d && IV.d.rows) || []).find(x => x.id === id) : null; if (id && !r) return;
+  const hs = ivHotels(), h0 = r ? r.hotel : pre.hotel || IV.f.hotel || (hs.includes(S.me.hotel_id) ? S.me.hotel_id : hs[0]), k0 = r ? r.kind : kind || IV.f.kind || 'order';
   const today = new Date(), dflt = IV.m === ivMonth0() ? `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}` : IV.m;
   const vendors = [...new Set(((IV.d && IV.d.rows) || []).map(x => x.vendor).filter(Boolean))].sort();
   openModal(`<h2>${esc(r ? L2('Edit', 'Editar') + ' · ' + (r.vendor || r.concept) : L2('New entry', 'Nueva partida'))}</h2>
     <p class="lead">${esc(ivMonthName(IV.m))}${r && r.by ? ' · ' + esc(L2('entered by', 'la anotó')) + ' ' + esc(r.by) : ''}</p>
     ${ivDropField()}
     ${hs.length > 1 ? `<div class="field"><label>Hotel</label><div class="seg" id="ivfH">${hs.map(h => `<button type="button" data-v="${h}" aria-pressed="${h === h0}">${esc(hotelShort(h))}</button>`).join('')}</div></div>` : ''}
-    <div class="field"><label>${esc(L2('Type', 'Tipo'))}</label><div class="seg" id="ivfK">${Object.keys(IV_KIND).map(k => `<button type="button" data-v="${k}" aria-pressed="${k === k0}">${esc(L2(...IV_KIND[k]))}</button>`).join('')}</div></div>
+    <div class="field"><label>${esc(L2('Type', 'Tipo'))}</label><div class="seg" id="ivfK">${Object.keys(IV_KIND).map(k => `<button type="button" data-v="${k}" aria-pressed="${k === k0}">${esc(L2(...IV_KIND[k]))}</button>`).join('')}${ivCards().length ? `<button type="button" data-v="card" aria-pressed="false">Debit card</button>` : ''}</div></div>
     <div class="grid2"><div class="field"><label for="ivfPo">PO #</label><input id="ivfPo" maxlength="40" autocomplete="off"></div>
       <div class="field"><label for="ivfDt">${esc(L2('Date order placed', 'Fecha de la orden'))}</label><input id="ivfDt" type="date"></div></div>
     <div class="grid2"><div class="field"><label for="ivfV">${esc(L2('Vendor', 'Proveedor'))}</label><input id="ivfV" maxlength="80" list="ivfVl" autocomplete="off"><datalist id="ivfVl">${vendors.map(v => `<option value="${esc(v)}">`).join('')}</datalist></div>
       <div class="field"><label for="ivfDp">${esc(L2('Department', 'Departamento'))}</label><select id="ivfDp"><option value="">—</option>${IV_DEPT.map(([v, en, es]) => `<option value="${v}">${esc(L2(en, es))}</option>`).join('')}</select></div></div>
     <div class="field"><label for="ivfC">${esc(L2('Concept', 'Concepto'))}</label><input id="ivfC" maxlength="160" autocomplete="off" placeholder="${esc(L2('What it is for', 'Para qué es'))}"></div>
-    <div class="grid2"><div class="field"><label for="ivfG">GL</label>${ivGlField('ivfG', r && r.gl_code, r && r.gl_name)}</div>
+    <div class="grid2"><div class="field"><label for="ivfG">GL</label>${ivGlField('ivfG', r ? r.gl_code : pre.gl_code, r ? r.gl_name : pre.gl_name)}</div>
       <div class="field"><label for="ivfA">${esc(L2('Amount', 'Monto'))}</label><input id="ivfA" inputmode="decimal" autocomplete="off" placeholder="0.00"></div></div>
     <div class="grid2"><div class="field"><label for="ivfI">Invoice #</label><input id="ivfI" maxlength="60" autocomplete="off" placeholder="${esc(L2('Empty until it arrives', 'Vacío hasta que llegue'))}"></div>
       <div class="field"><label for="ivfId">${esc(L2('Invoice date', 'Fecha del invoice'))}</label><input id="ivfId" type="date"></div></div>
@@ -12945,12 +13000,22 @@ function ivEdit(id, kind){
   set('#ivfPo', r && r.po); set('#ivfDt', r ? r.order_date : dflt); set('#ivfV', r && r.vendor); set('#ivfDp', r && r.dept); set('#ivfC', r && r.concept);
   set('#ivfA', r && r.amount != null ? Number(r.amount).toFixed(2) : ''); set('#ivfI', r && r.invoice); set('#ivfId', r && r.invoice_date); set('#ivfN', r && r.note);
   $('#ivfRep').checked = !!(r ? r.rec_id && r.rec_on !== false : false);
+  if (!r) { if (pre.vendor) set('#ivfV', pre.vendor); if (pre.amount) set('#ivfA', pre.amount); if (pre.invoice) set('#ivfI', pre.invoice); if (pre.note) set('#ivfN', pre.note);
+    if (pre.date) { set('#ivfDt', pre.date); set('#ivfId', pre.date); } }
   const segv = s => { const b = document.querySelector(s + ' button[aria-pressed="true"]'); return b ? b.dataset.v : null; };
   const repShow = () => { $('#ivfRepW').hidden = (segv('#ivfK') || k0) !== 'service' && !(r && r.rec_id); };
-  ['#ivfH', '#ivfK'].forEach(s => { const g = $(s); if (g) g.onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); repShow(); }; });
+  ['#ivfH', '#ivfK'].forEach(s => { const g = $(s); if (g) g.onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; if (b.dataset.v === 'card') { ivToCard(); return; } g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); repShow(); }; });
   repShow(); ivGlWire('ivfG', '#ivfDp');
   const ph = ivPhotoWire('ivfPh', () => call('sc_iv_photo', {p_id: r.id, p_kind: 'row'}));
-  ivDropWire(ph);
+  ivDropWire(ph, {row: r});
+  if (!r && pre.pic) { ph.photo = pre.pic; const s2 = $('#ivfPh [data-ivphst]'); if (s2) s2.textContent = L2(...IV_OK_PIC); }
+  // 1.93.3 Type "Debit card": the same entry becomes a charge on the selected hotel's card; a saved entry moves there when saved
+  const ivToCard = async () => {
+    let pic = ph.photo || null; if (ph.photo === null && r && r.photo) { try { const x = await call('sc_iv_photo', {p_id: r.id, p_kind: 'row'}); pic = (x && x.photo) || null; } catch (e) { pic = null; } }
+    const h = segv('#ivfH') || h0, c = ivCards().find(x => x.hotel === h);
+    ivTxEdit(null, c && c.id, {vendor: $('#ivfV').value, amount: $('#ivfA').value.replace(/[$,\s]/g, ''), date: $('#ivfId').value || $('#ivfDt').value, invoice: $('#ivfI').value, note: $('#ivfN').value,
+      ...ivGlGet('ivfG'), pic, row: r || null});
+  };
   $('#ivfSave').onclick = async () => {
     const b = $('#ivfSave'), a = $('#ivfA').value.replace(/[$,\s]/g, '');
     if (a && !/^-?\d+(\.\d{1,2})?$/.test(a)) { $('#ivfErr').textContent = L2('Check the amount.', 'Revisa el monto.'); return; }
@@ -12974,16 +13039,19 @@ function ivEdit(id, kind){
     try { await call('sc_iv_del', {p_id: r.id, p_stop: stop}); closeModal(); ivLoad(true); } catch (e) { $('#ivfErr').textContent = ivE(e); }
   };
 }
-function ivTxEdit(id, cardId){
-  const x = id ? ((IV.d && IV.d.tx) || []).find(t => t.id === id) : null; if (id && !x) return;
+function ivTxEdit(id, cardId, pre){
+  pre = pre || {}; const x = id ? ((IV.d && IV.d.tx) || []).find(t => t.id === id) : null; if (id && !x) return;
   const cards = ((IV.d && IV.d.cards) || []), c0 = x ? x.card : cardId || (cards[0] && cards[0].id);
   const today = new Date(), dflt = IV.m === ivMonth0() ? `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}` : IV.m;
   const vendors = [...new Set(((IV.d && IV.d.tx) || []).map(t => t.vendor).filter(Boolean))].sort();
   openModal(`<h2>${esc(x ? L2('Edit charge', 'Editar cargo') : L2('New debit card charge', 'Nuevo cargo de debit card'))}</h2><p class="lead">${esc(ivMonthName(IV.m))}${x && x.by ? ' · ' + esc(L2('entered by', 'lo anotó')) + ' ' + esc(x.by) : ''}</p>
+    ${pre.row ? `<p class="small iv-move">${esc(L2('When you save, this entry moves from Orders and services to this debit card.', 'Al guardar, esta partida pasa de Orders and services a esta debit card.'))}</p>` : ''}
+    ${ivDropField('ivt', true)}
+    ${x ? '' : `<div class="field"><label>${esc(L2('Type', 'Tipo'))}</label><div class="seg" id="ivtK">${Object.keys(IV_KIND).map(k => `<button type="button" data-v="${k}" aria-pressed="false">${esc(L2(...IV_KIND[k]))}</button>`).join('')}<button type="button" data-v="card" aria-pressed="true">Debit card</button></div></div>`}
     <div class="field"><label>${esc(L2('Card', 'Tarjeta'))}</label><div class="seg" id="ivtC">${cards.map(c => `<button type="button" data-v="${c.id}" aria-pressed="${c.id === c0}">*${esc(c.last4)} ${esc(hotelShort(c.hotel))}</button>`).join('')}</div></div>
     <div class="grid2"><div class="field"><label for="ivtD">${esc(L2('Date', 'Fecha'))}</label><input id="ivtD" type="date"></div><div class="field"><label for="ivtA">${esc(L2('Amount', 'Monto'))}</label><input id="ivtA" inputmode="decimal" placeholder="0.00" autocomplete="off"></div></div>
     <div class="grid2"><div class="field"><label for="ivtV">${esc(L2('Vendor', 'Proveedor'))}</label><input id="ivtV" maxlength="80" list="ivtVl" autocomplete="off"><datalist id="ivtVl">${vendors.map(v => `<option value="${esc(v)}">`).join('')}</datalist></div><div class="field"><label for="ivtI">Invoice #</label><input id="ivtI" maxlength="60" autocomplete="off"></div></div>
-    <div class="field"><label for="ivtG">GL</label>${ivGlField('ivtG', x && x.gl_code, x && x.gl_name)}</div>
+    <div class="field"><label for="ivtG">GL</label>${ivGlField('ivtG', x ? x.gl_code : pre.gl_code, x ? x.gl_name : pre.gl_name)}</div>
     <div class="field"><label for="ivtN">${esc(L2('Note', 'Nota'))}</label><input id="ivtN" maxlength="500" autocomplete="off"></div>
     ${ivPhotoField('ivtPh', x && x.photo)}
     <div class="err" id="ivtErr"></div>
@@ -12992,12 +13060,25 @@ function ivTxEdit(id, cardId){
   const g = $('#ivtC'); g.onclick = e => { const b = e.target.closest('button[data-v]'); if (b) g.querySelectorAll('button').forEach(y => y.setAttribute('aria-pressed', y === b)); };
   ivGlWire('ivtG');
   const ph = ivPhotoWire('ivtPh', () => call('sc_iv_photo', {p_id: x.id, p_kind: 'tx'}));
+  if (!x) { const n2 = v => /^-?\d+(\.\d{1,2})?$/.test(v || '') ? Number(v).toFixed(2) : '';
+    if (pre.date) $('#ivtD').value = pre.date; if (n2(pre.amount)) $('#ivtA').value = n2(pre.amount);
+    if (pre.vendor) $('#ivtV').value = pre.vendor; if (pre.invoice) $('#ivtI').value = pre.invoice; if (pre.note) $('#ivtN').value = pre.note;
+    if (pre.pic) { ph.photo = pre.pic; const s2 = $('#ivtPh [data-ivphst]'); if (s2) s2.textContent = L2(...IV_OK_PIC); } }
+  ivDropWire(ph, {p: 'ivt', tx: true});
+  if (pre.f) ivTxFill(pre.f);
+  const k = $('#ivtK'); if (k) k.onclick = e => { const b = e.target.closest('button[data-v]'); if (!b || b.dataset.v === 'card') return;
+    if (pre.row) { ivEdit(pre.row.id); return; } // a saved entry stays where it was
+    const c = ivCards().find(y => y.id === (g.querySelector('button[aria-pressed="true"]') || {}).dataset.v);
+    ivEdit(null, b.dataset.v, {hotel: c && c.hotel, vendor: $('#ivtV').value, amount: $('#ivtA').value.replace(/[$,\s]/g, ''), date: $('#ivtD').value, invoice: $('#ivtI').value, note: $('#ivtN').value,
+      ...ivGlGet('ivtG'), pic: ph.photo || null}); };
   $('#ivtSave').onclick = async () => {
     const a = $('#ivtA').value.replace(/[$,\s]/g, ''); if (!/^-?\d+(\.\d{1,2})?$/.test(a)) { $('#ivtErr').textContent = L2('Write the amount.', 'Escribe el monto.'); return; }
     const p = {id: x ? x.id : '', card: (g.querySelector('button[aria-pressed="true"]') || {}).dataset.v, date: $('#ivtD').value, month: IV.m, amount: a, vendor: $('#ivtV').value, invoice: $('#ivtI').value, note: $('#ivtN').value, ...ivGlGet('ivtG')};
     if (ph.photo !== null) p.photo = ph.photo;
     $('#ivtSave').disabled = true;
-    try { const sv = await call('sc_iv_tx_save', {p_tx: p}); IV_PIC.delete('t:' + ((sv && sv.id) || p.id)); closeModal(); toast(esc(L2('Charge saved', 'Cargo guardado'))); ivLoad(true); } catch (e) { $('#ivtSave').disabled = false; $('#ivtErr').textContent = ivE(e); }
+    try { const sv = await call('sc_iv_tx_save', {p_tx: p}); IV_PIC.delete('t:' + ((sv && sv.id) || p.id));
+      let moved = false; if (pre.row) { try { await call('sc_iv_del', {p_id: pre.row.id, p_stop: false}); moved = true; } catch (e2) { moved = null; } }
+      closeModal(); toast(esc(moved ? L2('Moved to the debit card', 'Pasado a la debit card') : moved === null ? L2("Charge saved, but I couldn't take the entry out of Orders. Delete it there.", 'Cargo guardado, pero no pude quitar la partida de Orders. Bórrala allí.') : L2('Charge saved', 'Cargo guardado'))); ivLoad(true); } catch (e) { $('#ivtSave').disabled = false; $('#ivtErr').textContent = ivE(e); }
   };
   if (x) $('#ivtDel').onclick = async () => { if (!confirm(L2('Delete this charge?', '¿Borrar este cargo?'))) return; try { await call('sc_iv_tx_del', {p_id: x.id}); closeModal(); ivLoad(true); } catch (e) { $('#ivtErr').textContent = ivE(e); } };
 }
