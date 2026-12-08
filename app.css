@@ -4074,3 +4074,27 @@ em.in,.n.in{color:#12A150}em.out,.n.out{color:#C2262E}
 .odet .onrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.odet .onrow #onAdd{margin-left:auto}
 .odet #onCam.on{background:var(--hotel-soft,var(--accent-soft));color:var(--hotel,var(--accent))}
 .odet .oncomp .err:empty{display:none}
+
+/* 1.93.2 Invoice: many receipts in one PDF */
+.iv-pv.pdf{flex-direction:column;justify-content:flex-start;gap:10px}
+.iv-pv canvas{display:block;max-width:100%;height:auto;border-radius:6px;background:#fff;box-shadow:0 1px 4px rgba(15,23,42,.12)}
+.dialog.ivmulti{width:min(1120px,100%)}
+.ivm-sum{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.ivm-sum span{padding:4px 10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);font-size:13px}
+.ivm-sum b{font-weight:700}
+.ivm-t{width:100%;border-collapse:collapse;font-size:14px}
+.ivm-t th{text-align:left;font-size:12px;font-weight:600;color:var(--ink-2);padding:6px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ivm-t td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
+.ivm-t input:not([type=checkbox]),.ivm-t select{width:100%;min-width:0;font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:inherit}
+.ivm-t .ck{width:28px;text-align:center}.ivm-t .ck input{width:18px;height:18px}
+.ivm-t .pg{white-space:nowrap}.ivm-t .num input{text-align:right}
+.ivm-t td.dest{min-width:190px}.ivm-t td.dt{width:140px}.ivm-t td.inv{width:120px}.ivm-t td.num{width:110px}
+.ivm-t tr.card td.dest select{border-color:color-mix(in srgb,var(--accent) 55%,transparent);background:var(--accent-soft)}
+.ivm-t tr.off td:not(.ck){opacity:.5}
+.ivm-t tr.ok td{background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.ivm-t .why{display:block;font-size:12px;margin-top:3px;color:var(--ink-2)}
+.ivm-t .why.warn{color:#b45309}.ivm-t .why.err{color:var(--danger,#dc2626)}.ivm-t .why.ok{color:var(--ok)}
+.ivm-t .gl{font-size:12px;color:var(--ink-2)}
+.ivm-wrap{overflow:auto;max-height:58vh;border:1px solid var(--line);border-radius:12px}
+@media (max-width:899px){.ivm-t thead{display:none}.ivm-t tr{display:grid;grid-template-columns:28px 1fr 1fr;gap:4px 8px;padding:8px;border-bottom:1px solid var(--line)}
+  .ivm-t td{border:0;padding:0}.ivm-t td.ck{grid-row:span 4}.ivm-t td.dest,.ivm-t td.ven{grid-column:span 2}.ivm-t td.dt,.ivm-t td.inv,.ivm-t td.num,.ivm-t td.pg,.ivm-t td.gl{width:auto}}
