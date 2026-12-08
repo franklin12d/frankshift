@@ -4178,8 +4178,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.92.0';
+const APP_VERSION = '1.92.1';
 const CHANGES = [
+  {v: '1.92.1', d: '2026-12-08', en: ['Invoice: each entry goes to the month of its Invoice Date, so an order placed at the end of one month and billed the next shows in the month it was billed. With no invoice date it still uses the order date'],
+    es: ['Invoice: cada partida va al mes de su Invoice Date, así una orden hecha a fin de mes y facturada el mes siguiente sale en el mes en que se facturó. Sin fecha de invoice sigue usando la fecha de la orden']},
   {v: '1.92.0', d: '2026-12-07', en: ['Faster start: the phone keeps the app and only downloads what changed in a new version'],
     es: ['Abre más rápido: el teléfono guarda la app y solo baja lo que cambió en una versión nueva']},
   {v: '1.91.0', d: '2026-12-07', en: ["Desktop: a bell next to the hotel name opens Latest, a live panel with what just happened: new and urgent orders, who took them, what got done or changed, your mentions, the chat and Lost & Found", "Filters for All, Orders, For me and Chat; click a line to open that order or message. It floats on the right without blocking the page, and closes with the X, Esc or the bell", "A red number on the bell counts what's new since you last looked. Each person only sees what they can already see in the app. Phones don't change"],
@@ -12683,7 +12685,8 @@ function ivEdit(id, kind){
       concept: $('#ivfC').value, dept: $('#ivfDp').value, ...ivGlGet('ivfG'), amount: a, invoice: $('#ivfI').value, invoice_date: $('#ivfId').value, note: $('#ivfN').value,
       recurring: !r && $('#ivfRep').checked};
     if (ph.photo !== null) p.photo = ph.photo;
-    if (p.order_date && p.order_date.slice(0, 7) !== IV.m.slice(0, 7)) p.month = p.order_date;
+    const md = p.invoice_date || p.order_date; // the entry lives in the month the invoice was dated (else the order date)
+    if (md && md.slice(0, 7) !== IV.m.slice(0, 7)) p.month = md;
     try {
       const saved = await call('sc_iv_save', {p_row: p});
       if (r && !!(r.rec_id && r.rec_on !== false) !== $('#ivfRep').checked) await call('sc_iv_rec', {p_row: r.id, p_on: $('#ivfRep').checked});
