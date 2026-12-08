@@ -1817,7 +1817,7 @@ async function orderAction(id, act, assignee){
 
 /* modal */
 function openModal(html){ $('#modalBody').classList.remove('odet', 'calm'); $('#modalBody').innerHTML = html; $('#modal').hidden = false; }
-function closeModal(){ $('#modal').hidden = true; $('#modalBody').innerHTML = ''; $('#modalBody').classList.remove('odet', 'calm'); }
+function closeModal(){ if (typeof onotesStop === 'function') onotesStop(); $('#modal').hidden = true; $('#modalBody').innerHTML = ''; $('#modalBody').classList.remove('odet', 'calm'); }
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) closeModal(); });
 
 function moreMenu(id){
@@ -1836,6 +1836,88 @@ function moreMenu(id){
 // full order detail, easier to read; open and finished orders alike
 const durTxt = ms => { const m = Math.max(0, Math.round(ms / 60000)); if (m < 60) return m + ' min'; const h = Math.floor(m / 60); if (h < 24) return h + ' h ' + (m % 60) + ' min'; return Math.floor(h / 24) + ' d ' + (h % 24) + ' h'; };
 const fmtFull = ms => (dayNY(ms) === dayNY(Date.now()) ? '' : fmtDate(ms) + ', ') + fmtTime(ms);
+// 1.93.0: progress notes on every order. Same history the maintenance map keeps (order_events: nota / foto),
+// read with sc_map_events and written with sc_map_note; changes of status and assignment show in grey between the notes.
+const ON_ST = {'Abierta': ['Open', 'Abierta'], 'Asignada': ['Assigned', 'Asignada'], 'En proceso': ['In progress', 'En proceso'], 'En espera': ['On hold', 'En espera'],
+  'Resuelta': ['Done', 'Resuelta'], 'Descartada': ['Not a task', 'Descartada'], 'Baja': ['Low', 'Baja'], 'Media': ['Medium', 'Media'], 'Alta': ['High', 'Alta'], 'Urgente': ['Urgent', 'Urgente']};
+const onSt = v => { const x = ON_ST[v]; return x ? L2(x[0], x[1]) : (v || ''); };
+let ONOTE = {id: null, photo: null, timer: null, sig: ''};
+function onotesBox(id){
+  return `<section class="onotes" id="oNotes" data-id="${esc(id)}" aria-label="Progress notes">
+    <div class="onh"><span>${L2('Progress notes', 'Seguimiento')}</span><small id="onCount" hidden></small></div>
+    <div class="onlog" id="onLog"><p class="onsys">${L2('Loading…', 'Cargando…')}</p></div>
+    <form class="oncomp" id="onForm">
+      <label class="small" for="onText">${L2('What did you get done? Everyone on this order sees it.', '¿Qué lograste? Todos los de esta orden lo ven.')}</label>
+      <textarea id="onText" maxlength="1500" rows="2" placeholder="${esc(L2('Ex: Took the rod down, the bracket is broken. Ordering a new one.', 'Ej: Bajé la barra, el soporte está roto. Pido uno nuevo.'))}"></textarea>
+      <div class="onrow"><button type="button" class="btn sm" id="onCam">📷 ${L2('Photo', 'Foto')}</button><span class="small" id="onPh"></span>
+        <button class="btn pri sm" id="onAdd">${L2('Add note', 'Agregar nota')}</button></div>
+      <div class="err" id="onErr"></div>
+    </form>
+  </section>`;
+}
+function onotesLine(e){
+  if (!['nota', 'foto', 'creada', 'asignada', 'estado', 'prioridad'].includes(e.type)) return '';
+  const who = esc(e.by || ''), t = e.text ? `<div class="ontx" data-noi18n>${esc(e.text)}</div>` : '';
+  const ph = e.photo && isPhotoSrc(e.photo.data) ? `<button type="button" class="onimg" aria-label="${esc(L2('See photo', 'Ver foto'))}"><img src="${esc(e.photo.data)}" alt="" loading="lazy"></button>` : '';
+  const when = `<time>${esc(fmtFull(T(e.at)))}</time>`;
+  if (e.type === 'nota' || e.type === 'foto') {
+    const ini = String(e.by || '?').trim().split(/\s+/).map(w => w[0] || '').slice(0, 2).join('').toUpperCase();
+    return `<div class="onev"><div class="onav" aria-hidden="true">${esc(ini)}</div><div><div class="onwho"><b data-noi18n>${who}</b>${when}</div>${t}${ph}</div></div>`;
+  }
+  let what = '';
+  if (e.type === 'creada') what = L2('created the order', 'creó la orden');
+  else if (e.type === 'asignada') what = e.to ? L2('assigned it to ', 'la asignó a ') + `<b data-noi18n>${esc(e.to)}</b>` : L2('removed the assignment', 'quitó la asignación');
+  else if (e.type === 'estado') what = L2('changed it to ', 'la cambió a ') + `<b>${esc(onSt(e.to))}</b>`;
+  else if (e.type === 'prioridad') what = L2('changed the priority to ', 'cambió la prioridad a ') + `<b>${esc(onSt(e.to))}</b>`;
+  else return '';
+  return `<p class="onsys"><span data-noi18n>${who}</span> ${what} · ${when}</p>`;
+}
+async function onotesLoad(id, force){
+  const box = $('#oNotes'); if (!box || box.dataset.id !== id) return onotesStop();
+  try {
+    const raw = await call('sc_map_events', {p_order: id});
+    const sig = JSON.stringify((raw || []).map(e => e.id));
+    if (!force && sig === ONOTE.sig) return;
+    ONOTE.sig = sig;
+    const list = await withPhotos(raw || []);
+    const log = $('#onLog'); if (!log || $('#oNotes').dataset.id !== id) return;
+    const n = list.filter(e => e.type === 'nota' || (e.type === 'foto' && e.by)).length;
+    const html = list.map(onotesLine).join('');
+    log.innerHTML = html || `<p class="onsys">${L2('No notes yet. Write the first one below.', 'Todavía no hay notas. Escribe la primera abajo.')}</p>`;
+    const c = $('#onCount'); if (c) { c.hidden = !n; c.textContent = n; }
+    log.scrollTop = log.scrollHeight;
+  } catch (e) { const log = $('#onLog'); if (log) log.innerHTML = `<p class="onsys">${L2('Notes could not load.', 'No se pudieron cargar las notas.')}</p>`; }
+}
+function onotesStop(){ if (ONOTE.timer) { clearInterval(ONOTE.timer); ONOTE.timer = null; } }
+function onotesWire(id){
+  onotesStop(); ONOTE = {id, photo: null, timer: null, sig: ''};
+  onotesLoad(id, true);
+  ONOTE.timer = setInterval(() => { if (!document.hidden) onotesLoad(id); }, 20000);
+  const pick = document.createElement('input'); pick.type = 'file'; pick.accept = 'image/*'; pick.hidden = true; $('#oNotes').appendChild(pick);
+  $('#onCam').onclick = () => { if (ONOTE.photo) { ONOTE.photo = null; $('#onPh').textContent = ''; $('#onCam').classList.remove('on'); return; } pick.value = ''; pick.click(); };
+  pick.onchange = async () => { const f = pick.files[0]; if (!f) return;
+    try { ONOTE.photo = await shrink(f, 1100, .72); $('#onPh').textContent = L2('1 photo ready · tap Photo to remove', '1 foto lista · toca Foto para quitarla'); $('#onCam').classList.add('on'); }
+    catch (e) { $('#onErr').textContent = tr(e.message); } };
+  $('#onLog').onclick = e => { const b = e.target.closest('.onimg'); if (b) b.classList.toggle('big'); };
+  $('#onForm').onsubmit = async ev => { ev.preventDefault();
+    const txt = $('#onText').value.trim(), btn = $('#onAdd'); $('#onErr').textContent = '';
+    if (!txt && !ONOTE.photo) { $('#onErr').textContent = L2('Write a note or add a photo.', 'Escribe una nota o agrega una foto.'); return; }
+    btn.disabled = true;
+    try {
+      await call('sc_map_note', {p_order: id, p_text: txt, p_photo: ONOTE.photo});
+      $('#onText').value = ''; ONOTE.photo = null; $('#onPh').textContent = ''; $('#onCam').classList.remove('on');
+      notifyNote(id); onotesLoad(id, true);
+    } catch (e) {
+      $('#onErr').textContent = e.message === 'MAX_PHOTOS' ? L2('This order already has 8 photos. Send the note without a photo.', 'Esta orden ya tiene 8 fotos. Manda la nota sin foto.')
+        : e.message === 'BAD_IMAGE' ? L2('That photo could not be used. Try another one.', 'Esa foto no se pudo usar. Prueba con otra.')
+        : e.message === 'NOT_FOUND' ? L2('This order is not in your hotel.', 'Esta orden no es de tu hotel.') : tr(e.message);
+    } finally { btn.disabled = false; }
+  };
+}
+// tells the person it is assigned to and the person who asked (never the writer); the server decides who that is
+function notifyNote(orderId){
+  fetch(API + '/functions/v1/notify', { method:'POST', headers:{'Content-Type':'application/json', apikey: KEY}, body: JSON.stringify({token: S.token, note_order: orderId}) }).catch(() => {});
+}
 function orderDetail(id, fromCal){
   const o = S.orders.find(x => x.id === id) || CAL.data.find(x => x.id === id) || DASH.data.find(x => x.id === id) || ENG.pool.get(id); if (!o) return;
   const p = prioOf(o), lt = isLater(o), pl = placeOf(o), open = o.status === 'open' || o.status === 'in_progress';
@@ -1863,9 +1945,11 @@ function orderDetail(id, fromCal){
       ${pausedMs(o, o.done_at) >= 60000 ? row('Time paused', durTxt(pausedMs(o, o.done_at))) : ''}
       ${open ? (lt ? '' : row('Open for', durTxt(workMs(o)))) : o.done_at ? row('Total time', durTxt(workMs(o, o.done_at))) : ''}
     </dl>
+    ${onotesBox(id)}
     <div class="btnrow" style="margin-bottom:10px">${open && o.status === 'open' && !lt ? '<button class="btn pri" data-oact="start">I\'m on it</button>' : isPaused(o) ? '<button class="btn pri" data-oact="resume">Resume</button>' : o.status === 'in_progress' ? '<button class="btn pausebtn" data-oact="pause">Pause Task</button>' : ''}${open ? '<button class="btn okb" data-oact="done">Done</button>' : ''}${o.photos ? `<button class="btn" data-photos="${o.id}">See photos</button>` : ''}</div>
     <div class="btnrow">${fromCal ? '<button class="btn" data-calback>‹ Calendar</button>' : ''}${open ? '<button class="btn" data-oact="edit">✏️ Edit</button><button class="btn" data-oact="more">More actions</button>' : ''}<button class="btn" data-close>Close</button></div>`);
   $('#modalBody').classList.add('odet');
+  onotesWire(id);
   $('#modalBody').querySelectorAll('[data-oact]').forEach(b => b.onclick = () => { const a = b.dataset.oact; if (a === 'more') return moreMenu(id); if (a === 'edit') return editOrder(id); closeModal(); orderAction(id, a); });
   const cb = $('#modalBody [data-calback]'); if (cb) cb.onclick = () => calRender();
 }
@@ -4178,8 +4262,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.92.2';
+const APP_VERSION = '1.93.0';
 const CHANGES = [
+  {v: '1.93.0', d: '2026-12-08', en: ['Every order has Progress notes: write what you got done, add a photo if it helps. Each note shows who wrote it and when, with the status changes in grey between them', 'The notes are the same ones the maintenance map keeps, so a note written on the map shows here and the other way around', 'The person the order is assigned to and the person who asked get an alert when someone adds a note (never the writer)'],
+    es: ['Cada orden tiene Seguimiento: escribe lo que lograste y agrega una foto si ayuda. Cada nota muestra quién la escribió y cuándo, con los cambios de estado en gris entre ellas', 'Son las mismas notas que guarda el mapa de mantenimiento: una nota escrita en el mapa se ve aquí, y al revés', 'La persona asignada y quien pidió la orden reciben un aviso cuando alguien agrega una nota (nunca el que la escribió)']},
   {v: '1.92.2', d: '2026-12-08', en: ['Invoice: the paperclip now sits under the PO #. Click it to see the saved invoice right there, with Open full size and Edit entry'],
     es: ['Invoice: el clip ahora está debajo del PO #. Al hacer clic se ve el invoice guardado ahí mismo, con Abrir en grande y Editar partida']},
   {v: '1.92.1', d: '2026-12-08', en: ['Invoice: each entry goes to the month of its Invoice Date, so an order placed at the end of one month and billed the next shows in the month it was billed. With no invoice date it still uses the order date'],
