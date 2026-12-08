@@ -3660,6 +3660,13 @@ em.in,.n.in{color:#12A150}em.out,.n.out{color:#C2262E}
 .ftbags{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0 0}
 .ftbags span{font-size:13px;color:var(--ink-2);margin-right:2px}
 .ftbags button{min-width:38px;min-height:36px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font:700 14px var(--f-body);color:var(--ink);cursor:pointer}
+.ftsplit{margin:10px 0 0}
+.ftsplq{font-size:13px;color:var(--ink-2);margin:0}
+.ftbagh{margin:8px 0 0}
+.ftbagh .lnhot{font-size:12.5px;padding:3px 10px}
+.ftbagh .ftbags{margin:6px 0 0}
+.fttot{font:700 13px var(--f-body);color:var(--ink);margin:8px 0 0}
+.fttot:empty{display:none}
 .ftbags button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .ftin{width:100%;margin-top:10px;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:14px var(--f-body);background:var(--surface);color:var(--ink)}
 .ftprog{position:relative;height:30px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin:6px 0}

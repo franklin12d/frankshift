@@ -4276,7 +4276,7 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.93.3';
+const APP_VERSION = '1.94.0';
 const CHANGES = [
   {v: '1.93.3', d: '2026-12-08', en: ['Invoice: New entry has a Debit card type. It turns the entry into a charge on that hotel\'s debit card, and a saved entry moves there when you save', 'The receipt box now reads which card paid: in New entry a receipt paid with *2767, *3002 or *1544 becomes that card\'s charge, and New debit card charge has its own box that picks the card'],
     es: ['Invoice: New entry tiene el tipo Debit card. Pasa la partida a un cargo de la debit card de ese hotel, y una partida ya guardada se mueve allí al guardar', 'El recuadro del recibo ahora ve con qué tarjeta se pagó: en New entry un recibo pagado con *2767, *3002 o *1544 se vuelve cargo de esa tarjeta, y New debit card charge tiene su propio recuadro que elige la tarjeta']},
@@ -13633,6 +13633,14 @@ const FT_CATS = [
   ['ready', 'Ready for Fundamental', 'Listo para Fundamental', 'Clean linen ready to take over', 'Linen limpio listo para llevar', true],
   ['rooms', 'How the rooms are left', 'Cómo quedan los cuartos', 'Laundry, linen room or guest rooms: write which', 'Laundry, cuarto de linen o habitaciones: escribe cuál', false],
   ['other', 'Other', 'Otro', 'Anything else the next shift should see', 'Algo más que deba ver el próximo turno', false]];
+// 1.94.0: where Maingate and Fundamental share the laundry, Left to wash and Left to dry count the bags of each hotel
+const FT_SPLIT = ['wash', 'dry'], FT_BAGN = [1, 2, 3, 4, 5, 6, 8, 10];
+const ftBagTxt = x => lnBags(x.bags) + (x.by && Object.keys(x.by).length ? ': ' + ['MGT', 'FDT'].filter(h => x.by[h]).map(h => lnHotName(h) + ' ' + x.by[h]).join(', ') : '');
+function ftBagsSplit(k, hs){
+  return `<div class="ftsplit"><p class="ftsplq">${esc(L2('Bags or carts of each hotel:', 'Bolsas o carros de cada hotel:'))}</p>`
+    + hs.map(h => `<div class="ftbagh"><span class="lnhot" data-h="${esc(h)}">${esc(lnHotName(h))}</span><div class="ftbags" role="group" aria-label="${esc(lnHotName(h) + ': ' + L2('bags or carts', 'bolsas o carros'))}">${FT_BAGN.map(n => `<button type="button" data-ftbag="${k}" data-fth="${esc(h)}" data-n="${n}" aria-pressed="false">${n}</button>`).join('')}</div></div>`).join('')
+    + `<p class="fttot" id="ftT-${k}"></p></div>`;
+}
 const FT_SH = {am: ['Morning', 'Mañana'], pm: ['Afternoon', 'Tarde'], night: ['Night', 'Noche']};
 const FT_MAXCAT = 8, FT_MAX = 24;
 const ftCat = k => FT_CATS.find(c => c[0] === k);
@@ -13689,7 +13697,7 @@ function ftRow(r){
   const t = new Date(r.at).getTime(), pics = r.pics || [], cats = r.cats || {};
   const chips = ftCats().concat(FT_CATS.filter(c => c[0] === 'ready' && !ftCats().includes(c))).filter(c => cats[c[0]] || pics.some(p => p.cat === c[0])).map(c => {
     const n = pics.filter(p => p.cat === c[0]).length, b = cats[c[0]] && cats[c[0]].bags;
-    return `<span class="ftchip" data-cat="${c[0]}">${esc(L2(c[1], c[2]))}${b ? ' · ' + esc(lnBags(b)) : ''}${n ? ' · ' + esc(ftPhotos(n)) : ''}</span>`; }).join('');
+    return `<span class="ftchip" data-cat="${c[0]}">${esc(L2(c[1], c[2]))}${b ? ' · ' + esc(ftBagTxt(cats[c[0]])) : ''}${n ? ' · ' + esc(ftPhotos(n)) : ''}</span>`; }).join('');
   const strip = pics.slice(0, 5).map(p => `<span class="ftth" data-ftpic="${esc(p.id)}">${ftImg(p.id)}</span>`).join('')
     + (pics.length > 5 ? `<span class="ftth ftmore">+${pics.length - 5}</span>` : '');
   const shared = FT.d && (FT.d.shared || []).length > 1;
@@ -13728,7 +13736,7 @@ async function ftOpen(id){
   const t = new Date(r.at).getTime(), pics = r.pics || [], cats = r.cats || {};
   const secs = FT_CATS.filter(c => cats[c[0]] || pics.some(p => p.cat === c[0])).map(c => {
     const ps = pics.filter(p => p.cat === c[0]), x = cats[c[0]] || {};
-    return `<div class="ftsec" data-cat="${c[0]}"><h3>${esc(L2(c[1], c[2]))}${x.bags ? ` <span>${esc(lnBags(x.bags))}</span>` : ''}</h3>`
+    return `<div class="ftsec" data-cat="${c[0]}"><h3>${esc(L2(c[1], c[2]))}${x.bags ? ` <span>${esc(ftBagTxt(x))}</span>` : ''}</h3>`
       + (x.note ? `<p class="ftsn">${esc(x.note)}</p>` : '')
       + (ps.length ? `<div class="ftgrid">${ps.map(p => `<button type="button" class="ftbig" data-ftpic="${esc(p.id)}" data-ftzoom="${esc(p.id)}" aria-label="${esc(L2('See the photo', 'Ver la foto'))}">${ftImg(p.id)}</button>`).join('')}</div>` : '') + `</div>`; }).join('');
   const gone = r.taken && !pics.length && Date.now() - t > 30 * 864e5 - 864e5;
@@ -13760,7 +13768,8 @@ function ftNew(){
   if (!FT.d) { ftLoad(true); return; }
   const hs = lnPick(), own = (LN.data && LN.data.shared ? LN.data.shared[0] : null) || (S.hotel && S.hotel.id);
   let hot = hs.length > 1 ? (hs.includes(own) ? own : hs[0]) : null, sh = ftGuess(), sending = false;
-  const st = {}; ftCats().forEach(c => st[c[0]] = {ph: [], bags: 0});
+  const split = hs.length > 1 ? hs : null, ftSplit = k => !!split && FT_SPLIT.includes(k);
+  const st = {}; ftCats().forEach(c => st[c[0]] = {ph: [], bags: 0, by: {}});
   const total = () => Object.values(st).reduce((a, x) => a + x.ph.length, 0);
   openModal(`<div data-noi18n class="ftform"><h2>${esc(L2('End of shift', 'Fin de turno'))}</h2>
     <p class="lead">${esc(L2('Show what you are leaving. Take the photos in each part; you can add several.', 'Muestra lo que dejas. Toma las fotos en cada parte; puedes agregar varias.'))}</p>
@@ -13772,7 +13781,7 @@ function ftNew(){
       <div class="li-pfs" id="ftPs-${c[0]}"></div>
       <div class="ftbtns"><label class="btn sm pri ftcam">${SP_CAM}<span>${esc(L2('Take photo', 'Tomar foto'))}</span><input type="file" accept="image/*" capture="environment" hidden data-ftfile="${c[0]}"></label>
         <label class="btn sm ftgal"><span>${esc(L2('From gallery', 'De la galería'))}</span><input type="file" accept="image/*" multiple hidden data-ftfile="${c[0]}"></label></div>
-      ${c[5] ? `<div class="ftbags" role="group" aria-label="${esc(L2('Bags or carts', 'Bolsas o carros'))}"><span>${esc(L2('Bags or carts:', 'Bolsas o carros:'))}</span>${[1, 2, 3, 4, 5, 6, 8, 10].map(n => `<button type="button" data-ftbag="${c[0]}" data-n="${n}" aria-pressed="false">${n}</button>`).join('')}</div>` : ''}
+      ${c[5] ? ftSplit(c[0]) ? ftBagsSplit(c[0], split) : `<div class="ftbags" role="group" aria-label="${esc(L2('Bags or carts', 'Bolsas o carros'))}"><span>${esc(L2('Bags or carts:', 'Bolsas o carros:'))}</span>${[1, 2, 3, 4, 5, 6, 8, 10].map(n => `<button type="button" data-ftbag="${c[0]}" data-n="${n}" aria-pressed="false">${n}</button>`).join('')}</div>` : ''}
       <input class="ftin" data-ftnote="${c[0]}" maxlength="200" placeholder="${esc(c[0] === 'rooms' ? L2('Which room? (Laundry, linen room, 214…)', '¿Cuál cuarto? (Laundry, cuarto de linen, 214…)') : L2('Note (optional)', 'Nota (opcional)'))}" aria-label="${esc(L2(c[1], c[2]) + ': ' + L2('note', 'nota'))}"></div>`).join('')}
     <div class="field"><label for="ftNote">${esc(L2('Note for the next shift (optional)', 'Nota para el próximo turno (opcional)'))}</label><input id="ftNote" maxlength="300"></div>
     <div class="err" id="ftErr"></div><div class="ftprog" id="ftProg" hidden><i></i><span></span></div>
@@ -13788,8 +13797,10 @@ function ftNew(){
   };
   m.querySelectorAll('[data-fthot]').forEach(b => b.onclick = () => { hot = b.dataset.fthot; m.querySelectorAll('[data-fthot]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
   m.querySelectorAll('[data-ftsh]').forEach(b => b.onclick = () => { sh = b.dataset.ftsh; m.querySelectorAll('[data-ftsh]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
-  m.querySelectorAll('[data-ftbag]').forEach(b => b.onclick = () => { const k = b.dataset.ftbag, on = b.getAttribute('aria-pressed') !== 'true';
-    st[k].bags = on ? +b.dataset.n : 0; m.querySelectorAll(`[data-ftbag="${k}"]`).forEach(x => x.setAttribute('aria-pressed', on && x === b)); });
+  m.querySelectorAll('[data-ftbag]').forEach(b => b.onclick = () => { const k = b.dataset.ftbag, h = b.dataset.fth || '', on = b.getAttribute('aria-pressed') !== 'true';
+    if (h) { st[k].by[h] = on ? +b.dataset.n : 0; st[k].bags = Object.values(st[k].by).reduce((a, n) => a + n, 0); } else st[k].bags = on ? +b.dataset.n : 0;
+    m.querySelectorAll(`[data-ftbag="${k}"]`).forEach(x => { if ((x.dataset.fth || '') === h) x.setAttribute('aria-pressed', on && x === b); });
+    const t = $('#ftT-' + k); if (t) t.textContent = h && st[k].bags ? L2('Total: ', 'Total: ') + lnBags(st[k].bags) : ''; });
   m.addEventListener('click', e => { const b = e.target.closest('[data-ftrm]'); if (!b || sending) return; st[b.dataset.ftrm].ph.splice(+b.dataset.n, 1); upd(); });
   // one picture at a time, made small before the next one, so phones with little memory keep up
   m.querySelectorAll('[data-ftfile]').forEach(inp => inp.onchange = async e => {
@@ -13809,7 +13820,7 @@ function ftNew(){
     sending = true; upd(); $('#ftErr').textContent = '';
     m.querySelectorAll('input,button[data-ftbag],button[data-ftsh],button[data-fthot]').forEach(x => x.disabled = true); $('#ftCancel').disabled = true;
     const cats = {}; ftCats().forEach(c => { const k = c[0], x = st[k], note = (m.querySelector(`[data-ftnote="${k}"]`).value || '').trim().slice(0, 200);
-      if (x.ph.length || x.bags || note) cats[k] = Object.assign({}, x.bags ? {bags: x.bags} : {}, note ? {note} : {}); });
+      if (x.ph.length || x.bags || note) cats[k] = Object.assign({}, x.bags ? {bags: x.bags} : {}, ftSplit(k) && x.bags ? {by: Object.fromEntries(Object.entries(x.by).filter(e => e[1] > 0))} : {}, note ? {note} : {}); });
     const prog = (i) => { const p = $('#ftProg'); if (!p) return; p.hidden = false; p.querySelector('i').style.width = Math.round(i / n * 100) + '%';
       p.querySelector('span').textContent = L2(`Sending photo ${Math.min(i + 1, n)} of ${n}…`, `Enviando foto ${Math.min(i + 1, n)} de ${n}…`); };
     let rid = null, sent = 0, failed = 0;
