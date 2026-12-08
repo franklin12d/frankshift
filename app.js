@@ -4178,8 +4178,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.92.1';
+const APP_VERSION = '1.92.2';
 const CHANGES = [
+  {v: '1.92.2', d: '2026-12-08', en: ['Invoice: the paperclip now sits under the PO #. Click it to see the saved invoice right there, with Open full size and Edit entry'],
+    es: ['Invoice: el clip ahora está debajo del PO #. Al hacer clic se ve el invoice guardado ahí mismo, con Abrir en grande y Editar partida']},
   {v: '1.92.1', d: '2026-12-08', en: ['Invoice: each entry goes to the month of its Invoice Date, so an order placed at the end of one month and billed the next shows in the month it was billed. With no invoice date it still uses the order date'],
     es: ['Invoice: cada partida va al mes de su Invoice Date, así una orden hecha a fin de mes y facturada el mes siguiente sale en el mes en que se facturó. Sin fecha de invoice sigue usando la fecha de la orden']},
   {v: '1.92.0', d: '2026-12-07', en: ['Faster start: the phone keeps the app and only downloads what changed in a new version'],
@@ -11679,9 +11681,9 @@ function ivRowsHtml(){
     return `<tr data-ivrow="${r.id}" class="${r.invoice ? '' : 'noinv'}" style="--hc:${ivHot(r.hotel)}">
       <td class="ck"><input type="checkbox" data-ivsel="${r.id}" ${IV.sel.has(r.id) ? 'checked' : ''} aria-label="${esc(L2('Select', 'Seleccionar'))}"></td>
       ${multi ? `<td data-l="Hotel"><span class="iv-hc">${esc(hotelShort(r.hotel))}</span></td>` : ''}
-      <td data-l="PO #" class="mono">${esc(r.po || '—')}</td>
+      <td data-l="PO #" class="mono iv-po">${esc(r.po || '—')}${r.photo ? `<button type="button" class="iv-clip" data-ivclip="${r.id}" title="${esc(L2('See the invoice', 'Ver el invoice'))}" aria-label="${esc(L2('See the invoice', 'Ver el invoice'))}">${IV_CLIP_ICON}</button>` : ''}</td>
       <td data-l="${esc(L2('Date', 'Fecha'))}" class="nw">${esc(ivD(r.order_date))}</td>
-      <td data-l="${esc(L2('Concept', 'Concepto'))}" class="cpt"><b>${esc(r.vendor || r.concept)}</b>${r.vendor && r.concept ? `<span>${esc(r.concept)}</span>` : ''}<em>${esc(L2(...IV_KIND[r.kind]))}${r.rec_id && r.rec_on !== false ? ' · ' + esc(L2('repeats monthly', 'se repite cada mes')) : ''}${r.photo ? ' · 📎' : ''}</em></td>
+      <td data-l="${esc(L2('Concept', 'Concepto'))}" class="cpt"><b>${esc(r.vendor || r.concept)}</b>${r.vendor && r.concept ? `<span>${esc(r.concept)}</span>` : ''}<em>${esc(L2(...IV_KIND[r.kind]))}${r.rec_id && r.rec_on !== false ? ' · ' + esc(L2('repeats monthly', 'se repite cada mes')) : ''}</em></td>
       <td data-l="${esc(L2('Dept', 'Depto'))}">${esc(r.dept || '—')}</td>
       <td data-l="GL" class="gl">${r.gl_code ? `<span class="mono">${esc(r.gl_code)}</span>` : ''}<span>${esc(r.gl_name || (r.gl_code ? '' : L2('No GL', 'Sin GL')))}</span></td>
       <td data-l="${esc(L2('Amount', 'Monto'))}" class="num">${esc(ivM(r.amount))}</td>
@@ -12542,6 +12544,25 @@ function ivGlLook(){
   list(); setTimeout(() => q.focus(), 30);
 }
 /* ---- 1.77.0 Invoice: drop the original invoice (PDF or photos) and the form fills itself; the manager checks it and saves ---- */
+const IV_CLIP_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.4 11.1-8.9 8.9a5.5 5.5 0 0 1-7.8-7.8l8.9-8.9a3.7 3.7 0 0 1 5.2 5.2l-8.9 8.9a1.8 1.8 0 0 1-2.6-2.6l8.2-8.2"/></svg>';
+// the saved original of an entry (a photo, or page 1 of the PDF) in a preview over the list
+const IV_PIC = new Map();
+async function ivSeeInv(id){
+  const r = ((IV.d && IV.d.rows) || []).find(x => x.id === id); if (!r) return;
+  const head = `<h2>${IV_CLIP_ICON} ${esc(r.vendor || r.concept || 'Invoice')}</h2><p class="lead">${esc([r.invoice ? 'Invoice ' + r.invoice : '', r.po ? 'PO ' + r.po : '', ivD(r.invoice_date || r.order_date), r.amount != null ? ivM(r.amount) : ''].filter(Boolean).join(' · '))}</p>`;
+  const foot = `<div class="btnrow"><button class="btn pri" data-close>${esc(L2('Close', 'Cerrar'))}</button><button class="btn" data-ivpvbig hidden>${esc(L2('Open full size', 'Abrir en grande'))}</button><div class="grow"></div><button class="btn" data-ivpvedit>${esc(L2('Edit entry', 'Editar partida'))}</button></div>`;
+  openModal(head + `<div class="iv-pv"><span class="small">${esc(L2('Loading the invoice…', 'Cargando el invoice…'))}</span></div>` + foot);
+  const box = $('#modalBody');
+  box.querySelector('[data-ivpvedit]').onclick = () => ivEdit(id);
+  let pic = IV_PIC.get(id);
+  try { if (!pic) { const x = await call('sc_iv_photo', {p_id: id, p_kind: 'row'}); pic = x && x.photo; if (pic) IV_PIC.set(id, pic); } }
+  catch (e) { const v = box.querySelector('.iv-pv'); if (v) v.innerHTML = `<span class="err">${esc(ivE(e))}</span>`; return; }
+  const v = box.querySelector('.iv-pv'); if (!v) return; // closed meanwhile
+  if (!pic || !/^data:image\//.test(pic)) { v.innerHTML = `<span class="small">${esc(L2('No invoice saved on this entry.', 'Esta partida no tiene invoice guardado.'))}</span>`; return; }
+  v.innerHTML = `<img src="${pic}" alt="${esc(L2('Invoice', 'Invoice'))}">`;
+  const big = box.querySelector('[data-ivpvbig]'); big.hidden = false;
+  big.onclick = () => { const w = window.open(''); if (w) w.document.write(`<title>Invoice</title><img src="${pic}" style="max-width:100%">`); };
+}
 const IV_DROP_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6"/><path d="m9.5 13.5 2.5-2.5 2.5 2.5"/></svg>';
 const IV_BRAND = {Highway: 'Howard Johnson', Fundamental: 'Travelodge', Maingate: 'Baymont'};
 const IV_READ_ERR = {NO_KEY: ["Invoice reading isn't connected yet (the Anthropic key is missing).", 'La lectura de invoices aún no está conectada (falta la clave de Anthropic).'],
@@ -12688,7 +12709,7 @@ function ivEdit(id, kind){
     const md = p.invoice_date || p.order_date; // the entry lives in the month the invoice was dated (else the order date)
     if (md && md.slice(0, 7) !== IV.m.slice(0, 7)) p.month = md;
     try {
-      const saved = await call('sc_iv_save', {p_row: p});
+      const saved = await call('sc_iv_save', {p_row: p}); IV_PIC.delete(saved.id);
       if (r && !!(r.rec_id && r.rec_on !== false) !== $('#ivfRep').checked) await call('sc_iv_rec', {p_row: r.id, p_on: $('#ivfRep').checked});
       closeModal(); toast(`<b>${esc(saved.vendor || saved.concept || '')}</b> <span>${esc(L2('Saved', 'Guardado'))}${saved.month && saved.month.slice(0, 7) !== IV.m.slice(0, 7) ? ' · ' + esc(ivMonthName(saved.month)) : ''}</span>`);
       ivLoad(true);
@@ -12786,6 +12807,7 @@ async function ivMark(ids, what){
       ivMark([r.id], r.m3 === 'posted' ? 'm3_paid' : 'm3_posted'); return; }
     if ((b = at('[data-ivbulk]'))) { const ids = [...IV.sel]; if (b.dataset.ivbulk === 'clear') { IV.sel.clear(); ivRender(); return; } ivMark(ids, b.dataset.ivbulk); return; }
     if (at('[data-ivsel],[data-ivselall],td.ck')) return;
+    if ((b = at('[data-ivclip]'))) { ivSeeInv(b.dataset.ivclip); return; }
     if ((b = at('tr[data-ivrow]'))) { ivEdit(b.dataset.ivrow); return; }
     if ((b = at('tr[data-ivtx]'))) { ivTxEdit(b.dataset.ivtx); return; }
   });
