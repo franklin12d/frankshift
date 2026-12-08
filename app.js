@@ -1604,7 +1604,21 @@ let busy = false, timer = null, failCount = 0;
 async function refresh(){
   if (!S.token || busy) return; busy = true;
   try {
-    const d = await call('sc_sync', {});
+    // the 4-second check sends the fingerprint of what it already has; when nothing changed the server answers {same: true}
+    // and the copy kept here is used again, so the server builds and sends the full list only when something is new
+    let d;
+    if (S.noFp) d = await call('sc_sync', {});
+    else {
+      let r;
+      try { r = await call('sc_sync_fp', S.syncTxt && S.syncFp ? {p_fp: S.syncFp} : {}); }
+      catch (e) { if (/sc_sync_fp/.test(e.message || '')) { S.noFp = true; r = await call('sc_sync', {}); } else throw e; }
+      if (r && r.same) {
+        if (S.syncTxt) d = JSON.parse(S.syncTxt); else { S.syncFp = null; d = await call('sc_sync', {}); }
+      } else {
+        const {fp, ...rest} = r || {}; d = rest;
+        if (fp) { S.syncFp = fp; S.syncTxt = JSON.stringify(rest); } else { S.syncFp = null; S.syncTxt = null; }
+      }
+    }
     S.me = d.me; ls.set('sc.me', S.me); if (S.me && S.me.pin_upgrade) setTimeout(pinUpgradeCheck, 800); S.hotel = d.hotel; S.staff = d.staff; S.hotels = d.hotels || (d.hotel ? [d.hotel] : []);
     S.messages = d.messages.map(m => ({...m, created_at: T(m.created_at)}));
     S.orders = d.orders.map(o => ({...o, created_at: T(o.created_at), done_at: T(o.done_at), started_at: T(o.started_at), scheduled_for: T(o.scheduled_for)}));
@@ -3214,7 +3228,7 @@ $('#forgotBtn').onclick = async () => {
 function signOut(expired){
   const t = S.token; S.token = null; S.me = null; authToSW(); ls.del('sc.token'); ls.del('sc.me'); ls.del('sc.kpiOk'); S.kpiOk = null; clearInterval(timer); S.knownLater.clear(); try { const f = $('#mapFrame'); f.removeAttribute('src'); f.dataset.h = ''; } catch {}
   if (t && !expired) rpc('sc_logout', {p_token: t}).catch(() => {});
-  S.known.clear(); S.firstLoad = true; showLogin(expired ? ERR.SESSION_EXPIRED : '');
+  S.known.clear(); S.firstLoad = true; S.syncFp = null; S.syncTxt = null; showLogin(expired ? ERR.SESSION_EXPIRED : '');
 }
 $('#whoBtn').onclick = () => {
   openModal(`<div class="pfrow" style="margin-bottom:14px"><span class="av${avClass(S.me.id)}" style="background:${roleColor(S.me.role)}">${esc(initials(S.me.name))}</span>
@@ -4262,8 +4276,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.93.0';
+const APP_VERSION = '1.93.1';
 const CHANGES = [
+  {v: '1.93.1', d: '2026-12-08', en: ['Faster and steadier when many screens are open: the app now checks every few seconds whether anything changed and downloads the full list only when something is new. Nothing changes on screen'],
+    es: ['Más rápida y estable cuando hay muchas pantallas abiertas: la app revisa cada pocos segundos si algo cambió y baja la lista completa solo cuando hay algo nuevo. En pantalla no cambia nada']},
   {v: '1.93.0', d: '2026-12-08', en: ['Every order has Progress notes: write what you got done, add a photo if it helps. Each note shows who wrote it and when, with the status changes in grey between them', 'The notes are the same ones the maintenance map keeps, so a note written on the map shows here and the other way around', 'The person the order is assigned to and the person who asked get an alert when someone adds a note (never the writer)'],
     es: ['Cada orden tiene Seguimiento: escribe lo que lograste y agrega una foto si ayuda. Cada nota muestra quién la escribió y cuándo, con los cambios de estado en gris entre ellas', 'Son las mismas notas que guarda el mapa de mantenimiento: una nota escrita en el mapa se ve aquí, y al revés', 'La persona asignada y quien pidió la orden reciben un aviso cuando alguien agrega una nota (nunca el que la escribió)']},
   {v: '1.92.2', d: '2026-12-08', en: ['Invoice: the paperclip now sits under the PO #. Click it to see the saved invoice right there, with Open full size and Edit entry'],
