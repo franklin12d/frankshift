@@ -1830,7 +1830,7 @@ async function orderAction(id, act, assignee){
 }
 
 /* modal */
-function openModal(html){ $('#modalBody').classList.remove('odet', 'calm', 'ivmulti'); $('#modalBody').innerHTML = html; $('#modal').hidden = false; }
+function openModal(html){ $('#modalBody').classList.remove('odet', 'calm', 'ivmulti', 'plw'); $('#modalBody').innerHTML = html; $('#modal').hidden = false; }
 function closeModal(){ if (typeof onotesStop === 'function') onotesStop(); $('#modal').hidden = true; $('#modalBody').innerHTML = ''; $('#modalBody').classList.remove('odet', 'calm', 'ivmulti'); }
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) closeModal(); });
 
@@ -2440,6 +2440,7 @@ function menuSet(d){
   { const rt = $('#raTab'); if (rt) rt.classList.toggle('menuoff', !kpiAllowed()); }
   { const lt = $('#lvTab'); if (lt) lt.classList.toggle('menuoff', !kpiAllowed()); }
   { const it = $('#ivTab'); if (it) it.classList.toggle('menuoff', !ivAllowed()); if (S.tab === 'inv' && !ivAllowed()) setTab('chat'); }
+  { const lt2 = $('#plTab'); if (lt2) lt2.classList.toggle('menuoff', !plAllowed()); if (S.tab === 'pl' && !plAllowed()) setTab('chat'); }
   { const pt = $('#peTab'); if (pt) pt.classList.toggle('menuoff', !peAllowed()); if (S.tab === 'perf' && !peAllowed()) setTab('chat'); }
   { const li = $('#liTab'); if (li) li.classList.toggle('menuoff', !liAllowed()); if (S.tab === 'linv' && !liAllowed()) setTab('chat'); }
   { const kt = $('#kpTab'); if (kt) kt.classList.toggle('menuoff', !kpiAllowed()); } // KPI: Managers, the superuser and the people the superuser adds
@@ -3817,12 +3818,13 @@ function setTab(t){
   const inMain = t === 'chat' || t === 'orders', dash = desktop && t === 'orders';
   $('#main').hidden = !inMain || dash; $('#main').dataset.tab = t; $('#view-dash').hidden = !dash;
   if (dash) dashLoad();
-  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc','inv','linv','prof','perf','xpadm'].forEach(v => $('#view-' + v).hidden = t !== v);
+  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc','inv','linv','prof','perf','xpadm','pl'].forEach(v => $('#view-' + v).hidden = t !== v);
   if (t === 'kpi') setTimeout(kpiShow);
   if (t === 'raudit') setTimeout(raShow);
   if (t === 'livefc') setTimeout(lvShow);
   if (t === 'inv') setTimeout(ivShow);
   if (t === 'perf') setTimeout(peShow);
+  if (t === 'pl') setTimeout(plShow);
   if (t === 'xpadm') setTimeout(xaShow);
   if (t === 'linv') setTimeout(liShow);
   if (t === 'prof') setTimeout(pfShow);
@@ -4276,8 +4278,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.94.0';
+const APP_VERSION = '1.95.0';
 const CHANGES = [
+  {v: '1.95.0', d: '2026-12-09', en: ['New P&L section in Management, only for Managers and Sub managers: drop the Income Statement (Actual vs Budget) and the General Ledger of each hotel and month, as PDF, Excel or CSV. PDFs from Intacct are read on the phone or computer', 'Total revenue, gross margin, operating expenses and net income against budget, and the P&L as a tree you can open, in red when over budget, green when favorable and grey inside the tolerance (slider, ±2% to start)', 'Tap a line to see the GL entries behind it, open its source reference (file, page, GL accounts), and leave comments marked Justified or Pending review. Filters for over budget, savings and with comments, and Export analyzed report downloads it all to Excel'],
+    es: ['Nueva sección P&L en Gerencia, solo para Gerentes y Sub gerentes: suelta el Estado de Resultados (Real vs Presupuesto) y el Libro Mayor de cada hotel y mes, en PDF, Excel o CSV. Los PDF de Intacct se leen en el teléfono o la computadora', 'Ingresos, margen bruto, gastos operativos y utilidad neta contra el presupuesto, y el P&L en árbol que se abre por niveles, en rojo si se pasó del budget, verde si es favorable y gris dentro de la tolerancia (barra, ±2% para empezar)', 'Toca una línea para ver los movimientos del GL que la respaldan, abre su referencia de origen (archivo, página, cuentas del GL) y deja comentarios Justificado o Pendiente de revisión. Filtros de fuera de budget, ahorros y con comentarios, y Exportar Reporte Analizado lo baja todo a Excel']},
   {v: '1.93.3', d: '2026-12-08', en: ['Invoice: New entry has a Debit card type. It turns the entry into a charge on that hotel\'s debit card, and a saved entry moves there when you save', 'The receipt box now reads which card paid: in New entry a receipt paid with *2767, *3002 or *1544 becomes that card\'s charge, and New debit card charge has its own box that picks the card'],
     es: ['Invoice: New entry tiene el tipo Debit card. Pasa la partida a un cargo de la debit card de ese hotel, y una partida ya guardada se mueve allí al guardar', 'El recuadro del recibo ahora ve con qué tarjeta se pagó: en New entry un recibo pagado con *2767, *3002 o *1544 se vuelve cargo de esa tarjeta, y New debit card charge tiene su propio recuadro que elige la tarjeta']},
   {v: '1.93.2', d: '2026-12-08', en: ['Invoice: drop a PDF with many receipts on the box at the top. Each receipt is read on its own; the ones paid with a hotel debit card (*2767, *3002, *1544) go to that card, the rest to Orders and services. Check the list and save them all at once', 'Every entry and charge keeps its own pages as its copy; the paperclip shows them, now on debit card charges too'],
@@ -15203,11 +15207,508 @@ async function ppPrint(){
     window.addEventListener('afterprint', off); setTimeout(() => { window.print(); setTimeout(off, 60000); }, 60);
   } finally { PP.busy = false; }
 }
+/* 1.95.0 P&L readers (no network, no cost): the Intacct "Income Statement - Limited Service" and
+   "General Ledger Activity Detail" PDFs as pdf.js gives them (pages of text items with x, y), plus CSV/XLSX rows. */
+const PLP = {};
+PLP.num = s => { const t = String(s).replace(/[$,\s]/g, ''); if (/^\(.*\)$/.test(t)) return -Number(t.slice(1, -1)); const n = Number(t); return Number.isFinite(n) ? n : null; };
+PLP.toks = s => String(s).match(/-?\(?\d{1,3}(?:,\d{3})+(?:\.\d+)?%?\)?|-?\(?\d+(?:\.\d+)?%?\)?/g) || [];
+// rows of one page: items grouped by y (2pt), each sorted by x
+PLP.rows = items => { const rs = []; items.filter(i => String(i.s).trim()).sort((a, b) => b.y - a.y || a.x - b.x).forEach(i => {
+  const r = rs.find(r => Math.abs(r.y - i.y) <= 2); if (r) r.it.push(i); else rs.push({y: i.y, it: [i]}); });
+  rs.forEach(r => r.it.sort((a, b) => a.x - b.x)); return rs; };
+const PL_COLS = {ptd: [[0, 125, 'act'], [125, 150, 'por'], [150, 232, 'bud'], [232, 290, 'var'], [290, 320, 'porb'], [320, 400, 'ly'], [400, 440, 'porly']]};
+// amounts of one side (items left of the label or right of it), by column start; extra tokens glued to an item go to the next columns
+PLP.side = (its, cols) => { const o = {}; its.forEach(i => { const tk = PLP.toks(i.s).filter(t => !/%/.test(t)); if (!tk.length) return;
+  let k = cols.findIndex(c => i.x >= c[0] && i.x < c[1]); if (k < 0) return; tk.forEach(t => { while (k < cols.length && o[cols[k][2]] != null) k++; if (k < cols.length) o[cols[k][2]] = PLP.num(t); k++; }); }); return o; };
+PLP.isPL = pages => pages.slice(0, 3).some(p => p.some(i => /Income Statement/i.test(i.s))) ;
+PLP.isGL = pages => pages.slice(0, 2).some(p => p.some(i => /General Ledger Activity Detail/i.test(i.s)));
+PLP.parsePL = pages => {
+  const out = {kind: 'pl', title: '', period: '', lines: []}; let dept = '', group = '', n = 0, stop = false, stats = true;
+  pages.forEach((items, pi) => {
+    // label column: where "Rooms Available"/"SUMMARY" style labels start (the widest gap between PTD and YTD numbers)
+    const ph = items.find(i => /^PTD$/.test(String(i.s).trim())), yh = items.find(i => /^YTD$/.test(String(i.s).trim()));
+    const off = ph && yh ? yh.x - ph.x : 591, yx = 600;
+    const lx0 = 440, lx1 = yx, YC = [[lx1, 125 + off, 'act']].concat(PL_COLS.ptd.slice(1).map(c => [c[0] + off, c[1] === 440 ? 1e9 : c[1] + off, c[2]]));
+    if (stop) return;
+    PLP.rows(items).forEach(r => {
+      if (stop) return;
+      const lab = r.it.filter(i => i.x >= lx0 && i.x < lx1 && !/^-?[\d,.%()\s-]+$/.test(i.s)).map(i => String(i.s).trim()).join(' ').replace(/\s+/g, ' ').trim();
+      if (!lab) return;
+      if (/^(Page \d|PTD|YTD|As of|Period from|Year from|As defined)/i.test(lab) || /Income Statement/i.test(lab) || r.it.some(i => /^PTD$/.test(String(i.s).trim()))) {
+        if (!out.title && /Income Statement/i.test(lab)) out.title = lab; if (/^Period from/i.test(lab)) out.period = lab; return; }
+      if (r.y > 545 || /^\(exclusive/i.test(lab)) return; // company name lines / notes
+      const L = r.it.filter(i => i.x < lx0), R = r.it.filter(i => i.x >= lx1);
+      const p = PLP.side(L, PL_COLS.ptd), y = PLP.side(R, YC);
+      if (p.act == null && y.act == null) { if (lab === lab.toUpperCase() && /[A-Z]{3}/.test(lab)) { if (/STATISTICS/.test(lab) && out.lines.length > 40) { stop = true; return; } dept = lab; group = ''; } else { group = lab; if (/^Operating Revenue$/i.test(lab)) stats = false; } return; }
+      if (stop) return;
+      out.lines.push({i: n++, page: pi + 1, dept, group, name: lab, stat: stats || undefined, total: /\bTotal\b|Profit \(Loss\)|^EBITDA$|^Net Income$|^Adjusted Net Income$|^Income Before|Gross Operating Profit/i.test(lab),
+        act: p.act ?? 0, bud: p.bud ?? 0, var: p.var ?? null, ly: p.ly ?? null, ytd: y.act ?? null, ytd_bud: y.bud ?? null});
+    });
+  });
+  return out;
+};
+PLP.parseGL = pages => {
+  const out = {kind: 'gl', title: 'General Ledger Activity Detail', period: '', accounts: []}; let acc = null, e = null, wantTot = false;
+  const col = x => x < 140 ? 'post' : x < 190 ? 'inv' : x < 315 ? 'ref' : x < 480 ? 'desc' : x < 560 ? 'debit' : x < 600 ? 'credit' : x < 665 ? 'je' : x < 730 ? 'no' : 'src';
+  const close = () => { if (e && acc) { if (!e.debit && !e.credit) { const k = e.desc.match(/\s(-?[\d,]+\.\d{2})\s*$/); if (k) { e.debit = PLP.num(k[1]); e.desc = e.desc.slice(0, k.index); } } e.ref = e.ref.trim(); e.desc = e.desc.trim(); acc.tx.push(e); } e = null; };
+  pages.forEach((items, pi) => PLP.rows(items).forEach(r => {
+    const t = r.it.map(i => String(i.s).trim()).join(' ');
+    if (/^From \d/.test(t) && !out.period) { out.period = t.replace(/ for Ledger.*/, ''); return; }
+    if (/General Ledger Activity Detail|^Account #|^Post Date|Show accounts with no|^Run on|Developer Inn|Page \d+ of \d+/.test(t) && !/^\d{8}\.\d{3}/.test(t)) {
+      if (/^Run on|Page \d+ of/.test(t) || /Developer Inn|General Ledger|Account #|Post Date|Show accounts/.test(t)) return; }
+    const m = t.match(/^(\d{8}\.\d{3})\s+(.+)$/);
+    if (m && r.it[0].x < 90) { if (acc && acc.code === m[1].replace(/\.000$/, '')) return; close(); acc = {code: m[1].replace(/\.000$/, ''), name: m[2].trim(), page: pi + 1, tx: [], debit: 0, credit: 0, beg: null, end: null, net: null}; out.accounts.push(acc); wantTot = false; return; }
+    if (!acc) return;
+    if (/^Total for Account/.test(t)) { close(); wantTot = true; const nums = r.it.filter(i => i.x > 400).flatMap(i => PLP.toks(i.s)).map(PLP.num); if (nums.length >= 2) { acc.debit = nums[0]; acc.credit = nums[1]; wantTot = false; } return; }
+    if (/Beginning Balance/.test(t)) { const g = k => { const x = t.match(new RegExp(k + '\\s+(-?[\\d,]+\\.\\d+|\\(?[\\d,]+\\.\\d+\\)?)')); return x ? PLP.num(x[1]) : null; };
+      acc.beg = g('Beginning Balance'); acc.end = g('Ending Balance'); acc.net = g('Net Change'); return; }
+    if (wantTot) { const nums = r.it.flatMap(i => PLP.toks(i.s)).map(PLP.num); if (nums.length >= 2) { acc.debit = nums[0]; acc.credit = nums[1]; wantTot = false; return; } }
+    const first = r.it[0];
+    if (first.x < 140 && /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(String(first.s).trim())) { close(); e = {post: '', inv: '', ref: '', desc: '', debit: 0, credit: 0, je: '', no: '', src: '', page: pi + 1}; }
+    if (!e) return;
+    r.it.forEach(i => { const s = String(i.s).trim(); let c = col(i.x);
+      if ((c === 'debit' || c === 'credit') ) { PLP.toks(s.replace(/\b\d{4}-\d{2}-\d{4}\b/g, '')).forEach(tk => { e[c] = PLP.num(tk); }); const j = s.match(/\b\d{4}-\d{2}-\d{4}\b/); if (j) e.je = j[0]; return; }
+      if (c === 'post' || c === 'inv') { if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(s) && !e[c]) e[c] = s; else e.ref += ' ' + s; return; }
+      if (c === 'je') { const j = s.match(/\d{4}-\d{2}-\d{4}/); if (j) e.je = j[0]; else e.no = (e.no + ' ' + s).trim(); return; }
+      if (c === 'no') { e.no = (e.no + ' ' + s).trim(); return; }
+      if (c === 'src') { e.src = (e.src + ' ' + s).trim(); return; }
+      e[c] += ' ' + s; });
+  }));
+  close(); out.accounts.forEach(a => { if (a.net == null) a.net = Math.round((a.debit - a.credit) * 100) / 100; });
+  return out;
+};
+
+/* ---- Excel / CSV: the header row says which column is what ---- */
+PLP.cell = v => v == null ? '' : String(v).trim();
+PLP.amt = v => { const t = PLP.cell(v); if (!t || /[a-z]{2}/i.test(t.replace(/^[A-Z]{3}\s/, ''))) return null; return PLP.num(t.replace(/^\$|^-\$/, m => m === '-$' ? '-' : '')); };
+PLP.head = (rows, tests) => { for (let i = 0; i < Math.min(rows.length, 40); i++) { const r = rows[i].map(c => PLP.cell(c).toLowerCase()); const o = {};
+  Object.entries(tests).forEach(([k, re]) => { const j = r.findIndex((c, j) => re.test(c) && !Object.values(o).includes(j)); if (j >= 0) o[k] = j; });
+  if (o.act != null && (o.bud != null || o.debit != null || o.amount != null) || o.acct != null && (o.debit != null || o.amount != null)) return {i, o}; } return null; };
+PLP.rowsPL = (rows, name) => {
+  const h = PLP.head(rows, {act: /^(ptd|actual|real|mtd|current|month)\b|actual|real\b/, bud: /budget|presupuesto|^bud\b|plan/, var: /^var|variance|variación|variacion/, ly: /last year|^ly\b|año anterior/});
+  if (!h) return null; const out = {kind: 'pl', title: name || 'P&L', period: '', lines: []}; let dept = '', group = '';
+  rows.slice(h.i + 1).forEach((r, k) => { const lab = r.map(PLP.cell).find((c, j) => c && !Object.values(h.o).includes(j) && PLP.amt(c) == null) || ''; if (!lab) return;
+    const a = PLP.amt(r[h.o.act]), b = h.o.bud != null ? PLP.amt(r[h.o.bud]) : null;
+    if (a == null && b == null) { if (lab === lab.toUpperCase() && /[A-Z]{3}/.test(lab)) { dept = lab; group = ''; } else group = lab; return; }
+    out.lines.push({i: k, page: h.i + k + 2, row: true, dept, group, name: lab, total: /\btotal\b|profit|utilidad|net income|ebitda|gop\b/i.test(lab), act: a || 0, bud: b || 0, var: null, ly: h.o.ly != null ? PLP.amt(r[h.o.ly]) : null, ytd: null, ytd_bud: null}); });
+  return out; };
+PLP.rowsGL = (rows, name) => {
+  const h = PLP.head(rows, {acct: /^(account|acct|cuenta|gl)\b.*(#|no|num|code|código|codigo)?|^gl\b/, name: /account name|description of account|nombre|^name$/, date: /date|fecha/,
+    ref: /vendor|reference|proveedor|referencia|payee/, desc: /description|detalle|memo|concept/, debit: /debit|débito|debito/, credit: /credit|crédito|credito/, amount: /^amount|monto|importe|^net/, no: /invoice|factura|doc/});
+  if (!h || h.o.acct == null) return null; const out = {kind: 'gl', title: name || 'GL', period: '', accounts: []}, by = {};
+  rows.slice(h.i + 1).forEach((r, k) => { const code = PLP.cell(r[h.o.acct]).replace(/\.000$/, ''); if (!/\d{3,}/.test(code)) return;
+    const d = h.o.debit != null ? PLP.amt(r[h.o.debit]) || 0 : 0, c = h.o.credit != null ? PLP.amt(r[h.o.credit]) || 0 : 0, m = h.o.amount != null ? PLP.amt(r[h.o.amount]) : null;
+    if (!d && !c && m == null) return; const a = by[code] || (by[code] = {code, name: h.o.name != null ? PLP.cell(r[h.o.name]) : code, page: h.i + k + 2, tx: [], debit: 0, credit: 0, beg: null, end: null, net: 0});
+    const t = {post: h.o.date != null ? PLP.cell(r[h.o.date]) : '', inv: '', ref: h.o.ref != null ? PLP.cell(r[h.o.ref]) : '', desc: h.o.desc != null ? PLP.cell(r[h.o.desc]) : '',
+      debit: m != null ? Math.max(m, 0) : d, credit: m != null ? Math.max(-m, 0) : c, je: '', no: h.o.no != null ? PLP.cell(r[h.o.no]) : '', src: '', page: h.i + k + 2};
+    a.tx.push(t); a.debit += t.debit; a.credit += t.credit; a.net = Math.round((a.debit - a.credit) * 100) / 100; });
+  out.accounts = Object.values(by); return out; };
+PLP.period = s => { const m = String(s || '').match(/(\d{1,2})\/\d{1,2}\/(\d{4})/); return m ? `${m[2]}-${String(m[1]).padStart(2, '0')}-01` : ''; };
+/* ---- tree: Ingresos -> Costo de ventas -> Utilidad bruta -> Gastos operativos -> Utilidad neta ---- */
+PLP.nm = s => String(s || '').toLowerCase().replace(/&/g, ' and ').replace(/opertating/g, 'operating').replace(/[^a-z0-9]+/g, ' ').trim();
+PLP.core = s => PLP.nm(String(s || '').replace(/^.*?\s-\s*(?=total\b)/i, '').replace(/^(\w[\w. ]*?)\s*-\s*/, m => /total/i.test(m) ? m : ''))
+  .replace(/\b(total|dept|department|depts|room|rooms|the)\b/g, ' ').replace(/\s+/g, ' ').trim();
+PLP.sim = (a, b) => { const A = new Set(PLP.core(a).split(' ').filter(Boolean)), B = new Set(PLP.core(b).split(' ').filter(Boolean)); if (!A.size || !B.size) return 0;
+  let k = 0; A.forEach(x => { if (B.has(x)) k++; }); return k / Math.max(A.size, B.size); };
+// a department page cut into segments: plain lines closed by their "... Total X" line
+PLP.segments = lines => { const segs = []; let cur = [];
+  lines.forEach(l => { if (!l.total) { cur.push(l); return; }
+    const off = cur.filter(x => (x.group || '') !== (l.group || '')); if (off.length && off.length < cur.length + 1 && off.length === cur.length) { segs.push({name: off[0].group || off[0].dept, tot: null, lines: off}); cur = []; }
+    if (cur.length) { segs.push({name: String(l.name).replace(/^.*?Total\s+/i, '').trim() || l.name, tot: l, lines: cur}); cur = []; } });
+  if (cur.length) segs.push({name: cur[0].group || cur[0].dept, tot: null, lines: cur}); return segs; };
+const PL_DEPT = [[/^rooms?$/, /^ROOMS DEPARTMENT/], [/other operated/, /^OTHER OPERAT/], [/miscellaneous income/, /^MISC/], [/administrative/, /^ADMIN/],
+  [/information|telecom/, /^INFO/], [/sales and marketing/, /^SALES/], [/property operations|maintenance/, /^PROPERTY OPS/], [/utilities/, /^UTILIT/]];
+PLP.build = (pl, gl) => {
+  const L = (pl && pl.lines || []).filter(l => !l.stat), sum = L.filter(l => !l.dept), det = L.filter(l => l.dept);
+  const find = re => sum.find(l => re.test(l.name)), uid = (() => { let n = 0; return () => 'n' + (++n); })();
+  const depts = {}; det.forEach(l => { (depts[l.dept] = depts[l.dept] || []).push(l); });
+  const node = (name, l, kind, o) => ({id: uid(), name, kind, act: l ? l.act : 0, bud: l ? l.bud : 0, ly: l ? l.ly : null, ytd: l ? l.ytd : null, ytd_bud: l ? l.ytd_bud : null,
+    page: l ? l.page : null, sec: l ? [l.dept, l.group].filter(Boolean).join(' · ') : '', line: l || null, children: [], gl: [], ...(o || {})});
+  const leaf = (l, kind) => node(l.name, l, kind);
+  const detail = Object.keys(depts).filter(d => /REVENUE DETAIL/.test(d)).flatMap(d => PLP.segments(depts[d]));
+  const segNode = (s, kind) => { const n = node(s.name, s.tot, kind); n.children = s.lines.map(l => { const c = leaf(l, kind);
+      const ds = kind === 'rev' && detail.find(x => x.lines.length > 1 && PLP.sim(x.name, l.name) >= .5 && x.tot && Math.abs(x.tot.act - l.act) <= 1); if (ds) c.children = ds.lines.map(x => leaf(x, kind)); return c; });
+    if (!s.tot) { n.act = n.children.reduce((a, c) => a + c.act, 0); n.bud = n.children.reduce((a, c) => a + c.bud, 0); n.page = s.lines[0].page; n.sec = [s.lines[0].dept, s.lines[0].group].filter(Boolean).join(' · '); }
+    return n; };
+  // a summary line expanded with its department page (revenue side or expense side)
+  const expand = (l, kind) => { const n = leaf(l, kind), hit = PL_DEPT.find(([a]) => a.test(PLP.nm(l.name))); if (!hit) return n;
+    const dn = Object.keys(depts).find(d => hit[1].test(d) && !/DETAIL/.test(d)); if (!dn) return n;
+    let segs = PLP.segments(depts[dn]).filter(s => s.lines.length);
+    segs = segs.filter(s => kind === 'rev' ? /revenue|income/i.test(s.name + ' ' + (s.lines[0].group || '')) && !/cost/i.test(s.name) : !/revenue|^income$/i.test(s.lines[0].group || '') && !/total revenue|miscellaneous income/i.test(s.name));
+    if (segs.length === 1 && Math.abs((segs[0].tot ? segs[0].tot.act : 0) - l.act) <= 1) n.children = segNode(segs[0], kind).children; else n.children = segs.map(s => segNode(s, kind));
+    return n; };
+  if (!find(/^Total Operating Revenue$/i)) return PLP.buildFlat(pl, gl, node);
+  const tor = find(/^Total Operating Revenue$/i), tde = find(/^Total Departmental Expenses$/i), tdp = find(/^Total Departmental Profit/i), net = find(/^Net Income$/i) || find(/Net Income/i);
+  const between = (a, b) => sum.slice(sum.indexOf(a) + 1, b ? sum.indexOf(b) : sum.length);
+  const rev = node('Ingresos', tor, 'rev', {key: 'rev', es: 'Ingresos', en: 'Revenue'}); rev.children = sum.slice(0, sum.indexOf(tor)).filter(l => !l.total && l.group && /revenue/i.test(l.group)).map(l => expand(l, 'rev'));
+  const cogs = node('Costo de ventas', tde, 'exp', {key: 'cogs', es: 'Costo de ventas (COGS)', en: 'Cost of sales (COGS)'}); cogs.children = between(tor, tde).filter(l => !l.total).map(l => expand(l, 'exp'));
+  const gp = node('Utilidad bruta', tdp, 'calc', {key: 'gp', es: 'Utilidad bruta', en: 'Gross profit'});
+  const opx = node('Gastos operativos', null, 'exp', {key: 'opex', es: 'Gastos operativos (OpEx)', en: 'Operating expenses (OpEx)'});
+  const fixed = Object.keys(depts).find(d => /FIXED|NON-OPS/.test(d)), fsegs = fixed ? PLP.segments(depts[fixed]) : [], floose = fixed ? depts[fixed].filter(x => !x.total) : [];
+  between(tdp, net).forEach(l => { if (l.total || /income/i.test(l.group || '') && /income/i.test(l.name)) return;
+    if (/undistributed/i.test(l.group || '') && PL_DEPT.some(([a]) => a.test(PLP.nm(l.name)))) { opx.children.push(expand(l, 'exp')); return; }
+    const n = leaf(l, 'exp'), s = fsegs.find(s => s.tot && PLP.sim(s.name, l.name) >= .5 && Math.abs(s.tot.act - l.act) <= 1) || fsegs.find(s => s.tot && PLP.sim(s.name, l.name) >= .67);
+    if (s) n.children = s.lines.map(x => leaf(x, 'exp')); else { const x = floose.filter(x => Math.abs(x.act - l.act) <= 1 && x.act && (PLP.sim(x.name, l.name) >= .5 || /reserve/i.test(x.name + l.name))); if (x.length === 1 && PLP.nm(x[0].name) !== PLP.nm(l.name)) n.children = [leaf(x[0], 'exp')]; }
+    opx.children.push(n); });
+  const ni = node('Utilidad neta', net, 'calc', {key: 'net', es: 'Utilidad neta', en: 'Net income'});
+  // Gastos operativos = utilidad bruta - utilidad neta (todo lo que va debajo de la línea), con "Otros" si algo no cuadra
+  opx.act = (gp.act || 0) - (ni.act || 0); opx.bud = (gp.bud || 0) - (ni.bud || 0); opx.ly = gp.ly != null && ni.ly != null ? gp.ly - ni.ly : null;
+  opx.ytd = gp.ytd != null && ni.ytd != null ? gp.ytd - ni.ytd : null; opx.ytd_bud = gp.ytd_bud != null && ni.ytd_bud != null ? gp.ytd_bud - ni.ytd_bud : null;
+  const rest = ['act', 'bud'].map(k => Math.round((opx[k] - opx.children.reduce((a, c) => a + (c[k] || 0), 0)) * 100) / 100);
+  if (rest.some(v => Math.abs(v) >= 1)) opx.children.push(node('Otros (ingresos no operativos y ajustes)', null, 'exp', {act: rest[0], bud: rest[1], other: true, sec: 'calculado: OpEx − líneas'}));
+  opx.page = (opx.children[0] || {}).page || null; opx.sec = 'Undistributed + Fixed / Non-operating';
+  const top = [rev, cogs, gp, opx, ni];
+  [rev, cogs, ...rev.children, ...cogs.children, ...opx.children].forEach(n => { if (!n.children.length || n.other) return;
+    const d = ['act', 'bud'].map(k => Math.round((n[k] - n.children.reduce((a, c) => a + (c[k] || 0), 0)) * 100) / 100);
+    if (d.some(v => Math.abs(v) >= 2)) n.children.push(node('Otros (diferencia del reporte)', null, n.kind, {act: d[0], bud: d[1], other: true, sec: 'calculado: total − líneas'})); });
+  const keys = new Set(), key = (n, pk) => { let k = n.key || (pk + '/' + PLP.nm(n.name)); while (keys.has(k)) k += '+'; keys.add(k); n.key = k; n.children.forEach(c => key(c, k)); };
+  top.forEach(n => key(n, ''));
+  if (gl && gl.accounts) PLP.link(top, gl);
+  return {top, stats: (pl.lines || []).filter(l => l.stat), title: pl.title, period: pl.period};
+};
+
+// any other P&L (Excel/CSV): blocks by heading, then Ingresos / Costo / Gastos by their names
+PLP.buildFlat = (pl, gl, node) => {
+  const L = (pl.lines || []).filter(l => !l.stat), blocks = []; let cur = null;
+  L.forEach(l => { const h = l.dept + '|' + l.group; if (!cur || cur.h !== h) { cur = {h, name: l.group || l.dept || 'P&L', lines: []}; blocks.push(cur); } cur.lines.push(l); });
+  const isRev = s => /revenue|income|ingreso|venta|sales/i.test(s) && !/cost|costo|expense|gasto|net income|utilidad/i.test(s), isCost = s => /cost of|costo|cogs|departmental exp/i.test(s);
+  const grab = re => L.find(l => re.test(l.name));
+  const bn = b => { const t = b.lines.find(l => l.total); const n = node(b.name, t || null, isRev(b.name) ? 'rev' : 'exp'); n.children = b.lines.filter(l => !l.total).map(l => node(l.name, l, n.kind));
+    if (!t) { n.act = n.children.reduce((a, c) => a + c.act, 0); n.bud = n.children.reduce((a, c) => a + c.bud, 0); n.page = b.lines[0].page; n.sec = b.name; } return n; };
+  const all = blocks.filter(b => b.lines.some(l => !l.total)).map(bn), R = all.filter(n => n.kind === 'rev'), C = all.filter(n => n.kind !== 'rev' && isCost(n.name)), X = all.filter(n => n.kind !== 'rev' && !isCost(n.name));
+  const tot = (arr, k) => arr.reduce((a, n) => a + (n[k] || 0), 0);
+  const fix = (n, l, arr) => { if (l) { n.act = l.act; n.bud = l.bud; n.page = l.page; } else { n.act = tot(arr, 'act'); n.bud = tot(arr, 'bud'); } n.children = arr; return n; };
+  const rev = fix(node('Ingresos', null, 'rev', {key: 'rev'}), grab(/^total (operating )?revenue|^total ingresos|^ingresos totales/i), R);
+  const cogs = fix(node('Costo de ventas', null, 'exp', {key: 'cogs'}), grab(/^total (departmental expenses|cost of (sales|goods))|^costo de ventas|^total costo/i), C);
+  const gpl = grab(/departmental profit|gross profit|utilidad bruta/i), nil = grab(/^net income|^utilidad neta|^net profit/i);
+  const gp = node('Utilidad bruta', gpl || null, 'calc', {key: 'gp'}); if (!gpl) { gp.act = rev.act - cogs.act; gp.bud = rev.bud - cogs.bud; }
+  const ni = node('Utilidad neta', nil || null, 'calc', {key: 'net'}); if (!nil) { ni.act = gp.act - tot(X, 'act'); ni.bud = gp.bud - tot(X, 'bud'); }
+  const opx = node('Gastos operativos', null, 'exp', {key: 'opex', children: X}); opx.act = gp.act - ni.act; opx.bud = gp.bud - ni.bud;
+  const top = [rev, cogs, gp, opx, ni], keys = new Set(), key = (n, pk) => { let k = n.key || (pk + '/' + PLP.nm(n.name)); while (keys.has(k)) k += '+'; keys.add(k); n.key = k; n.children.forEach(c => key(c, k)); };
+  top.forEach(n => key(n, '')); if (gl && gl.accounts) PLP.link(top, gl); return {top, stats: [], title: pl.title, period: pl.period};
+};
+// GL accounts behind each line: same name, same amount; departments by account prefix (first 2 digits) learned from sure matches
+PLP.glAmt = a => (String(a.code).slice(2, 4) === '14' ? -1 : 1) * (a.net || 0);
+PLP.link = (top, gl) => {
+  const all = [], walk = (n, dep) => { n.dep = n.line ? n.line.dept : dep; all.push(n); n.children.forEach(c => walk(c, n.dep)); }; top.forEach(n => walk(n, ''));
+  const leaves = all.filter(n => !n.children.length && n.line), byName = {}; gl.accounts.forEach(a => { (byName[PLP.nm(a.name)] = byName[PLP.nm(a.name)] || []).push(a); });
+  const pre = {}; const used = new Set();
+  const pass = strict => leaves.forEach(n => { if (n.gl.length) return; let c = (byName[PLP.nm(n.name)] || []).filter(a => !used.has(a.code));
+    const amt = c.filter(a => Math.abs(PLP.glAmt(a) - n.act) <= 1); if (amt.length) c = amt; else if (strict) return;
+    if (c.length > 1) { const p = pre[n.dep]; const cp = p ? c.filter(a => a.code.slice(0, 2) === p) : []; if (cp.length === 1) c = cp; else if (strict) return; }
+    if (c.length === 1 || (!strict && c.length)) { const a = c[0]; n.gl = [a.code]; used.add(a.code); const d = n.dep; if (d && !pre[d]) pre[d] = a.code.slice(0, 2); } });
+  pass(true); pass(true); pass(false);
+  all.slice().reverse().forEach(n => { if (n.children.length) n.gl = [...new Set(n.children.flatMap(c => c.gl))]; });
+  const accs = {}; gl.accounts.forEach(a => { accs[a.code] = a; });
+  all.forEach(n => { const as = n.gl.map(c => accs[c]).filter(Boolean); n.gltx = as.reduce((s, a) => s + a.tx.length, 0); n.glsum = Math.round(as.reduce((s, a) => s + PLP.glAmt(a), 0) * 100) / 100; });
+  return accs;
+};
+/* 1.95.0 P&L (managers only: Manager, Sub manager and the superuser). Per hotel and month: drop the P&L (Actual vs Budget)
+   and the General Ledger, see the variances with a tolerance, the GL lines behind each line, comments with status, and export.
+   PDFs are read here on the device with pdf.js (Intacct Income Statement + GL Activity Detail); Excel/CSV by their header row.
+   Nothing of this runs in the 4-second sync: it loads only when the P&L tab opens. */
+const PL = {hotel: '', m: null, d: null, b: null, accs: {}, loading: false, missing: false, err: '', busy: '', open: new Set(['rev', 'cogs', 'opex']), sel: '',
+  f: {out: false, sav: false, com: false}, tol: 2};
+try { PL.tol = Number(ls.get('sc.plTol', 2)) || 2; PL.hotel = ls.get('sc.plHotel', '') || ''; } catch {}
+const plAllowed = () => !!(S.me && (S.owner || S.me.owner || ['mgr', 'sub'].includes(S.me.role)));
+const PL_ERR = {MANAGER_ONLY: ['Only managers can use P&L.', 'Solo los gerentes pueden usar P&L.'], BAD_HOTEL: ["That hotel isn't one of yours.", 'Ese hotel no es tuyo.'],
+  TOO_BIG: ['That file is too big to keep. Try the PDF or a smaller export.', 'Ese archivo es muy grande para guardarlo. Prueba con el PDF o un export más pequeño.'],
+  NEED_TEXT: ['Write the comment.', 'Escribe el comentario.'], NOT_YOURS: ['Only the author can change it.', 'Solo quien lo escribió puede cambiarlo.'], NOT_FOUND: ['It was deleted. Refresh.', 'Se borró. Actualiza.']};
+const plE = e => { const k = Object.keys(PL_ERR).find(x => String(e && e.message || e).includes(x)); return k ? L2(...PL_ERR[k]) : String(e && e.message || e); };
+const plMonth0 = () => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`; };
+const plMonthAdd = (m, n) => { const [y, mo] = m.split('-').map(Number), d = new Date(Date.UTC(y, mo - 1 + n, 1)); return d.toISOString().slice(0, 10); };
+const plMonthName = m => new Date(Date.parse(m + 'T12:00:00Z')).toLocaleDateString(LOC(), {timeZone: 'UTC', month: 'long', year: 'numeric'});
+const plM = (v, o) => v == null || v === '' || Number.isNaN(Number(v)) ? '—' : (Number(v) < 0 ? '−$' : (o && o.sign && Number(v) > 0 ? '+$' : '$')) + Math.abs(Number(v)).toLocaleString('en-US', {minimumFractionDigits: o && o.c ? 2 : 0, maximumFractionDigits: o && o.c ? 2 : 0});
+const plP = (v, o) => v == null || !Number.isFinite(v) ? '—' : (v < 0 ? '−' : o && o.sign && v > 0 ? '+' : '') + Math.abs(v * 100).toFixed(Math.abs(v) < .1 ? 1 : 0) + '%';
+const plTs = t => t ? new Date(t).toLocaleString(LOC(), {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) : '';
+const plHot = id => ['MGT', 'FDT', 'HWY'].includes(id) ? `var(--h-${id})` : 'var(--accent)';
+const plHotels = () => (PL.d && PL.d.hotels) || ['MGT', 'FDT', 'HWY'];
+/* variance: positive = good for revenue and profit, bad for expenses */
+function plSt(n){
+  const v = (n.act || 0) - (n.bud || 0), p = n.bud ? v / Math.abs(n.bud) : null, good = n.kind === 'exp' ? -v : v;
+  if (Math.abs(v) < 1) return {v, p, s: 'in'};
+  if (p != null && Math.abs(p) * 100 <= PL.tol) return {v, p, s: 'in'};
+  return {v, p, s: good > 0 ? 'fav' : 'out'};
+}
+const PL_ST = {out: ['Over budget', 'Fuera de Budget'], fav: ['Savings / Favorable', 'Ahorro / Favorable'], in: ['On budget', 'En Budget']};
+const plName = n => n.es && LANG === 'es' ? n.es : n.en && LANG !== 'es' ? n.en : n.name;
+async function plLoad(force){
+  if (PL.loading || PL.missing) return; if (!PL.hotel) PL.hotel = (S.me && S.me.hotel_id) || 'MGT'; if (!PL.m) PL.m = plMonth0();
+  PL.loading = true; const want = PL.hotel + PL.m;
+  try { const r = await call('sc_pl_month', {p_hotel: PL.hotel, p_month: PL.m}); if (want === PL.hotel + PL.m) { PL.d = r; PL.err = ''; plBuild(); } }
+  catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) PL.missing = true; else PL.err = plE(e); }
+  PL.loading = false; if (S.tab === 'pl') plRender();
+}
+function plShow(){ if (!plAllowed()) { setTab('chat'); return; } if (!PL.m) PL.m = plMonth0(); plRender(); plLoad(true); }
+function plBuild(){
+  const docs = (PL.d && PL.d.docs) || {}, pl = docs.pl && docs.pl.data, gl = docs.gl && docs.gl.data;
+  PL.b = pl ? PLP.build(pl, gl) : null; PL.accs = {}; if (gl) gl.accounts.forEach(a => { PL.accs[a.code] = a; });
+  if (PL.b && PL.sel && !plFind(PL.sel)) PL.sel = '';
+}
+const plWalk = (f) => { const out = []; const w = (n, d, par) => { out.push(n); f && f(n, d, par); n.children.forEach(c => w(c, d + 1, n)); }; (PL.b ? PL.b.top : []).forEach(n => w(n, 0, null)); return out; };
+const plFind = k => plWalk().find(n => n.key === k);
+const plNotes = k => ((PL.d && PL.d.notes) || []).filter(x => x.line === k);
+/* ---------- reading the files ---------- */
+async function plPages(buf){
+  await rvLoadScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js', () => !!window.pdfjsLib);
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+  const doc = await window.pdfjsLib.getDocument({data: new Uint8Array(buf)}).promise, out = [];
+  for (let p = 1; p <= doc.numPages; p++) { const tc = await (await doc.getPage(p)).getTextContent(); out.push(tc.items.map(i => ({x: i.transform[4], y: i.transform[5], s: i.str}))); }
+  return out;
+}
+async function plRows(f){
+  if (/\.csv$|\.txt$|\.tsv$/i.test(f.name)) { const t = await f.text(), sep = /\t/.test(t.split('\n')[0]) ? '\t' : ',';
+    return t.split(/\r?\n/).map(l => { const o = []; let c = '', q = false; for (const ch of l) { if (ch === '"') q = !q; else if (ch === sep && !q) { o.push(c); c = ''; } else c += ch; } o.push(c); return o; }); }
+  await rvLoadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js', () => !!window.XLSX);
+  const wb = window.XLSX.read(new Uint8Array(await f.arrayBuffer()), {type: 'array'});
+  return wb.SheetNames.flatMap(n => window.XLSX.utils.sheet_to_json(wb.Sheets[n], {header: 1, raw: false, defval: ''}));
+}
+async function plRead(f, want){
+  let data = null, kind = want;
+  if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') {
+    const pages = await plPages(await f.arrayBuffer());
+    if (PLP.isGL(pages)) { data = PLP.parseGL(pages); kind = 'gl'; } else if (PLP.isPL(pages)) { data = PLP.parsePL(pages); kind = 'pl'; }
+    else throw new Error(L2("I couldn't find an Income Statement or a General Ledger in that PDF.", 'No encontré un Income Statement ni un General Ledger en ese PDF.'));
+    data.hotel_text = pages[0].concat(pages[1] || []).map(i => i.s).find(s => /Developer Inn|Baymont|Travelodge|Howard Johnson/i.test(s)) || '';
+  } else {
+    const rows = await plRows(f), a = PLP.rowsPL(rows, f.name), b = PLP.rowsGL(rows, f.name);
+    data = want === 'gl' ? b || a : a || b; if (!data) throw new Error(L2("I couldn't find the Actual and Budget columns (or Debit/Credit for the GL) in that file.", 'No encontré las columnas Actual y Budget (o Debit/Credit para el GL) en ese archivo.'));
+    kind = data.kind;
+  }
+  if (kind === 'pl' && !data.lines.filter(l => !l.stat).length || kind === 'gl' && !data.accounts.length) throw new Error(L2('That file came out empty.', 'Ese archivo salió vacío.'));
+  data.file = f.name; return {kind, data};
+}
+function plHotelFrom(t){ t = String(t || ''); return /maingate|baymont/i.test(t) ? 'MGT' : /fundamental|travelodge/i.test(t) ? 'FDT' : /highway|howard johnson/i.test(t) ? 'HWY' : ''; }
+async function plDrop(files, want){
+  const list = [...files].filter(f => /\.(pdf|xlsx|xls|csv|tsv|txt)$/i.test(f.name)); if (!list.length) { toast(esc(L2('Use a PDF, Excel or CSV file.', 'Usa un PDF, Excel o CSV.'))); return; }
+  for (const f of list.slice(0, 2)) {
+    PL.busy = want || 'pl'; plRender();
+    try {
+      const {kind, data} = await plRead(f, want), month = PLP.period(data.period) || PL.m, h = plHotelFrom(data.hotel_text);
+      if (h && h !== PL.hotel && plHotels().includes(h)) { PL.hotel = h; ls.set('sc.plHotel', h); }
+      if (month !== PL.m) { PL.m = month; }
+      const js = JSON.stringify(data); if (js.length > 4e6) throw new Error('TOO_BIG');
+      await call('sc_pl_doc_save', {p_hotel: PL.hotel, p_month: PL.m, p_kind: kind, p_file: f.name, p_data: data});
+      const where = `${hotelShort(PL.hotel)} · ${plMonthName(PL.m)}`;
+      toast(esc(kind === 'pl' ? L2(`P&L read: ${data.lines.filter(l => !l.stat).length} lines · ${where}`, `P&L leído: ${data.lines.filter(l => !l.stat).length} líneas · ${where}`)
+        : L2(`GL read: ${data.accounts.length} accounts, ${data.accounts.reduce((s, a) => s + a.tx.length, 0)} entries · ${where}`, `GL leído: ${data.accounts.length} cuentas, ${data.accounts.reduce((s, a) => s + a.tx.length, 0)} movimientos · ${where}`)));
+      if (want && kind !== want) toast(esc(L2(`That file is a ${kind === 'gl' ? 'General Ledger' : 'P&L'}; I put it in its box.`, `Ese archivo es un ${kind === 'gl' ? 'General Ledger' : 'P&L'}; lo puse en su recuadro.`)));
+      PL.busy = ''; await plLoad(true);
+    } catch (e) { PL.busy = ''; plRender(); toast(esc(plE(e))); }
+  }
+}
+/* ---------- rendering ---------- */
+const PL_IC = {
+  up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>',
+  file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>',
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M8 7h8M8 11h6"/></svg>',
+  dl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>',
+  msg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+  link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+  car: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+  up2: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>',
+  dn2: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10M17 9v8H9"/></svg>',
+  spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
+function plZone(kind){
+  const doc = PL.d && PL.d.docs && PL.d.docs[kind], busy = PL.busy === kind;
+  const t = kind === 'pl' ? L2('P&L & Budget', 'Estado de Resultados (P&L) y Budget') : L2('General Ledger (GL)', 'Libros Mayores (GL)');
+  const sub = kind === 'pl' ? L2('Actual vs Budget columns', 'Columnas Real (Actual) vs Presupuesto (Budget)') : L2('The entries behind each account', 'El detalle de movimientos de cada cuenta');
+  const info = doc ? (kind === 'pl' ? L2(`${(doc.data.lines || []).filter(l => !l.stat).length} lines`, `${(doc.data.lines || []).filter(l => !l.stat).length} líneas`)
+    : L2(`${doc.data.accounts.length} accounts · ${doc.data.accounts.reduce((s, a) => s + a.tx.length, 0)} entries`, `${doc.data.accounts.length} cuentas · ${doc.data.accounts.reduce((s, a) => s + a.tx.length, 0)} movimientos`)) : '';
+  return `<label class="pl-zone${doc ? ' has' : ''}${busy ? ' busy' : ''}" data-plzone="${kind}">
+    <input type="file" accept=".pdf,.xlsx,.xls,.csv,.tsv,.txt,application/pdf" hidden data-plfile="${kind}">
+    <span class="pl-zic">${kind === 'pl' ? PL_IC.file : PL_IC.book}</span>
+    <span class="pl-zt"><b>${esc(t)}</b>${doc ? `<span class="pl-zf" title="${esc(doc.file_name)}">${esc(doc.file_name)}</span><span class="pl-zm">${esc(info)} · ${esc(doc.by_name || '')} ${esc(plTs(doc.at))}</span>`
+      : `<span class="pl-zm">${esc(sub)}</span><span class="pl-zm">${busy ? esc(L2('Reading…', 'Leyendo…')) : esc(L2('Drop .pdf, .xlsx or .csv here, or tap to pick', 'Suelta aquí .pdf, .xlsx o .csv, o toca para elegir'))}</span>`}</span>
+    <span class="pl-zact">${busy ? '<span class="pl-spin"></span>' : doc ? `<span class="pl-btn ghost sm">${esc(L2('Replace', 'Reemplazar'))}</span><button type="button" class="pl-ib" data-pldel="${kind}" aria-label="${esc(L2('Remove', 'Quitar'))}">${PL_IC.x}</button>` : `<span class="pl-btn sm">${PL_IC.up}${esc(L2('Upload', 'Subir'))}</span>`}</span>
+  </label>`;
+}
+function plBadge(st, small){
+  const cls = st.s === 'out' ? 'out' : st.s === 'fav' ? 'fav' : 'in';
+  return `<span class="pl-badge ${cls}${small ? ' sm' : ''}">${st.s === 'in' ? '' : st.v > 0 ? PL_IC.up2 : PL_IC.dn2}${esc(plM(st.v, {sign: true}))} · ${esc(plP(st.p, {sign: true}))}</span>`;
+}
+function plKpis(){
+  const t = PL.b.top, by = k => t.find(n => n.key === k), rev = by('rev'), gp = by('gp'), ox = by('opex'), ni = by('net');
+  const gm = (n, k) => rev[k] ? n[k] / rev[k] : null, gmA = gm(gp, 'act'), gmB = gm(gp, 'bud'), gmD = gmA != null && gmB != null ? gmA - gmB : null;
+  const card = (lab, n, extra) => { const st = plSt(n); return `<button type="button" class="pl-kpi ${st.s}" data-plsel="${esc(n.key)}"><span class="pl-kl">${esc(lab)}</span><b>${esc(plM(n.act))}</b>
+    <span class="pl-kb">${esc(L2('Budget', 'Presupuesto'))} ${esc(plM(n.bud))}</span>${plBadge(st)}${extra || ''}</button>`; };
+  const gst = gmD == null ? 'in' : Math.abs(gmD) * 100 <= PL.tol ? 'in' : gmD > 0 ? 'fav' : 'out';
+  return `<div class="pl-kpis">${card(L2('Total revenue', 'Ingresos totales'), rev)}
+    <button type="button" class="pl-kpi ${gst}" data-plsel="gp"><span class="pl-kl">${esc(L2('Gross margin %', 'Margen bruto %'))}</span><b>${esc(plP(gmA))}</b>
+      <span class="pl-kb">${esc(L2('Budget', 'Presupuesto'))} ${esc(plP(gmB))}</span><span class="pl-badge ${gst}">${gst === 'in' ? '' : gmD > 0 ? PL_IC.up2 : PL_IC.dn2}${esc(gmD == null ? '—' : (gmD < 0 ? '−' : '+') + Math.abs(gmD * 100).toFixed(1) + ' pts')} · ${esc(plM(gp.act - gp.bud, {sign: true}))}</span></button>
+    ${card(L2('Operating expenses', 'Gastos operativos'), ox)}${card(L2('Net income', 'Utilidad neta'), ni)}</div>`;
+}
+function plVisible(){
+  const f = PL.f, any = f.out || f.sav || f.com, show = new Set(), open = new Set(PL.open);
+  const hit = n => (f.out && plSt(n).s === 'out') || (f.sav && plSt(n).s === 'fav') || (f.com && plNotes(n.key).length);
+  const w = (n, anc) => { let keep = !any || hit(n); n.children.forEach(c => { if (w(c, anc.concat(n))) keep = true; }); if (keep) { show.add(n.key); if (any) anc.forEach(a => open.add(a.key)); } return keep; };
+  PL.b.top.forEach(n => w(n, [])); return {show, open};
+}
+function plRef(n){
+  const docs = PL.d.docs || {}, p = docs.pl, g = docs.gl, row = n.line && n.line.row;
+  const a = n.other ? L2('Calculated', 'Calculado') : n.page ? `${row ? L2('Row', 'Fila') : 'P&L ' + L2('p.', 'Pág.')} ${n.page}${n.sec ? ', ' + n.sec.split(' · ').pop() : ''}` : n.kind === 'calc' ? 'P&L' : '';
+  const b = n.gl.length ? (n.gl.length === 1 ? `GL #${n.gl[0]}` : `${n.gl.length} GL`) + ` · ${n.gltx} ${L2(n.gltx === 1 ? 'entry' : 'entries', n.gltx === 1 ? 'movimiento' : 'movimientos')}` : g && !n.other && n.kind !== 'calc' && n.line ? L2('no GL found', 'sin GL') : '';
+  return {a, b, txt: [a, b].filter(Boolean).join(' | ')};
+}
+function plRow(n, d, vis){
+  const st = plSt(n), kids = n.children.filter(c => vis.show.has(c.key)), op = vis.open.has(n.key), ref = plRef(n), nc = plNotes(n.key), pend = nc.some(x => x.status === 'review');
+  const cls = ['pl-tr', 'st-' + st.s, 'd' + Math.min(d, 4), n.kind === 'calc' ? 'calc' : '', d === 0 ? 'top' : '', PL.sel === n.key ? 'sel' : '', n.other ? 'oth' : ''].filter(Boolean).join(' ');
+  let h = `<div class="${cls}" role="row" data-plrow="${esc(n.key)}" tabindex="0" aria-selected="${PL.sel === n.key}">
+    <div class="c-n" role="cell" style="--d:${d}">${kids.length ? `<button type="button" class="pl-car${op ? ' op' : ''}" data-pltog="${esc(n.key)}" aria-expanded="${op}" aria-label="${esc(op ? L2('Collapse', 'Contraer') : L2('Expand', 'Expandir'))}">${PL_IC.car}</button>` : '<span class="pl-car-sp"></span>'}<span class="pl-nm" title="${esc(plName(n))}">${esc(plName(n))}</span></div>
+    <div class="c-a" role="cell">${esc(plM(n.act))}</div><div class="c-b" role="cell">${esc(plM(n.bud))}</div>
+    <div class="c-v" role="cell">${esc(plM(st.v, {sign: true}))}</div><div class="c-p" role="cell"><span class="pl-pill ${st.s}" title="${esc(L2(...PL_ST[st.s]))}">${esc(plP(st.p, {sign: true}))}</span></div>
+    <div class="c-r" role="cell">${ref.txt ? `<button type="button" class="pl-ref" data-plref="${esc(n.key)}" title="${esc(ref.txt)}">${PL_IC.link}<span>${esc(ref.txt)}</span></button>` : ''}</div>
+    <div class="c-c" role="cell"><button type="button" class="pl-cm${nc.length ? ' has' : ''}${pend ? ' pend' : ''}" data-plnote="${esc(n.key)}" aria-label="${esc(L2('Comments', 'Comentarios'))} ${nc.length}">${PL_IC.msg}${nc.length ? `<span>${nc.length}</span>` : ''}</button></div>
+  </div>`;
+  if (kids.length && op) kids.forEach(c => { h += plRow(c, d + 1, vis); });
+  return h;
+}
+function plSummary(){
+  const t = PL.b.top, by = k => t.find(n => n.key === k), out = [];
+  const line = (n, lab) => { const st = plSt(n); return `<b>${esc(lab)}</b>: ${esc(plM(n.act))} ${esc(L2('vs budget', 'vs budget'))} ${esc(plM(n.bud))} (${esc(plM(st.v, {sign: true}))}, ${esc(plP(st.p, {sign: true}))}).`; };
+  out.push(['k', line(by('rev'), L2('Revenue', 'Ingresos'))]); out.push(['k', line(by('net'), L2('Net income', 'Utilidad neta'))]);
+  // the biggest misses and wins, told at the level that explains them (the line under a block that moved most)
+  const leaves = plWalk().filter(n => !n.children.length && !n.other && n.kind !== 'calc' && n.line);
+  const good = n => (n.kind === 'exp' ? -1 : 1) * ((n.act || 0) - (n.bud || 0));
+  const parentOf = {}; plWalk((n, d, p) => { parentOf[n.key] = p; });
+  const path = n => { const a = []; let p = parentOf[n.key]; while (p && parentOf[p.key]) { a.unshift(plName(p)); p = parentOf[p.key]; } return a.slice(-1)[0] || ''; };
+  const say = (n, bad) => { const st = plSt(n), w = n.kind === 'exp' ? (bad ? L2('over budget', 'por encima del budget') : L2('under budget', 'por debajo del budget')) : (bad ? L2('below budget', 'por debajo del budget') : L2('above budget', 'por encima del budget'));
+    const g = n.gl.length ? ` · GL ${n.gl.slice(0, 2).join(', ')}` : ''; return `<button type="button" class="pl-sl" data-plsel="${esc(n.key)}">${path(n) ? esc(path(n)) + ' › ' : ''}<b>${esc(n.name)}</b></button> ${esc(plM(Math.abs(st.v)))} ${esc(w)} (${esc(plP(st.p, {sign: true}))})${esc(g)}.`; };
+  const bad = leaves.filter(n => plSt(n).s === 'out').sort((a, b) => good(a) - good(b)).slice(0, 4), win = leaves.filter(n => plSt(n).s === 'fav').sort((a, b) => good(b) - good(a)).slice(0, 3);
+  bad.forEach(n => out.push(['out', say(n, true)])); win.forEach(n => out.push(['fav', say(n, false)]));
+  const open = leaves.filter(n => plSt(n).s === 'out' && !plNotes(n.key).some(x => x.status === 'ok')).length;
+  if (open) out.push(['note', esc(L2(`${open} over-budget lines without a justification yet.`, `${open} líneas fuera de budget sin justificar todavía.`))]);
+  return `<section class="pl-card pl-sum"><h2>${PL_IC.spark}${esc(L2('Executive summary', 'Resumen ejecutivo'))}</h2><ul>${out.map(([c, h]) => `<li class="${c}">${h}</li>`).join('')}</ul>
+    <p class="pl-foot">${esc(L2(`Tolerance ±${PL.tol}% · ${hotelShort(PL.hotel)} · ${plMonthName(PL.m)}`, `Tolerancia ±${PL.tol}% · ${hotelShort(PL.hotel)} · ${plMonthName(PL.m)}`))}</p></section>`;
+}
+function plTrace(){
+  const n = PL.sel && plFind(PL.sel);
+  if (!n) return `<section class="pl-card pl-trace"><h2>${PL_IC.book}${esc(L2('Traceability', 'Trazabilidad'))}</h2><p class="pl-empty">${esc(L2('Tap a P&L line to see the GL entries behind it.', 'Toca una línea del P&L para ver los movimientos del GL que la respaldan.'))}</p></section>`;
+  const g = PL.d.docs && PL.d.docs.gl, st = plSt(n), diff = Math.round(((n.glsum || 0) - (n.act || 0)) * 100) / 100;
+  let body = '';
+  if (!g) body = `<p class="pl-empty">${esc(L2('Upload the General Ledger to see the entries.', 'Sube el General Ledger para ver los movimientos.'))}</p>`;
+  else if (!n.gl.length) body = `<p class="pl-empty">${esc(n.kind === 'calc' ? L2('This is a calculated line (no GL accounts of its own).', 'Esta línea es un cálculo (no tiene cuentas de GL propias).') : L2('No GL account matched this line by name and amount.', 'Ninguna cuenta del GL coincide con esta línea por nombre y monto.'))}</p>`;
+  else {
+    const accs = n.gl.map(c => PL.accs[c]).filter(Boolean).sort((a, b) => Math.abs(PLP.glAmt(b)) - Math.abs(PLP.glAmt(a)));
+    body = `<div class="pl-tie ${Math.abs(diff) <= 1 ? 'ok' : 'off'}">${Math.abs(diff) <= 1 ? esc(L2(`GL ${plM(n.glsum, {c: 1})} matches the P&L`, `GL ${plM(n.glsum, {c: 1})} cuadra con el P&L`)) : esc(L2(`GL ${plM(n.glsum, {c: 1})} · difference ${plM(diff, {c: 1, sign: true})}`, `GL ${plM(n.glsum, {c: 1})} · diferencia ${plM(diff, {c: 1, sign: true})}`))}</div>
+      <div class="pl-accs">${accs.slice(0, 40).map(a => `<details class="pl-acc"${accs.length <= 2 ? ' open' : ''}><summary><span class="code">#${esc(a.code)}</span><span class="nm">${esc(a.name)}</span><span class="n">${a.tx.length}</span><b>${esc(plM(PLP.glAmt(a), {c: 1}))}</b></summary>
+        ${a.tx.length ? `<div class="pl-txs">${a.tx.slice(0, 150).map(t => { const v = (t.debit || 0) - (t.credit || 0), sv = String(a.code).slice(2, 4) === '14' ? -v : v;
+          return `<div class="pl-tx"><span class="dt">${esc(t.post)}</span><span class="who">${esc(t.ref || t.desc)}${t.ref && t.desc && t.desc !== t.ref ? `<small>${esc(t.desc)}</small>` : ''}</span><span class="no">${esc(t.no || t.je || '')}</span><b class="${sv < 0 ? 'neg' : ''}">${esc(plM(sv, {c: 1}))}</b></div>`; }).join('')}${a.tx.length > 150 ? `<p class="pl-more">+${a.tx.length - 150}</p>` : ''}</div>`
+          : `<p class="pl-more">${esc(L2('No entries this month.', 'Sin movimientos este mes.'))}</p>`}</details>`).join('')}</div>`;
+  }
+  return `<section class="pl-card pl-trace"><h2>${PL_IC.book}${esc(L2('Traceability', 'Trazabilidad'))}</h2>
+    <div class="pl-th"><b>${esc(plName(n))}</b><span>${esc(plM(n.act))} · ${esc(L2('Budget', 'Presupuesto'))} ${esc(plM(n.bud))}</span>${plBadge(st, 1)}</div>${body}</section>`;
+}
+function plRender(){
+  const box = $('#plBody'); if (!box) return;
+  if (!PL.hotel) PL.hotel = (S.me && S.me.hotel_id) || 'MGT'; if (!PL.m) PL.m = plMonth0();
+  const hs = plHotels();
+  const head = `<div class="pl-head"><div class="pl-tt"><h1 class="pl-h1">P&amp;L</h1><p class="pl-lead">${esc(L2('Actual vs Budget, with the GL entries behind each line.', 'Real vs Presupuesto, con los movimientos del GL detrás de cada línea.'))}</p></div>
+    <div class="pl-ctl"><div class="pl-hch" role="group" aria-label="Hotel">${hs.map(h => `<button type="button" class="pl-chip" data-plh="${h}" aria-pressed="${PL.hotel === h}" style="--hc:${plHot(h)}"><i></i>${esc(hotelShort(h))}</button>`).join('')}</div>
+      <div class="pl-mon"><button type="button" class="pl-ib" data-plm="-1" aria-label="${esc(L2('Previous month', 'Mes anterior'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><b>${esc(plMonthName(PL.m))}</b><button type="button" class="pl-ib" data-plm="1" aria-label="${esc(L2('Next month', 'Mes siguiente'))}">${PL_IC.car}</button></div></div></div>`;
+  if (PL.missing) { box.innerHTML = head + `<div class="pl-card pl-empty">${esc(L2('P&L is not turned on yet.', 'P&L todavía no está activado.'))}</div>`; return; }
+  const zones = `<div class="pl-zones">${plZone('pl')}${plZone('gl')}</div>`;
+  if (!PL.d && PL.loading) { box.innerHTML = head + zones + `<div class="pl-card pl-empty">${esc(L2('Loading…', 'Cargando…'))}</div>`; plWire(); return; }
+  if (PL.err) { box.innerHTML = head + zones + `<div class="pl-card pl-empty err">${esc(PL.err)}</div>`; plWire(); return; }
+  if (!PL.b) { box.innerHTML = head + zones + `<div class="pl-card pl-empty big">${PL_IC.file}<b>${esc(L2(`No P&L for ${hotelShort(PL.hotel)} in ${plMonthName(PL.m)} yet`, `Todavía no hay P&L de ${hotelShort(PL.hotel)} para ${plMonthName(PL.m)}`))}</b><span>${esc(L2('Drop the Income Statement PDF (or its Excel) in the first box, and the General Ledger in the second.', 'Suelta el PDF del Income Statement (o su Excel) en el primer recuadro, y el General Ledger en el segundo.'))}</span></div>`; plWire(); return; }
+  const vis = plVisible(), f = PL.f;
+  const tools = `<div class="pl-tools"><div class="pl-flt" role="group" aria-label="${esc(L2('Filters', 'Filtros'))}">
+      <button type="button" class="pl-fc out" data-plf="out" aria-pressed="${f.out}">${esc(L2('Only over budget', 'Mostrar solo fuera de Budget'))}</button>
+      <button type="button" class="pl-fc fav" data-plf="sav" aria-pressed="${f.sav}">${esc(L2('Show savings', 'Mostrar ahorros'))}</button>
+      <button type="button" class="pl-fc" data-plf="com" aria-pressed="${f.com}">${esc(L2('With comments', 'Con comentarios'))}</button></div>
+    <label class="pl-tol"><span>${esc(L2('Tolerance', 'Tolerancia'))} <b>±${PL.tol}%</b></span><input type="range" min="0" max="10" step="0.5" value="${PL.tol}" data-pltol aria-label="${esc(L2('Tolerance', 'Tolerancia'))}"></label>
+    <button type="button" class="pl-btn" data-plexp>${PL_IC.dl}${esc(L2('Export analyzed report', 'Exportar Reporte Analizado'))}</button></div>`;
+  const legend = `<div class="pl-leg"><span class="out"><i></i>${esc(L2(...PL_ST.out))}</span><span class="fav"><i></i>${esc(L2(...PL_ST.fav))}</span><span class="in"><i></i>${esc(L2(...PL_ST.in))} (±${PL.tol}%)</span><span class="sp"></span><button type="button" class="pl-lk" data-plall="1">${esc(L2('Expand all', 'Expandir todo'))}</button><button type="button" class="pl-lk" data-plall="0">${esc(L2('Collapse', 'Contraer'))}</button></div>`;
+  const table = `<section class="pl-card pl-tbl"><div class="pl-thead" role="row"><div class="c-n">${esc(L2('Account', 'Cuenta'))}</div><div class="c-a">${esc(L2('Actual ($)', 'Real ($)'))}</div><div class="c-b">${esc(L2('Budget ($)', 'Presupuesto ($)'))}</div><div class="c-v">${esc(L2('Variance ($)', 'Variación ($)'))}</div><div class="c-p">${esc(L2('Var. (%)', 'Variación (%)'))}</div><div class="c-r">${esc(L2('Source reference', 'Referencia de origen'))}</div><div class="c-c">${esc(L2('Notes', 'Coment.'))}</div></div>
+    <div class="pl-tb" role="table">${PL.b.top.filter(n => vis.show.has(n.key)).map(n => plRow(n, 0, vis)).join('') || `<p class="pl-empty">${esc(L2('Nothing matches those filters.', 'Nada coincide con esos filtros.'))}</p>`}</div></section>`;
+  const y = window.scrollY;
+  box.innerHTML = head + zones + plKpis() + tools + legend + `<div class="pl-grid"><div class="pl-left">${table}</div><aside class="pl-right">${plSummary()}${plTrace()}</aside></div>`;
+  plWire(); if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
+}
+function plWire(){
+  const box = $('#plBody'); if (!box || box._plw) return; box._plw = 1;
+  box.addEventListener('click', e => {
+    const t = e.target.closest('[data-plh],[data-plm],[data-pltog],[data-plref],[data-plnote],[data-plf],[data-plall],[data-plexp],[data-pldel],[data-plsel],[data-plrow]'); if (!t) return;
+    if (t.dataset.plh) { PL.hotel = t.dataset.plh; ls.set('sc.plHotel', PL.hotel); PL.d = null; PL.b = null; PL.sel = ''; plRender(); plLoad(true); return; }
+    if (t.dataset.plm) { PL.m = plMonthAdd(PL.m, Number(t.dataset.plm)); PL.d = null; PL.b = null; PL.sel = ''; plRender(); plLoad(true); return; }
+    if (t.dataset.pldel) { e.preventDefault(); e.stopPropagation(); plDel(t.dataset.pldel); return; }
+    if (t.dataset.pltog) { const k = t.dataset.pltog; PL.open.has(k) ? PL.open.delete(k) : PL.open.add(k); plRender(); return; }
+    if (t.dataset.plref) { plRefOpen(t.dataset.plref); return; }
+    if (t.dataset.plnote) { plNoteOpen(t.dataset.plnote); return; }
+    if (t.dataset.plf) { PL.f[t.dataset.plf] = !PL.f[t.dataset.plf]; plRender(); return; }
+    if (t.dataset.plall) { if (t.dataset.plall === '1') plWalk(n => { if (n.children.length) PL.open.add(n.key); }); else PL.open = new Set(); plRender(); return; }
+    if ('plexp' in t.dataset) { plExport(); return; }
+    const k = t.dataset.plsel || t.dataset.plrow; if (!k) return; PL.sel = k;
+    const P = {}; plWalk((x, d, p) => { P[x.key] = p; }); let a = P[k]; while (a) { PL.open.add(a.key); a = P[a.key]; }
+    plRender();
+    if (t.dataset.plsel) { const r = box.querySelector(`[data-plrow="${CSS.escape(k)}"]`); if (r) r.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
+    else if (window.matchMedia('(max-width: 1099px)').matches) { const tr = box.querySelector('.pl-trace'); if (tr) tr.scrollIntoView({block: 'start', behavior: 'smooth'}); }
+  });
+  box.addEventListener('keydown', e => { const r = e.target.closest('[data-plrow]'); if (r && (e.key === 'Enter' || e.key === ' ') && e.target === r) { e.preventDefault(); r.click(); } });
+  box.addEventListener('input', e => { if (e.target.matches('[data-pltol]')) { PL.tol = Number(e.target.value); ls.set('sc.plTol', PL.tol); clearTimeout(PL._tt); PL._tt = setTimeout(plRender, 60); } });
+  box.addEventListener('change', e => { const i = e.target.closest('[data-plfile]'); if (i && i.files && i.files.length) { plDrop(i.files, i.dataset.plfile); i.value = ''; } });
+  ['dragenter', 'dragover'].forEach(ev => box.addEventListener(ev, e => { const z = e.target.closest('[data-plzone]'); if (!z) return; e.preventDefault(); z.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => box.addEventListener(ev, e => { const z = e.target.closest('[data-plzone]'); if (!z) return; e.preventDefault(); z.classList.remove('over');
+    if (ev === 'drop' && e.dataTransfer && e.dataTransfer.files.length) plDrop(e.dataTransfer.files, z.dataset.plzone); }));
+}
+async function plDel(kind){
+  if (!confirm(L2(`Remove this ${kind === 'pl' ? 'P&L' : 'GL'} from ${hotelShort(PL.hotel)} · ${plMonthName(PL.m)}? Comments stay.`, `¿Quitar este ${kind === 'pl' ? 'P&L' : 'GL'} de ${hotelShort(PL.hotel)} · ${plMonthName(PL.m)}? Los comentarios se quedan.`))) return;
+  try { await call('sc_pl_doc_del', {p_hotel: PL.hotel, p_month: PL.m, p_kind: kind}); await plLoad(true); } catch (e) { toast(esc(plE(e))); }
+}
+function plRefOpen(k){
+  const n = plFind(k); if (!n) return; const docs = PL.d.docs || {}, ref = plRef(n), accs = n.gl.map(c => PL.accs[c]).filter(Boolean);
+  openModal(`<div class="pl-drw"><div class="pl-drh"><h2>${esc(plName(n))}</h2><button type="button" class="pl-ib" data-close aria-label="${esc(L2('Close', 'Cerrar'))}">${PL_IC.x}</button></div>
+    <dl class="pl-dl"><div><dt>${esc(L2('P&L file', 'Archivo P&L'))}</dt><dd>${esc(docs.pl ? docs.pl.file_name : '—')}</dd></div>
+      <div><dt>${esc(L2('Page / section', 'Página / sección'))}</dt><dd>${esc(ref.a || '—')}${n.sec && n.sec.includes(' · ') ? `<small>${esc(n.sec)}</small>` : ''}</dd></div>
+      <div><dt>${esc(L2('GL file', 'Archivo GL'))}</dt><dd>${esc(docs.gl ? docs.gl.file_name : L2('Not uploaded', 'No subido'))}</dd></div>
+      <div><dt>${esc(L2('Actual / GL', 'Real / GL'))}</dt><dd>${esc(plM(n.act))} / ${esc(n.gl.length ? plM(n.glsum, {c: 1}) : '—')}</dd></div></dl>
+    ${accs.length ? `<h3>${esc(L2('GL lines that add up to this amount', 'Líneas del GL que suman este monto'))}</h3><div class="pl-accs">${accs.map(a => `<details class="pl-acc" open><summary><span class="code">#${esc(a.code)}</span><span class="nm">${esc(a.name)}</span><span class="n">${a.tx.length}</span><b>${esc(plM(PLP.glAmt(a), {c: 1}))}</b></summary>
+      <div class="pl-txs">${a.tx.map(t => { const v = (t.debit || 0) - (t.credit || 0), sv = String(a.code).slice(2, 4) === '14' ? -v : v; return `<div class="pl-tx"><span class="dt">${esc(t.post)}</span><span class="who">${esc(t.ref || t.desc)}${t.desc && t.desc !== t.ref ? `<small>${esc(t.desc)}</small>` : ''}</span><span class="no">${esc(t.no || '')}<small>${esc([t.je, t.src, t.page ? L2('p.', 'pág.') + ' ' + t.page : ''].filter(Boolean).join(' · '))}</small></span><b class="${sv < 0 ? 'neg' : ''}">${esc(plM(sv, {c: 1}))}</b></div>`; }).join('') || `<p class="pl-more">${esc(L2('No entries this month.', 'Sin movimientos este mes.'))}</p>`}</div></details>`).join('')}</div>`
+      : `<p class="pl-empty">${esc(docs.gl ? L2('No GL account matched this line.', 'Ninguna cuenta del GL coincide con esta línea.') : L2('Upload the GL to see the entries.', 'Sube el GL para ver los movimientos.'))}</p>`}
+    <div class="pl-ma"><button type="button" class="pl-btn ghost" data-close>${esc(L2('Close', 'Cerrar'))}</button><button type="button" class="pl-btn" id="plRefSel">${esc(L2('Show in traceability', 'Ver en trazabilidad'))}</button></div></div>`); $('#modalBody').classList.add('plw');
+  const b = $('#plRefSel'); if (b) b.onclick = () => { closeModal(); PL.sel = k; plRender(); const tr = $('#plBody .pl-trace'); if (tr) tr.scrollIntoView({block: 'start', behavior: 'smooth'}); };
+}
+function plNoteOpen(k, edit){
+  const n = plFind(k); if (!n) return; const list = plNotes(k).sort((a, b) => String(a.at).localeCompare(String(b.at))), me = S.me && S.me.id, st = plSt(n);
+  const ed = edit ? list.find(x => x.id === edit) : null;
+  openModal(`<div class="pl-drw"><div class="pl-drh"><div><h2>${esc(plName(n))}</h2><p class="pl-sub">${esc(plM(n.act))} · ${esc(L2('Budget', 'Presupuesto'))} ${esc(plM(n.bud))} · ${plBadge(st, 1)}</p></div><button type="button" class="pl-ib" data-close aria-label="${esc(L2('Close', 'Cerrar'))}">${PL_IC.x}</button></div>
+    <div class="pl-notes">${list.map(x => `<article class="pl-note"><header><b>${esc(x.by_name || '')}</b><span>${esc(plTs(x.at))}${x.edited_at ? ' · ' + esc(L2('edited', 'editado')) : ''}</span>
+      <span class="pl-stp ${x.status}">${esc(x.status === 'ok' ? L2('Justified', 'Justificado') : L2('Pending review', 'Pendiente de revisión'))}</span></header><p>${esc(x.body)}</p>
+      ${x.by === me || S.owner ? `<footer><button type="button" class="pl-lk" data-pled="${esc(x.id)}">${esc(L2('Edit', 'Editar'))}</button><button type="button" class="pl-lk danger" data-plrm="${esc(x.id)}">${esc(L2('Delete', 'Borrar'))}</button></footer>` : ''}</article>`).join('') || `<p class="pl-empty">${esc(L2('No comments yet.', 'Todavía no hay comentarios.'))}</p>`}</div>
+    <form class="pl-nf" id="plNf"><label class="pl-lab">${esc(ed ? L2('Edit comment', 'Editar comentario') : L2('New comment', 'Nuevo comentario'))}<textarea id="plNt" rows="3" maxlength="2000" placeholder="${esc(L2('Why it moved, what we do about it…', 'Por qué se movió, qué vamos a hacer…'))}">${esc(ed ? ed.body : '')}</textarea></label>
+      <div class="pl-seg" role="radiogroup" aria-label="${esc(L2('Status', 'Estado'))}">${[['review', L2('Pending review', 'Pendiente de revisión')], ['ok', L2('Justified', 'Justificado')]].map(([v, l]) => `<label><input type="radio" name="plNs" value="${v}"${(ed ? ed.status : 'review') === v ? ' checked' : ''}><span>${esc(l)}</span></label>`).join('')}</div>
+      <div class="pl-ma">${ed ? `<button type="button" class="pl-btn ghost" id="plNc">${esc(L2('Cancel', 'Cancelar'))}</button>` : `<button type="button" class="pl-btn ghost" data-close>${esc(L2('Close', 'Cerrar'))}</button>`}<button type="submit" class="pl-btn">${esc(ed ? L2('Save', 'Guardar') : L2('Add', 'Agregar'))}</button></div></form></div>`); $('#modalBody').classList.add('plw');
+  const mb = $('#modalBody');
+  mb.querySelectorAll('[data-pled]').forEach(b => b.onclick = () => plNoteOpen(k, b.dataset.pled));
+  mb.querySelectorAll('[data-plrm]').forEach(b => b.onclick = async () => { if (!confirm(L2('Delete this comment?', '¿Borrar este comentario?'))) return;
+    try { await call('sc_pl_note_del', {p_id: b.dataset.plrm}); await plLoad(true); plNoteOpen(k); } catch (e) { toast(esc(plE(e))); } });
+  const c = $('#plNc'); if (c) c.onclick = () => plNoteOpen(k);
+  $('#plNf').onsubmit = async e => { e.preventDefault(); const body = $('#plNt').value.trim(); if (!body) { toast(esc(L2('Write the comment.', 'Escribe el comentario.'))); return; }
+    const stv = (mb.querySelector('input[name=plNs]:checked') || {}).value || 'review';
+    try { await call('sc_pl_note_save', {p_id: ed ? ed.id : null, p_hotel: PL.hotel, p_month: PL.m, p_line: k, p_label: n.name, p_body: body, p_status: stv}); await plLoad(true); plNoteOpen(k); } catch (er) { toast(esc(plE(er))); } };
+  if (ed) setTimeout(() => { const t = $('#plNt'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 30);
+}
+async function plExport(){
+  try { await rvLoadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js', () => !!window.XLSX); } catch { toast(esc(L2("The export didn't load. Try again.", 'No cargó la exportación. Intenta otra vez.'))); return; }
+  const X = window.XLSX, rows = [[`P&L ${hotelShort(PL.hotel)} · ${plMonthName(PL.m)}`], [L2(`Tolerance ±${PL.tol}% · exported ${new Date().toLocaleString(LOC())}`, `Tolerancia ±${PL.tol}% · exportado ${new Date().toLocaleString(LOC())}`)], [],
+    [L2('Account', 'Cuenta'), L2('Actual ($)', 'Real ($)'), L2('Budget ($)', 'Presupuesto ($)'), L2('Variance ($)', 'Variación ($)'), L2('Variance (%)', 'Variación (%)'), L2('Status', 'Estado'), L2('Source reference', 'Referencia de origen'), L2('GL total', 'Total GL'), L2('Comments', 'Comentarios')]];
+  const gl = [[L2('P&L line', 'Línea del P&L'), 'GL #', L2('GL account', 'Cuenta GL'), L2('Date', 'Fecha'), L2('Vendor / reference', 'Proveedor / referencia'), L2('Description', 'Descripción'), L2('Invoice #', 'Factura #'), 'JE', L2('Amount', 'Monto')]];
+  plWalk((n, d) => { const st = plSt(n), notes = plNotes(n.key).map(x => `[${x.status === 'ok' ? L2('Justified', 'Justificado') : L2('Pending review', 'Pendiente de revisión')}] ${x.by_name || ''} ${plTs(x.at)}: ${x.body}`).join('\n');
+    rows.push(['   '.repeat(d) + plName(n), Math.round(n.act * 100) / 100, Math.round(n.bud * 100) / 100, Math.round(st.v * 100) / 100, st.p == null ? '' : Math.round(st.p * 10000) / 10000, L2(...PL_ST[st.s]), plRef(n).txt, n.gl.length ? n.glsum : '', notes]);
+    if (!n.children.length) n.gl.forEach(c => { const a = PL.accs[c]; if (a) a.tx.forEach(t => { const v = (t.debit || 0) - (t.credit || 0); gl.push([plName(n), a.code, a.name, t.post, t.ref, t.desc, t.no, t.je, Math.round((String(a.code).slice(2, 4) === '14' ? -v : v) * 100) / 100]); }); }); });
+  const wb = X.utils.book_new(), ws = X.utils.aoa_to_sheet(rows), wg = X.utils.aoa_to_sheet(gl);
+  ws['!cols'] = [{wch: 48}, {wch: 14}, {wch: 14}, {wch: 14}, {wch: 12}, {wch: 20}, {wch: 44}, {wch: 14}, {wch: 60}]; wg['!cols'] = [{wch: 36}, {wch: 11}, {wch: 34}, {wch: 11}, {wch: 30}, {wch: 34}, {wch: 14}, {wch: 14}, {wch: 12}];
+  for (let r = 4; r < rows.length; r++) { ['B', 'C', 'D', 'H'].forEach(c => { const x = ws[c + (r + 1)]; if (x && typeof x.v === 'number') x.z = '$#,##0;[Red]-$#,##0'; }); const p = ws['E' + (r + 1)]; if (p && typeof p.v === 'number') p.z = '0.0%'; }
+  for (let r = 1; r < gl.length; r++) { const x = wg['I' + (r + 1)]; if (x) x.z = '$#,##0.00;[Red]-$#,##0.00'; }
+  X.utils.book_append_sheet(wb, ws, 'P&L'); X.utils.book_append_sheet(wb, wg, 'GL');
+  X.writeFile(wb, `P&L ${PL.hotel} ${PL.m.slice(0, 7)} ${L2('analyzed', 'analizado')}.xlsx`);
+}
 /* ---- the Menu's categories: Operations, Front Office and Housekeeping (1.19.0). 'res' stays the Front Office key so saved choices keep working ---- */
 // 1.29.0: a 'Me' group with what each person asks for themselves
 // 1.75.0: six groups (Arian's idea): Workspace, Shift Log, Front Desk, Housekeeping, Me, Management
 const MCATS = [['ops', 'Workspace', 'Workspace'], ['log', 'Shift Log', 'Shift Log'], ['res', 'Front Desk', 'Front Desk'], ['hk', 'Housekeeping', 'Housekeeping'], ['me', 'Me', 'Me'], ['mgmt', 'Management', 'Management']];
-const CAT_TABS = {log: ['passon', 'srep'], res: ['guests', 'pkgs', 'resv'], hk: ['hkplan', 'board', 'laundry', 'linv'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm'], mgmt: ['kpi', 'raudit', 'livefc', 'inv', 'perf', 'team']};
+const CAT_TABS = {log: ['passon', 'srep'], res: ['guests', 'pkgs', 'resv'], hk: ['hkplan', 'board', 'laundry', 'linv'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm'], mgmt: ['kpi', 'raudit', 'livefc', 'inv', 'pl', 'perf', 'team']};
 const RES_TABS = CAT_TABS.res;
 const catOf = t => t === 'lost' ? 'log' : (Object.keys(CAT_TABS).find(k => CAT_TABS[k].includes(t)) || 'ops');
 const catOk = c => MCATS.some(m => m[0] === c) ? c : 'ops';
@@ -15269,7 +15770,7 @@ function mnDef(){ const tabs = {}; MCATS.forEach(([g]) => { tabs[g] = []; }); do
 function mnMerge(sv){
   const d = mnDef(); if (!sv || typeof sv !== 'object') return d;
   const keep = (want, all) => Array.isArray(want) ? want.filter((k, i) => all.includes(k) && want.indexOf(k) === i).concat(all.filter(k => !want.includes(k))) : all;
-  const out = {groups: keep(sv.groups, d.groups), tabs: {}}; d.groups.forEach(g => { { const a = keep(sv.tabs && sv.tabs[g], d.tabs[g]); if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('home') && a.includes('home')) { a.splice(a.indexOf('home'), 1); a.unshift('home'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('raudit') && a.includes('raudit') && a.includes('kpi')) { a.splice(a.indexOf('raudit'), 1); a.splice(a.indexOf('kpi') + 1, 0, 'raudit'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('livefc') && a.includes('livefc')) { const af = a.includes('raudit') ? 'raudit' : a.includes('kpi') ? 'kpi' : ''; if (af) { a.splice(a.indexOf('livefc'), 1); a.splice(a.indexOf(af) + 1, 0, 'livefc'); } } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('inv') && a.includes('inv')) { const af = ['livefc', 'raudit', 'kpi'].find(x => a.includes(x)); if (af) { a.splice(a.indexOf('inv'), 1); a.splice(a.indexOf(af) + 1, 0, 'inv'); } } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('linv') && a.includes('linv') && a.includes('laundry')) { a.splice(a.indexOf('linv'), 1); a.splice(a.indexOf('laundry') + 1, 0, 'linv'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('prof') && a.includes('prof')) { a.splice(a.indexOf('prof'), 1); a.unshift('prof'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('perf') && a.includes('perf') && a.includes('inv')) { a.splice(a.indexOf('perf'), 1); a.splice(a.indexOf('inv') + 1, 0, 'perf'); } out.tabs[g] = a; } }); return out;
+  const out = {groups: keep(sv.groups, d.groups), tabs: {}}; d.groups.forEach(g => { { const a = keep(sv.tabs && sv.tabs[g], d.tabs[g]); if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('home') && a.includes('home')) { a.splice(a.indexOf('home'), 1); a.unshift('home'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('raudit') && a.includes('raudit') && a.includes('kpi')) { a.splice(a.indexOf('raudit'), 1); a.splice(a.indexOf('kpi') + 1, 0, 'raudit'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('livefc') && a.includes('livefc')) { const af = a.includes('raudit') ? 'raudit' : a.includes('kpi') ? 'kpi' : ''; if (af) { a.splice(a.indexOf('livefc'), 1); a.splice(a.indexOf(af) + 1, 0, 'livefc'); } } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('inv') && a.includes('inv')) { const af = ['livefc', 'raudit', 'kpi'].find(x => a.includes(x)); if (af) { a.splice(a.indexOf('inv'), 1); a.splice(a.indexOf(af) + 1, 0, 'inv'); } } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('linv') && a.includes('linv') && a.includes('laundry')) { a.splice(a.indexOf('linv'), 1); a.splice(a.indexOf('laundry') + 1, 0, 'linv'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('prof') && a.includes('prof')) { a.splice(a.indexOf('prof'), 1); a.unshift('prof'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('perf') && a.includes('perf') && a.includes('inv')) { a.splice(a.indexOf('perf'), 1); a.splice(a.indexOf('inv') + 1, 0, 'perf'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('pl') && a.includes('pl') && a.includes('inv')) { a.splice(a.indexOf('pl'), 1); a.splice(a.indexOf('inv') + 1, 0, 'pl'); } out.tabs[g] = a; } }); return out;
 }
 const mnCur = () => MN.on && MN.draft ? MN.draft : mnMerge(ls.get(mnKey(), null));
 const mnColl = () => { const a = ls.get(mnCKey(), []); return new Set(Array.isArray(a) ? a : []); };
