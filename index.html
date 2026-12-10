@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=2.6.0">
+<link rel="stylesheet" href="app.css?v=2.7.0">
 </head>
 <body>
 <div class="app" id="app" hidden>
@@ -41,6 +41,7 @@
     <button role="tab" data-tab="passon" aria-selected="false"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></svg><span class="cnt" id="poCnt"></span></span><span class="tl">Pass-on</span></button>
     <button role="tab" data-tab="lost" aria-selected="false" id="lfTab"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/><circle cx="17.5" cy="16.5" r="2.5" fill="var(--surface)"/><path d="m19.3 18.3 1.7 1.7"/></svg></span><span class="tl" data-noi18n>Lost &amp; found</span></button>
     <button role="tab" data-tab="srep" aria-selected="false" id="srTab"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg></span><span class="tl">Shift Report</span></button>
+    <button role="tab" data-tab="radio" aria-selected="false" id="ptTab"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="6" width="10" height="16" rx="2"/><path d="M9 6V2M10 10h4M10 13h4"/><circle cx="12" cy="18" r="1.5"/></svg></span><span class="tl" data-noi18n>Radio</span></button>
     <button role="tab" data-tab="guests" aria-selected="false" id="gqTab" class="menuoff"><span class="tic"><span class="cnt" id="gqCnt" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v1M14 20h1M18 18h3v3"/></svg></span><span class="tl">Guest check-in</span></button>
     <button role="tab" data-tab="pkgs" aria-selected="false" id="pkTab" class="menuoff"><span class="tic"><span class="cnt" id="pkCnt" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8M7.5 5.5l9 5"/></svg></span><span class="tl">Package log</span></button>
     <button role="tab" data-tab="resv" aria-selected="false" id="resvTab"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 15l2 2 4-4"/></svg></span><span class="tl">Reservations</span></button>
@@ -123,6 +124,7 @@
   </div></section>
 
   <section class="view" id="view-srep" hidden data-noi18n aria-label="Shift Report"><div class="inner" id="srBody"></div></section>
+  <section class="view" id="view-radio" hidden data-noi18n aria-label="Radio"><div class="inner" id="ptBody"></div></section>
   <section class="view" id="view-punch" hidden data-noi18n aria-label="Missing Punch"><div class="inner" id="mpBody"></div></section>
   <section class="view" id="view-home" hidden data-noi18n aria-label="Home"><div class="inner" id="hmBody"></div></section>
   <section class="view" id="view-dayoff" hidden data-noi18n aria-label="Day off request"><div class="inner" id="dyBody"></div></section>
@@ -254,7 +256,7 @@
 <input type="file" id="chatPhotoInput" accept="image/*" hidden>
 <style id="avStyles"></style>
 
-<script>window.FS_SHELL='2.6.0';</script>
-<script src="app.js?v=2.6.0"></script>
+<script>window.FS_SHELL='2.7.0';</script>
+<script src="app.js?v=2.7.0"></script>
 </body>
 </html>

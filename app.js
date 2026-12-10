@@ -2428,7 +2428,7 @@ function staffCtl(s){
 }
 /* Menu permissions: managers choose which sections each role, or each person, sees. Chat and Manager always show; the superuser always sees everything */
 const MENU_SECS = [['passon', 'Pass-on', 'Entregas'], ['srep', 'Shift Report', 'Shift Report'], ['orders', 'To-Do: Housekeeping and Front desk', 'To-Do: Housekeeping y Recepción'], ['eng', 'To-Do: Maintenance', 'To-Do: Mantenimiento'], ['map', 'Hotel map', 'Mapa del hotel'],
-  ['laundry', 'Laundry', 'Laundry'], ['punch', 'Missing Punch', 'Missing Punch'], ['dayoff', 'Day off request', 'Day off request'], ['sched', 'Schedules', 'Horarios'], ['hkplan', 'HK Game Plan', 'HK Game Plan'], ['board', 'Board', 'Board']];
+  ['laundry', 'Laundry', 'Laundry'], ['punch', 'Missing Punch', 'Missing Punch'], ['dayoff', 'Day off request', 'Day off request'], ['sched', 'Schedules', 'Horarios'], ['hkplan', 'HK Game Plan', 'HK Game Plan'], ['board', 'Board', 'Board'], ['radio', 'Radio (push-to-talk)', 'Radio (push-to-talk)']];
 const MR = {role: 'hk', rules: null};
 function menuSet(d){
   if (!d) return; S.menuHid = d.hidden || []; S.owner = !!d.owner;
@@ -2446,6 +2446,7 @@ function menuSet(d){
   { const hh = $('#hhTab'); if (hh) hh.classList.toggle('menuoff', !hhAllowed()); if (S.tab === 'hkhist' && !hhAllowed()) setTab('chat'); } // 2.2.0 HK History: supervisors and managers
   { const kt = $('#kpTab'); if (kt) kt.classList.toggle('menuoff', !kpiAllowed()); } // KPI: Managers, the superuser and the people the superuser adds
   { const lf = $('#lfTab'); if (lf) lf.classList.toggle('menuoff', hid.has('passon')); } // 2.0.0 Lost & found follows Pass-on
+  try { if (typeof ptTick === 'function') ptTick(); } catch {} // 2.7.0 Radio: hidden in the Menu turns the floating button off
   if (S.tab && hid.has(S.tab === 'lost' ? 'passon' : S.tab)) setTab('chat');
   try { catPaint(); } catch {}
 }
@@ -3820,7 +3821,7 @@ function setTab(t){
   const inMain = t === 'chat' || t === 'orders', dash = desktop && t === 'orders';
   $('#main').hidden = !inMain || dash; $('#main').dataset.tab = t; $('#view-dash').hidden = !dash;
   if (dash) dashLoad();
-  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc','inv','linv','prof','perf','xpadm','pl','hkhist'].forEach(v => $('#view-' + v).hidden = t !== v);
+  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc','inv','linv','prof','perf','xpadm','pl','hkhist','radio'].forEach(v => $('#view-' + v).hidden = t !== v);
   if (t === 'kpi') setTimeout(kpiShow);
   if (t === 'raudit') setTimeout(raShow);
   if (t === 'livefc') setTimeout(lvShow);
@@ -3830,6 +3831,7 @@ function setTab(t){
   if (t === 'xpadm') setTimeout(xaShow);
   if (t === 'linv') setTimeout(liShow);
   if (t === 'hkhist') setTimeout(hhShow);
+  if (t === 'radio') setTimeout(ptShow);
   if (t === 'prof') setTimeout(pfShow);
   if (t === 'home') setTimeout(hmShow); else if (typeof hmLeave === 'function') hmLeave();
   if (t === 'guests') setTimeout(gqShow); else gqLeave();
@@ -4281,8 +4283,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.6.0';
+const APP_VERSION = '2.7.0';
 const CHANGES = [
+  {v: '2.7.0', d: '2026-12-10', en: ['Radio: a walkie-talkie inside FrankShift. Hold the round button (it floats on every page) and talk; let go and everyone on the channel hears you. On a computer the space bar works too', 'Channels for each hotel: General, Front Desk, Housekeeping and Maintenance, plus 3 Hotels for management. Tap a channel to talk there and Listen to hear more channels at once. Shows who is online and who is talking', 'If someone is already talking the channel is busy. Managers, sub managers and supervisors (at their hotel) can use Priority to cut in, and priority calls come through even with Do not disturb on priority only', 'Log: every message with its text (when text is turned on), search, play again, export to Excel, and Pin to Shift Report', 'Preferences: floating button on or off and its position, hold or tap to talk, volume, beeps, vibration, Do not disturb, the channel when you open the app and the microphone (Bluetooth headsets too)', 'Sound plays only while FrankShift is open on the screen. Audio is kept 90 days; the text stays'],
+    es: ['Radio: un walkie-talkie dentro de FrankShift. Mantén el botón redondo (flota en todas las páginas) y habla; suelta y todos en el canal te oyen. En computadora también sirve la barra espaciadora', 'Canales por hotel: General, Front Desk, Housekeeping y Mantenimiento, más 3 Hoteles para gerencia. Toca un canal para hablar ahí y Escuchar para oír más canales a la vez. Muestra quién está en línea y quién habla', 'Si alguien ya está hablando, el canal está ocupado. Gerentes, sub gerentes y supervisores (en su hotel) pueden usar Prioridad para entrar, y las llamadas de prioridad entran aunque tengas No molestar en solo prioridad', 'Bitácora: cada mensaje con su texto (cuando el texto está activado), búsqueda, volver a escuchar, exportar a Excel y Fijar al Shift Report', 'Preferencias: botón flotante prendido o apagado y su posición, mantener o tocar para hablar, volumen, pitidos, vibración, No molestar, el canal al abrir la app y el micrófono (también audífonos Bluetooth)', 'El sonido solo se oye con FrankShift abierto en la pantalla. El audio se guarda 90 días; el texto se queda']},
   {v: '2.6.0', d: '2026-12-10', en: ['Package log: packages for the same person are grouped in one box (name, room, how many, how many waiting). Tap See each one to open it, or Deliver to hand them all over at once. Group by person turns it on or off', 'Deliver now asks to scan the label of each box first, with the camera, a USB scanner or a photo. If the label belongs to someone else, or to a package already delivered, it says so in red. Only checked boxes are delivered, with one signature for all', 'If a label can’t be scanned: type the tracking number (or its last 6), or tap Can’t scan it and write why. Details show how each delivery was checked, and the list marks Not scanned'],
     es: ['Registro de paquetes: los paquetes de la misma persona salen juntos en un recuadro (nombre, habitación, cuántos y cuántos faltan). Toca Ver cada uno para abrirlo, o Entregar para darlos todos de una vez. Agrupar por persona lo prende o lo apaga', 'Entregar ahora pide escanear primero la etiqueta de cada caja, con la cámara, un lector USB o una foto. Si la etiqueta es de otra persona, o de un paquete ya entregado, lo dice en rojo. Solo se entregan las cajas confirmadas, con una sola firma para todas', 'Si una etiqueta no se puede escanear: escribe el tracking (o sus últimos 6), o toca No se puede escanear y escribe por qué. En Detalles se ve cómo se verificó cada entrega, y la lista marca Sin escanear']},
   {v: '2.5.0', d: '2026-12-10', en: ['HK History: a Type filter (All, CO, SO) under the search. The tiles and the list show only that type, and it also works in the 30 days of a room', 'Sort by: pick what to order by (time, room, name, rooms, average minutes or score, depending on the view) and tap the arrow button to switch A-Z / Z-A or ascending / descending. In By room you can also tap a column header'],
@@ -16494,7 +16498,7 @@ async function plExport(){
 // 1.75.0: six groups (Arian's idea): Workspace, Shift Log, Front Desk, Housekeeping, Me, Management
 // 2.0.0: eight groups with plain names: Today, Shift, Front Desk, Housekeeping, Revenue, Finance, Team, Me
 const MCATS = [['ops', 'Today', 'Hoy'], ['log', 'Shift', 'Turno'], ['res', 'Front Desk', 'Front Desk'], ['hk', 'Housekeeping', 'Housekeeping'], ['rev', 'Revenue', 'Revenue'], ['fin', 'Finance', 'Finanzas'], ['mgmt', 'Team', 'Equipo'], ['me', 'Me', 'Yo']];
-const CAT_TABS = {log: ['passon', 'lost', 'srep'], res: ['guests', 'pkgs', 'resv'], hk: ['board', 'hkhist', 'hkplan', 'laundry', 'linv'], rev: ['kpi', 'raudit', 'livefc'], fin: ['inv', 'pl'], mgmt: ['perf', 'team'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm']};
+const CAT_TABS = {log: ['passon', 'lost', 'srep', 'radio'], res: ['guests', 'pkgs', 'resv'], hk: ['board', 'hkhist', 'hkplan', 'laundry', 'linv'], rev: ['kpi', 'raudit', 'livefc'], fin: ['inv', 'pl'], mgmt: ['perf', 'team'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm']};
 const RES_TABS = CAT_TABS.res;
 const catOf = t => (Object.keys(CAT_TABS).find(k => CAT_TABS[k].includes(t)) || 'ops');
 const catOk = c => MCATS.some(m => m[0] === c) ? c : 'ops';
@@ -16862,7 +16866,7 @@ catPaint();
    gesture, a bottom bar on the phone with the 4 places each role uses most, and a soft slide between pages. No data changes. ===== */
 const RDX = {stack: [], on: false, back: false, pushed: 0, room: false};
 const RD_RM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : {matches: false};
-const RD_NAMES = {hkhist: ['HK History', 'Historial HK'], map: ['Hotel map', 'Mapa del hotel'], pkgs: ['Packages', 'Paquetes'], linv: ['Linen inventory', 'Inventario de linen'], sched: ['Schedules', 'Horarios'], lost: ['Lost & found', 'Objetos olvidados']};
+const RD_NAMES = {radio: ['Radio', 'Radio'], hkhist: ['HK History', 'Historial HK'], map: ['Hotel map', 'Mapa del hotel'], pkgs: ['Packages', 'Paquetes'], linv: ['Linen inventory', 'Inventario de linen'], sched: ['Schedules', 'Horarios'], lost: ['Lost & found', 'Objetos olvidados']};
 const rdHk = () => !!(S.me && S.me.role === 'hk');
 function rdLabels(){
   Object.entries(RD_NAMES).forEach(([t, [en, es]]) => { const el = document.querySelector(`#tabs button[data-tab="${t}"] .tl`); if (!el) return;
@@ -17216,5 +17220,465 @@ document.addEventListener('click', e => {
   if (mb.dataset.hhpics) { hhPics(mb.dataset.hhpics); return; }
   closeModal(); hhRoomLoad(mb.dataset.hhroom);
 });
+/* ===== 2.7.0 Radio (push-to-talk). Hold the floating button to talk on a channel; let go and the clip goes to
+   transcribe-ptt, which saves it and tells everyone on the channel (Supabase Realtime broadcast). Text comes a few
+   seconds later (Deepgram, when the key is set). Channels per hotel (General, Front Desk, Housekeeping, Maintenance)
+   plus 3 Hotels for management. Sound plays only while FrankShift is open. Tables ptt_*, functions sc_ptt_*. ===== */
+const PT = {on: false, key: '', boot: null, chans: [], prefs: {}, cur: null, scope: 'one', hotel: null, tab: 'ch', s: 'idle',
+  ws: null, ref: 0, jref: {}, hb: null, retry: 0, floor: {}, pres: {}, queue: [], playing: null, log: null, logMore: true, q: '', fch: '',
+  missed: 0, rec: null, stream: null, streamT: null, t0: 0, secT: null, pend: false, pri: false, mine: null, label: '', nextTry: 0};
+const PT_PREF0 = {floating_button_enabled: true, floating_position_json: {edge: 'right', y_percent: 72}, ptt_mode: 'hold', roger_beeps_enabled: true,
+  haptics_enabled: true, dnd_mode: 'off', rx_volume: 0.9, default_channel_id: null, monitor_channel_ids: []};
+function ptAllowed(){ return !!(S.me && S.token && !(S.menuHid || []).includes('radio')); } // a declaration: the menu may ask before this line runs
+const ptP = () => ({...PT_PREF0, ...(PT.prefs || {})});
+const ptCh = id => PT.chans.find(c => c.id === id);
+const ptHotels = () => [...new Set(PT.chans.filter(c => c.hotel).map(c => c.hotel))];
+const PT_EN = {'general': 'General', 'front-desk': 'Front Desk', 'housekeeping': 'Housekeeping', 'mantenimiento': 'Maintenance', 'all-properties-ops': '3 Hotels · Management'};
+const ptChName = c => { if (!c) return ''; const n = LANG === 'es' ? c.name : (PT_EN[c.slug] || c.name); return c.hotel ? c.hotel + ' · ' + n : n; };
+const ptLoc = () => LANG === 'es' ? 'es-US' : 'en-US';
+const ptTime = x => { try { return new Date(x).toLocaleTimeString(ptLoc(), {timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit'}); } catch { return ''; } };
+const ptDay = x => { try { return new Date(x).toLocaleDateString(ptLoc(), {timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric'}); } catch { return ''; } };
+const ptRole = r => { try { return r ? posName(r) : ''; } catch { return r || ''; } };
+const ptMaxSec = () => (PT.boot && ['mgr', 'sub'].includes(PT.boot.me.role) && ptP().ptt_mode === 'toggle') ? 180 : 60;
+const PT_IC = {
+  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
+  stop: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5M9 3h6l-1 6 4 4H6l4-4z"/></svg>',
+  ear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  dl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>'};
+
+/* ---- sounds and vibration (Web Audio; the shapes Franklin sent) ---- */
+let ptAc = null;
+function ptTone(seq, force){
+  if (!force && !ptP().roger_beeps_enabled) return;
+  try { ptAc = ptAc || new (window.AudioContext || window.webkitAudioContext)(); if (ptAc.state === 'suspended') ptAc.resume();
+    let t0 = ptAc.currentTime + .01; const vol = Math.max(.05, Number(ptP().rx_volume) || .9) * .18;
+    for (const [f, d, typ] of seq) { const o = ptAc.createOscillator(), g = ptAc.createGain(); o.type = typ || 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .008); g.gain.linearRampToValueAtTime(0, t0 + d);
+      o.connect(g).connect(ptAc.destination); o.start(t0); o.stop(t0 + d + .02); t0 += d + .015; } } catch {}
+}
+const PT_GRANT = [[880, .05], [1180, .06]], PT_ROGER = [[1320, .07, 'triangle'], [990, .08, 'triangle']], PT_ERR = [[240, .25, 'sawtooth']], PT_RX = [[740, .09]];
+const ptVib = p => { if (ptP().haptics_enabled) try { navigator.vibrate && navigator.vibrate(p); } catch {} };
+// iPhone plays sound only after a tap: the first tap anywhere unlocks the player and the tones
+function ptUnlock(){
+  if (PT.unlocked) return; PT.unlocked = true;
+  try { ptAc = ptAc || new (window.AudioContext || window.webkitAudioContext)(); ptAc.resume(); } catch {}
+  try { const a = ptAu(); a.muted = true; a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; const p = a.play(); if (p) p.then(() => { a.pause(); a.muted = false; }).catch(() => { a.muted = false; }); } catch {}
+}
+function ptAu(){ if (!PT.au) { PT.au = new Audio(); PT.au.preload = 'auto'; PT.au.setAttribute('playsinline', ''); } return PT.au; }
+
+/* ---- start, stop, and who can hear what ---- */
+async function ptTick(){
+  const k = ptAllowed() ? S.token + '|' + (S.me.hotel_id || '') : '';
+  if (k === PT.key) return;
+  if (!k) { ptOff(); PT.key = ''; return; }
+  if (Date.now() < PT.nextTry && PT.key === '') return;
+  PT.key = k;
+  try {
+    const b = await call('sc_ptt_bootstrap', {});
+    if (!b || !b.channels || !b.channels.length) { ptOff(); return; }
+    PT.boot = b; PT.chans = b.channels; PT.prefs = b.prefs || {}; PT.hasRow = !!b.prefs;
+    const p = ptP(); let cur = null;
+    try { cur = localStorage.getItem('fsptt.ch.' + b.me.id); } catch {}
+    if (!ptCh(cur)) cur = p.default_channel_id;
+    if (!ptCh(cur)) cur = ptDefCh();
+    PT.cur = cur; PT.hotel = (ptCh(cur) && ptCh(cur).hotel) || b.me.hotel; PT.scope = ptCh(cur) && !ptCh(cur).hotel ? 'all' : 'one';
+    if (!b.prefs) PT.prefs = {monitor_channel_ids: ptDefMon()};
+    PT.on = true; ptFab(); ptConnect();
+    if (S.tab === 'radio') ptShow();
+  } catch (e) {
+    PT.key = ''; PT.nextTry = Date.now() + (/NOT_ALLOWED/.test(e.message) ? 30 * 60e3 : 10 * 60e3); ptOff();
+  }
+}
+// the channel to talk on when nothing is picked: your department at your hotel
+function ptDefCh(){
+  const me = PT.boot.me, dep = {hk: 'hk', hm: 'hk', sup: 'hk', fd: 'fd', eng: 'eng'}[me.role] || 'general';
+  const c = PT.chans.find(x => x.hotel === me.hotel && x.dept === dep && x.talk) || PT.chans.find(x => x.hotel === me.hotel && x.talk) || PT.chans.find(x => x.talk) || PT.chans[0];
+  return c && c.id;
+}
+// heard without picking them: 3 Hotels, General and your department at your hotel; engineers hear Maintenance at every hotel they see
+function ptDefMon(){
+  const me = PT.boot.me, dep = {hk: 'hk', hm: 'hk', sup: 'hk', fd: 'fd', eng: 'eng'}[me.role];
+  return PT.chans.filter(c => !c.hotel || (c.hotel === me.hotel && (c.dept === 'general' || c.dept === dep)) || (me.role === 'eng' && c.dept === 'eng')).map(c => c.id);
+}
+const ptHears = id => id === PT.cur || (ptP().monitor_channel_ids || []).includes(id);
+function ptOff(){
+  PT.on = false; PT.boot = null; PT.chans = []; PT.queue = []; PT.floor = {}; PT.pres = {}; PT.log = null;
+  try { if (PT.ws) { PT.ws.onclose = null; PT.ws.close(); } } catch {} PT.ws = null; clearInterval(PT.hb);
+  if (PT.rec) try { PT.rec.onstop = null; PT.rec.stop(); } catch {} PT.rec = null; ptMicClose();
+  const f = $('#ptFab'); if (f) f.hidden = true;
+}
+
+/* ---- Realtime: one connection, one topic per channel (topics are secret ids the server gives) ---- */
+function ptConnect(){
+  if (!PT.on || (PT.ws && PT.ws.readyState < 2)) return;
+  let ws; try { ws = new WebSocket(API.replace(/^http/, 'ws') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(KEY) + '&vsn=1.0.0'); } catch { return; }
+  PT.ws = ws; PT.jref = {};
+  ws.onopen = () => {
+    PT.retry = 0;
+    PT.chans.forEach(c => { const tp = 'realtime:' + c.topic, r = String(++PT.ref); PT.jref[tp] = r;
+      ptSendRaw({topic: tp, event: 'phx_join', ref: r, join_ref: r, payload: {config: {broadcast: {self: false, ack: false}, presence: {key: PT.boot.me.id}, postgres_changes: [], private: false}}}); });
+    clearInterval(PT.hb); PT.hb = setInterval(() => ptSendRaw({topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(++PT.ref)}), 25000);
+  };
+  ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } ptMsg(m); };
+  ws.onclose = () => { clearInterval(PT.hb); PT.ws = null; if (!PT.on) return; PT.retry = Math.min(PT.retry + 1, 6); setTimeout(ptConnect, 1000 * PT.retry * PT.retry); };
+  ws.onerror = () => { try { ws.close(); } catch {} };
+}
+function ptSendRaw(m){ try { if (PT.ws && PT.ws.readyState === 1) { PT.ws.send(JSON.stringify(m)); return true; } } catch {} return false; }
+function ptSend(chId, event, payload){
+  const c = ptCh(chId); if (!c) return; const tp = 'realtime:' + c.topic;
+  ptSendRaw({topic: tp, event: 'broadcast', ref: String(++PT.ref), join_ref: PT.jref[tp], payload: {type: 'broadcast', event, payload}});
+}
+const ptByTopic = tp => PT.chans.find(c => 'realtime:' + c.topic === tp);
+function ptMsg(m){
+  const c = ptByTopic(m.topic); if (!c) return;
+  if (m.event === 'phx_reply' && m.ref === PT.jref[m.topic] && m.payload && m.payload.status === 'ok') {
+    ptSendRaw({topic: m.topic, event: 'presence', ref: String(++PT.ref), join_ref: PT.jref[m.topic], payload: {type: 'presence', event: 'track', payload: {n: PT.boot.me.name, r: PT.boot.me.role, h: PT.boot.me.hotel}}});
+    return;
+  }
+  if (m.event === 'presence_state') { const p = {}; Object.entries(m.payload || {}).forEach(([k, v]) => { if (v && v.metas && v.metas.length) p[k] = v.metas[0]; }); PT.pres[c.id] = p; ptPaintSoon(); return; }
+  if (m.event === 'presence_diff') { const p = PT.pres[c.id] || (PT.pres[c.id] = {});
+    Object.entries((m.payload || {}).joins || {}).forEach(([k, v]) => { if (v && v.metas && v.metas.length) p[k] = v.metas[0]; });
+    Object.keys((m.payload || {}).leaves || {}).forEach(k => delete p[k]); ptPaintSoon(); return; }
+  if (m.event !== 'broadcast' || !m.payload) return;
+  const ev = m.payload.event, d = m.payload.payload || {};
+  if (ev === 'FLOOR_LOCKED') ptFloorIn(c, d);
+  else if (ev === 'FLOOR_RELEASED') { const f = PT.floor[c.id]; if (f && f.by === d.by) delete PT.floor[c.id]; ptLabel(); ptPaintSoon(); }
+  else if (ev === 'TX') ptTxIn(c, d);
+  else if (ev === 'TEXT') ptTextIn(d);
+}
+const ptBusy = id => { const f = PT.floor[id]; if (f && f.until < Date.now()) { delete PT.floor[id]; return null; } return f || null; };
+function ptFloorIn(c, d){
+  if (!d || !d.by || d.by === PT.boot.me.id) return;
+  PT.floor[c.id] = {by: d.by, n: d.n || '', t: d.t || Date.now(), pri: !!d.pri, until: Date.now() + 65000};
+  // two people pressed at once on my channel: the earlier press keeps it; priority always keeps it
+  if (PT.s === 'tx' && PT.mine && PT.mine.ch === c.id) {
+    const lose = (d.pri && !PT.mine.pri) || (d.pri === PT.mine.pri && (d.t < PT.mine.t || (d.t === PT.mine.t && d.by < PT.boot.me.id)));
+    if (lose) { ptStop(true); ptTone(PT_ERR, true); ptVib([80, 40, 80]); toast(esc(d.pri ? L2('Priority: ', 'Prioridad: ') + (d.n || '') + L2(' cut in', ' tomó el canal') : L2('Channel busy: ', 'Canal ocupado: ') + (d.n || ''))); }
+  }
+  ptLabel(); ptPaintSoon();
+}
+function ptTxIn(c, d){
+  if (!d || !d.id || d.by === PT.boot.me.id) return;
+  if (PT.floor[c.id] && PT.floor[c.id].by === d.by) delete PT.floor[c.id];
+  if (PT.log) { if (!PT.log.some(x => x.id === d.id)) PT.log.unshift({id: d.id, ch: c.id, from_hotel: d.from, at: d.at, dur: d.dur, txt: null, st: d.st || 'pending', pri: !!d.pri, pin: false, audio: true, who: d.who, who_role: d.role, by: d.by}); }
+  const hear = ptHears(c.id) || d.pri;
+  if (hear) {
+    const dnd = ptP().dnd_mode;
+    if (dnd === 'mute_all' || (dnd === 'priority_only' && !d.pri)) { PT.missed++; }
+    else { PT.queue.push({...d, ch: c.id}); if (d.pri && PT.s === 'tx') ptStop(false); ptPlayNext(); }
+  }
+  ptLabel(); ptPaintSoon();
+}
+function ptTextIn(d){
+  if (!d || !d.id || !PT.log) return; const r = PT.log.find(x => x.id === d.id); if (!r) return;
+  r.txt = d.txt; r.st = d.failed ? 'failed' : 'completed'; if (d.lang) r.lang = d.lang; ptPaintSoon();
+}
+
+/* ---- playing what arrives, one after another ---- */
+function ptPlayNext(){
+  if (PT.playing || PT.s === 'tx' || !PT.queue.length) return;
+  const it = PT.queue.shift(), a = ptAu(); PT.playing = it; PT.s = 'rx'; PT.rxWho = it.who + (it.pri ? ' · ' + L2('priority', 'prioridad') : ''); ptLabel();
+  ptTone(PT_RX); ptVib(20);
+  const done = () => { a.onended = a.onerror = null; if (PT.playing !== it) return; PT.playing = null; PT.s = 'idle'; ptTone(PT_ROGER); ptLabel(); setTimeout(ptPlayNext, 250); };
+  a.onended = done; a.onerror = done;
+  setTimeout(() => { try { a.volume = Math.min(1, Math.max(0, Number(ptP().rx_volume) || .9)); a.src = it.url; const p = a.play(); if (p) p.catch(() => { done(); if (!PT.unlocked) toast(esc(L2('Tap the screen once so the radio can play sound', 'Toca la pantalla una vez para que la radio suene'))); }); } catch { done(); } }, 160);
+}
+function ptStopPlay(){ const a = ptAu(); try { a.pause(); } catch {} if (PT.playing) { PT.playing = null; PT.s = 'idle'; } }
+
+/* ---- talking ---- */
+const ptMime = () => { try { return ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || ''; } catch { return ''; } };
+function ptMicClose(){ clearTimeout(PT.streamT); if (PT.stream) { try { PT.stream.getTracks().forEach(t => t.stop()); } catch {} PT.stream = null; } }
+async function ptMic(){
+  clearTimeout(PT.streamT);
+  if (PT.stream && PT.stream.getAudioTracks().some(t => t.readyState === 'live')) return PT.stream;
+  let dev = ''; try { dev = localStorage.getItem('fsptt.mic') || ''; } catch {}
+  const base = {echoCancellation: true, noiseSuppression: true, autoGainControl: true};
+  try { PT.stream = await navigator.mediaDevices.getUserMedia({audio: dev ? {...base, deviceId: {exact: dev}} : base}); }
+  catch (e) { if (dev && e && e.name === 'OverconstrainedError') PT.stream = await navigator.mediaDevices.getUserMedia({audio: base}); else throw e; }
+  return PT.stream;
+}
+async function ptStart(){
+  if (!PT.on || PT.s === 'tx' || PT.pend) return;
+  ptUnlock();
+  const c = ptCh(PT.cur);
+  if (!c || !c.talk) { ptTone(PT_ERR, true); ptVib([80, 40, 80]); toast(esc(c && !c.hotel ? L2('Only management talks on 3 Hotels', 'Solo gerencia habla en 3 Hoteles') : L2('You can listen on this channel, not talk', 'En este canal puedes escuchar, no hablar'))); return; }
+  if (!window.MediaRecorder || !navigator.mediaDevices) { toast(esc(L2('This browser cannot record. Try Chrome or Safari up to date.', 'Este navegador no puede grabar. Prueba Chrome o Safari al día.'))); return; }
+  const f = ptBusy(c.id), pri = !!c.pri && (!!f || PT.pri);
+  if (f && !c.pri) { PT.s = 'busy'; ptLabel(); ptTone(PT_ERR, true); ptVib([80, 40, 80]); setTimeout(() => { if (PT.s === 'busy') { PT.s = 'idle'; ptLabel(); } }, 900); return; }
+  if (PT.playing) ptStopPlay();
+  PT.pend = true; PT.want = true;
+  let st; try { st = await ptMic(); } catch (e) { PT.pend = false; ptTone(PT_ERR, true); toast(esc(L2('Allow the microphone for FrankShift to talk on the radio', 'Permite el micrófono a FrankShift para hablar por radio'))); return; }
+  PT.pend = false;
+  if (!PT.want) { PT.streamT = setTimeout(ptMicClose, 20000); return; } // let go before the microphone opened
+  const mt = ptMime(); let rec;
+  try { rec = new MediaRecorder(st, mt ? {mimeType: mt, audioBitsPerSecond: 24000} : {audioBitsPerSecond: 24000}); } catch { rec = new MediaRecorder(st); }
+  const chunks = []; PT.rec = rec; PT.mine = {ch: c.id, t: Date.now(), pri}; PT.s = 'tx'; PT.t0 = Date.now();
+  rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  rec.onstop = () => { if (rec._done) return; rec._done = true; ptSendClip(chunks, rec.mimeType || mt || 'audio/webm', rec._mine, rec._drop); };
+  ptSend(c.id, 'FLOOR_LOCKED', {by: PT.boot.me.id, n: PT.boot.me.name, t: PT.mine.t, pri});
+  ptTone(PT_GRANT, true); ptVib(30);
+  setTimeout(() => { try { if (rec.state === 'inactive' && PT.rec === rec) rec.start(250); } catch {} }, 140);
+  clearInterval(PT.secT); PT.secT = setInterval(() => { ptLabel(); if ((Date.now() - PT.t0) / 1000 >= ptMaxSec()) ptStop(false); }, 250);
+  if (pri && f) toast(esc(L2('Priority: you took the channel', 'Prioridad: tomaste el canal')));
+  ptLabel();
+}
+// cancel=true drops the clip (someone else kept the channel)
+function ptStop(cancel){
+  PT.want = false;
+  if (PT.s !== 'tx' || !PT.rec) return;
+  const rec = PT.rec, mine = PT.mine; clearInterval(PT.secT);
+  rec._mine = mine; rec._drop = !!cancel; PT.rec = null; PT.mine = null; PT.s = 'idle'; PT.pri = false;
+  if (mine) ptSend(mine.ch, 'FLOOR_RELEASED', {by: PT.boot.me.id});
+  try { if (rec.state !== 'inactive') { rec.requestData && rec.requestData(); rec.stop(); } else rec.onstop(); } catch { try { rec.onstop(); } catch {} }
+  if (!cancel) ptTone(PT_ROGER, true);
+  PT.streamT = setTimeout(ptMicClose, 20000);
+  ptLabel(); setTimeout(ptPlayNext, 300);
+}
+async function ptSendClip(chunks, type, mine, drop){
+  if (!mine || drop) return;
+  const dur = Math.round((Date.now() - mine.t) / 100) / 10 - .14;
+  const blob = new Blob(chunks, {type: type.split(';')[0]});
+  if (dur < .6 || blob.size < 400) { toast(esc(L2('Too short. Hold the button while you talk.', 'Muy corto. Mantén el botón mientras hablas.'))); return; }
+  const fd = new FormData(); fd.append('token', S.token); fd.append('channel', mine.ch); fd.append('pri', mine.pri ? '1' : '0'); fd.append('dur', String(Math.min(dur, 185)));
+  fd.append('audio', blob, 'clip.' + (/mp4/.test(type) ? 'm4a' : /ogg/.test(type) ? 'ogg' : 'webm'));
+  PT.sending = (PT.sending || 0) + 1; ptLabel();
+  for (let i = 0; i < 2; i++) {
+    try {
+      const r = await fetch(API + '/functions/v1/transcribe-ptt', {method: 'POST', headers: {apikey: KEY}, body: fd});
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) {
+        if (PT.log) PT.log.unshift({id: j.id, ch: mine.ch, from_hotel: PT.boot.me.hotel, at: new Date(mine.t).toISOString(), dur, txt: null, st: j.st || 'pending', pri: !!j.pri, pin: false, audio: true, who: PT.boot.me.name, who_role: PT.boot.me.role, by: PT.boot.me.id});
+        PT.sending--; ptLabel(); ptPaintSoon(); return;
+      }
+      if (r.status === 401 || r.status === 403) { PT.sending--; ptLabel(); toast(esc(j.error === 'SESSION_EXPIRED' ? L2('Your session ended. Sign in again.', 'Tu sesión terminó. Entra de nuevo.') : L2('You cannot talk on this channel', 'No puedes hablar en este canal'))); return; }
+    } catch {}
+    await new Promise(res => setTimeout(res, 1500));
+  }
+  PT.sending--; ptLabel(); ptTone(PT_ERR, true); toast(esc(L2('The message did not go out. Check the internet and try again.', 'El mensaje no salió. Revisa el internet y prueba otra vez.')));
+}
+
+/* ---- the floating button ---- */
+function ptFab(){
+  let f = $('#ptFab');
+  if (!f) {
+    f = document.createElement('div'); f.id = 'ptFab'; f.className = 'ptfab'; f.dataset.s = 'idle'; f.setAttribute('data-noi18n', '');
+    f.innerHTML = `<button type="button" class="ptfbtn" id="ptFbtn" aria-label="Radio">${PT_IC.mic}</button><div class="ptflab" id="ptFlab"></div>`;
+    document.body.appendChild(f); ptFabWire(f);
+  }
+  f.hidden = !PT.on || !ptP().floating_button_enabled; ptPlace(); ptLabel();
+}
+function ptPos(){ let p = null; try { p = JSON.parse(localStorage.getItem('fsptt.pos') || 'null'); } catch {} return p && p.edge ? p : (ptP().floating_position_json || {edge: 'right', y_percent: 72}); }
+function ptPlace(){
+  const f = $('#ptFab'); if (!f || f.hidden) return; const p = ptPos(), W = window.innerWidth, Hh = window.innerHeight;
+  f.classList.toggle('l', p.edge === 'left'); f.style.left = (p.edge === 'left' ? 12 : W - 76) + 'px';
+  f.style.top = Math.max(70, Math.min(Hh - 170, (Number(p.y_percent) || 72) / 100 * Hh)) + 'px';
+}
+function ptLabel(){
+  const f = $('#ptFab'), l = $('#ptFlab'); if (!f || !l) return;
+  const c = ptCh(PT.cur), fl = c && ptBusy(c.id), dnd = ptP().dnd_mode;
+  let s = PT.s; if (s === 'idle' && fl) s = 'busy0'; if (s === 'idle' && dnd === 'mute_all') s = 'dnd';
+  f.dataset.s = s;
+  const wav = col => `<div class="ptwav" style="color:var(--pt-${col})"><i></i><i></i><i></i><i></i></div>`;
+  if (s === 'tx') l.innerHTML = `<span class="pttx">${esc(L2('Talking ', 'Hablando ') + Math.floor((Date.now() - PT.t0) / 1000) + 's')}</span>${wav('tx')}`;
+  else if (s === 'rx') l.innerHTML = `<span class="ptrx">${esc(PT.rxWho || '')}</span>${wav('rx')}`;
+  else if (s === 'busy') l.textContent = L2('Channel busy', 'Canal ocupado');
+  else if (s === 'busy0') l.innerHTML = `<span class="ptrx">${esc(fl.n + L2(' talking', ' hablando'))}</span>`;
+  else l.textContent = (PT.sending ? L2('Sending… ', 'Enviando… ') : '') + (PT.missed && dnd !== 'off' ? L2(PT.missed + ' missed · ', PT.missed + ' sin oír · ') : '') + ptChName(c);
+  const b = $('#ptFbtn'); if (b) b.setAttribute('aria-label', L2('Radio: hold to talk on ', 'Radio: mantén para hablar en ') + ptChName(c));
+}
+function ptFabWire(f){
+  const b = f.querySelector('.ptfbtn'); let down = null, holdT = null, drag = false;
+  b.addEventListener('contextmenu', e => e.preventDefault());
+  b.addEventListener('pointerdown', e => {
+    if (e.button > 0) return; e.preventDefault(); ptUnlock(); try { b.setPointerCapture(e.pointerId); } catch {}
+    down = {x: e.clientX, y: e.clientY, l: f.offsetLeft, t: f.offsetTop}; drag = false;
+    if (ptP().ptt_mode === 'hold') holdT = setTimeout(() => { holdT = null; ptStart(); }, 160);
+  });
+  b.addEventListener('pointermove', e => {
+    if (!down || PT.s === 'tx' || PT.pend) return; const dx = e.clientX - down.x, dy = e.clientY - down.y;
+    if (!drag && Math.hypot(dx, dy) > 10 && (holdT || ptP().ptt_mode === 'toggle')) { clearTimeout(holdT); holdT = null; drag = true; f.classList.add('drag'); }
+    if (drag) { f.style.left = (down.l + dx) + 'px'; f.style.top = (down.t + dy) + 'px'; }
+  });
+  const up = () => {
+    if (!down) return; down = null;
+    if (drag) { drag = false; f.classList.remove('drag');
+      const p = {edge: f.offsetLeft + 32 < window.innerWidth / 2 ? 'left' : 'right', y_percent: Math.round(f.offsetTop / window.innerHeight * 100)};
+      try { localStorage.setItem('fsptt.pos', JSON.stringify(p)); } catch {} ptPlace(); ptPrefSave({floating_position_json: p}, true); return; }
+    if (ptP().ptt_mode === 'hold') { if (holdT) { clearTimeout(holdT); holdT = null; ptQuick(); } else ptStop(false); }
+    else { if (PT.s === 'tx' || PT.pend) ptStop(false); else ptStart(); }
+  };
+  b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+  b.addEventListener('keydown', e => { if ((e.key === 'Enter') && !e.repeat) { e.preventDefault(); if (PT.s === 'tx') ptStop(false); else ptStart(); } });
+}
+// a quick tap: stop what is playing, or open Radio, or say how it works
+function ptQuick(){
+  if (PT.playing) { ptStopPlay(); PT.queue = []; ptLabel(); return; }
+  if (S.tab !== 'radio') { setTab('radio'); return; }
+  toast(esc(L2('Hold the button while you talk', 'Mantén el botón mientras hablas')));
+}
+document.addEventListener('keydown', e => {
+  if (e.code !== 'Space' || e.repeat || !PT.on || !ptP().floating_button_enabled) return;
+  const t = e.target; if (t && (/^(INPUT|SELECT|TEXTAREA|BUTTON|A)$/.test(t.tagName) || t.isContentEditable) && t.id !== 'ptFbtn') return;
+  if (!$('#modal').hidden) return;
+  e.preventDefault(); if (ptP().ptt_mode === 'toggle') { PT.s === 'tx' ? ptStop(false) : ptStart(); } else ptStart();
+});
+document.addEventListener('keyup', e => { if (e.code === 'Space' && PT.on && ptP().ptt_mode === 'hold' && (PT.s === 'tx' || PT.pend)) { e.preventDefault(); ptStop(false); } });
+document.addEventListener('pointerdown', ptUnlock, {capture: true, once: true});
+window.addEventListener('resize', () => ptPlace());
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && PT.on && !PT.ws) ptConnect(); if (document.visibilityState === 'hidden' && PT.s === 'tx') ptStop(false); });
+
+/* ---- preferences ---- */
+let ptPrefT = null, ptPrefQ = {};
+function ptPrefSave(p, quiet){
+  PT.prefs = {...ptP(), ...p}; Object.assign(ptPrefQ, p);
+  if (!PT.hasRow) { PT.hasRow = true; if (!ptPrefQ.monitor_channel_ids) ptPrefQ.monitor_channel_ids = ptP().monitor_channel_ids || []; } // first save keeps the channels heard by default
+  clearTimeout(ptPrefT); ptPrefT = setTimeout(async () => { const q = ptPrefQ; ptPrefQ = {};
+    try { const r = await call('sc_ptt_prefs_save', {p: q}); if (r) PT.prefs = r; if (!quiet) toast(esc(L2('Saved', 'Guardado')), 'new'); } catch (e) { toast(esc(e.message)); } }, 600);
+}
+
+/* ---- the Radio page: Channels, Log, Preferences ---- */
+let ptPaintT = null;
+function ptPaintSoon(){ clearTimeout(ptPaintT); ptPaintT = setTimeout(() => { if (S.tab === 'radio') ptRender(); }, 120); }
+function ptShow(){
+  ptTick();
+  if (PT.on && PT.tab === 'log' && !PT.log) ptLoadLog();
+  ptRender();
+}
+function ptRender(){
+  const box = $('#ptBody'); if (!box) return;
+  if (!PT.on) { box.innerHTML = `<div class="pt-head"><h2 class="pt-h1">Radio</h2></div><p class="pt-empty">${esc(PT.key === '' && Date.now() < PT.nextTry ? L2('The radio is not ready yet.', 'La radio todavía no está lista.') : L2('Loading…', 'Cargando…'))}</p>`; return; }
+  const act = document.activeElement, keepQ = act && act.id === 'ptQ', pos = keepQ ? act.selectionStart : 0;
+  const tabs = [['ch', L2('Channels', 'Canales')], ['log', L2('Log', 'Bitácora')], ['pref', L2('Preferences', 'Preferencias')]];
+  box.innerHTML = `<div class="pt-head"><div><h2 class="pt-h1">Radio</h2><p class="pt-lead">${esc(L2('Hold the round button to talk. Let go and everyone on the channel hears you.', 'Mantén el botón redondo para hablar. Suelta y todos en el canal te oyen.'))}</p></div></div>
+    <div class="pt-tabs" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" data-pttab="${k}" aria-selected="${PT.tab === k}">${esc(n)}</button>`).join('')}</div>
+    <div class="pt-pane">${PT.tab === 'ch' ? ptRenderCh() : PT.tab === 'log' ? ptRenderLog() : ptRenderPref()}</div>`;
+  ptWire(box);
+  if (keepQ) { const q = $('#ptQ'); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch {} } }
+}
+function ptRenderCh(){
+  const hs = ptHotels(), multi = hs.length > 1, mine = PT.boot.me;
+  if (!multi) PT.scope = 'one';
+  const hotel = hs.includes(PT.hotel) ? PT.hotel : (hs.includes(mine.hotel) ? mine.hotel : hs[0]);
+  const list = PT.scope === 'all' ? PT.chans : PT.chans.filter(c => !c.hotel || c.hotel === hotel);
+  const online = id => Object.keys(PT.pres[id] || {}).length;
+  const dnd = ptP().dnd_mode;
+  return `${multi ? `<div class="pt-bar"><div class="pt-seg" role="group"><button type="button" data-ptscope="one" aria-pressed="${PT.scope === 'one'}">${esc(L2('One hotel', 'Un hotel'))}</button><button type="button" data-ptscope="all" aria-pressed="${PT.scope === 'all'}">${esc(L2('3 hotels', '3 hoteles'))}</button></div>
+      ${PT.scope === 'one' ? `<div class="pt-chips">${hs.map(h => `<button type="button" data-pthotel="${esc(h)}" aria-pressed="${h === hotel}">${esc(h)}</button>`).join('')}</div>` : ''}</div>` : ''}
+    ${dnd !== 'off' ? `<p class="pt-note">${esc(dnd === 'mute_all' ? L2('Do not disturb is on: you hear nothing.', 'No molestar está activo: no oyes nada.') : L2('Do not disturb: you only hear priority calls.', 'No molestar: solo oyes llamadas de prioridad.'))}${PT.missed ? ' ' + esc(L2(PT.missed + ' missed, they are in the Log.', PT.missed + ' sin oír, están en la Bitácora.')) : ''}</p>` : ''}
+    <ul class="pt-list">${list.map(c => { const f = ptBusy(c.id), hear = ptHears(c.id), on = c.id === PT.cur;
+      return `<li class="pt-ch${on ? ' on' : ''}"><button type="button" class="pt-chmain" data-ptch="${c.id}" aria-pressed="${on}"><b>${esc(ptChName(c))}</b>
+        <small><span class="pt-dot"></span>${esc(online(c.id) + L2(' online', ' en línea'))}${f ? ` · <span class="pt-live">${esc(f.n + L2(' talking', ' hablando'))}</span>` : ''}${on ? ' · ' + esc(L2('you talk here', 'aquí hablas')) : ''}</small></button>
+        ${c.talk ? '' : `<span class="pt-lock" title="${esc(L2('Listen only', 'Solo escuchar'))}">${PT_IC.lock}</span>`}
+        <button type="button" class="pt-hear" data-pthear="${c.id}" aria-pressed="${hear}" ${on ? 'disabled' : ''}>${PT_IC.ear}<span>${esc(hear ? L2('Listening', 'Escuchando') : L2('Listen', 'Escuchar'))}</span></button></li>`; }).join('')}</ul>
+    <p class="pt-hint">${esc(L2('Tap a channel to talk there. "Listen" lets you hear more channels at once. Priority calls from management always come through.', 'Toca un canal para hablar ahí. "Escuchar" te deja oír más canales a la vez. Las llamadas de prioridad de gerencia siempre entran.'))}</p>
+    ${ptCh(PT.cur) && ptCh(PT.cur).pri ? `<label class="pt-pri"><input type="checkbox" id="ptPri" ${PT.pri ? 'checked' : ''}><span>${esc(L2('Priority: my next message cuts in and everyone hears it, even with Do not disturb on priority only', 'Prioridad: mi próximo mensaje entra aunque el canal esté ocupado y lo oyen todos, incluso con No molestar en solo prioridad'))}</span></label>` : ''}`;
+}
+function ptLogRows(){
+  return (PT.log || []).filter(x => !PT.fch || x.ch === PT.fch);
+}
+function ptRenderLog(){
+  const rows = ptLogRows(), q = PT.q.trim(), canPin = r => r.by === PT.boot.me.id || ['sup', 'mgr', 'sub'].includes(PT.boot.me.role) || !!S.owner;
+  const hl = s => { if (!q) return esc(s); const i = norm(s).indexOf(norm(q)); return i < 0 ? esc(s) : esc(s.slice(0, i)) + '<mark>' + esc(s.slice(i, i + q.length)) + '</mark>' + esc(s.slice(i + q.length)); };
+  let lastDay = '';
+  return `<div class="pt-q"><input id="ptQ" type="search" placeholder="${esc(L2('Search what was said, or a name', 'Busca lo que se dijo, o un nombre'))}" value="${esc(PT.q)}" autocomplete="off">
+      <select id="ptFch" aria-label="${esc(L2('Channel', 'Canal'))}"><option value="">${esc(L2('All channels', 'Todos los canales'))}</option>${PT.chans.map(c => `<option value="${c.id}" ${PT.fch === c.id ? 'selected' : ''}>${esc(ptChName(c))}</option>`).join('')}</select>
+      <button type="button" class="btn" id="ptCsv" title="${esc(L2('Export', 'Exportar'))}">${PT_IC.dl}<span>CSV</span></button></div>
+    ${PT.log === null ? `<p class="pt-empty">${esc(L2('Loading…', 'Cargando…'))}</p>` : !rows.length ? `<p class="pt-empty">${esc(q ? L2('Nothing matches.', 'Nada coincide.') : L2('No messages yet.', 'Todavía no hay mensajes.'))}</p>` :
+    `<ul class="pt-log">${rows.map(r => { const c = ptCh(r.ch), d = ptDay(r.at), sep = d !== lastDay ? (lastDay = d, `<li class="pt-day">${esc(d)}</li>`) : '';
+      const txt = r.txt ? `<p class="pt-txt">${hl(r.txt)}</p>` : `<p class="pt-txt pt-muted">${esc(r.st === 'pending' ? L2('Writing the text…', 'Escribiendo el texto…') : r.st === 'off' ? L2('Audio only (text is not turned on)', 'Solo audio (el texto no está activado)') : L2('No text for this one', 'Sin texto en este'))}</p>`;
+      return `${sep}<li class="pt-row${r.pri ? ' pri' : ''}" data-ptrow="${r.id}"><div class="pt-rh"><b>${esc(r.who || '?')}</b><span>${esc(ptRole(r.who_role))}</span><time>${esc(ptTime(r.at))}</time>
+          <span class="pt-tag">${esc(ptChName(c))}</span>${r.pri ? `<span class="pt-tag r">${esc(L2('Priority', 'Prioridad'))}</span>` : ''}${r.lang ? `<span class="pt-tag g">${esc(String(r.lang).toUpperCase())}</span>` : ''}</div>
+        ${txt}<div class="pt-ra">${r.audio ? `<button type="button" class="pt-play" data-ptplay="${r.id}" aria-label="${esc(L2('Play', 'Escuchar'))}">${PT.lp === r.id ? PT_IC.stop : PT_IC.play}</button><div class="pt-prog"><i id="ptPg-${r.id}"></i></div><small>${esc(Math.max(1, Math.round(r.dur || 0)) + ' s')}</small>` : `<small class="pt-muted">${esc(L2('Audio removed after 90 days', 'Audio borrado a los 90 días'))}</small>`}
+          ${canPin(r) ? `<button type="button" class="pt-pinb" data-ptpin="${r.id}" aria-pressed="${!!r.pin}">${PT_IC.pin}<span>${esc(r.pin ? L2('In Shift Report', 'En el Shift Report') : L2('Pin to Shift Report', 'Fijar al Shift Report'))}</span></button>` : ''}</div></li>`; }).join('')}</ul>
+      ${PT.logMore ? `<div class="pt-more"><button type="button" class="btn" id="ptMore">${esc(L2('Show older', 'Ver anteriores'))}</button></div>` : ''}`}`;
+}
+function ptRenderPref(){
+  const p = ptP(), mics = PT.mics || [];
+  let micSel = ''; try { micSel = localStorage.getItem('fsptt.mic') || ''; } catch {}
+  const row = (lab, ctl, hint) => `<div class="pt-pr"><div><b>${esc(lab)}</b>${hint ? `<small>${esc(hint)}</small>` : ''}</div>${ctl}</div>`;
+  const tg = (k, v) => `<input type="checkbox" class="pt-sw" data-ptpref="${k}" ${v ? 'checked' : ''}>`;
+  return `<div class="pt-prefs">
+    ${row(L2('Floating radio button', 'Botón flotante de radio'), tg('floating_button_enabled', p.floating_button_enabled), L2('Drag it to any edge of the screen.', 'Arrástralo a cualquier orilla de la pantalla.'))}
+    ${row(L2('Button position', 'Posición del botón'), `<button type="button" class="btn" id="ptReset">${esc(L2('Reset', 'Reiniciar'))}</button>`)}
+    ${row(L2('How to talk', 'Cómo hablar'), `<select data-ptpref="ptt_mode"><option value="hold" ${p.ptt_mode === 'hold' ? 'selected' : ''}>${esc(L2('Hold to talk', 'Mantener para hablar'))}</option><option value="toggle" ${p.ptt_mode === 'toggle' ? 'selected' : ''}>${esc(L2('Tap to start, tap to send', 'Tocar para empezar, tocar para enviar'))}</option></select>`, L2('On a computer the space bar works too. Up to 60 seconds; management up to 3 minutes with tap mode.', 'En computadora también sirve la barra espaciadora. Hasta 60 segundos; gerencia hasta 3 minutos en modo tocar.'))}
+    ${row(L2('Volume', 'Volumen'), `<input type="range" min="0" max="100" step="5" data-ptpref="rx_volume" value="${Math.round((Number(p.rx_volume) || 0) * 100)}">`)}
+    ${row(L2('Radio beeps', 'Pitidos de radio'), tg('roger_beeps_enabled', p.roger_beeps_enabled), L2('The short beep when a message starts and ends.', 'El pitido corto al empezar y terminar un mensaje.'))}
+    ${row(L2('Vibration', 'Vibración'), tg('haptics_enabled', p.haptics_enabled), L2('Only on phones that allow it (most Android).', 'Solo en teléfonos que lo permiten (la mayoría Android).'))}
+    ${row(L2('Do not disturb', 'No molestar'), `<select data-ptpref="dnd_mode"><option value="off" ${p.dnd_mode === 'off' ? 'selected' : ''}>${esc(L2('Off', 'Apagado'))}</option><option value="priority_only" ${p.dnd_mode === 'priority_only' ? 'selected' : ''}>${esc(L2('Only priority calls', 'Solo llamadas de prioridad'))}</option><option value="mute_all" ${p.dnd_mode === 'mute_all' ? 'selected' : ''}>${esc(L2('Silence everything', 'Silenciar todo'))}</option></select>`, L2('What you miss stays in the Log.', 'Lo que no oigas queda en la Bitácora.'))}
+    ${row(L2('Channel when you open the app', 'Canal al abrir la app'), `<select data-ptpref="default_channel_id"><option value="">${esc(L2('My department', 'Mi departamento'))}</option>${PT.chans.filter(c => c.talk).map(c => `<option value="${c.id}" ${p.default_channel_id === c.id ? 'selected' : ''}>${esc(ptChName(c))}</option>`).join('')}</select>`)}
+    ${row(L2('Microphone', 'Micrófono'), `<select id="ptMicSel"><option value="">${esc(L2('Phone or computer default', 'El del teléfono o computadora'))}</option>${mics.map(m => `<option value="${esc(m.deviceId)}" ${m.deviceId === micSel ? 'selected' : ''}>${esc(m.label || L2('Microphone', 'Micrófono'))}</option>`).join('')}</select>`, L2('A Bluetooth headset shows here once it is connected and you allowed the microphone. Its own talk button does not work with the web app.', 'Un audífono Bluetooth sale aquí cuando está conectado y ya permitiste el micrófono. Su botón propio de hablar no funciona con la app web.'))}
+    <p class="pt-hint">${esc(L2('Sound only plays while FrankShift is open on the screen. On iPhone, tap the screen once after opening so it can play.', 'El sonido solo se oye con FrankShift abierto en la pantalla. En iPhone, toca la pantalla una vez al abrir para que pueda sonar.'))}</p></div>`;
+}
+async function ptLoadLog(more){
+  const last = more && PT.log && PT.log.length ? PT.log[PT.log.length - 1].at : null;
+  try {
+    const r = await call('sc_ptt_log', {p_channel: null, p_hotel: null, p_q: PT.q.trim() || null, p_before: last});
+    PT.log = more ? (PT.log || []).concat(r || []) : (r || []); PT.logMore = (r || []).length >= 60;
+  } catch (e) { if (!PT.log) PT.log = []; toast(esc(e.message)); }
+  ptRender();
+}
+async function ptPlayOld(id){
+  const a = ptAu();
+  if (PT.lp === id) { try { a.pause(); } catch {} PT.lp = null; ptRender(); return; }
+  if (PT.playing) ptStopPlay();
+  PT.lp = id; ptRender();
+  try {
+    const res = await fetch(API + '/functions/v1/transcribe-ptt', {method: 'POST', headers: {'Content-Type': 'application/json', apikey: KEY}, body: JSON.stringify({op: 'url', token: S.token, id})});
+    const j = await res.json().catch(() => ({})); if (!res.ok || !j.url) throw new Error(j.error || 'FAILED');
+    if (PT.lp !== id) return;
+    a.volume = Math.min(1, Math.max(0, Number(ptP().rx_volume) || .9)); a.src = j.url;
+    a.ontimeupdate = () => { const g = document.getElementById('ptPg-' + id); if (g && a.duration) g.style.width = Math.min(100, a.currentTime / a.duration * 100) + '%'; };
+    a.onended = a.onerror = () => { a.ontimeupdate = null; if (PT.lp === id) { PT.lp = null; ptRender(); } };
+    await a.play();
+  } catch (e) { PT.lp = null; ptRender(); toast(esc(L2('Could not play it', 'No se pudo reproducir'))); }
+}
+async function ptPin(id){
+  const r = (PT.log || []).find(x => x.id === id); if (!r) return; const on = !r.pin;
+  try {
+    const j = await call('sc_ptt_pin', {p_id: id, p_on: on}); r.pin = on; ptRender();
+    if (j && j.first) {
+      const c = ptCh(r.ch), body = `Radio · ${ptChName(c)} · ${r.who || ''} ${ptTime(r.at)}: ${r.txt || L2('(audio, no text)', '(audio sin texto)')}`;
+      let rooms = []; try { rooms = findRooms(' ' + norm(body) + ' ').map(x => x.room); } catch {}
+      await call('sc_post', {p_kind: 'handoff', p_body: body, p_rooms: rooms, p_orders: [], p_mentions: {}});
+      toast(esc(L2('Added to the Shift Report', 'Agregado al Shift Report')), 'new');
+    }
+  } catch (e) { toast(esc(e.message)); }
+}
+function ptCsv(){
+  const rows = ptLogRows(), q = s => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
+  const lines = [['Date', 'Time', 'Channel', 'From', 'Role', 'Seconds', 'Priority', 'Language', 'Text'].join(',')]
+    .concat(rows.map(r => [ptDay(r.at), ptTime(r.at), ptChName(ptCh(r.ch)), r.who, ptRole(r.who_role), Math.round(r.dur || 0), r.pri ? 'yes' : '', r.lang || '', r.txt || ''].map(q).join(',')));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], {type: 'text/csv'}));
+  a.download = 'radio-log-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function ptWire(box){
+  box.querySelectorAll('[data-pttab]').forEach(b => b.onclick = () => { PT.tab = b.dataset.pttab; if (PT.tab === 'log' && !PT.log) ptLoadLog(); if (PT.tab === 'pref') ptMics(); if (PT.tab === 'log') PT.missed = 0; ptRender(); ptLabel(); });
+  box.querySelectorAll('[data-ptscope]').forEach(b => b.onclick = () => { PT.scope = b.dataset.ptscope; ptRender(); });
+  box.querySelectorAll('[data-pthotel]').forEach(b => b.onclick = () => { PT.hotel = b.dataset.pthotel; ptRender(); });
+  box.querySelectorAll('[data-ptch]').forEach(b => b.onclick = () => { PT.cur = b.dataset.ptch; try { localStorage.setItem('fsptt.ch.' + PT.boot.me.id, PT.cur); } catch {} PT.pri = false; ptRender(); ptLabel(); });
+  box.querySelectorAll('[data-pthear]').forEach(b => b.onclick = () => { const id = b.dataset.pthear, m = new Set(ptP().monitor_channel_ids || []); m.has(id) ? m.delete(id) : m.add(id); ptPrefSave({monitor_channel_ids: [...m]}, true); ptRender(); });
+  const pr = $('#ptPri'); if (pr) pr.onchange = () => { PT.pri = pr.checked; };
+  const q = $('#ptQ'); if (q) q.oninput = () => { PT.q = q.value; clearTimeout(PT.qT); PT.qT = setTimeout(() => ptLoadLog(), 450); };
+  const fc = $('#ptFch'); if (fc) fc.onchange = () => { PT.fch = fc.value; ptRender(); };
+  const cs = $('#ptCsv'); if (cs) cs.onclick = ptCsv;
+  const mo = $('#ptMore'); if (mo) mo.onclick = () => ptLoadLog(true);
+  box.querySelectorAll('[data-ptplay]').forEach(b => b.onclick = () => ptPlayOld(b.dataset.ptplay));
+  box.querySelectorAll('[data-ptpin]').forEach(b => b.onclick = () => ptPin(b.dataset.ptpin));
+  box.querySelectorAll('[data-ptpref]').forEach(el => el.onchange = () => {
+    const k = el.dataset.ptpref; let v = el.type === 'checkbox' ? el.checked : el.value;
+    if (k === 'rx_volume') v = Number(v) / 100; if (k === 'default_channel_id' && !v) v = null;
+    ptPrefSave({[k]: v}); if (k === 'dnd_mode') PT.missed = 0; ptFab(); if (k === 'rx_volume') ptTone(PT_RX);
+  });
+  const rs = $('#ptReset'); if (rs) rs.onclick = () => { try { localStorage.removeItem('fsptt.pos'); } catch {} ptPrefSave({floating_position_json: {edge: 'right', y_percent: 72}}); ptPlace(); };
+  const ms = $('#ptMicSel'); if (ms) ms.onchange = () => { try { localStorage.setItem('fsptt.mic', ms.value); } catch {} ptMicClose(); toast(esc(L2('Saved on this device', 'Guardado en este equipo')), 'new'); };
+}
+async function ptMics(){
+  try { const d = await navigator.mediaDevices.enumerateDevices(); PT.mics = d.filter(x => x.kind === 'audioinput' && x.deviceId && x.deviceId !== 'default'); } catch { PT.mics = []; }
+  if (PT.tab === 'pref') ptRender();
+}
+setInterval(ptTick, 4000); setTimeout(ptTick, 1500);
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();
