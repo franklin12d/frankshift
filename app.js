@@ -4278,8 +4278,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.95.0';
+const APP_VERSION = '1.96.0';
 const CHANGES = [
+  {v: '1.96.0', d: '2026-12-10', en: ['My rooms for housekeepers: a simple list in room-number order with the type and status only; it never moves, and a finished room leaves it at once', 'Inside the room, one big Start: take a photo of how you found the room and it starts. Stripped is now an optional check, never needed to start', 'Then supplies, a note, something broken and a lost item, and Finished: take a photo of how you left the room and confirm. Does not want service is inside the room too, with a photo'],
+    es: ['Mis cuartos para las housekeepers: una lista sencilla por número de cuarto, solo con el tipo y el estatus; no se mueve, y un cuarto terminado sale de la lista enseguida', 'Dentro del cuarto, un botón grande Empezar: tomas la foto de cómo encontraste el cuarto y empieza. Stripeado ahora es una marca opcional, nunca hace falta para empezar', 'Después: pedir cosas, nota, algo está roto y objeto olvidado, y Terminé: tomas la foto de cómo dejaste el cuarto y confirmas. No quiere servicio también está dentro del cuarto, con foto']},
   {v: '1.95.0', d: '2026-12-09', en: ['New P&L section in Management, only for Managers and Sub managers: drop the Income Statement (Actual vs Budget) and the General Ledger of each hotel and month, as PDF, Excel or CSV. PDFs from Intacct are read on the phone or computer', 'Total revenue, gross margin, operating expenses and net income against budget, and the P&L as a tree you can open, in red when over budget, green when favorable and grey inside the tolerance (slider, ±2% to start)', 'Tap a line to see the GL entries behind it, open its source reference (file, page, GL accounts), and leave comments marked Justified or Pending review. Filters for over budget, savings and with comments, and Export analyzed report downloads it all to Excel'],
     es: ['Nueva sección P&L en Gerencia, solo para Gerentes y Sub gerentes: suelta el Estado de Resultados (Real vs Presupuesto) y el Libro Mayor de cada hotel y mes, en PDF, Excel o CSV. Los PDF de Intacct se leen en el teléfono o la computadora', 'Ingresos, margen bruto, gastos operativos y utilidad neta contra el presupuesto, y el P&L en árbol que se abre por niveles, en rojo si se pasó del budget, verde si es favorable y gris dentro de la tolerancia (barra, ±2% para empezar)', 'Toca una línea para ver los movimientos del GL que la respaldan, abre su referencia de origen (archivo, página, cuentas del GL) y deja comentarios Justificado o Pendiente de revisión. Filtros de fuera de budget, ahorros y con comentarios, y Exportar Reporte Analizado lo baja todo a Excel']},
   {v: '1.93.3', d: '2026-12-08', en: ['Invoice: New entry has a Debit card type. It turns the entry into a charge on that hotel\'s debit card, and a saved entry moves there when you save', 'The receipt box now reads which card paid: in New entry a receipt paid with *2767, *3002 or *1544 becomes that card\'s charge, and New debit card charge has its own box that picks the card'],
@@ -6476,7 +6478,10 @@ const BD_ST = {dirty: ['To strip', 'Por stripear'], ready: ['Ready to clean', 'L
 const BD_ORDER = ['dirty', 'ready', 'returned', 'cleaning', 'paused', 'insp', 'vacant', 'dnd', 'refused'];
 const bdSt = k => BD_ST[k] ? L2(BD_ST[k][0], BD_ST[k][1]) : k;
 const bdKind = k => k === 'so' ? 'Stayover' : 'Check-out';
-const BD_ERR = {BEFORE_PHOTOS_NEEDED: ['On a stayover, take at least one photo of how you found the room to start.', 'En un servicio, toma al menos una foto de cómo encontraste el cuarto para empezar.'], BAD_CREDITS: ['Use numbers: check-out and stayover from 0 to 10, goal from 1 to 100.', 'Usa números: check-out y stayover de 0 a 10, meta de 1 a 100.'], BAD_DATE: ['That date is too far.', 'Esa fecha está muy lejos.'], NOT_YOUR_ROOM: ['That room is not yours.', 'Ese cuarto no es tuyo.'], NOT_READY_TO_CLEAN: ['The room is not Ready to clean yet.', 'El cuarto todavía no está Listo para limpiar.'],
+const BD_ERR = {BEFORE_PHOTOS_NEEDED: ['Take a photo of how you found the room to start.', 'Toma una foto de cómo encontraste el cuarto para empezar.'],
+  AFTER_PHOTO_NEEDED: ['Take a photo of how you left the room to finish.', 'Toma una foto de cómo dejaste el cuarto para terminar.'],
+  NOSVC_PHOTO_NEEDED: ['Take a photo to mark that the guest does not want service.', 'Toma una foto para marcar que el huésped no quiere servicio.'],
+  NOT_NOW: ['That cannot be done on this room right now.', 'Eso no se puede hacer en este cuarto ahora.'], BAD_CREDITS: ['Use numbers: check-out and stayover from 0 to 10, goal from 1 to 100.', 'Usa números: check-out y stayover de 0 a 10, meta de 1 a 100.'], BAD_DATE: ['That date is too far.', 'Esa fecha está muy lejos.'], NOT_YOUR_ROOM: ['That room is not yours.', 'Ese cuarto no es tuyo.'], NOT_READY_TO_CLEAN: ['The room is not Ready to clean yet.', 'El cuarto todavía no está Listo para limpiar.'],
   NOT_CLEANING: ['That room is not being cleaned.', 'Ese cuarto no se está limpiando.'], NOT_PAUSED: ['That room is not paused.', 'Ese cuarto no está en pausa.'],
   NOT_DIRTY: ['That room was already stripped.', 'Ese cuarto ya fue stripeado.'], NOT_READY_FOR_INSPECTION: ['That room is not ready to be inspected.', 'Ese cuarto no está listo para inspección.'],
   DND_NOT_NOW: ['Front desk can mark DND only on a stayover that is not being cleaned right now.', 'Front desk solo puede marcar DND en un servicio (stayover) que no se esté limpiando en este momento.'],
@@ -6558,7 +6563,7 @@ function bdRender(){
   const sub = boss ? L2('Give each housekeeper her rooms. Follow the day in order: check-outs, strip, clean, inspect.', 'Dale a cada housekeeper sus cuartos. Sigue el día en orden: salidas, stripear, limpiar, inspeccionar.')
     : hm ? L2('Strip the vacant check-outs. Tap Stripped when a room is ready to clean.', 'Stripea los check-out vacíos. Toca Stripeado cuando el cuarto quede listo para limpiar.')
     : fd ? L2('Today’s check-outs. Tap Vacant as soon as the guest leaves, so housekeeping can start.', 'Las salidas de hoy. Toca Vacía en cuanto el huésped salga, para que housekeeping empiece.')
-    : hk ? L2('Your rooms for today, in the order to do them. Tap Start when you go in and Ready when you finish.', 'Tus cuartos de hoy, en el orden para hacerlos. Toca Empezar al entrar y Listo al terminar.')
+    : hk ? L2('Your rooms for today. Tap a room to go in.', 'Tus cuartos de hoy. Toca un cuarto para entrar.')
     : L2('Housekeeping rooms of the day, live.', 'Los cuartos de housekeeping del día, en vivo.');
   const snd = `<button class="bdsnd" type="button" id="bdSnd" aria-pressed="${!!S.sound}" aria-label="${esc(S.sound ? L2('Sound on', 'Sonido activado') : L2('Sound off', 'Sonido apagado'))}">${S.sound ? '🔔' : '🔕'}</button>`;
   let h = `<div class="enghead"><div class="grow"><h2>Board</h2><div class="sub">${esc(sub)}</div></div>${snd}${boss ? `<input type="date" id="bdDate" class="bddate" value="${esc(BD.date)}" aria-label="${esc(L2('Day', 'Día'))}">` : ''}</div>`;
@@ -6567,7 +6572,10 @@ function bdRender(){
   if (boss && BDPV === 'insp') { box.innerHTML = h + bdInspHtml(false); return; }
   if (boss && BDPV === 'hm') { box.innerHTML = h + hzReqHtml() + hxBossHtml(false); return; }
   if (boss) h += bdAsgWarn(false);
-  h += bdFlowHtml();
+  const rcr = BDRoom && mine.find(r => r.id === BDRoom && !rcFin(r));
+  if (BDRoom && !rcr) BDRoom = null;
+  if (rcr) { box.innerHTML = h + rcRoomHtml(rcr); return; }
+  if (!hk) h += bdFlowHtml();
   if (mine.length) h += bdMineHtml(mine);
   else if (hk) h += bdHkEmpty();
   if (hm) h += hzReqHtml() + hxMineHtml() + bdStripHtml();
@@ -6587,34 +6595,168 @@ function bdRank(r){
   return 6;
 }
 const bdLateMin = r => bdLateOn(r) ? +r.late_at.replace(':', '') : 0;
-// 1.79.0: My rooms on the phone, made for the housekeeper: a coloured header with her progress, her table like the paper
-// (check-outs and stayovers numbered, each with its code; tap one to go to its card), the room to do now on top in large,
-// and big tiles on every card to report damage with a photo, a lost item, or ask for things for the room.
+// 1.96.0: My rooms on the phone, a read-only list in room-number order that never moves: number, type and status only.
+// Tap a room to go in. A finished room leaves the list at once; "no service" rooms wait at the bottom.
+let BDRoom = null;
+const rcFin = r => r.status === 'insp' || r.status === 'vacant';
+const rcOff = r => r.status === 'refused' || r.status === 'dnd';
+const rcByNum = (a, b) => +a.room - +b.room || String(a.room).localeCompare(String(b.room));
+const rcKind = r => r.kind === 'so' ? L2('Stayover', 'Servicio') : L2('Check-out', 'Salida');
+const rcStKey = r => rcOff(r) ? 'off' : r.ext === 'pending' && ['dirty', 'ready'].includes(r.status) ? 'wait' : r.status === 'returned' ? 'ret'
+  : r.status === 'cleaning' ? 'cln' : r.status === 'paused' ? 'pau' : 'todo';
+const RC_ST = {off: ['Does not want service', 'No quiere servicio'], wait: ['Waiting for Front desk', 'Esperando a Front desk'], ret: ['Sent back · fix it', 'Devuelto · corregir'],
+  cln: ['Cleaning', 'Limpiando'], pau: ['Paused', 'En pausa'], todo: ['To clean', 'Por limpiar']};
+const rcSt = r => { const x = RC_ST[rcStKey(r)]; return L2(x[0], x[1]); };
 function bdMineHtml(all){
-  const list = all.filter(r => r.status !== 'refused'), off = all.filter(r => r.status === 'refused').sort((a, b) => +a.room - +b.room);
-  const offH = off.length ? `<div class="bdoff"><b>🚫 ${esc(L2('No service today (DND)', 'Sin servicio hoy (DND)'))}</b><span class="small">${esc(L2('Off your list.', 'Ya no están en tu lista.'))}</span><div class="bdoffl">${off.map(r => `<span class="bdoffr"><b>${esc(r.room)}</b><button class="btn sm" type="button" data-bdq="ready" data-id="${esc(r.id)}">${esc(L2('Back to Ready', 'Volver a Listo'))}</button></span>`).join('')}</div></div>` : '';
-  const avg = bdAvg(list), sorted = [...list].sort((a, b) => bdRank(a) - bdRank(b) || bdLateMin(a) - bdLateMin(b) || +a.room - +b.room);
-  const done = bdDone(list), pct = list.length ? Math.round(done / list.length * 100) : 0, sc = bdAvgScore(list);
-  const now = sorted.find(r => ['cleaning', 'paused', 'returned'].includes(r.status)) || sorted.find(r => r.status === 'ready' && r.ext !== 'pending');
+  const off = all.filter(rcOff).sort(rcByNum), list = all.filter(r => !rcOff(r)), open = list.filter(r => !rcFin(r)).sort(rcByNum);
+  const done = bdDone(list), pct = list.length ? Math.round(done / list.length * 100) : 0, sc = bdAvgScore(list), avg = bdAvg(list);
   const first = (S.me && (S.me.first_name || String(S.me.name || '').split(' ')[0])) || '';
-  const byNum = (a, b) => +a.room - +b.room || String(a.room).localeCompare(String(b.room));
-  const co = all.filter(r => r.kind === 'co').sort(byNum), so = all.filter(r => r.kind !== 'co').sort(byNum);
-  const cell = (r, i) => { const [c, k, w] = bwlCode(r), fin = r.status === 'vacant' || r.status === 'insp';
-    return `<button type="button" class="hkrow${now && r.id === now.id ? ' now' : ''}${fin ? ' fin' : ''}" data-bdgo="${esc(r.id)}" aria-label="${esc(L2('Room ', 'Cuarto ') + r.room + ' · ' + w)}"><i>${i + 1}</i><b>${esc(r.room)}</b><span class="bwlc" data-k="${k}">${esc(c)}</span></button>`; };
-  const none = `<div class="hknone">${esc(L2('None', 'Ninguno'))}</div>`;
+  const nco = all.filter(r => r.kind === 'co').length, nso = all.length - nco;
   const hero = `<div class="hkhero">
       <div class="hkhi">${esc(L2('Hi', 'Hola') + (first ? ', ' + first : ''))}</div>
       <div class="hkbig"><b>${done}</b><span>${esc(L2(`of ${list.length} rooms done`, `de ${list.length} cuartos listos`))}</span>${sc != null ? `<em>${sc}%</em>` : ''}</div>
       <div class="hkbar" role="progressbar" aria-label="${esc(L2('Rooms done', 'Cuartos listos'))}" aria-valuemin="0" aria-valuemax="${list.length}" aria-valuenow="${done}"><i style="width:${pct}%"></i></div>
-      <div class="hkstats"><span><b>${co.length}</b>${esc(L2('Check-outs', 'Salidas'))}</span><span><b>${so.length}</b>${esc(L2('Stayovers', 'Servicios'))}</span><span><b>${esc(bdCrSum(list) + (BD && BD.credits && BD.credits.goal ? '/' + BD.credits.goal : ''))}</b>${esc(L2('Credits', 'Créditos'))}</span>${avg != null ? `<span><b>${avg}</b>${esc(L2('min per room', 'min por cuarto'))}</span>` : ''}</div></div>`;
-  const tbl = `<div class="hktbl"><div class="hkth"><h3>${esc(L2('My table', 'Mi tabla'))}</h3><span>${esc(L2('Tap a room to go to it', 'Toca un cuarto para ir a él'))}</span></div>
-      <div class="hkcols"><div><div class="hksec co">${esc(L2('Check-outs', 'Salidas'))}</div>${co.map(cell).join('') || none}</div><div><div class="hksec so">${esc(L2('Stayovers', 'Servicios'))}</div>${so.map(cell).join('') || none}</div></div></div>`;
-  const nowH = now ? `<h3 class="hknowh" data-st="${now.status}">${esc(now.status === 'cleaning' ? L2('You are cleaning', 'Estás limpiando') : now.status === 'paused' ? L2('Paused', 'En pausa')
-      : now.status === 'returned' ? L2('Sent back: fix it first', 'Devuelto: corrígelo primero') : L2('Your next room', 'Tu siguiente cuarto'))}</h3>${bdCard(now).replace('class="bdcard"', 'class="bdcard bdnow"')}`
-    : list.length && done === list.length ? `<div class="hkall">🎉 ${esc(L2('All your rooms are done. Great work!', '¡Terminaste todos tus cuartos. Buen trabajo!'))}</div>` : '';
-  const rest = sorted.filter(r => r !== now);
-  return `<div class="card bdmine hkmine">${hero}${tbl}${nowH}${rest.length ? `<h3 class="hkrest">${esc(L2('The rest of my rooms, in order', 'El resto de mis cuartos, en orden'))}</h3>` : ''}${rest.map(bdCard).join('')}${offH}</div>`;
+      <div class="hkstats"><span><b>${nco}</b>${esc(L2('Check-outs', 'Salidas'))}</span><span><b>${nso}</b>${esc(L2('Stayovers', 'Servicios'))}</span><span><b>${esc(bdCrSum(list) + (BD && BD.credits && BD.credits.goal ? '/' + BD.credits.goal : ''))}</b>${esc(L2('Credits', 'Créditos'))}</span>${avg != null ? `<span><b>${avg}</b>${esc(L2('min per room', 'min por cuarto'))}</span>` : ''}</div></div>`;
+  const row = r => { const k = rcStKey(r);
+    return `<button type="button" class="rcrow" data-rcgo="${esc(r.id)}" data-s="${k}" aria-label="${esc(L2('Room ', 'Cuarto ') + r.room + ' · ' + rcKind(r) + ' · ' + rcSt(r))}">`
+      + `<b class="rcn">${esc(r.room)}</b><span class="rck" data-k="${r.kind === 'so' ? 'so' : 'co'}">${esc(rcKind(r))}</span><span class="rcs" data-s="${k}">${esc(rcSt(r))}</span><span class="rcgo" aria-hidden="true">›</span></button>`; };
+  const rows = open.length ? `<div class="rclist" role="list">${open.map(row).join('')}</div>`
+    : list.length ? `<div class="hkall">🎉 ${esc(L2('All your rooms are done. Great work!', '¡Terminaste todos tus cuartos. Buen trabajo!'))}</div>` : '';
+  const offH = off.length ? `<div class="rcoff"><b>🚫 ${esc(L2('Does not want service today', 'No quiere servicio hoy'))}</b><div class="rcoffl">${off.map(r => `<button type="button" class="rcchip" data-rcgo="${esc(r.id)}" aria-label="${esc(L2('Room ', 'Cuarto ') + r.room)}">${esc(r.room)}</button>`).join('')}</div></div>` : '';
+  return `<div class="card bdmine hkmine">${hero}${rows}${offH}</div>`;
 }
+// 1.96.0: inside the room. One big Start that opens the camera: the before photo comes first, then the room starts.
+// Only then come the details: stripped (optional, check-outs), supplies, a note, something broken, a lost item, and Finished,
+// which opens the camera for the after photo and asks once. "Does not want service" lives here too, with a confirmation and a photo.
+function rcRoomHtml(r){
+  const st = r.status, id = esc(r.id), on = st === 'cleaning' || st === 'paused', off = rcOff(r);
+  let body = '';
+  if (off) body = `<div class="rcmsg">🚫 ${esc(L2('The guest does not want service today. The room is off your list.', 'El huésped no quiere servicio hoy. El cuarto ya no está en tu lista.'))}</div>
+      <button class="btn rcbig" type="button" data-rcback2="${id}">↩ ${esc(L2('The guest wants service after all', 'El huésped sí quiere servicio'))}</button>`;
+  else if (!on && r.ext === 'pending') body = `<button class="btn rcbig rcstart" type="button" disabled>📷 ${esc(L2('Start', 'Empezar'))}</button>
+      <div class="rcmsg">⏳ ${esc(L2('Front desk is confirming an extension. Wait before going in.', 'Front desk está confirmando una extensión. Espera antes de entrar.'))}</div>`
+      + (bdExtMine(r) ? `<button class="btn rcbig" type="button" data-bdxoff="${id}">🚪 ${esc(L2('Guest left · take off Pending check out', 'El huésped salió · quitar Pending check out'))}</button>` : '');
+  else if (st === 'returned') body = `<button class="btn pri rcbig rcstart" type="button" data-bdact="start" data-id="${id}">▶ ${esc(L2('Fix it', 'Corregir'))}</button>`;
+  else if (!on) {
+    const knock = bdOut(r) ? `<div class="rcmsg warn">🚪 ${esc(bdLateOn(r) ? L2('Late check out at ' + bdHM(r.late_at) + '. Knock before going in.', 'Late check out a las ' + bdHM(r.late_at) + '. Toca la puerta antes de entrar.')
+      : L2('Front desk has not marked the guest out yet. Knock before going in.', 'Front desk todavía no marcó la salida. Toca la puerta antes de entrar.'))}</div>` : '';
+    const has = +r.before_photos > 0;
+    body = knock + `<button class="btn pri rcbig rcstart" type="button" data-rcstart="${id}">${has ? '▶ ' : '📷 '}${esc(L2('Start', 'Empezar'))}</button>
+      <p class="rchint">${esc(has ? L2('The before photo is already saved.', 'La foto del antes ya está guardada.') : L2('First take a photo of how you found the room. Then the room starts.', 'Primero toma una foto de cómo encontraste el cuarto. Después empieza el cuarto.'))}</p>
+      <button class="btn rcbig rcno" type="button" data-rcnosvc="${id}">🚫 ${esc(L2('Does not want service', 'No quiere servicio'))}</button>`;
+  } else {
+    const strip = r.kind === 'co' ? (r.stripped_at && r.stripped_by && r.stripped_by !== bdMeName()
+        ? `<div class="rcstrip done">✓ ${esc(L2('Stripped', 'Stripeado') + ' · ' + hxFirst(r.stripped_by))}</div>`
+        : `<button class="rcstrip" type="button" role="checkbox" aria-checked="${!!r.stripped_at}" data-rcstrip="${id}"><i aria-hidden="true">${r.stripped_at ? '✓' : ''}</i>${esc(L2('Stripped (optional)', 'Stripeado (opcional)'))}</button>`) : '';
+    body = `<div class="bdclock rcclock" data-bdclock="${id}">${bdClock(bdSecs(r))}</div>
+      ${st === 'cleaning' ? `<button class="btn rcbig" type="button" data-bdact="pause" data-id="${id}">⏸ ${esc(L2('Pause', 'Pausa'))}</button>` : `<button class="btn pri rcbig" type="button" data-bdact="resume" data-id="${id}">▶ ${esc(L2('Resume', 'Seguir'))}</button>`}
+      ${strip}${hzRoomReqHtml(r)}
+      ${r.hk_note ? `<div class="rcnote"><span aria-hidden="true">📝</span><span class="grow">${esc(r.hk_note)}</span></div>` : ''}
+      <div class="rctiles" role="group" aria-label="${esc(L2('Inside the room', 'Dentro del cuarto'))}">
+        <button class="hktile" type="button" data-bdrep="ask" data-room="${esc(r.room)}"><span aria-hidden="true">🧺</span>${esc(L2('Supplies needed', 'Pedir cosas'))}<small>${esc(L2('towels, amenities', 'toallas, amenities'))}</small></button>
+        <button class="hktile" type="button" data-rcnote="${id}"><span aria-hidden="true">📝</span>${esc(r.hk_note ? L2('Edit note', 'Cambiar nota') : L2('Note', 'Nota'))}<small>${esc(L2('for your supervisor', 'para la supervisora'))}</small></button>
+        <button class="hktile" type="button" data-bdrep="eng" data-room="${esc(r.room)}"><span aria-hidden="true">🔧</span>${esc(L2('Something is broken', 'Algo está roto'))}<small>${esc(L2('with photo', 'con foto'))}</small></button>
+        <button class="hktile" type="button" data-bdrep="lost" data-room="${esc(r.room)}"><span aria-hidden="true">🧳</span>${esc(L2('Lost item', 'Objeto olvidado'))}</button></div>
+      <button class="btn bdready rcbig rcdone" type="button" data-rcdone="${id}">✓ ${esc(L2('Finished', 'Terminé'))}</button>
+      <p class="rchint">${esc(L2('It opens the camera: take a photo of how you left the room.', 'Se abre la cámara: toma una foto de cómo dejaste el cuarto.'))}</p>`;
+  }
+  const back = st === 'returned' || (r.note && on && r.returns)
+    ? `<div class="bdnote"><b>${esc(L2('Sent back', 'Devuelto') + (r.returned_by ? ' · ' + r.returned_by : ''))}</b><span>${esc(r.note || '')}</span>${r.photos ? `<button class="btn sm" type="button" data-bdpics="${id}">${esc(L2(`See ${r.photos} photo${r.photos > 1 ? 's' : ''}`, `Ver ${r.photos} foto${r.photos > 1 ? 's' : ''}`))}</button>` : ''}</div>` : '';
+  return `<div class="card rcroom" data-st="${st}">
+      <button class="rcback" type="button" data-rcback>‹ ${esc(L2('My rooms', 'Mis cuartos'))}</button>
+      <div class="rchead"><b class="rcnum">${esc(r.room)}</b><div class="grow"><span class="rck" data-k="${r.kind === 'so' ? 'so' : 'co'}">${esc(rcKind(r))}</span><span class="rcs" data-s="${rcStKey(r)}">${esc(rcSt(r))}</span></div>${off ? '' : bdFlagBtn(r)}</div>
+      ${bdAsgNoteHtml(r)}${back}
+      <div class="rcbody">${body}</div></div>`;
+}
+// one camera input for the whole app, outside the board, so a refresh of the list never closes it
+const RC = {id: null, what: '', busy: false};
+function rcCam(id, what){
+  let f = $('#rcFile');
+  if (!f) { f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.setAttribute('capture', 'environment'); f.id = 'rcFile'; f.hidden = true;
+    document.body.appendChild(f); f.addEventListener('change', rcShot); }
+  RC.id = id; RC.what = what; f.value = ''; f.click();
+}
+async function rcShot(e){
+  const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f || !RC.id) return;
+  let data; try { data = await shrink(f, 1100, .7); } catch { return toast(esc(bdErr({message: 'BAD_PHOTO'}))); }
+  const id = RC.id, what = RC.what;
+  if (what === 'before') return rcStart(id, data);
+  if (what === 'after') return rcFinish(id, data);
+  if (what === 'nosvc') return rcNoSvcSave(id, data);
+}
+async function rcStart(id, data){
+  if (RC.busy) return; RC.busy = true;
+  const r = (BD.rooms || []).find(x => x.id === id);
+  toast(esc(L2('Saving the photo…', 'Guardando la foto…')));
+  try { await call('sc_board_before_photo_add', {p_id: id, p_data: data}); if (r) r.before_photos = (+r.before_photos || 0) + 1; }
+  catch (e) { RC.busy = false; return toast(esc(bdErr(e))); }
+  RC.busy = false; bdAct(id, 'start');
+}
+function rcFinish(id, data){
+  const r = (BD.rooms || []).find(x => x.id === id); if (!r) return;
+  let saved = false;
+  openModal(`<div data-noi18n><h2>${esc(L2('Finish room ' + r.room + '?', '¿Terminar el cuarto ' + r.room + '?'))}</h2>
+    <div class="rcthumb"><img src="${data}" alt="${esc(L2('After photo', 'Foto del después'))}"></div>
+    <p class="hint">${esc(L2('This photo goes to your supervisor and the room goes to inspection.', 'Esta foto le llega a la supervisora y el cuarto pasa a inspección.'))}</p>
+    <div class="err" id="rcfErr"></div>
+    <div class="btnrow rcbtns"><button class="btn bdready rcbig" type="button" id="rcfGo">✓ ${esc(L2('Yes, I finished', 'Sí, terminé'))}</button>
+      <button class="btn" type="button" id="rcfAgain">📷 ${esc(L2('Take it again', 'Tomarla otra vez'))}</button><button class="btn" type="button" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
+  $('#rcfAgain').onclick = () => { closeModal(); rcCam(id, 'after'); };
+  $('#rcfGo').onclick = async () => {
+    const b = $('#rcfGo'); b.disabled = true; $('#rcfErr').textContent = '';
+    try {
+      if (!saved) { await call('sc_board_hk_photo_add', {p_id: id, p_data: data}); saved = true; $('#rcfAgain').hidden = true; }
+      bdSet(await call('sc_board_checkout', {p_id: id, p_note: r.hk_note || null}), true);
+    } catch (e) { b.disabled = false; $('#rcfErr').textContent = bdErr(e); return; }
+    closeModal(); fx('done'); BDRoom = null;
+    fetch(API + '/functions/v1/notify', {method:'POST', headers:{'Content-Type':'application/json', apikey: KEY}, body: JSON.stringify({token: S.token, board_insp: id})}).catch(() => {});
+    const n = (BD.rooms || []).find(x => x.id === id);
+    toast(esc(L2('Room ', 'Cuarto ') + r.room + L2(' sent to inspection', ' enviado a inspección') + (n && n.mpr != null ? ` · ${n.mpr} min` : '')), 'new');
+    bdRender(); try { window.scrollTo({top: 0}); } catch {}
+  };
+}
+function rcNoSvc(id){
+  const r = (BD.rooms || []).find(x => x.id === id); if (!r) return;
+  openModal(`<div data-noi18n><h2>🚫 ${esc(L2('Room ', 'Cuarto ') + r.room + L2(': does not want service?', ': ¿no quiere servicio?'))}</h2>
+    <p class="hint">${esc(L2('Take a photo (the door or the sign). The room leaves your list for today and your supervisor sees it.', 'Toma una foto (la puerta o el letrero). El cuarto sale de tu lista por hoy y la supervisora lo ve.'))}</p>
+    <div class="btnrow rcbtns"><button class="btn pri rcbig" type="button" id="rcnGo">📷 ${esc(L2('Yes, take the photo', 'Sí, tomar la foto'))}</button><button class="btn" type="button" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
+  $('#rcnGo').onclick = () => { closeModal(); rcCam(id, 'nosvc'); };
+}
+async function rcNoSvcSave(id, data){
+  if (RC.busy) return; RC.busy = true;
+  const r = (BD.rooms || []).find(x => x.id === id);
+  toast(esc(L2('Saving the photo…', 'Guardando la foto…')));
+  try { bdSet(await call('sc_board_no_service', {p_id: id, p_data: data}), true); }
+  catch (e) { RC.busy = false; return toast(esc(bdErr(e))); }
+  RC.busy = false; pip(); BDRoom = null;
+  toast(esc(L2('Room ', 'Cuarto ') + (r ? r.room : '') + L2(': does not want service. It left your list.', ': no quiere servicio. Salió de tu lista.')), 'new');
+  bdRender(); try { window.scrollTo({top: 0}); } catch {}
+}
+function rcNote(id){
+  const r = (BD.rooms || []).find(x => x.id === id); if (!r) return;
+  openModal(`<div data-noi18n><h2>📝 ${esc(L2('Note · room ', 'Nota · cuarto ') + r.room)}</h2>
+    <div class="field"><label for="rcNoteT">${esc(L2('What should your supervisor know?', '¿Qué debe saber la supervisora?'))}</label><textarea id="rcNoteT" rows="3" maxlength="300" placeholder="${esc(L2('Stain on the carpet by the window', 'Mancha en la alfombra junto a la ventana'))}">${esc(r.hk_note || '')}</textarea></div>
+    <div class="err" id="rcNoteErr"></div>
+    <div class="btnrow rcbtns"><button class="btn pri rcbig" type="button" id="rcNoteGo">${esc(L2('Save note', 'Guardar nota'))}</button><button class="btn" type="button" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
+  setTimeout(() => { const t = $('#rcNoteT'); if (t) t.focus(); }, 50);
+  $('#rcNoteGo').onclick = async () => {
+    const b = $('#rcNoteGo'); b.disabled = true;
+    try { bdSet(await call('sc_board_act', {p_id: id, p_act: 'hknote', p_status: $('#rcNoteT').value.trim()}), true); closeModal(); pip(); }
+    catch (e) { b.disabled = false; $('#rcNoteErr').textContent = bdErr(e); }
+  };
+}
+$('#view-board').addEventListener('click', e => {
+  const g = e.target.closest('[data-rcgo]'); if (g) { BDRoom = g.dataset.rcgo; pip(); bdRender(); try { window.scrollTo({top: 0}); } catch {} return; }
+  if (e.target.closest('[data-rcback]')) { BDRoom = null; bdRender(); return; }
+  const s = e.target.closest('[data-rcstart]'); if (s) { const r = (BD.rooms || []).find(x => x.id === s.dataset.rcstart); if (!r) return;
+    return +r.before_photos > 0 ? bdAct(r.id, 'start', null, s) : rcCam(r.id, 'before'); }
+  const d = e.target.closest('[data-rcdone]'); if (d) return rcCam(d.dataset.rcdone, 'after');
+  const n = e.target.closest('[data-rcnosvc]'); if (n) return rcNoSvc(n.dataset.rcnosvc);
+  const nt = e.target.closest('[data-rcnote]'); if (nt) return rcNote(nt.dataset.rcnote);
+  const sp = e.target.closest('[data-rcstrip]'); if (sp) return bdAct(sp.dataset.rcstrip, 'hkstrip', sp.getAttribute('aria-checked') === 'true' ? 'off' : 'on', sp);
+  const b2 = e.target.closest('[data-rcback2]'); if (b2) { const r = (BD.rooms || []).find(x => x.id === b2.dataset.rcback2); if (!r) return;
+    return bdAct(r.id, 'set', r.kind === 'co' && !r.stripped_at ? 'dirty' : 'ready', b2); }
+});
 function bdCard(r){
   const st = r.status, id = esc(r.id); let act = '';
   const start = L2('Start', 'Empezar'), ready = L2('Ready', 'Listo');
@@ -6828,7 +6970,7 @@ async function bdAct(id, act, status, el){
     else if (act === 'vacate') { fx('done'); toast(esc(rn + ': ' + L2('Vacant. The houseman can strip it.', 'Vacía. El houseman ya puede stripearla.')), 'new'); }
     else if (act === 'return') chime('edit');
     else pip();
-  } catch (e) { if (act === 'start' && /BEFORE_PHOTOS_NEEDED/.test(String(e && e.message || ''))) { BDPend = false; bdRender(); const x = (BD.rooms || []).find(y => y.id === id); if (x) x.before_photos = 0; return bdBefore(id); }
+  } catch (e) { if (act === 'start' && /BEFORE_PHOTOS_NEEDED/.test(String(e && e.message || ''))) { BDPend = false; bdRender(); const x = (BD.rooms || []).find(y => y.id === id); if (x) x.before_photos = 0; return rcCam(id, 'before'); }
     toast(esc(bdErr(e))); BDPend = false; if (document.activeElement) try { document.activeElement.blur(); } catch {} bdRender(); }
 }
 /* 1.44.0: the supervisor changes an assigned room between Check-out and Stayover without taking it off the board.
@@ -6927,9 +7069,9 @@ function bdCheckout(id){
 /* Before photos: a housekeeper takes at least one photo of how she found the room before she starts cleaning or servicing it,
    so the supervisor sees before and after side by side. A supervisor or manager can start a room for her without photos.
    Needs the before-photos migration (rooms carry before_photos); without it, Start works as before. */
-// 'need' on a stayover (at least one photo), 'opt' on a check-out (photos optional), '' when the screen does not apply
-const bdBeforeMode = r => r && r.status === 'ready' && Object.prototype.hasOwnProperty.call(r, 'before_photos') && !(+r.before_photos > 0)
-  && S.me && r.to === S.me.id && !(BD && BD.boss) ? (r.kind === 'so' ? 'need' : 'opt') : '';
+// 1.96.0: 'need' on every room of hers that is not started (at least one photo), '' when the screen does not apply
+const bdBeforeMode = r => r && ['ready', 'dirty'].includes(r.status) && Object.prototype.hasOwnProperty.call(r, 'before_photos') && !(+r.before_photos > 0)
+  && S.me && r.to === S.me.id && !(BD && BD.boss) ? 'need' : '';
 const bdNeedBefore = r => bdBeforeMode(r) === 'need';
 function bdBefore(id){
   const r = (BD.rooms || []).find(x => x.id === id); if (!r) return;
@@ -6968,9 +7110,9 @@ function bdBefore(id){
 }
 // on the supervisor's row: the detail and how many before / after photos
 function bdHkLine(r){
-  const nb = +r.before_photos || 0, n = r.hk_photos || 0;
-  if (!(r.hk_note || n || nb) || ['dirty', 'ready'].includes(r.status)) return '';
-  const id = esc(r.id), ph = [nb ? L2('Before ', 'Antes ') + nb : '', n ? L2('After ', 'Después ') + n : ''].filter(Boolean).join(' · ');
+  const nb = +r.before_photos || 0, n = r.hk_photos || 0, nn = +r.nosvc_photos || 0;
+  if (!(r.hk_note || n || nb || nn) || ['dirty', 'ready'].includes(r.status)) return '';
+  const id = esc(r.id), ph = [nn ? L2('No service ', 'No quiere servicio ') + nn : '', nb ? L2('Before ', 'Antes ') + nb : '', n ? L2('After ', 'Después ') + n : ''].filter(Boolean).join(' · ');
   return `<div class="bdhkn">${r.hk_note ? `<b>⚠ ${esc(r.hk_note)}</b>` : ''}${r.hk_note && ph ? ' · ' : ''}${ph ? `<button class="linkbtn" type="button" data-bdpics="${id}">📷 ${esc(ph)}</button>` : ''}</div>`;
 }
 function bdHkBox(r){
@@ -7103,11 +7245,11 @@ async function bdPics(id){
   openModal(`<div data-noi18n><h2>${esc(L2('Room ', 'Cuarto ') + (r ? r.room : ''))}</h2><p class="hint">${esc(r && r.note || '')}</p><div class="photos" id="bdpBox"><div class="small">…</div></div>
     <div class="btnrow" style="margin-top:12px"><button class="btn" type="button" data-close>${esc(L2('Close', 'Cerrar'))}</button></div></div>`);
   try { const p = await withPhotos(await call('sc_board_photos', {p_id: id})); const box = $('#bdpBox'); if (!box) return;
-    const hk = p.filter(x => x.kind === 'hk'), bf = p.filter(x => x.kind === 'before'), ret = p.filter(x => x.kind !== 'hk' && x.kind !== 'before'), img = x => `<img src="${esc(x.data)}" alt="">`;
+    const hk = p.filter(x => x.kind === 'hk'), bf = p.filter(x => x.kind === 'before'), ns = p.filter(x => x.kind === 'nosvc'), ret = p.filter(x => !['hk', 'before', 'nosvc'].includes(x.kind)), img = x => `<img src="${esc(x.data)}" alt="">`;
     const grp = (en, es, l) => l.length ? `<h3 class="bdpgrp">${esc(L2(en, es))}${l[0].added_by ? ' · ' + esc(l[0].added_by) : ''}</h3>` + l.map(img).join('') : '';
     box.innerHTML = !p.length ? `<div class="small">${esc(L2('No photos.', 'Sin fotos.'))}</div>`
-      : !hk.length && !bf.length ? ret.map(img).join('')
-      : grp('Supervisor', 'Supervisora', ret) + grp('Before: how the housekeeper found it', 'Antes: cómo lo encontró la housekeeper', bf) + grp('After: how the housekeeper left it', 'Después: cómo lo dejó la housekeeper', hk); }
+      : !hk.length && !bf.length && !ns.length ? ret.map(img).join('')
+      : grp('Supervisor', 'Supervisora', ret) + grp('Does not want service', 'No quiere servicio', ns) + grp('Before: how the housekeeper found it', 'Antes: cómo lo encontró la housekeeper', bf) + grp('After: how the housekeeper left it', 'Después: cómo lo dejó la housekeeper', hk); }
   catch (e) { const box = $('#bdpBox'); if (box) box.innerHTML = `<div class="small">${esc(bdErr(e))}</div>`; }
 }
 /* Front desk adds the day's check-outs: tap the rooms (or type them); rooms already on the board stay as they are */
