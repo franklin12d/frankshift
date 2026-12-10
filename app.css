@@ -1255,7 +1255,10 @@ header.top .brand .bt.hpkon{cursor:pointer}
 .gqbar select,.gqbar input[type=search]{border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:6px 10px;min-height:38px;font-size:15px;color:var(--ink)}
 .gqbar input[type=search]{flex:1 1 200px;min-width:0}
 .pkform .f{margin-bottom:10px}
-.pkform input{width:100%}
+.pkform input,.pkform textarea{width:100%}
+.pkform textarea{resize:vertical;min-height:44px;font:inherit} /* 2.1.0 the note holds what the label says */
+.pkfrompair{grid-template-columns:2fr 1fr}
+.pkfrom b{font-weight:600;color:var(--ink,inherit)}
 .pkpair{display:grid;grid-template-columns:1fr 2fr;gap:8px}
 .pkshot{position:relative;margin:0 0 10px;border-radius:12px;overflow:hidden;background:var(--surface-2);max-height:220px;display:flex;align-items:center;justify-content:center}
 .pkshot img{max-width:100%;max-height:220px;display:block}
