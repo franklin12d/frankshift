@@ -4536,11 +4536,25 @@ header.top .rdbk-top span{position:absolute;width:1px;height:1px;overflow:hidden
 #hhpBox figure{margin:0 0 10px}#hhpBox figcaption{font-size:12px;color:var(--ink-2)}
 :root[data-theme="dark"] .hh-ic{background:#2A2850;color:#C4C1FF}
 :root[data-theme="dark"] .hh-flag{background:#26324D;color:#CBD5E1}
+/* 2.5.0 type filter and sort */
+.hh-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:-2px 0 10px}
+.hh-type button{display:inline-flex;align-items:center;gap:6px;min-height:36px}
+.hh-dot{width:9px;height:9px;border-radius:50%;background:#635BFF}.hh-dot[data-k="so"]{background:#16A34A}
+.hh-seg button[aria-pressed="true"] .hh-dot{background:#fff}
+.hh-sort{display:flex;align-items:center;gap:6px}
+.hh-sl{display:flex;align-items:center;gap:6px;font:600 13px var(--f-body);color:var(--ink-2)}
+.hh-sl select{min-height:36px;border:1px solid var(--line);border-radius:10px;padding:0 8px;background:var(--surface);color:var(--ink);font:600 14px var(--f-body)}
+.hh-dir{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--brand,#635BFF);font:700 13px var(--f-body);cursor:pointer}
+.hh-dir svg{width:18px;height:18px;transition:transform .15s}.hh-dir[data-dir="desc"] svg{transform:scaleY(-1)}
+.hh-th{border:0;background:none;padding:0;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer;display:inline-flex;gap:4px;align-items:center}
+.hh-th[data-on]{color:var(--brand,#635BFF)}.hh-th i{font-style:normal}
+@media (prefers-reduced-motion:reduce){.hh-dir svg{transition:none}}
 @media (max-width:899px){
   .hh-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
   .hh-h1{font-size:22px}
   .hh-seg{width:100%}.hh-seg button{flex:1;padding:0 6px}
   .hh-ev{grid-template-columns:70px 24px 1fr;padding:9px 10px}
+  .hh-tools{flex-direction:column;align-items:stretch}.hh-type{width:100%}.hh-type button{flex:1;justify-content:center}.hh-sort{justify-content:space-between}
 }
 /* 2.2 P&L search */
 .pl-srch{position:relative;flex:1 1 340px;max-width:560px;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 6px 0 14px;background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow);color:var(--ink-3)}
