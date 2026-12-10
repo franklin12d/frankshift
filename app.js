@@ -4281,8 +4281,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.2.0';
+const APP_VERSION = '2.3.0';
 const CHANGES = [
+  {v: '2.3.0', d: '2026-12-10', en: ['P&L: new search box next to the filters. As you type it suggests P&L lines, GL accounts and GL entries (vendor, invoice #, JE, date or amount), close matches too if a word is misspelled, and Spanish words find the English account names (agua, luz, sábanas, nómina…)', 'Pick a suggestion to jump to that line with its GL account or entry marked in Traceability. Press Enter to filter the table to every line that matches. Choose All, P&L or GL to narrow it, and it works together with Only over budget, Show savings and With comments'],
+    es: ['P&L: nuevo buscador junto a los filtros. Mientras escribes te sugiere líneas del P&L, cuentas del GL y movimientos del GL (proveedor, factura, JE, fecha o monto), también aproximados si una palabra está mal escrita, y las palabras en español encuentran las cuentas en inglés (agua, luz, sábanas, nómina…)', 'Toca una sugerencia para ir a esa línea con su cuenta o movimiento del GL marcado en Trazabilidad. Presiona Enter para filtrar la tabla a todas las líneas que coinciden. Elige Todo, P&L o GL para acotarlo, y se combina con Mostrar solo fuera de Budget, Mostrar ahorros y Con comentarios']},
   {v: '2.1.0', d: '2026-12-10', en: ['Packages: the label photo is now read much better. It fills the name, who sends it (new From field), the carrier, the tracking number, the room if it is printed, and anything else on the label, like box 1 of 2 or perishable', 'Everything it filled is marked in purple. What it could not find stays blank, and the note says what was missing so the front desk can fill it in', 'Works with Log with a photo and with Quick scan. You can search packages by who sent them'],
     es: ['Paquetes: la foto de la etiqueta ahora se lee mucho mejor. Llena el nombre, quién lo envía (campo nuevo Remitente), la mensajería, el tracking, la habitación si viene impresa, y lo demás que diga la etiqueta, como caja 1 de 2 o perecedero', 'Todo lo que llenó queda marcado en morado. Lo que no encontró queda en blanco, y la nota dice qué faltó para que recepción lo llene', 'Funciona con Registrar con foto y con Escaneo rápido. Puedes buscar paquetes por quién los envió']},
   {v: '2.0.0', d: '2026-12-10', en: ['A new look: softer depth, cleaner type and a gentle slide when you change pages', 'A Back button: top left on the phone and at the top of the menu on a computer. The phone\'s own back gesture works too, and inside a room it takes you back to your list', 'On the phone, a bar at the bottom with the 4 places you use most and the Menu', 'The Menu in 8 clear groups: Today, Shift, Front Desk, Housekeeping, Revenue, Finance, Team and Me. Lost & found has its own place under Shift', 'New names: Hotel map, Packages, Linen inventory, Team & users', 'My rooms for housekeepers: a ring with your progress, your credits, the room that comes next with its 3 steps, and your rooms as colored tiles, Pending and Done'],
@@ -15664,7 +15666,7 @@ PLP.link = (top, gl) => {
    PDFs are read here on the device with pdf.js (Intacct Income Statement + GL Activity Detail); Excel/CSV by their header row.
    Nothing of this runs in the 4-second sync: it loads only when the P&L tab opens. */
 const PL = {hotel: '', m: null, d: null, b: null, accs: {}, loading: false, missing: false, err: '', busy: '', open: new Set(['rev', 'cogs', 'opex']), sel: '',
-  f: {out: false, sav: false, com: false}, tol: 2};
+  f: {out: false, sav: false, com: false}, tol: 2, q: '', qf: '', qs: 'all', qi: -1, hl: null, ix: null};
 try { PL.tol = Number(ls.get('sc.plTol', 2)) || 2; PL.hotel = ls.get('sc.plHotel', '') || ''; } catch {}
 const plAllowed = () => !!(S.me && (S.owner || S.me.owner || ['mgr', 'sub'].includes(S.me.role)));
 const PL_ERR = {MANAGER_ONLY: ['Only managers can use P&L.', 'Solo los gerentes pueden usar P&L.'], BAD_HOTEL: ["That hotel isn't one of yours.", 'Ese hotel no es tuyo.'],
@@ -15698,7 +15700,7 @@ async function plLoad(force){
 function plShow(){ if (!plAllowed()) { setTab('chat'); return; } if (!PL.m) PL.m = plMonth0(); plRender(); plLoad(true); }
 function plBuild(){
   const docs = (PL.d && PL.d.docs) || {}, pl = docs.pl && docs.pl.data, gl = docs.gl && docs.gl.data;
-  PL.b = pl ? PLP.build(pl, gl) : null; PL.accs = {}; if (gl) gl.accounts.forEach(a => { PL.accs[a.code] = a; });
+  PL.ix = null; PL._qh = null; PL.b = pl ? PLP.build(pl, gl) : null; PL.accs = {}; if (gl) gl.accounts.forEach(a => { PL.accs[a.code] = a; });
   if (PL.b && PL.sel && !plFind(PL.sel)) PL.sel = '';
 }
 const plWalk = (f) => { const out = []; const w = (n, d, par) => { out.push(n); f && f(n, d, par); n.children.forEach(c => w(c, d + 1, n)); }; (PL.b ? PL.b.top : []).forEach(n => w(n, 0, null)); return out; };
@@ -15796,10 +15798,163 @@ function plKpis(){
     ${card(L2('Operating expenses', 'Gastos operativos'), ox)}${card(L2('Net income', 'Utilidad neta'), ni)}</div>`;
 }
 function plVisible(){
-  const f = PL.f, any = f.out || f.sav || f.com, show = new Set(), open = new Set(PL.open);
-  const hit = n => (f.out && plSt(n).s === 'out') || (f.sav && plSt(n).s === 'fav') || (f.com && plNotes(n.key).length);
-  const w = (n, anc) => { let keep = !any || hit(n); n.children.forEach(c => { if (w(c, anc.concat(n))) keep = true; }); if (keep) { show.add(n.key); if (any) anc.forEach(a => open.add(a.key)); } return keep; };
+  const f = PL.f, any = f.out || f.sav || f.com, qh = plQHits(), show = new Set(), open = new Set(PL.open);
+  const hit = n => (!any || (f.out && plSt(n).s === 'out') || (f.sav && plSt(n).s === 'fav') || (f.com && plNotes(n.key).length)) && (!qh || qh.has(n.key));
+  const w = (n, anc) => { let keep = (!any && !qh) || hit(n); n.children.forEach(c => { if (w(c, anc.concat(n))) keep = true; }); if (keep) { show.add(n.key); if (any || qh) anc.forEach(a => open.add(a.key)); } return keep; };
   PL.b.top.forEach(n => w(n, [])); return {show, open};
+}
+/* 2.2 P&L search: one box over the P&L lines and the GL (accounts and entries), with suggestions while typing,
+   close matches for typos, Spanish words for English account names, amounts, and a filter for the table. */
+const PL_SYN = {agua: ['water'], luz: ['electricity', 'electric'], electricidad: ['electricity', 'electric'], basura: ['trash', 'waste', 'refuse'], sabanas: ['linen', 'sheets'],
+  toallas: ['linen', 'towels'], lenceria: ['linen'], blancos: ['linen'], plomeria: ['plumbing'], plomero: ['plumbing'], electrico: ['electrical'], nomina: ['payroll', 'wages', 'salaries'],
+  salarios: ['salaries', 'wages'], sueldos: ['wages', 'salaries'], beneficios: ['benefits'], comisiones: ['commissions', 'commission'], comision: ['commission', 'commissions'],
+  tarjeta: ['card', 'credit'], tarjetas: ['card', 'cards', 'credit'], seguro: ['insurance'], seguros: ['insurance'], impuesto: ['tax', 'taxes'], impuestos: ['tax', 'taxes'],
+  ingreso: ['revenue', 'income'], ingresos: ['revenue', 'income'], habitaciones: ['rooms', 'room'], cuartos: ['rooms', 'room'], desayuno: ['breakfast'], limpieza: ['cleaning', 'housekeeping'],
+  mantenimiento: ['maintenance', 'repairs'], reparaciones: ['repairs', 'repair'], suministros: ['supplies'], insumos: ['supplies'], amenidades: ['amenities'], publicidad: ['advertising', 'marketing'],
+  mercadeo: ['marketing'], telefono: ['telephone', 'phone'], franquicia: ['franchise'], regalias: ['royalty', 'royalties'], alquiler: ['rent', 'lease', 'rental'], renta: ['rent', 'lease', 'rental'],
+  piscina: ['pool'], elevador: ['elevator'], ascensor: ['elevator'], aire: ['hvac', 'air'], plagas: ['pest'], fumigacion: ['pest'], uniformes: ['uniforms'], lavanderia: ['laundry'],
+  quimicos: ['chemicals'], oficina: ['office'], descuento: ['discount'], descuentos: ['discounts', 'discount'], gerencia: ['management'], contabilidad: ['accounting'], banco: ['bank'],
+  cargos: ['charges', 'fees'], gastos: ['expense', 'expenses'], costo: ['cost'], costos: ['cost', 'costs'], utilidad: ['income', 'profit'], equipo: ['equipment'], muebles: ['furniture'],
+  cable: ['cable', 'tv'], television: ['tv', 'cable'], jardineria: ['landscaping', 'grounds'], seguridad: ['security'], viajes: ['travel'], capacitacion: ['training'], licencias: ['licenses', 'permits']};
+const plNorm = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const plWords = s => plNorm(s).replace(/&/g, ' and ').match(/[a-z0-9]+/g) || [];
+function plLev(a, b, max){
+  if (Math.abs(a.length - b.length) > max) return max + 1; let pp = null, p = Array.from({length: b.length + 1}, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const c = [i]; let lo = i;
+    for (let j = 1; j <= b.length; j++) { c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (pp && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) c[j] = Math.min(c[j], pp[j - 2] + 1); lo = Math.min(lo, c[j]); }
+    if (lo > max) return max + 1; pp = p; p = c; }
+  return p[b.length];
+}
+// the query: words (each with its Spanish-to-English alternatives) and, if it looks like money, an amount
+function plQParse(q){
+  const raw = String(q || '').trim(), m = raw.replace(/[\s$]/g, '').match(/^-?\(?([\d,]+(?:\.\d{1,2})?)\)?$/);
+  const num = m && /\d{2,}/.test(m[1].replace(/,/g, '')) ? Number(m[1].replace(/,/g, '')) : null;
+  const toks = num != null ? [{t: m[1].replace(/,/g, ''), alts: [m[1].replace(/,/g, '')]}] : plWords(raw).map(t => ({t, alts: [t].concat(PL_SYN[t] || [])}));
+  return {raw, toks, num, digits: m ? m[1].replace(/,/g, '').split('.')[0] : ''};
+}
+// how well one query word fits the words of an item: 100 same word, 80 start of a word, 60 inside a word, 34 a typo away (close match)
+function plTokScore(tk, words){
+  let best = 0;
+  for (const a of tk.alts) for (const w of words) {
+    let s = 0; const own = a === tk.t;
+    if (w === a) s = 100; else if (w.startsWith(a)) s = a.length >= 2 || w.length <= 3 ? 80 : 0; else if (own && a.length >= 3 && w.includes(a)) s = 60;
+    if (s && !own) s -= 6;
+    if (!s && own && a.length >= 4 && !/\d/.test(a) && !/\d/.test(w)) { const d = a.length >= 7 ? 2 : 1; if (plLev(a, w, d) <= d) s = 34; }
+    if (s > best) best = s;
+  }
+  return {s: best, approx: best === 34};
+}
+function plScore(it, Q){
+  let tot = 0, approx = false;
+  const amt = it.amt == null ? null : Math.abs(Math.round(it.amt * 100) / 100);
+  for (const tk of Q.toks) {
+    let r = plTokScore(tk, it.w);
+    if (Q.num != null && amt != null) {
+      if (Math.abs(amt - Q.num) < 0.006 || Math.abs(Math.round(amt) - Q.num) < 0.5) r = {s: 95, approx: false};
+      else if (Q.digits.length >= 3 && String(Math.round(amt)).startsWith(Q.digits) && r.s < 50) r = {s: 50, approx: false};
+      else if (Q.num >= 100 && Math.abs(amt - Q.num) <= Q.num * 0.02 && r.s < 40) r = {s: 40, approx: true};
+    }
+    if (!r.s) return null; tot += r.s; approx = approx || r.approx;
+  }
+  if (!Q.toks.length) return null;
+  const lab = plNorm(it.label); if (Q.toks[0] && lab.startsWith(Q.toks[0].t)) tot += 12;
+  return {s: tot / Q.toks.length + (it.t === 'pl' ? 8 : it.t === 'acc' ? 4 : 0), approx};
+}
+// everything that can be found, built once per file pair
+function plIndex(){
+  if (PL.ix) return PL.ix; const items = [], a2l = {}, par = {};
+  plWalk((n, d, p) => { par[n.key] = p; n.gl.forEach(c => { a2l[c] = n.key; }); });
+  const path = n => { const a = []; let p = par[n.key]; while (p) { a.unshift(plName(p)); p = par[p.key]; } return a; };
+  plWalk(n => { if (n.other) return; items.push({t: 'pl', key: n.key, label: plName(n), sub: path(n).slice(-2).join(' › '), amt: n.act, n, w: [...new Set(plWords([n.name, n.en, n.es].filter(Boolean).join(' ')))]}); });
+  Object.values(PL.accs).forEach(a => {
+    const key = a2l[a.code] || '', ln = key ? plFind(key) : null;
+    items.push({t: 'acc', key, code: a.code, label: a.name, sub: ln ? plName(ln) : '', amt: PLP.glAmt(a), w: [...new Set(plWords(a.code + ' ' + a.name))]});
+    a.tx.forEach((t, i) => { const v = (t.debit || 0) - (t.credit || 0), sv = String(a.code).slice(2, 4) === '14' ? -v : v;
+      items.push({t: 'tx', key, code: a.code, i, label: t.ref || t.desc || a.name, desc: t.ref && t.desc && t.desc !== t.ref ? t.desc : '', date: t.post, no: t.no || t.je || '', acct: a.name, amt: sv,
+        w: [...new Set(plWords([t.ref, t.desc, t.no, t.je, t.post, a.code, a.name].filter(Boolean).join(' ')))]}); });
+  });
+  return (PL.ix = {items, a2l, par});
+}
+// results by kind, best first; scope 'all' | 'pl' | 'gl'
+function plSearch(q, scope){
+  const Q = plQParse(q), out = {pl: [], acc: [], tx: [], Q}; if (!Q.toks.length || !PL.b) return out;
+  plIndex().items.forEach(it => { if (scope === 'pl' && it.t !== 'pl' || scope === 'gl' && it.t === 'pl') return; const r = plScore(it, Q); if (r) out[it.t].push(Object.assign({}, it, r)); });
+  const by = (a, b) => b.s - a.s || Math.abs(b.amt || 0) - Math.abs(a.amt || 0); out.pl.sort(by); out.acc.sort(by); out.tx.sort(by);
+  return out;
+}
+// the lines the table keeps for an applied search: lines that match, and lines whose GL accounts or entries match
+function plQHits(){
+  if (!PL.qf) return null; if (PL._qh && PL._qh.q === PL.qf + '|' + PL.qs && PL._qh.ix === PL.ix) return PL._qh.set;
+  const r = plSearch(PL.qf, PL.qs), set = new Set(); r.pl.forEach(x => set.add(x.key)); r.acc.concat(r.tx).forEach(x => { if (x.key) set.add(x.key); });
+  PL._qh = {q: PL.qf + '|' + PL.qs, ix: PL.ix, set}; return set;
+}
+// marks the query words inside a text (accents and case ignored)
+function plHi(text, Q){
+  const s = String(text == null ? '' : text); if (!Q || !Q.toks.length) return esc(s);
+  const chars = [...s], base = chars.map(c => plNorm(c)); if (base.some(b => b.length !== 1)) return esc(s);
+  const low = base.join(''), on = new Array(chars.length).fill(false);
+  Q.toks.forEach(tk => tk.alts.forEach(a => { if (a.length < 2) return; let i = low.indexOf(a); while (i >= 0) { for (let k = i; k < i + a.length; k++) on[k] = true; i = low.indexOf(a, i + a.length); } }));
+  let h = '', open = false; chars.forEach((c, i) => { if (on[i] && !open) { h += '<mark>'; open = true; } if (!on[i] && open) { h += '</mark>'; open = false; } h += esc(c); }); return h + (open ? '</mark>' : '');
+}
+function plSearchBox(){
+  return `<div class="pl-srch${PL.qf ? ' on' : ''}" id="plSrch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input type="search" id="plQ" value="${esc(PL.q)}" autocomplete="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="plQl" aria-autocomplete="list"
+      aria-label="${esc(L2('Search the P&L and the GL', 'Buscar en el P&L y el GL'))}" placeholder="${esc(L2('Search the P&L and GL: account, vendor, invoice #, amount…', 'Busca en el P&L y el GL: cuenta, proveedor, factura, monto…'))}">
+    ${PL.q ? `<button type="button" class="pl-ib sm" data-plqx aria-label="${esc(L2('Clear the search', 'Borrar la búsqueda'))}">${PL_IC.x}</button>` : ''}
+    <div class="pl-sug" id="plQl" role="listbox" hidden></div></div>`;
+}
+function plSugHtml(){
+  const r = plSearch(PL.q, PL.qs), Q = r.Q, all = PL.qs === 'all', cap = all ? 5 : 12, n = {pl: r.pl.length, gl: r.acc.length + r.tx.length};
+  if (!Q.toks.length) return '';
+  const scope = `<div class="pl-sgh" role="group" aria-label="${esc(L2('Search in', 'Buscar en'))}">${[['all', L2('All', 'Todo'), n.pl + n.gl], ['pl', 'P&L', n.pl], ['gl', 'GL', n.gl]]
+    .map(([v, l, c]) => `<button type="button" class="pl-sgs" data-plqs="${v}" aria-pressed="${PL.qs === v}">${esc(l)} <span>${c}</span></button>`).join('')}</div>`;
+  const ax = x => x.approx ? `<em class="pl-ax" title="${esc(L2('Close match', 'Coincidencia aproximada'))}">≈</em>` : '';
+  const opt = (go, ic, main, sub, right) => `<button type="button" class="pl-so" role="option" data-plgo="${esc(go)}"><span class="pl-soi ${ic}">${ic === 'pl' ? 'P&amp;L' : ic === 'acc' ? 'GL' : '$'}</span><span class="pl-sot">${main}${sub ? `<small>${sub}</small>` : ''}</span><span class="pl-sor">${right}</span></button>`;
+  const grp = (t, list, f) => list.length ? `<div class="pl-sgg"><p>${esc(t)}${list.length > cap ? ` <span>${list.length}</span>` : ''}</p>${list.slice(0, cap).map(f).join('')}</div>` : '';
+  let h = grp(L2('P&L lines', 'Líneas del P&L'), r.pl, x => { const st = plSt(x.n); return opt('pl|' + x.key, 'pl', `<b>${plHi(x.label, Q)}</b>${ax(x)}`, esc(x.sub), `${esc(plM(x.amt))}<span class="pl-pill ${st.s}">${esc(plP(st.p, {sign: true}))}</span>`); })
+    + grp(L2('GL accounts', 'Cuentas del GL'), r.acc, x => opt('acc|' + x.code, 'acc', `<b><span class="code">#${plHi(x.code, Q)}</span> ${plHi(x.label, Q)}</b>${ax(x)}`, x.sub ? '→ ' + esc(x.sub) : esc(L2('Not on a P&L line', 'Sin línea en el P&L')), esc(plM(x.amt, {c: 1}))))
+    + grp(L2('GL entries', 'Movimientos del GL'), r.tx, x => opt('tx|' + x.code + '|' + x.i, 'tx', `<b>${plHi(x.label, Q)}</b>${ax(x)}`, [esc(x.date), x.desc ? plHi(x.desc, Q) : '', `#${esc(x.code)} ${esc(x.acct)}`, x.no ? plHi(x.no, Q) : ''].filter(Boolean).join(' · '), `<b class="${x.amt < 0 ? 'neg' : ''}">${esc(plM(x.amt, {c: 1}))}</b>`));
+  const lines = plQCount(r);
+  if (!h) h = `<p class="pl-sgn">${esc(L2(`Nothing like “${Q.raw}” in this P&L or GL.`, `No encontré nada parecido a “${Q.raw}” en este P&L ni en el GL.`))}</p>`;
+  else if (lines) h += `<button type="button" class="pl-sgf" data-plgo="all">${esc(L2(`Show the ${lines} matching ${lines === 1 ? 'line' : 'lines'} in the table`, `Ver ${lines === 1 ? 'la línea que coincide' : `las ${lines} líneas que coinciden`} en la tabla`))}<kbd>Enter</kbd></button>`;
+  return scope + `<div class="pl-sgb">${h}</div>`;
+}
+const plQCount = r => { const s = new Set(); r.pl.forEach(x => s.add(x.key)); r.acc.concat(r.tx).forEach(x => { if (x.key) s.add(x.key); }); return s.size; };
+function plSugShow(open){
+  const l = $('#plQl'), i = $('#plQ'); if (!l || !i) return;
+  const h = open === false || !PL.q.trim() ? '' : plSugHtml(); l.innerHTML = h; l.hidden = !h; i.setAttribute('aria-expanded', String(!!h)); PL.qi = -1;
+}
+function plSugMove(d){
+  const l = $('#plQl'); if (!l || l.hidden) { plSugShow(); return; } const os = [...l.querySelectorAll('[data-plgo]')]; if (!os.length) return;
+  PL.qi = (PL.qi + 1 + d + os.length + 1) % (os.length + 1) - 1;
+  os.forEach((o, k) => { o.classList.toggle('act', k === PL.qi); o.setAttribute('aria-selected', String(k === PL.qi)); }); if (PL.qi >= 0) os[PL.qi].scrollIntoView({block: 'nearest'});
+}
+function plQApply(q){ PL.qf = String(q == null ? PL.q : q).trim(); PL._qh = null; plSugShow(false); plRender(); }
+function plGo(v){
+  if (v === 'all') { plQApply(); const t = $('#plBody .pl-tbl'); if (t) t.scrollIntoView({block: 'start', behavior: 'smooth'}); return; }
+  const [kind, a, b] = v.split('|'); plSugShow(false);
+  if (kind === 'pl') return plPick(a, null);
+  const key = plIndex().a2l[a]; if (!key) { plAccOpen(a, kind === 'tx' ? Number(b) : null); return; }
+  plPick(key, {code: a, i: kind === 'tx' ? Number(b) : null});
+}
+function plPick(key, hl){
+  PL.sel = key; PL.hl = hl; let a = plIndex().par[key]; while (a) { PL.open.add(a.key); a = plIndex().par[a.key]; }
+  if (!plVisible().show.has(key)) { PL.f = {out: false, sav: false, com: false}; PL.qf = ''; toast(esc(L2('I cleared the filters to show that line.', 'Quité los filtros para mostrar esa línea.'))); }
+  plRender();
+  const box = $('#plBody'), r = box && box.querySelector(`[data-plrow="${CSS.escape(key)}"]`), mark = box && box.querySelector('.pl-trace .hl');
+  if (window.matchMedia('(max-width: 1099px)').matches && hl) { const tr = box.querySelector('.pl-trace'); if (tr) tr.scrollIntoView({block: 'start', behavior: 'smooth'}); }
+  else if (r) r.scrollIntoView({block: 'center', behavior: 'smooth'});
+  if (mark) setTimeout(() => mark.scrollIntoView({block: 'nearest', behavior: 'smooth'}), 350);
+}
+// a GL account that no P&L line uses
+function plAccOpen(code, i){
+  const a = PL.accs[code]; if (!a) return;
+  openModal(`<div class="pl-drw"><div class="pl-drh"><div><h2>#${esc(a.code)} ${esc(a.name)}</h2><p class="pl-sub">${esc(L2('This GL account is not on any P&L line.', 'Esta cuenta del GL no está en ninguna línea del P&L.'))}</p></div><button type="button" class="pl-ib" data-close aria-label="${esc(L2('Close', 'Cerrar'))}">${PL_IC.x}</button></div>
+    <div class="pl-accs"><details class="pl-acc" open><summary><span class="code">#${esc(a.code)}</span><span class="nm">${esc(a.name)}</span><span class="n">${a.tx.length}</span><b>${esc(plM(PLP.glAmt(a), {c: 1}))}</b></summary>
+    <div class="pl-txs">${a.tx.map((t, k) => { const v = (t.debit || 0) - (t.credit || 0), sv = String(a.code).slice(2, 4) === '14' ? -v : v; return `<div class="pl-tx${k === i ? ' hl' : ''}"><span class="dt">${esc(t.post)}</span><span class="who">${esc(t.ref || t.desc)}${t.desc && t.desc !== t.ref ? `<small>${esc(t.desc)}</small>` : ''}</span><span class="no">${esc(t.no || t.je || '')}</span><b class="${sv < 0 ? 'neg' : ''}">${esc(plM(sv, {c: 1}))}</b></div>`; }).join('') || `<p class="pl-more">${esc(L2('No entries this month.', 'Sin movimientos este mes.'))}</p>`}</div></details></div>
+    <div class="pl-ma"><button type="button" class="pl-btn ghost" data-close>${esc(L2('Close', 'Cerrar'))}</button></div></div>`); $('#modalBody').classList.add('plw');
+  const m = $('#modalBody .pl-tx.hl'); if (m) setTimeout(() => m.scrollIntoView({block: 'center'}), 60);
 }
 function plRef(n){
   const docs = PL.d.docs || {}, p = docs.pl, g = docs.gl, row = n.line && n.line.row;
@@ -15811,7 +15966,7 @@ function plRow(n, d, vis){
   const st = plSt(n), kids = n.children.filter(c => vis.show.has(c.key)), op = vis.open.has(n.key), ref = plRef(n), nc = plNotes(n.key), pend = nc.some(x => x.status === 'review');
   const cls = ['pl-tr', 'st-' + st.s, 'd' + Math.min(d, 4), n.kind === 'calc' ? 'calc' : '', d === 0 ? 'top' : '', PL.sel === n.key ? 'sel' : '', n.other ? 'oth' : ''].filter(Boolean).join(' ');
   let h = `<div class="${cls}" role="row" data-plrow="${esc(n.key)}" tabindex="0" aria-selected="${PL.sel === n.key}">
-    <div class="c-n" role="cell" style="--d:${d}">${kids.length ? `<button type="button" class="pl-car${op ? ' op' : ''}" data-pltog="${esc(n.key)}" aria-expanded="${op}" aria-label="${esc(op ? L2('Collapse', 'Contraer') : L2('Expand', 'Expandir'))}">${PL_IC.car}</button>` : '<span class="pl-car-sp"></span>'}<span class="pl-nm" title="${esc(plName(n))}">${esc(plName(n))}</span></div>
+    <div class="c-n" role="cell" style="--d:${d}">${kids.length ? `<button type="button" class="pl-car${op ? ' op' : ''}" data-pltog="${esc(n.key)}" aria-expanded="${op}" aria-label="${esc(op ? L2('Collapse', 'Contraer') : L2('Expand', 'Expandir'))}">${PL_IC.car}</button>` : '<span class="pl-car-sp"></span>'}<span class="pl-nm" title="${esc(plName(n))}">${PL.qf ? plHi(plName(n), plQParse(PL.qf)) : esc(plName(n))}</span></div>
     <div class="c-a" role="cell">${esc(plM(n.act))}</div><div class="c-b" role="cell">${esc(plM(n.bud))}</div>
     <div class="c-v" role="cell">${esc(plM(st.v, {sign: true}))}</div><div class="c-p" role="cell"><span class="pl-pill ${st.s}" title="${esc(L2(...PL_ST[st.s]))}">${esc(plP(st.p, {sign: true}))}</span></div>
     <div class="c-r" role="cell">${ref.txt ? `<button type="button" class="pl-ref" data-plref="${esc(n.key)}" title="${esc(ref.txt)}">${PL_IC.link}<span>${esc(ref.txt)}</span></button>` : ''}</div>
@@ -15848,10 +16003,10 @@ function plTrace(){
   else {
     const accs = n.gl.map(c => PL.accs[c]).filter(Boolean).sort((a, b) => Math.abs(PLP.glAmt(b)) - Math.abs(PLP.glAmt(a)));
     body = `<div class="pl-tie ${Math.abs(diff) <= 1 ? 'ok' : 'off'}">${Math.abs(diff) <= 1 ? esc(L2(`GL ${plM(n.glsum, {c: 1})} matches the P&L`, `GL ${plM(n.glsum, {c: 1})} cuadra con el P&L`)) : esc(L2(`GL ${plM(n.glsum, {c: 1})} · difference ${plM(diff, {c: 1, sign: true})}`, `GL ${plM(n.glsum, {c: 1})} · diferencia ${plM(diff, {c: 1, sign: true})}`))}</div>
-      <div class="pl-accs">${accs.slice(0, 40).map(a => `<details class="pl-acc"${accs.length <= 2 ? ' open' : ''}><summary><span class="code">#${esc(a.code)}</span><span class="nm">${esc(a.name)}</span><span class="n">${a.tx.length}</span><b>${esc(plM(PLP.glAmt(a), {c: 1}))}</b></summary>
-        ${a.tx.length ? `<div class="pl-txs">${a.tx.slice(0, 150).map(t => { const v = (t.debit || 0) - (t.credit || 0), sv = String(a.code).slice(2, 4) === '14' ? -v : v;
-          return `<div class="pl-tx"><span class="dt">${esc(t.post)}</span><span class="who">${esc(t.ref || t.desc)}${t.ref && t.desc && t.desc !== t.ref ? `<small>${esc(t.desc)}</small>` : ''}</span><span class="no">${esc(t.no || t.je || '')}</span><b class="${sv < 0 ? 'neg' : ''}">${esc(plM(sv, {c: 1}))}</b></div>`; }).join('')}${a.tx.length > 150 ? `<p class="pl-more">+${a.tx.length - 150}</p>` : ''}</div>`
-          : `<p class="pl-more">${esc(L2('No entries this month.', 'Sin movimientos este mes.'))}</p>`}</details>`).join('')}</div>`;
+      <div class="pl-accs">${accs.slice(0, 40).map(a => { const hc = PL.hl && PL.hl.code === a.code; return `<details class="pl-acc"${accs.length <= 2 || hc ? ' open' : ''}><summary class="${hc && PL.hl.i == null ? 'hl' : ''}"><span class="code">#${esc(a.code)}</span><span class="nm">${esc(a.name)}</span><span class="n">${a.tx.length}</span><b>${esc(plM(PLP.glAmt(a), {c: 1}))}</b></summary>
+        ${a.tx.length ? `<div class="pl-txs">${a.tx.slice(0, Math.max(150, hc && PL.hl.i != null ? PL.hl.i + 1 : 0)).map((t, k) => { const v = (t.debit || 0) - (t.credit || 0), sv = String(a.code).slice(2, 4) === '14' ? -v : v;
+          return `<div class="pl-tx${hc && PL.hl.i === k ? ' hl' : ''}"><span class="dt">${esc(t.post)}</span><span class="who">${esc(t.ref || t.desc)}${t.ref && t.desc && t.desc !== t.ref ? `<small>${esc(t.desc)}</small>` : ''}</span><span class="no">${esc(t.no || t.je || '')}</span><b class="${sv < 0 ? 'neg' : ''}">${esc(plM(sv, {c: 1}))}</b></div>`; }).join('')}${a.tx.length > 150 ? `<p class="pl-more">+${a.tx.length - 150}</p>` : ''}</div>`
+          : `<p class="pl-more">${esc(L2('No entries this month.', 'Sin movimientos este mes.'))}</p>`}</details>`; }).join('')}</div>`;
   }
   return `<section class="pl-card pl-trace"><h2>${PL_IC.book}${esc(L2('Traceability', 'Trazabilidad'))}</h2>
     <div class="pl-th"><b>${esc(plName(n))}</b><span>${esc(plM(n.act))} · ${esc(L2('Budget', 'Presupuesto'))} ${esc(plM(n.bud))}</span>${plBadge(st, 1)}</div>${body}</section>`;
@@ -15869,7 +16024,7 @@ function plRender(){
   if (PL.err) { box.innerHTML = head + zones + `<div class="pl-card pl-empty err">${esc(PL.err)}</div>`; plWire(); return; }
   if (!PL.b) { box.innerHTML = head + zones + `<div class="pl-card pl-empty big">${PL_IC.file}<b>${esc(L2(`No P&L for ${hotelShort(PL.hotel)} in ${plMonthName(PL.m)} yet`, `Todavía no hay P&L de ${hotelShort(PL.hotel)} para ${plMonthName(PL.m)}`))}</b><span>${esc(L2('Drop the Income Statement PDF (or its Excel) in the first box, and the General Ledger in the second.', 'Suelta el PDF del Income Statement (o su Excel) en el primer recuadro, y el General Ledger en el segundo.'))}</span></div>`; plWire(); return; }
   const vis = plVisible(), f = PL.f;
-  const tools = `<div class="pl-tools"><div class="pl-flt" role="group" aria-label="${esc(L2('Filters', 'Filtros'))}">
+  const tools = `<div class="pl-tools">${plSearchBox()}<div class="pl-flt" role="group" aria-label="${esc(L2('Filters', 'Filtros'))}">
       <button type="button" class="pl-fc out" data-plf="out" aria-pressed="${f.out}">${esc(L2('Only over budget', 'Mostrar solo fuera de Budget'))}</button>
       <button type="button" class="pl-fc fav" data-plf="sav" aria-pressed="${f.sav}">${esc(L2('Show savings', 'Mostrar ahorros'))}</button>
       <button type="button" class="pl-fc" data-plf="com" aria-pressed="${f.com}">${esc(L2('With comments', 'Con comentarios'))}</button></div>
@@ -15878,16 +16033,23 @@ function plRender(){
   const legend = `<div class="pl-leg"><span class="out"><i></i>${esc(L2(...PL_ST.out))}</span><span class="fav"><i></i>${esc(L2(...PL_ST.fav))}</span><span class="in"><i></i>${esc(L2(...PL_ST.in))} (±${PL.tol}%)</span><span class="sp"></span><button type="button" class="pl-lk" data-plall="1">${esc(L2('Expand all', 'Expandir todo'))}</button><button type="button" class="pl-lk" data-plall="0">${esc(L2('Collapse', 'Contraer'))}</button></div>`;
   const table = `<section class="pl-card pl-tbl"><div class="pl-thead" role="row"><div class="c-n">${esc(L2('Account', 'Cuenta'))}</div><div class="c-a">${esc(L2('Actual ($)', 'Real ($)'))}</div><div class="c-b">${esc(L2('Budget ($)', 'Presupuesto ($)'))}</div><div class="c-v">${esc(L2('Variance ($)', 'Variación ($)'))}</div><div class="c-p">${esc(L2('Var. (%)', 'Variación (%)'))}</div><div class="c-r">${esc(L2('Source reference', 'Referencia de origen'))}</div><div class="c-c">${esc(L2('Notes', 'Coment.'))}</div></div>
     <div class="pl-tb" role="table">${PL.b.top.filter(n => vis.show.has(n.key)).map(n => plRow(n, 0, vis)).join('') || `<p class="pl-empty">${esc(L2('Nothing matches those filters.', 'Nada coincide con esos filtros.'))}</p>`}</div></section>`;
-  const y = window.scrollY;
-  box.innerHTML = head + zones + plKpis() + tools + legend + `<div class="pl-grid"><div class="pl-left">${table}</div><aside class="pl-right">${plSummary()}${plTrace()}</aside></div>`;
+  const qh = plQHits(), qbar = qh ? `<div class="pl-qbar" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>${esc(qh.size
+      ? L2(`${qh.size} ${qh.size === 1 ? 'line matches' : 'lines match'} “${PL.qf}”${PL.qs === 'pl' ? ' in the P&L' : PL.qs === 'gl' ? ' in the GL' : ' in the P&L or its GL'}`, `${qh.size} ${qh.size === 1 ? 'línea coincide' : 'líneas coinciden'} con “${PL.qf}”${PL.qs === 'pl' ? ' en el P&L' : PL.qs === 'gl' ? ' en el GL' : ' en el P&L o su GL'}`)
+      : L2(`No line matches “${PL.qf}”.`, `Ninguna línea coincide con “${PL.qf}”.`))}</span><button type="button" class="pl-lk" data-plqx>${esc(L2('Clear search', 'Quitar búsqueda'))}</button></div>` : '';
+  const y = window.scrollY, ae = document.activeElement, qa = ae && ae.id === 'plQ' ? [ae.selectionStart, ae.selectionEnd, !!($('#plQl') && !$('#plQl').hidden)] : null;
+  box.innerHTML = head + zones + plKpis() + tools + legend + `<div class="pl-grid"><div class="pl-left">${qbar}${table}</div><aside class="pl-right">${plSummary()}${plTrace()}</aside></div>`;
   plWire(); if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
+  if (qa) { const i = $('#plQ'); if (i) { PL._nf = 1; i.focus({preventScroll: true}); PL._nf = 0; try { i.setSelectionRange(qa[0], qa[1]); } catch {} if (qa[2]) plSugShow(); } }
 }
 function plWire(){
   const box = $('#plBody'); if (!box || box._plw) return; box._plw = 1;
   box.addEventListener('click', e => {
-    const t = e.target.closest('[data-plh],[data-plm],[data-pltog],[data-plref],[data-plnote],[data-plf],[data-plall],[data-plexp],[data-pldel],[data-plsel],[data-plrow]'); if (!t) return;
-    if (t.dataset.plh) { PL.hotel = t.dataset.plh; ls.set('sc.plHotel', PL.hotel); PL.d = null; PL.b = null; PL.sel = ''; plRender(); plLoad(true); return; }
-    if (t.dataset.plm) { PL.m = plMonthAdd(PL.m, Number(t.dataset.plm)); PL.d = null; PL.b = null; PL.sel = ''; plRender(); plLoad(true); return; }
+    const t = e.target.closest('[data-plgo],[data-plqs],[data-plqx],[data-plh],[data-plm],[data-pltog],[data-plref],[data-plnote],[data-plf],[data-plall],[data-plexp],[data-pldel],[data-plsel],[data-plrow]'); if (!t) return;
+    if (t.dataset.plgo) { plGo(t.dataset.plgo); return; }
+    if (t.dataset.plqs) { PL.qs = t.dataset.plqs; PL._qh = null; if (PL.qf) plRender(); else plSugShow(); return; }
+    if ('plqx' in t.dataset) { PL.q = ''; PL.qf = ''; PL._qh = null; plSugShow(false); plRender(); const i = $('#plQ'); if (i) { PL._nf = 1; i.focus({preventScroll: true}); PL._nf = 0; } return; }
+    if (t.dataset.plh) { PL.hotel = t.dataset.plh; ls.set('sc.plHotel', PL.hotel); PL.d = null; PL.b = null; PL.sel = ''; PL.hl = null; plRender(); plLoad(true); return; }
+    if (t.dataset.plm) { PL.m = plMonthAdd(PL.m, Number(t.dataset.plm)); PL.d = null; PL.b = null; PL.sel = ''; PL.hl = null; plRender(); plLoad(true); return; }
     if (t.dataset.pldel) { e.preventDefault(); e.stopPropagation(); plDel(t.dataset.pldel); return; }
     if (t.dataset.pltog) { const k = t.dataset.pltog; PL.open.has(k) ? PL.open.delete(k) : PL.open.add(k); plRender(); return; }
     if (t.dataset.plref) { plRefOpen(t.dataset.plref); return; }
@@ -15895,14 +16057,25 @@ function plWire(){
     if (t.dataset.plf) { PL.f[t.dataset.plf] = !PL.f[t.dataset.plf]; plRender(); return; }
     if (t.dataset.plall) { if (t.dataset.plall === '1') plWalk(n => { if (n.children.length) PL.open.add(n.key); }); else PL.open = new Set(); plRender(); return; }
     if ('plexp' in t.dataset) { plExport(); return; }
-    const k = t.dataset.plsel || t.dataset.plrow; if (!k) return; PL.sel = k;
+    const k = t.dataset.plsel || t.dataset.plrow; if (!k) return; PL.sel = k; PL.hl = null;
     const P = {}; plWalk((x, d, p) => { P[x.key] = p; }); let a = P[k]; while (a) { PL.open.add(a.key); a = P[a.key]; }
     plRender();
     if (t.dataset.plsel) { const r = box.querySelector(`[data-plrow="${CSS.escape(k)}"]`); if (r) r.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
     else if (window.matchMedia('(max-width: 1099px)').matches) { const tr = box.querySelector('.pl-trace'); if (tr) tr.scrollIntoView({block: 'start', behavior: 'smooth'}); }
   });
-  box.addEventListener('keydown', e => { const r = e.target.closest('[data-plrow]'); if (r && (e.key === 'Enter' || e.key === ' ') && e.target === r) { e.preventDefault(); r.click(); } });
-  box.addEventListener('input', e => { if (e.target.matches('[data-pltol]')) { PL.tol = Number(e.target.value); ls.set('sc.plTol', PL.tol); clearTimeout(PL._tt); PL._tt = setTimeout(plRender, 60); } });
+  box.addEventListener('keydown', e => {
+    if (e.target.id === 'plQ') {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); plSugMove(e.key === 'ArrowDown' ? 1 : -1); }
+      else if (e.key === 'Enter') { e.preventDefault(); const a = $('#plQl [data-plgo].act'); if (a) plGo(a.dataset.plgo); else plQApply(); }
+      else if (e.key === 'Escape') { const l = $('#plQl'); if (l && !l.hidden) plSugShow(false); else if (PL.q) { PL.q = ''; PL.qf = ''; PL._qh = null; plRender(); } }
+      return; }
+    const r = e.target.closest('[data-plrow]'); if (r && (e.key === 'Enter' || e.key === ' ') && e.target === r) { e.preventDefault(); r.click(); } });
+  box.addEventListener('input', e => { if (e.target.id === 'plQ') { PL.q = e.target.value; if (!PL.q.trim() && PL.qf) { PL.qf = ''; PL._qh = null; plRender(); return; } clearTimeout(PL._qt); PL._qt = setTimeout(() => plSugShow(), 90); return; }
+    if (e.target.matches('[data-pltol]')) { PL.tol = Number(e.target.value); ls.set('sc.plTol', PL.tol); clearTimeout(PL._tt); PL._tt = setTimeout(plRender, 60); } });
+  box.addEventListener('focusin', e => { if (e.target.id === 'plQ' && !PL._nf && PL.q.trim()) plSugShow(); });
+  box.addEventListener('mousedown', e => { if (e.target.closest('#plQl')) e.preventDefault(); });
+  if (!window._plDoc) { window._plDoc = 1; document.addEventListener('pointerdown', e => { if (!e.target.closest('#plSrch')) { const l = $('#plQl'); if (l && !l.hidden) plSugShow(false); } });
+    document.addEventListener('keydown', e => { if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || S.tab !== 'pl' || e.target.closest('input,textarea,select,[contenteditable]') || !$('#modal').hidden) return; const i = $('#plQ'); if (i) { e.preventDefault(); i.focus(); } }); }
   box.addEventListener('change', e => { const i = e.target.closest('[data-plfile]'); if (i && i.files && i.files.length) { plDrop(i.files, i.dataset.plfile); i.value = ''; } });
   ['dragenter', 'dragover'].forEach(ev => box.addEventListener(ev, e => { const z = e.target.closest('[data-plzone]'); if (!z) return; e.preventDefault(); z.classList.add('over'); }));
   ['dragleave', 'drop'].forEach(ev => box.addEventListener(ev, e => { const z = e.target.closest('[data-plzone]'); if (!z) return; e.preventDefault(); z.classList.remove('over');
