@@ -4281,8 +4281,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.5.0';
+const APP_VERSION = '2.6.0';
 const CHANGES = [
+  {v: '2.6.0', d: '2026-12-10', en: ['Package log: packages for the same person are grouped in one box (name, room, how many, how many waiting). Tap See each one to open it, or Deliver to hand them all over at once. Group by person turns it on or off', 'Deliver now asks to scan the label of each box first, with the camera, a USB scanner or a photo. If the label belongs to someone else, or to a package already delivered, it says so in red. Only checked boxes are delivered, with one signature for all', 'If a label can’t be scanned: type the tracking number (or its last 6), or tap Can’t scan it and write why. Details show how each delivery was checked, and the list marks Not scanned'],
+    es: ['Registro de paquetes: los paquetes de la misma persona salen juntos en un recuadro (nombre, habitación, cuántos y cuántos faltan). Toca Ver cada uno para abrirlo, o Entregar para darlos todos de una vez. Agrupar por persona lo prende o lo apaga', 'Entregar ahora pide escanear primero la etiqueta de cada caja, con la cámara, un lector USB o una foto. Si la etiqueta es de otra persona, o de un paquete ya entregado, lo dice en rojo. Solo se entregan las cajas confirmadas, con una sola firma para todas', 'Si una etiqueta no se puede escanear: escribe el tracking (o sus últimos 6), o toca No se puede escanear y escribe por qué. En Detalles se ve cómo se verificó cada entrega, y la lista marca Sin escanear']},
   {v: '2.5.0', d: '2026-12-10', en: ['HK History: a Type filter (All, CO, SO) under the search. The tiles and the list show only that type, and it also works in the 30 days of a room', 'Sort by: pick what to order by (time, room, name, rooms, average minutes or score, depending on the view) and tap the arrow button to switch A-Z / Z-A or ascending / descending. In By room you can also tap a column header'],
     es: ['Historial HK: filtro por Tipo (Todos, CO, SO) debajo de la búsqueda. Los cuadros y la lista muestran solo ese tipo, y también sirve en los 30 días de un cuarto', 'Ordenar por: elige cómo ordenar (hora, cuarto, nombre, cuartos, minutos promedio o puntaje, según la vista) y toca el botón de flecha para cambiar entre A-Z / Z-A o ascendente / descendente. En Por cuarto también puedes tocar el encabezado de una columna']},
   {v: '2.4.0', d: '2026-12-10', en: ['P&L: new Productivity table under the P&L, read from the Productivity Analysis pages of the Income Statement PDF. Wages, hours, average wage, productivity (hours per occupied room) and FTE for each position and department, Actual vs Budget, for this month or the year', 'It has its own search box (Spanish works too: recepcionista, camarista, lavandería, contrato…), filters for More hours than budget and Only contract labor, and a tap on a row shows its detail with last year. It also goes in the Excel export', 'For a month already loaded, drop the same Income Statement PDF again to read this section'],
@@ -8984,7 +8986,8 @@ window.__fsGuests = {GQ, gqRow, gqCopyTxt, gqDayArg, gqToday};
    Front desk and Managers only (the server hides it for everyone else). Packages are kept: nothing deletes them on its own. ===== */
 const PK_SORTS = [['new', 'Newest first', 'Más nuevos primero'], ['old', 'Oldest first', 'Más viejos primero'], ['name', 'Name A to Z', 'Nombre de la A a la Z'],
   ['room', 'Room number', 'Número de habitación'], ['carrier', 'Carrier', 'Mensajería'], ['status', 'Status', 'Estado']];
-const PK = {list: null, st: 'wait', day: 'all', sort: (() => { try { const v = JSON.parse(localStorage.getItem('sc.pksort') || '"new"'); return PK_SORTS.some(x => x[0] === v) ? v : 'new'; } catch { return 'new'; } })(), carrier: '', q: '', hotel: '', seen: null, timer: 0, bg: 0, worker: null, poll: 0};
+const PK = {list: null, st: 'wait', day: 'all', sort: (() => { try { const v = JSON.parse(localStorage.getItem('sc.pksort') || '"new"'); return PK_SORTS.some(x => x[0] === v) ? v : 'new'; } catch { return 'new'; } })(), carrier: '', q: '', hotel: '', seen: null, timer: 0, bg: 0, worker: null, poll: 0,
+  group: (() => { try { return localStorage.getItem('sc.pkgroup') !== '0'; } catch { return true; } })(), open: new Set(), dlFeed: null};
 const PK_CARRIERS = ['Amazon', 'USPS', 'UPS', 'FedEx', 'DHL', 'Other'];
 // carrier logos, drawn inline so they work offline
 const PK_FONT = 'font-family="Arial,Helvetica,sans-serif"';
@@ -9004,7 +9007,7 @@ const PK_LIB = {tess: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tess
 const PK_ERR = {NOT_ALLOWED: ['Only the front desk and managers can see the package log.', 'Solo recepción y gerentes pueden ver el registro de paquetes.'],
   NOT_FOUND: ['That package is no longer here.', 'Ese paquete ya no está.'], ALREADY_DELIVERED: ['That package was already delivered.', 'Ese paquete ya se entregó.'],
   BAD_NAME: ['Write the full name.', 'Escribe el nombre completo.'], BAD_TRACKING: ['That tracking number looks too short.', 'Ese número de tracking se ve muy corto.'],
-  NO_SIGNATURE: ['A signature is needed.', 'Hace falta la firma.'], BAD_PHOTO: ['That photo could not be saved.', 'Esa foto no se pudo guardar.']};
+  NO_SIGNATURE: ['A signature is needed.', 'Hace falta la firma.'], BAD_CHECK: ['The label check could not be saved. Scan it again.', 'No se pudo guardar la revisión de la etiqueta. Escanéala otra vez.'], BAD_PHOTO: ['That photo could not be saved.', 'Esa foto no se pudo guardar.']};
 const pkErr = e => { const m = (e && e.message) || ''; const x = PK_ERR[m]; return x ? L2(x[0], x[1]) : m; };
 const pkAllowed = () => !!(S.me && !(S.menuHid || []).includes('pkgs') && perm('pkgs'));
 const pkCanUndo = () => !!(S.me && (S.owner || S.me.role === 'mgr'));
@@ -9396,9 +9399,11 @@ async function pkScan(){
 function pkWedgeWire(){
   if (PK.wedgeOn) return; PK.wedgeOn = true; const feed = pkWedge();
   document.addEventListener('keydown', e => {
-    if (S.tab !== 'pkgs' || !pkAllowed() || !$('#modal').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+    const dl = !!(PK.dlFeed && $('#pkChk'));
+    if (S.tab !== 'pkgs' || !pkAllowed() || (!$('#modal').hidden && !dl) || e.ctrlKey || e.metaKey || e.altKey) return;
     const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
     const out = feed(e.key, e.timeStamp || Date.now()); if (!out) return;
+    if (dl) { e.preventDefault(); PK.dlFeed([out]); return; }
     e.preventDefault(); const c = pkFromScan(out, null) || {carrier: 'Other', tracking: out.replace(/\s/g, '').toUpperCase(), unknown: true};
     pkBeep(); pkForm({carrier: c.carrier, tracking: c.tracking, recipient: '', room: '', note: ''}, null);
     setTimeout(() => { const t = $('#pkTo'); if (t) t.focus(); }, 30);
@@ -9423,7 +9428,7 @@ function pkRow(p){
     p.status === 'notified' && p.notified_at ? L2('notified ', 'notificado ') + mpWhen(p.notified_at) : '',
     d ? L2('picked up by ', 'lo recogió ') + (p.delivered_to || '') + ' · ' + mpWhen(p.delivered_at) + (p.sign_method === 'qr' ? L2(' (signed on their phone)', ' (firmó en su teléfono)') : '') : ''].filter(Boolean).join(' · ');
   return `<div class="pkrow${d ? ' done' : ''}" data-pkid="${esc(p.id)}">
-    <div class="gqtop"><span class="gqname">${esc(p.recipient)}${p.room ? ` <span class="pkroom">${esc(L2('Rm ', 'Hab ') + p.room)}</span>` : ''}</span>${p.is_test ? `<span class="gqtag test">${L2('Test', 'Prueba')}</span>` : ''}${p.ocr_check ? `<span class="gqtag test">${L2('Check', 'Revisar')}</span>` : ''}<span class="gqtag pk-${esc(p.status)}">${esc(pkStLabel(p.status))}</span></div>
+    <div class="gqtop"><span class="gqname">${esc(p.recipient)}${p.room ? ` <span class="pkroom">${esc(L2('Rm ', 'Hab ') + p.room)}</span>` : ''}</span>${p.is_test ? `<span class="gqtag test">${L2('Test', 'Prueba')}</span>` : ''}${p.ocr_check ? `<span class="gqtag test">${L2('Check', 'Revisar')}</span>` : ''}${d && /^skip:/.test(p.deliver_check || '') ? `<span class="gqtag pk-noscan">${L2('Not scanned', 'Sin escanear')}</span>` : ''}<span class="gqtag pk-${esc(p.status)}">${esc(pkStLabel(p.status))}</span></div>
     <div class="gqvals">${pkCarTag(p.carrier)}${p.tracking ? `<button type="button" class="gqval pktk" data-pkc="1" title="${esc(L2('Copy tracking', 'Copiar tracking'))}">${esc(p.tracking)}</button>` : ''}</div>
     ${p.sender ? `<div class="gqmeta pkfrom">${L2('From ', 'De ')}<b>${esc(p.sender)}</b></div>` : ''}
     ${p.note ? `<div class="gqmeta">${esc(p.note)}</div>` : ''}
@@ -9441,11 +9446,26 @@ function pkSorted(rows, how){
     status: (a, b) => (ST[a.status] - ST[b.status]) || newest(a, b)}[how] || newest;
   return rows.slice().sort(by);
 }
+// 2.6.0 the same person: same hotel and same name, without accents, case or extra spaces
+const pkKey = p => (p.hotel_id || '') + '|' + String(p.recipient || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+function pkGroupBox(g){
+  const k = pkKey(g[0]), open = PK.open.has(k), wait = g.filter(p => p.status !== 'delivered').length, rooms = [...new Set(g.map(p => p.room).filter(Boolean))];
+  const n = L2(g.length + ' packages', g.length + ' paquetes') + (wait && wait < g.length ? ' · ' + L2(wait + ' waiting', wait + ' por entregar') : '');
+  return `<div class="pkgrp${open ? ' open' : ''}" data-pkg="${esc(k)}">
+    <button type="button" class="pkgrph" data-pkgo aria-expanded="${open}"><span class="gqname">${esc(g[0].recipient)}${rooms.length ? ` <span class="pkroom">${esc(L2('Rm ', 'Hab ') + rooms.join(', '))}</span>` : ''}</span><span class="pkgrpn">${esc(n)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    ${open ? '' : `<div class="pkminis">${g.map(p => `<span class="pkmini pk-${esc(p.status)}">${esc(pkCarName(p.carrier))}${p.tracking ? ' ···' + esc(p.tracking.slice(-4)) : ''}</span>`).join('')}</div>`}
+    ${wait ? `<div class="btnrow"><button type="button" class="btn sm pri" data-pkall>${esc(wait > 1 ? L2('Deliver ' + wait + ' packages', 'Entregar ' + wait + ' paquetes') : L2('Deliver', 'Entregar'))}</button><button type="button" class="btn sm" data-pkgo>${open ? L2('Hide', 'Ocultar') : L2('See each one', 'Ver cada uno')}</button></div>` : `<div class="btnrow"><button type="button" class="btn sm" data-pkgo>${open ? L2('Hide', 'Ocultar') : L2('See each one', 'Ver cada uno')}</button></div>`}
+    ${open ? `<div class="pkgrpin">${g.map(pkRow).join('')}</div>` : ''}</div>`;
+}
+function pkGroupHtml(rows){
+  const m = new Map(); rows.forEach(p => { const k = pkKey(p); if (!m.has(k)) m.set(k, []); m.get(k).push(p); });
+  return [...m.values()].map(g => g.length < 2 ? pkRow(g[0]) : pkGroupBox(g)).join('');
+}
 function pkListHtml(){
   if (!PK.list) return `<p class="hint">${L2('Loading…', 'Cargando…')}</p>`;
   const rows = pkSorted(PK.list.filter(pkMatch), PK.sort), wait = PK.list.filter(p => p.status !== 'delivered').length;
   const head = `<div class="rvcount">${esc(rows.length === 1 ? L2('1 package', '1 paquete') : L2(rows.length + ' packages', rows.length + ' paquetes'))}${wait ? ' · ' + esc(L2(wait + ' waiting for pickup', wait + ' esperando que los recojan')) : ''}</div>`;
-  return head + (rows.length ? rows.map(pkRow).join('') : `<p class="hint">${PK.q ? L2('Nothing matches that search.', 'Nada coincide con esa búsqueda.') : L2('No packages here. Tap Quick scan when one arrives.', 'No hay paquetes aquí. Toca Escaneo rápido cuando llegue uno.')}</p>`);
+  return head + (rows.length ? (PK.group ? pkGroupHtml(rows) : rows.map(pkRow).join('')) : `<p class="hint">${PK.q ? L2('Nothing matches that search.', 'Nada coincide con esa búsqueda.') : L2('No packages here. Tap Quick scan when one arrives.', 'No hay paquetes aquí. Toca Escaneo rápido cuando llegue uno.')}</p>`);
 }
 function pkRender(){
   const box = $('#pkBody'); if (!box) return;
@@ -9464,6 +9484,7 @@ function pkRender(){
       ${hs.length ? `<div class="gqchips" role="group" aria-label="${esc(L2('Hotel', 'Hotel'))}">${hs.map(([k, n]) => `<button type="button" data-pkh="${k}" aria-pressed="${PK.hotel === k}">${esc(n)}</button>`).join('')}</div>` : ''}
       <div class="gqchips" role="group" aria-label="${esc(L2('Status', 'Estado'))}">${sts.map(([k, en, es]) => `<button type="button" data-pks="${k}" aria-pressed="${PK.st === k}">${esc(L2(en, es))}</button>`).join('')}</div>
       <div class="gqchips" role="group" aria-label="${esc(L2('Date', 'Fecha'))}">${days.map(([k, en, es]) => `<button type="button" data-pkd="${k}" aria-pressed="${PK.day === k}">${esc(L2(en, es))}</button>`).join('')}</div>
+      <div class="gqchips" role="group"><button type="button" id="pkGrp" aria-pressed="${PK.group}">${L2('Group by person', 'Agrupar por persona')}</button></div>
       <select id="pkSort" aria-label="${esc(L2('Sort', 'Ordenar'))}">${PK_SORTS.map(([k, en, es]) => `<option value="${k}"${PK.sort === k ? ' selected' : ''}>${esc(L2('Sort: ', 'Orden: ') + L2(en, es))}</option>`).join('')}</select>
       <select id="pkCar" aria-label="${esc(L2('Carrier', 'Mensajería'))}"><option value="">${esc(L2('All carriers', 'Todas las mensajerías'))}</option>${PK_CARRIERS.map(c => `<option value="${c}"${PK.carrier === c ? ' selected' : ''}>${esc(c === 'Other' ? L2('Other', 'Otra') : c)}</option>`).join('')}</select>
       <input type="search" id="pkQ" value="${esc(PK.q)}" placeholder="${esc(L2('Search name, tracking or room', 'Busca nombre, tracking o habitación'))}" aria-label="${esc(L2('Search', 'Buscar'))}" enterkeyhint="search">
@@ -9570,28 +9591,181 @@ function pkPad(cv){
       const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(cv, 0, 0, w, h); return c.toDataURL('image/png'); }};
 }
 function pkStopPoll(){ clearInterval(PK.poll); PK.poll = 0; }
-function pkDeliver(p){
-  pkStopPoll();
-  openModal(`<div data-noi18n class="pkform"><h2>${L2('Deliver to ', 'Entregar a ') + esc(p.recipient)}</h2>
-    <p class="lead">${esc((p.carrier === 'Other' ? '' : p.carrier + ' · ') + (p.tracking || L2('no tracking', 'sin tracking')))}</p>
-    <div class="f"><label class="l" for="pkWho">${L2('Who picks it up', 'Quién lo recoge')}</label><input id="pkWho" autocomplete="off" autocapitalize="words" maxlength="120" value="${esc(p.recipient)}"></div>
-    <span class="l">${L2('Signature', 'Firma')}</span>
-    <div class="pkpadw"><canvas id="pkPad" aria-label="${esc(L2('Signature pad', 'Recuadro de firma'))}"></canvas><div class="pkpadhint" id="pkPadHint">${L2('Hand the phone to the guest to sign here', 'Pásale el teléfono al huésped para que firme aquí')}</div></div>
-    <div class="pkpadrow"><button type="button" class="linkbtn" id="pkClear">${L2('Clear', 'Borrar')}</button></div>
-    <div class="btnrow"><button type="button" class="btn pri" id="pkDone" disabled>${L2('Confirm delivery', 'Confirmar entrega')}</button><button type="button" class="btn" id="pkQrBtn">${L2('Sign on their phone (QR)', 'Firmar en su teléfono (QR)')}</button><button type="button" class="btn" data-close>${L2('Cancel', 'Cancelar')}</button></div></div>`);
-  const pad = pkPad($('#pkPad')), ok = () => { $('#pkDone').disabled = !(pad.inked() && $('#pkWho').value.trim().length >= 2); };
-  $('#pkPad').addEventListener('inked', () => { $('#pkPadHint').hidden = true; ok(); });
-  $('#pkWho').addEventListener('input', ok);
-  $('#pkClear').onclick = () => { pad.clear(); $('#pkPadHint').hidden = false; ok(); };
-  $('#pkDone').onclick = async () => {
-    const b = $('#pkDone'); b.disabled = true; b.textContent = L2('Saving…', 'Guardando…');
-    try { const row = await call('sc_pkg_deliver', {p_id: p.id, p_to: $('#pkWho').value.replace(/\s+/g, ' ').trim(), p_signature: pad.data()});
-      Object.assign(p, row); if (PK.seen) PK.seen.set(p.id, 'delivered'); closeModal(); pkListPaint(); pkBadge(PK.list); toast(esc(L2('Delivered to ', 'Entregado a ') + p.delivered_to), 'new'); }
-    catch (e) { b.textContent = L2('Confirm delivery', 'Confirmar entrega'); ok(); toast(esc(pkErr(e))); }
-  };
-  $('#pkQrBtn').onclick = () => pkQr(p);
+/* ---- 2.6.0 deliver: scan each label first, so the right box goes to the right person; one signature for all of a person's boxes ---- */
+const pkNorm = s => String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+// a code read from a label belongs to this package when it is its tracking number, or holds it (FedEx and USPS barcodes carry more digits around it)
+function pkSameLabel(p, raws){
+  const t = pkNorm(p.tracking); if (t.length < 4) return false;
+  return (raws || []).some(r => { if (!r) return false; const c = pkFromScan(r, null), xs = [pkNorm(r), c ? pkNorm(c.tracking) : ''];
+    return xs.some(x => x && (x === t || (t.length >= 8 && x.includes(t)) || (x.length >= 10 && t.includes(x)))); });
 }
-async function pkQr(p){
+// typed by hand: the whole number, or at least its last 6 characters
+function pkTypedOk(p, s){
+  const t = pkNorm(p.tracking), n = pkNorm(s); if (t.length < 4 || n.length < 4) return false;
+  return n === t || (n.length >= 6 && t.endsWith(n)) || (t.length >= 8 && n.includes(t));
+}
+// the name the reader saw on the label is this person: every word of the saved name is on the label
+function pkSameName(p, read){
+  const w = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter(x => x.length >= 2);
+  const a = w(p.recipient), b = new Set(w(read)); return a.length > 0 && a.every(x => b.has(x));
+}
+const PK_HOW = {scan: ['Label scanned', 'Etiqueta escaneada'], typed: ['Number typed', 'Número escrito'], photo: ['Read from a photo', 'Leída con foto'], name: ['Name checked on the label', 'Nombre revisado en la etiqueta']};
+const pkHowLabel = c => { if (!c) return ''; if (/^skip:/.test(c)) return L2('Not scanned: ', 'Sin escanear: ') + c.replace(/^skip:\s*/, ''); const h = PK_HOW[c]; return h ? L2(h[0], h[1]) : c; };
+function pkBuzz(){ try { if (navigator.vibrate) navigator.vibrate([90, 60, 90]); } catch {} }
+async function pkCamOn(vid){
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('NOCAM');
+    PK.cam = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 1920}, height: {ideal: 1080}}});
+  } catch (e) { return e && e.name === 'NotAllowedError' ? 'blocked' : 'none'; }
+  if (!document.body.contains(vid)) { pkStopCam(); return 'gone'; }
+  vid.srcObject = PK.cam; try { await vid.play(); } catch {}
+  clearInterval(PK.camWatch); PK.camWatch = setInterval(() => { if (!document.body.contains(vid)) { clearInterval(PK.camWatch); pkStopCam(); } }, 1000);
+  try { const tr = PK.cam.getVideoTracks()[0], cap = tr.getCapabilities ? tr.getCapabilities() : {}, tb = $('#pkTorch');
+    if (cap && cap.torch && tb) { tb.hidden = false; tb.onclick = async () => { const on = tb.getAttribute('aria-pressed') !== 'true'; try { await tr.applyConstraints({advanced: [{torch: on}]}); tb.setAttribute('aria-pressed', on); } catch {} }; } } catch {}
+  return 'on';
+}
+function pkDeliver(p, done){
+  pkStopPoll(); pkStopCam();
+  try { if (!PK.audio && (window.AudioContext || window.webkitAudioContext)) PK.audio = new (window.AudioContext || window.webkitAudioContext)(); } catch {}
+  const k = pkKey(p), list = [p].concat((PK.list || []).filter(x => x.id !== p.id && x.status !== 'delivered' && pkKey(x) === k));
+  const ok = new Map(done || []), many = list.length > 1; // package id -> how it was checked
+  openModal(`<div data-noi18n class="pkform pkdlv"><h2>${L2('Deliver to ', 'Entregar a ') + esc(p.recipient)}</h2>
+    <p class="lead">${esc(many ? L2(list.length + ' packages are waiting for this person. Scan the label of each box you hand over.', 'Hay ' + list.length + ' paquetes esperando a esta persona. Escanea la etiqueta de cada caja que entregas.')
+      : L2('Scan the label to check it is the right box.', 'Escanea la etiqueta para confirmar que es la caja correcta.'))}</p>
+    <div id="pkDlCam"><div class="pkcam pkcam-s"><video id="pkVid" playsinline muted autoplay></video><div class="pkaim" aria-hidden="true"></div>
+      <button type="button" class="pktorch" id="pkTorch" hidden aria-pressed="false">${L2('Light', 'Luz')}</button></div></div>
+    <p class="pkstate" id="pkState" aria-live="polite">${L2('Opening the camera…', 'Abriendo la cámara…')}</p>
+    <div class="pkwarn pkbad" id="pkWarn" hidden></div>
+    <div class="pkchk" id="pkChk"></div>
+    <div class="pkdlopts"><label class="btn sm"><input type="file" accept="image/*" capture="environment" id="pkDlFile" hidden>${L2('Read the label with a photo', 'Leer la etiqueta con foto')}</label></div>
+    <div id="pkSign" hidden>
+      <div class="f"><label class="l" for="pkWho">${L2('Who picks it up', 'Quién lo recoge')}</label><input id="pkWho" autocomplete="off" autocapitalize="words" maxlength="120" value="${esc(p.recipient)}"></div>
+      <span class="l">${L2('Signature', 'Firma')}</span>
+      <div class="pkpadw"><canvas id="pkPad" aria-label="${esc(L2('Signature pad', 'Recuadro de firma'))}"></canvas><div class="pkpadhint" id="pkPadHint">${L2('Hand the phone to the guest to sign here', 'Pásale el teléfono al huésped para que firme aquí')}</div></div>
+      <div class="pkpadrow"><button type="button" class="linkbtn" id="pkClear">${L2('Clear', 'Borrar')}</button></div>
+      <p class="hint" id="pkLeft" hidden></p>
+    </div>
+    <div class="btnrow"><button type="button" class="btn pri" id="pkDone" disabled>${L2('Confirm delivery', 'Confirmar entrega')}</button><button type="button" class="btn" id="pkQrBtn" hidden>${L2('Sign on their phone (QR)', 'Firmar en su teléfono (QR)')}</button><button type="button" class="btn" data-close>${L2('Cancel', 'Cancelar')}</button></div></div>`);
+  const state = t => { const e = $('#pkState'); if (e) e.textContent = t; };
+  const warn = t => { const w = $('#pkWarn'); if (!w) return; w.hidden = !t; w.textContent = t || ''; };
+  let pad = null;
+  const row = x => { const how = ok.get(x.id), has = pkNorm(x.tracking).length >= 4;
+    return `<div class="pkck${how ? ' ok' : ''}" data-ck="${esc(x.id)}"><span class="pkckm" aria-hidden="true">${how ? '✓' : ''}</span><div class="pkckb">
+      <div class="gqvals">${pkCarTag(x.carrier)}${has ? `<span class="pktk">${esc(x.tracking)}</span>` : `<span class="pknotk">${L2('no tracking saved', 'sin tracking guardado')}</span>`}</div>
+      <div class="gqmeta">${esc([x.room ? L2('Rm ', 'Hab ') + x.room : '', L2('In ', 'Llegó ') + mpWhen(x.received_at), x.sender ? L2('From ', 'De ') + x.sender : ''].filter(Boolean).join(' · '))}</div>
+      ${how ? `<div class="pkckhow">${esc(pkHowLabel(how))} · <button type="button" class="linkbtn" data-ckx>${L2('Undo', 'Quitar')}</button></div>`
+        : `<div class="pkckact">${has ? `<button type="button" class="linkbtn" data-ckt>${L2('Type the number', 'Escribir el número')}</button>` : `<button type="button" class="linkbtn" data-ckn>${L2('The name on the label matches', 'El nombre de la etiqueta coincide')}</button>`}<button type="button" class="linkbtn" data-cks>${L2('Can’t scan it', 'No se puede escanear')}</button></div><div class="pkckin" hidden></div>`}
+    </div></div>`; };
+  const can = () => { const n = list.filter(x => ok.has(x.id)).length; const b = $('#pkDone'); if (!b) return;
+    b.disabled = !(n && pad && pad.inked() && $('#pkWho').value.trim().length >= 2); };
+  const paint = () => {
+    const box = $('#pkChk'); if (!box) return; box.innerHTML = list.map(row).join('');
+    const n = list.filter(x => ok.has(x.id)).length, b = $('#pkDone');
+    if (n && $('#pkSign').hidden) { $('#pkSign').hidden = false; pad = pkPad($('#pkPad'));
+      $('#pkPad').addEventListener('inked', () => { $('#pkPadHint').hidden = true; can(); });
+      $('#pkClear').onclick = () => { pad.clear(); $('#pkPadHint').hidden = false; can(); }; }
+    b.textContent = n && n < list.length ? L2('Deliver ' + n + ' of ' + list.length, 'Entregar ' + n + ' de ' + list.length) : n > 1 ? L2('Confirm delivery (' + n + ')', 'Confirmar entrega (' + n + ')') : L2('Confirm delivery', 'Confirmar entrega');
+    const left = $('#pkLeft'); if (left) { left.hidden = !(n && n < list.length); left.textContent = L2('The boxes not checked stay waiting.', 'Las cajas sin confirmar se quedan esperando.'); }
+    $('#pkQrBtn').hidden = n !== 1; can();
+  };
+  const mark = (x, how) => { ok.set(x.id, how); warn(''); paint(); };
+  // what a scan, a USB scanner or a photo read: true = a box was checked, false = wrong label, null = nothing useful
+  const handle = (raws, how) => {
+    const hit = list.filter(x => !ok.has(x.id) && pkSameLabel(x, raws));
+    if (hit.length) { hit.forEach(x => ok.set(x.id, how)); pkBeep(); warn(''); paint();
+      const all = list.every(x => ok.has(x.id));
+      state(all ? (many ? L2('All boxes checked. Ask for the signature below.', 'Todas las cajas confirmadas. Pide la firma abajo.') : L2('Right box. Ask for the signature below.', 'Es la caja correcta. Pide la firma abajo.'))
+        : L2(list.filter(x => ok.has(x.id)).length + ' of ' + list.length + ' checked. Scan the next box.', list.filter(x => ok.has(x.id)).length + ' de ' + list.length + ' confirmadas. Escanea la siguiente caja.'));
+      return true; }
+    if (list.some(x => ok.has(x.id) && pkSameLabel(x, raws))) { state(L2('That box is already checked.', 'Esa caja ya está confirmada.')); return true; }
+    const other = (PK.list || []).find(x => !list.includes(x) && pkSameLabel(x, raws));
+    if (other) { pkBuzz(); warn(other.status === 'delivered' ? L2('Stop: this label is a package already delivered to ' + (other.delivered_to || other.recipient) + ' on ' + pkWhen(other.delivered_at) + '.', 'Alto: esta etiqueta es de un paquete que ya se entregó a ' + (other.delivered_to || other.recipient) + ' el ' + pkWhen(other.delivered_at) + '.')
+      : L2('Stop: this label is for ' + other.recipient + (other.room ? ' (Rm ' + other.room + ')' : '') + ', not for ' + p.recipient + '.', 'Alto: esta etiqueta es de ' + other.recipient + (other.room ? ' (Hab ' + other.room + ')' : '') + ', no de ' + p.recipient + '.')); return false; }
+    const c = raws.map(r => pkFromScan(r, null)).find(x => x && !x.unknown);
+    if (c) { pkBuzz(); warn(L2('This label (' + c.tracking + ') is not one of ' + p.recipient + '’s packages. Check the box.', 'Esta etiqueta (' + c.tracking + ') no es de ninguno de los paquetes de ' + p.recipient + '. Revisa la caja.')); return false; }
+    return null;
+  };
+  paint();
+  // a USB or Bluetooth scanner works here too
+  PK.dlFeed = raws => handle(raws, 'scan');
+  // the live camera
+  const vid = $('#pkVid'); let last = {key: '', t: 0}, camDone = false;
+  const ready = many ? L2('Point the camera at the barcode of each box.', 'Apunta la cámara al código de barras de cada caja.') : L2('Point the camera at the barcode on the label.', 'Apunta la cámara al código de barras de la etiqueta.');
+  const camOff = t => { PK.scanOn = false; clearTimeout(PK.scanT); pkStopCam(); const c = $('#pkDlCam'); if (c) c.hidden = true; if (t) state(t); };
+  const tick = async () => {
+    if (!PK.scanOn) return;
+    if (!document.body.contains(vid)) { pkStopCam(); return; }
+    if (!document.hidden) {
+      const cv = pkFrame(vid, 1280);
+      if (cv) { const hits = await pkDetect(cv).catch(() => []); if (!PK.scanOn) return;
+        const raws = hits.filter(h => !PK_PRODUCT.test(String(h.format || ''))).map(h => h.raw).filter(Boolean);
+        if (raws.length) { const key = raws.join('|'); if (key !== last.key || Date.now() - last.t > 3000) { last = {key, t: Date.now()}; handle(raws, 'scan'); } } }
+    }
+    if (list.every(x => ok.has(x.id))) { camDone = true; camOff(); return; }
+    PK.scanT = setTimeout(tick, PK.bd ? 150 : 300);
+  };
+  if (list.every(x => ok.has(x.id))) { camDone = true; camOff(L2('Checked. Ask for the signature below.', 'Confirmado. Pide la firma abajo.')); }
+  else pkCamOn(vid).then(r => {
+    if (!$('#pkChk')) { pkStopCam(); return; }
+    if (r === 'on') { state(ready); PK.scanOn = true; clearTimeout(PK.scanT); PK.scanT = setTimeout(tick, 400); return; }
+    camOff(r === 'blocked' ? L2('The camera is blocked. Allow it for frankshift.app in the phone’s settings, or read the label with a photo.', 'La cámara está bloqueada. Permítela para frankshift.app en los ajustes del teléfono, o lee la etiqueta con foto.')
+      : L2('No camera here. Use a USB scanner, read the label with a photo, or type the number.', 'Aquí no hay cámara. Usa un lector USB, lee la etiqueta con foto o escribe el número.'));
+  });
+  // a photo of the label: barcodes first, then the label reader
+  $('#pkDlFile').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+    state(L2('Reading the label…', 'Leyendo la etiqueta…')); warn('');
+    let cv; try { cv = await pkCanvas(f, 1800); } catch { state(L2('That photo could not be opened.', 'No se pudo abrir esa foto.')); return; }
+    const code = await pkBarcodes(cv).catch(() => null);
+    if (code && handle([code.tracking], 'photo') !== null) return;
+    let r = null; try { r = await pkAi(cv); } catch {}
+    if (!$('#pkChk')) return;
+    if (r && r.tracking && handle([r.tracking], 'photo') !== null) return;
+    const byName = r && r.recipient ? list.filter(x => !ok.has(x.id) && pkNorm(x.tracking).length < 4 && pkSameName(x, r.recipient)) : [];
+    if (byName.length) { byName.forEach(x => ok.set(x.id, 'photo')); pkBeep(); paint(); state(L2('The name on the label matches.', 'El nombre de la etiqueta coincide.')); return; }
+    if (r && r.recipient && !pkSameName(p, r.recipient)) { pkBuzz(); warn(L2('The label says ' + r.recipient + ', not ' + p.recipient + '. Check the box.', 'La etiqueta dice ' + r.recipient + ', no ' + p.recipient + '. Revisa la caja.')); state(ready); return; }
+    warn(L2('Couldn’t read the number on this label. Type it, or use Can’t scan it.', 'No pude leer el número de esta etiqueta. Escríbelo, o usa No se puede escanear.')); state(ready);
+  });
+  // the buttons on each box
+  $('#pkChk').addEventListener('click', e => {
+    const el = e.target.closest('[data-ck]'); if (!el) return; const x = list.find(y => y.id === el.dataset.ck); if (!x) return;
+    const inBox = el.querySelector('.pkckin');
+    if (e.target.closest('[data-ckx]')) { ok.delete(x.id); paint(); if (camDone) pkDeliver(p, [...ok]); return; }
+    if (e.target.closest('[data-ckn]')) { mark(x, 'name'); return; }
+    const ask = (kind, ph, btn) => { inBox.hidden = false; inBox.innerHTML = `<input data-ckv data-kind="${kind}" maxlength="${kind === 'skip' ? 200 : 60}" placeholder="${esc(ph)}"${kind === 'typed' ? ' autocapitalize="characters" spellcheck="false" autocomplete="off"' : ''}><button type="button" class="btn sm" data-ckgo>${esc(btn)}</button>`;
+      const i = inBox.querySelector('input'); try { i.focus(); } catch {} };
+    if (e.target.closest('[data-ckt]')) { ask('typed', L2('Tracking number, or its last 6', 'Tracking, o sus últimos 6'), L2('Check', 'Comprobar')); return; }
+    if (e.target.closest('[data-cks]')) { ask('skip', L2('Why: torn label, no barcode…', 'Por qué: etiqueta rota, sin código…'), L2('Save', 'Guardar')); return; }
+    if (e.target.closest('[data-ckgo]')) {
+      const i = inBox.querySelector('input'), v = i.value.replace(/\s+/g, ' ').trim();
+      if (i.dataset.kind === 'skip') { if (v.length < 4) { toast(esc(L2('Write why it can’t be scanned.', 'Escribe por qué no se puede escanear.'))); i.focus(); return; } mark(x, 'skip: ' + v); return; }
+      if (pkTypedOk(x, v)) { mark(x, 'typed'); return; }
+      const other = (PK.list || []).find(y => y !== x && pkNorm(y.tracking).length >= 4 && pkTypedOk(y, v));
+      pkBuzz(); warn(other ? L2('That number is ' + other.recipient + '’s package' + (other.status === 'delivered' ? ' (already delivered).' : '.'), 'Ese número es del paquete de ' + other.recipient + (other.status === 'delivered' ? ' (ya entregado).' : '.'))
+        : L2('That number doesn’t match this package.', 'Ese número no coincide con este paquete.')); i.focus();
+    }
+  });
+  $('#pkChk').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-ckv]')) { e.preventDefault(); const b = e.target.parentNode.querySelector('[data-ckgo]'); if (b) b.click(); } });
+  $('#pkWho').addEventListener('input', can);
+  $('#pkDone').onclick = async () => {
+    const b = $('#pkDone'), go = list.filter(x => ok.has(x.id)), who = $('#pkWho').value.replace(/\s+/g, ' ').trim(); if (!go.length || !pad) return;
+    b.disabled = true; b.textContent = L2('Saving…', 'Guardando…'); const sig = pad.data(), fail = [];
+    for (const x of go) {
+      try { const r = await call('sc_pkg_deliver', {p_id: x.id, p_to: who, p_signature: sig, p_check: ok.get(x.id)}); Object.assign(x, r); if (PK.seen) PK.seen.set(x.id, 'delivered'); ok.delete(x.id); }
+      catch (err) { fail.push(err); }
+    }
+    if (fail.length === go.length) { paint(); toast(esc(pkErr(fail[0]))); return; }
+    camOff(); PK.dlFeed = null; closeModal(); pkListPaint(); pkBadge(PK.list);
+    const n = go.length - fail.length;
+    toast(esc((n > 1 ? L2(n + ' packages delivered to ', n + ' paquetes entregados a ') : L2('Delivered to ', 'Entregado a ')) + who + (fail.length ? L2(' · ' + fail.length + ' could not be saved', ' · ' + fail.length + ' no se pudieron guardar') : '')), 'new');
+  };
+  $('#pkQrBtn').onclick = async () => {
+    const x = list.find(y => ok.has(y.id)); if (!x) return;
+    try { await call('sc_pkg_check', {p_id: x.id, p_check: ok.get(x.id)}); } catch (err) { toast(esc(pkErr(err))); return; }
+    camOff(); PK.dlFeed = null; pkQr(x, [[x.id, ok.get(x.id)]]);
+  };
+}
+async function pkQr(p, done){
   let link;
   try { const r = await call('sc_pkg_sign_link', {p_id: p.id}); link = location.origin + location.pathname.replace(/[^/]*$/, '') + 'firma.html?t=' + r.token + '&lang=' + (LANG === 'es' ? 'es' : 'en'); }
   catch (e) { toast(esc(pkErr(e))); return; }
@@ -9603,7 +9777,7 @@ async function pkQr(p){
     <div class="pkqrbox">${svg || `<p class="hint">${L2('The QR couldn’t load. Use the signature here instead.', 'No se pudo cargar el QR. Usa la firma aquí.')}</p>`}</div>
     <p class="hint" id="pkQrWait" aria-live="polite">${L2('Waiting for the signature…', 'Esperando la firma…')}</p>
     <div class="btnrow"><button type="button" class="btn" id="pkBack">${L2('Sign here instead', 'Firmar aquí')}</button><button type="button" class="btn" data-close>${L2('Close', 'Cerrar')}</button></div></div>`);
-  $('#pkBack').onclick = () => pkDeliver(p);
+  $('#pkBack').onclick = () => pkDeliver(p, done);
   pkStopPoll();
   const t0 = Date.now();
   PK.poll = setInterval(async () => {
@@ -9623,7 +9797,7 @@ async function pkOpen(p){
   openModal(`<div data-noi18n class="pkform"><h2>${esc(f.recipient)}${f.room ? ' · ' + esc(L2('Rm ', 'Hab ') + f.room) : ''}</h2>
     <div class="pkdls">${line(L2('Status', 'Estado'), pkStLabel(f.status))}${line(L2('Carrier', 'Mensajería'), f.carrier === 'Other' ? L2('Other', 'Otra') : f.carrier)}${line(L2('From', 'Remitente'), f.sender)}${line('Tracking', f.tracking)}
       ${line(L2('Received', 'Recibido'), mpWhen(f.received_at) + (f.received_by ? ' · ' + f.received_by : ''))}${line(L2('Notified', 'Notificado'), f.notified_at ? mpWhen(f.notified_at) + (f.notified_by ? ' · ' + f.notified_by : '') : '')}
-      ${line(L2('Picked up by', 'Lo recogió'), d ? f.delivered_to : '')}${line(L2('Delivered', 'Entregado'), d ? mpWhen(f.delivered_at) + ' · ' + (f.sign_method === 'qr' ? L2('signed on their phone', 'firmó en su teléfono') : f.delivered_by || '') : '')}${line(L2('Note', 'Nota'), f.note)}</div>
+      ${line(L2('Picked up by', 'Lo recogió'), d ? f.delivered_to : '')}${line(L2('Delivered', 'Entregado'), d ? mpWhen(f.delivered_at) + ' · ' + (f.sign_method === 'qr' ? L2('signed on their phone', 'firmó en su teléfono') : f.delivered_by || '') : '')}${line(L2('Label check', 'Verificación'), d ? pkHowLabel(f.deliver_check) || L2('Not recorded (before 2.6.0)', 'No registrada (antes de la 2.6.0)') : '')}${line(L2('Note', 'Nota'), f.note)}</div>
     ${f.signature ? `<div class="pkimgs"><span class="l">${L2('Signature', 'Firma')}</span><img class="pksig" src="${esc(f.signature)}" alt="${esc(L2('Signature', 'Firma'))}"></div>` : ''}
     ${f.label_photo ? `<div class="pkimgs"><span class="l">${L2('Label photo', 'Foto de la etiqueta')}</span><img class="pkphoto" src="${esc(f.label_photo)}" alt="${esc(L2('Label photo', 'Foto de la etiqueta'))}"></div>` : `<p class="hint">${L2('No label photo.', 'Sin foto de la etiqueta.')}</p>`}
     <div class="btnrow">${d ? (pkCanUndo() ? `<button type="button" class="btn" id="pkUndo">${L2('Undo delivery', 'Deshacer entrega')}</button>` : '') : `<button type="button" class="btn" id="pkEdit">${L2('Edit', 'Editar')}</button>${f.status === 'notified' ? `<button type="button" class="btn" id="pkUnNotify">${L2('Not notified yet', 'Aún no notificado')}</button>` : ''}`}
@@ -9654,6 +9828,11 @@ function pkWire(){
     const db = e.target.closest('[data-pkd]'); if (db) { PK.day = db.dataset.pkd; v.querySelectorAll('[data-pkd]').forEach(x => x.setAttribute('aria-pressed', x === db)); pkListPaint(); return; }
     if (e.target.closest('#pkType')) { pkForm(null, null); return; }
     if (e.target.closest('#pkScanBtn')) { pkScan(); return; }
+    if (e.target.closest('#pkGrp')) { PK.group = !PK.group; try { localStorage.setItem('sc.pkgroup', PK.group ? '1' : '0'); } catch {} e.target.closest('#pkGrp').setAttribute('aria-pressed', PK.group); pkListPaint(); return; }
+    const gb = e.target.closest('[data-pkg]');
+    if (gb && !e.target.closest('[data-pkid]')) { const key = gb.dataset.pkg;
+      if (e.target.closest('[data-pkgo]')) { if (PK.open.has(key)) PK.open.delete(key); else PK.open.add(key); pkListPaint(); return; }
+      if (e.target.closest('[data-pkall]')) { const first = pkSorted((PK.list || []).filter(x => x.status !== 'delivered' && pkKey(x) === key), 'new')[0]; if (first) pkDeliver(first); return; } }
     const row = e.target.closest('[data-pkid]'); if (!row) return;
     const p = (PK.list || []).find(x => x.id === row.dataset.pkid); if (!p) return;
     if (e.target.closest('[data-pkc]')) { copyText(p.tracking || ''); return; }
@@ -9676,7 +9855,7 @@ function pkWire(){
   pkWedgeWire();
 }
 pkWire();
-window.__fsPkgs = {PK, pkFromCode, pkFromScan, pkPick, pkWedge, pkFromText, pkName, pkMerge, pkMatch, pkRow, pkSorted};
+window.__fsPkgs = {PK, pkFromCode, pkFromScan, pkPick, pkWedge, pkFromText, pkName, pkMerge, pkMatch, pkRow, pkSorted, pkKey, pkSameLabel, pkTypedOk, pkSameName, pkGroupHtml};
 // tests read the parsers here
 window.__fsResv = {rvDate, rvCsv, rvFromTable, rvFromPdfLines, rvFromLine, rvField, rvCheck, rvBlack};
 /* ===== 1.25.0 KPI: the SynXis "Statistics" report (yesterday) for each hotel, for Managers, Sub Managers and the superuser.

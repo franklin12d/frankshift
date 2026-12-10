@@ -4636,3 +4636,35 @@ header.top .rdbk-top span{position:absolute;width:1px;height:1px;overflow:hidden
 .pp-dt tbody th{text-align:left;font-weight:600;color:var(--ink-2);white-space:normal}
 @media (max-width:1099px){.pp-ks{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){.pp{padding:14px 12px}.pp-k b{font-size:17px}.pp-t th.pp-n{min-width:150px}.pp-r th{max-width:170px;white-space:normal}}
+
+/* 2.6.0 packages grouped by person, and the label check on delivery */
+.pkgrp{border-top:1px solid var(--line);padding:12px 2px;display:flex;flex-direction:column;gap:4px}
+.pkgrp:first-of-type{border-top:0}
+.pkgrph{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:0;text-align:left;cursor:pointer;color:inherit;font:inherit}
+.pkgrph .gqname{flex:1 1 auto;min-width:0}
+.pkgrpn{font-size:12.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.pkgrph svg{width:18px;height:18px;flex:none;transition:transform .15s;color:var(--ink-3)}
+.pkgrp.open .pkgrph svg{transform:rotate(180deg)}
+.pkminis{display:flex;flex-wrap:wrap;gap:6px}
+.pkmini{font-size:12px;font-weight:600;border-radius:8px;padding:3px 8px;background:var(--accent-soft);color:var(--accent)}
+.pkmini.pk-notified{background:var(--high-soft);color:var(--high)}
+.pkmini.pk-delivered{background:var(--ok-soft);color:var(--ok)}
+.pkgrp .btnrow{margin-top:4px}
+.pkgrpin{margin:6px 0 0 4px;padding-left:12px;border-left:3px solid var(--accent-soft)}
+.gqtag.pk-noscan{background:var(--urgent-soft);color:var(--urgent)}
+.pkcam.pkcam-s{aspect-ratio:4/3;max-height:34vh}
+.pkchk{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}
+.pkck{display:flex;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:9px 10px}
+.pkck.ok{border-color:var(--ok);background:var(--ok-soft)}
+.pkckm{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+.pkck.ok .pkckm{background:var(--ok);border-color:var(--ok);color:#fff}
+.pkckb{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+.pkckact{display:flex;flex-wrap:wrap;gap:0 14px}
+.pkckact .linkbtn,.pkckhow .linkbtn{color:var(--accent);padding:4px 0}
+.pkckhow{font-size:13px;font-weight:600;color:var(--ok)}
+.pkckin{display:flex;gap:6px;margin-top:4px}
+.pkckin input{flex:1 1 auto;min-width:0}
+.pknotk{font-size:13px;color:var(--ink-3)}
+.pkwarn.pkbad{background:var(--urgent-soft);color:var(--urgent)}
+.pkdlopts{margin:0 0 12px}
+.pkdlopts .btn{cursor:pointer}
