@@ -2405,7 +2405,7 @@ async function loadTeam(){
 }
 // what a manager may do on each person's row (the server checks the same)
 // 1.62: the Team tab says Manager only to managers and sub managers; supervisors and department heads see Team
-const teamTabLabel = () => S.me && (S.me.role === 'mgr' || S.me.role === 'sub') ? 'Manager' : 'Team';
+const teamTabLabel = () => S.me && (S.me.role === 'mgr' || S.me.role === 'sub') ? L2('Team & users', 'Equipo y usuarios') : L2('Team', 'Equipo'); // 2.0.0
 // 1.64.4 Team is only for the superuser, the Manager and the Sub manager; supervisors and department heads don't get in (the server says the same)
 const isAdmin = () => !!(S.me && (S.owner || S.me.owner || S.me.role === 'mgr' || S.me.role === 'sub' || myDept() === 'mgmt'));
 const rolesICanGive = () => (S.positions || []).filter(p => p.can_give);
@@ -2427,8 +2427,8 @@ function staffCtl(s){
         ${depts}${accessHtml(s)}`;
 }
 /* Menu permissions: managers choose which sections each role, or each person, sees. Chat and Manager always show; the superuser always sees everything */
-const MENU_SECS = [['passon', 'Pass-on', 'Entregas'], ['srep', 'Shift Report', 'Shift Report'], ['orders', 'To-Do: Housekeeping and Front desk', 'To-Do: Housekeeping y Recepción'], ['eng', 'To-Do: Maintenance', 'To-Do: Mantenimiento'], ['map', 'Map', 'Mapa'],
-  ['laundry', 'Laundry', 'Laundry'], ['punch', 'Missing Punch', 'Missing Punch'], ['dayoff', 'Day off request', 'Day off request'], ['sched', 'Schedules', 'Schedules'], ['hkplan', 'HK Game Plan', 'HK Game Plan'], ['board', 'Board', 'Board']];
+const MENU_SECS = [['passon', 'Pass-on', 'Entregas'], ['srep', 'Shift Report', 'Shift Report'], ['orders', 'To-Do: Housekeeping and Front desk', 'To-Do: Housekeeping y Recepción'], ['eng', 'To-Do: Maintenance', 'To-Do: Mantenimiento'], ['map', 'Hotel map', 'Mapa del hotel'],
+  ['laundry', 'Laundry', 'Laundry'], ['punch', 'Missing Punch', 'Missing Punch'], ['dayoff', 'Day off request', 'Day off request'], ['sched', 'Schedules', 'Horarios'], ['hkplan', 'HK Game Plan', 'HK Game Plan'], ['board', 'Board', 'Board']];
 const MR = {role: 'hk', rules: null};
 function menuSet(d){
   if (!d) return; S.menuHid = d.hidden || []; S.owner = !!d.owner;
@@ -2444,6 +2444,7 @@ function menuSet(d){
   { const pt = $('#peTab'); if (pt) pt.classList.toggle('menuoff', !peAllowed()); if (S.tab === 'perf' && !peAllowed()) setTab('chat'); }
   { const li = $('#liTab'); if (li) li.classList.toggle('menuoff', !liAllowed()); if (S.tab === 'linv' && !liAllowed()) setTab('chat'); }
   { const kt = $('#kpTab'); if (kt) kt.classList.toggle('menuoff', !kpiAllowed()); } // KPI: Managers, the superuser and the people the superuser adds
+  { const lf = $('#lfTab'); if (lf) lf.classList.toggle('menuoff', hid.has('passon')); } // 2.0.0 Lost & found follows Pass-on
   if (S.tab && hid.has(S.tab === 'lost' ? 'passon' : S.tab)) setTab('chat');
   try { catPaint(); } catch {}
 }
@@ -3812,7 +3813,7 @@ function mapFocus(){
 function setTab(t){
   if ((S.menuHid || []).includes(t === 'lost' ? 'passon' : t)) t = 'chat';
   S.tab = t; try { const c = catOf(t); if (c !== S.cat) { S.cat = c; ls.set('sc.cat', c); catPaint(); } } catch {}
-  document.querySelectorAll('#tabs button[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t || (t === 'lost' && b.dataset.tab === 'passon')));
+  document.querySelectorAll('#tabs button[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
   try { mnApply(); } catch {}
   const desktop = window.matchMedia('(min-width:900px)').matches;
   const inMain = t === 'chat' || t === 'orders', dash = desktop && t === 'orders';
@@ -4278,8 +4279,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '1.96.0';
+const APP_VERSION = '2.0.0';
 const CHANGES = [
+  {v: '2.0.0', d: '2026-12-10', en: ['A new look: softer depth, cleaner type and a gentle slide when you change pages', 'A Back button: top left on the phone and at the top of the menu on a computer. The phone\'s own back gesture works too, and inside a room it takes you back to your list', 'On the phone, a bar at the bottom with the 4 places you use most and the Menu', 'The Menu in 8 clear groups: Today, Shift, Front Desk, Housekeeping, Revenue, Finance, Team and Me. Lost & found has its own place under Shift', 'New names: Hotel map, Packages, Linen inventory, Team & users', 'My rooms for housekeepers: a ring with your progress, your credits, the room that comes next with its 3 steps, and your rooms as colored tiles, Pending and Done'],
+    es: ['Un estilo nuevo: profundidad más suave, letra más limpia y una transición suave al cambiar de página', 'Botón Regresar: arriba a la izquierda en el teléfono y arriba del menú en la computadora. El gesto de regresar del teléfono también funciona, y dentro de un cuarto te regresa a tu lista', 'En el teléfono, una barra abajo con los 4 lugares que más usas y el Menú', 'El Menú en 8 grupos claros: Hoy, Turno, Front Desk, Housekeeping, Revenue, Finanzas, Equipo y Yo. Objetos olvidados tiene su propio lugar en Turno', 'Nombres nuevos: Mapa del hotel, Paquetes, Inventario de linen, Equipo y usuarios', 'Mis cuartos para las housekeepers: un círculo con tu avance, tus créditos, el cuarto que sigue con sus 3 pasos, y tus cuartos en tarjetas de colores, Pendientes y Terminados']},
   {v: '1.96.0', d: '2026-12-10', en: ['My rooms for housekeepers: a simple list in room-number order with the type and status only; it never moves, and a finished room leaves it at once', 'Inside the room, one big Start: take a photo of how you found the room and it starts. Stripped is now an optional check, never needed to start', 'Then supplies, a note, something broken and a lost item, and Finished: take a photo of how you left the room and confirm. Does not want service is inside the room too, with a photo'],
     es: ['Mis cuartos para las housekeepers: una lista sencilla por número de cuarto, solo con el tipo y el estatus; no se mueve, y un cuarto terminado sale de la lista enseguida', 'Dentro del cuarto, un botón grande Empezar: tomas la foto de cómo encontraste el cuarto y empieza. Stripeado ahora es una marca opcional, nunca hace falta para empezar', 'Después: pedir cosas, nota, algo está roto y objeto olvidado, y Terminé: tomas la foto de cómo dejaste el cuarto y confirmas. No quiere servicio también está dentro del cuarto, con foto']},
   {v: '1.95.0', d: '2026-12-09', en: ['New P&L section in Management, only for Managers and Sub managers: drop the Income Statement (Actual vs Budget) and the General Ledger of each hotel and month, as PDF, Excel or CSV. PDFs from Intacct are read on the phone or computer', 'Total revenue, gross margin, operating expenses and net income against budget, and the P&L as a tree you can open, in red when over budget, green when favorable and grey inside the tolerance (slider, ±2% to start)', 'Tap a line to see the GL entries behind it, open its source reference (file, page, GL accounts), and leave comments marked Justified or Pending review. Filters for over budget, savings and with comments, and Export analyzed report downloads it all to Excel'],
@@ -6566,7 +6569,7 @@ function bdRender(){
     : hk ? L2('Your rooms for today. Tap a room to go in.', 'Tus cuartos de hoy. Toca un cuarto para entrar.')
     : L2('Housekeeping rooms of the day, live.', 'Los cuartos de housekeeping del día, en vivo.');
   const snd = `<button class="bdsnd" type="button" id="bdSnd" aria-pressed="${!!S.sound}" aria-label="${esc(S.sound ? L2('Sound on', 'Sonido activado') : L2('Sound off', 'Sonido apagado'))}">${S.sound ? '🔔' : '🔕'}</button>`;
-  let h = `<div class="enghead"><div class="grow"><h2>Board</h2><div class="sub">${esc(sub)}</div></div>${snd}${boss ? `<input type="date" id="bdDate" class="bddate" value="${esc(BD.date)}" aria-label="${esc(L2('Day', 'Día'))}">` : ''}</div>`;
+  let h = `<div class="enghead"><div class="grow"><h2>${esc(hk && !boss ? L2('My rooms', 'Mis cuartos') : 'Board')}</h2><div class="sub">${esc(sub)}</div></div>${snd}${boss ? `<input type="date" id="bdDate" class="bddate" value="${esc(BD.date)}" aria-label="${esc(L2('Day', 'Día'))}">` : ''}</div>`;
   if (boss) h += bdPvHtml();
   if (BD.date !== BD.today) h += `<div class="bdday"><span>${esc(L2('Showing ', 'Viendo ') + bdDay(BD.date))}</span><button class="linkbtn" type="button" data-bdtoday>${esc(L2('Back to today', 'Volver a hoy'))}</button></div>`;
   if (boss && BDPV === 'insp') { box.innerHTML = h + bdInspHtml(false); return; }
@@ -6607,23 +6610,54 @@ const rcStKey = r => rcOff(r) ? 'off' : r.ext === 'pending' && ['dirty', 'ready'
 const RC_ST = {off: ['Does not want service', 'No quiere servicio'], wait: ['Waiting for Front desk', 'Esperando a Front desk'], ret: ['Sent back · fix it', 'Devuelto · corregir'],
   cln: ['Cleaning', 'Limpiando'], pau: ['Paused', 'En pausa'], todo: ['To clean', 'Por limpiar']};
 const rcSt = r => { const x = RC_ST[rcStKey(r)]; return L2(x[0], x[1]); };
+// 2.0.0 My rooms, redesigned (Franklin's "Constrúyelo así", Dec 9): a hero with a ring and the day's numbers, a "Next" card with
+// the three steps, then Pending / Done as tiles in one violet family by status. Same fixed room-number order as 1.96.0; tap a tile to go in.
+var BDSeg = 'open', BDLast = null;
+const rcIco = {todo: '●', cln: '●', pau: '⏸', ret: '↺', wait: '⏳'};
 function bdMineHtml(all){
-  const off = all.filter(rcOff).sort(rcByNum), list = all.filter(r => !rcOff(r)), open = list.filter(r => !rcFin(r)).sort(rcByNum);
+  const off = all.filter(rcOff).sort(rcByNum), list = all.filter(r => !rcOff(r)), open = list.filter(r => !rcFin(r)).sort(rcByNum), fin = list.filter(rcFin).sort(rcByNum);
   const done = bdDone(list), pct = list.length ? Math.round(done / list.length * 100) : 0, sc = bdAvgScore(list), avg = bdAvg(list);
   const first = (S.me && (S.me.first_name || String(S.me.name || '').split(' ')[0])) || '';
   const nco = all.filter(r => r.kind === 'co').length, nso = all.length - nco;
-  const hero = `<div class="hkhero">
-      <div class="hkhi">${esc(L2('Hi', 'Hola') + (first ? ', ' + first : ''))}</div>
-      <div class="hkbig"><b>${done}</b><span>${esc(L2(`of ${list.length} rooms done`, `de ${list.length} cuartos listos`))}</span>${sc != null ? `<em>${sc}%</em>` : ''}</div>
-      <div class="hkbar" role="progressbar" aria-label="${esc(L2('Rooms done', 'Cuartos listos'))}" aria-valuemin="0" aria-valuemax="${list.length}" aria-valuenow="${done}"><i style="width:${pct}%"></i></div>
-      <div class="hkstats"><span><b>${nco}</b>${esc(L2('Check-outs', 'Salidas'))}</span><span><b>${nso}</b>${esc(L2('Stayovers', 'Servicios'))}</span><span><b>${esc(bdCrSum(list) + (BD && BD.credits && BD.credits.goal ? '/' + BD.credits.goal : ''))}</b>${esc(L2('Credits', 'Créditos'))}</span>${avg != null ? `<span><b>${avg}</b>${esc(L2('min per room', 'min por cuarto'))}</span>` : ''}</div></div>`;
-  const row = r => { const k = rcStKey(r);
-    return `<button type="button" class="rcrow" data-rcgo="${esc(r.id)}" data-s="${k}" aria-label="${esc(L2('Room ', 'Cuarto ') + r.room + ' · ' + rcKind(r) + ' · ' + rcSt(r))}">`
-      + `<b class="rcn">${esc(r.room)}</b><span class="rck" data-k="${r.kind === 'so' ? 'so' : 'co'}">${esc(rcKind(r))}</span><span class="rcs" data-s="${k}">${esc(rcSt(r))}</span><span class="rcgo" aria-hidden="true">›</span></button>`; };
-  const rows = open.length ? `<div class="rclist" role="list">${open.map(row).join('')}</div>`
-    : list.length ? `<div class="hkall">🎉 ${esc(L2('All your rooms are done. Great work!', '¡Terminaste todos tus cuartos. Buen trabajo!'))}</div>` : '';
+  const crAll = bdCrSum(list), crDone = bdCrSum(fin), goal = BD && BD.credits && BD.credits.goal != null ? +BD.credits.goal : null, crTop = goal || crAll;
+  const crPct = crTop ? Math.min(100, Math.round(crDone / crTop * 100)) : 0;
+  // the ring and the credits bar fill only when a room was just finished, from where they were
+  const key = (BD && BD.date) + '|' + (S.me && S.me.id), prev = BDLast && BDLast.k === key ? BDLast : null, grow = !!prev && done > prev.d;
+  BDLast = {k: key, d: done, p: pct, c: crPct};
+  if (!open.length && list.length && BDSeg === 'open') BDSeg = 'done';
+  if (BDSeg === 'done' && !fin.length) BDSeg = 'open';
+  const ring = `<div class="rdring${grow ? ' grow' : ''}" style="--p:${pct};--p0:${prev ? prev.p : pct}" role="img" aria-label="${esc(L2(`${done} of ${list.length} rooms done`, `${done} de ${list.length} cuartos listos`))}">
+      <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="rdtrk" cx="22" cy="22" r="18" pathLength="100"/><circle class="rdval" cx="22" cy="22" r="18" pathLength="100"/></svg>
+      <div class="rdrn"><b>${done}</b><span>/${list.length}</span></div></div>`;
+  const chip = (n, en, es) => `<span class="rdchip"><b>${esc(String(n))}</b>${esc(L2(en, es))}</span>`;
+  const hero = `<div class="rdhero">${ring}<div class="rdhi">
+      <div class="rdhey">${esc(L2('Hi', 'Hola') + (first ? ', ' + first : ''))}</div>
+      <div class="rdsum">${esc(open.length ? L2(`${open.length} ${open.length === 1 ? 'room' : 'rooms'} to go`, `Te ${open.length === 1 ? 'falta' : 'faltan'} ${open.length} ${open.length === 1 ? 'cuarto' : 'cuartos'}`) : list.length ? L2('All done for today', 'Todo listo por hoy') : '')}</div>
+      <div class="rdchips">${chip(nco, 'check-outs', 'salidas')}${chip(nso, 'stayovers', 'servicios')}${avg != null ? chip(avg, 'min per room', 'min por cuarto') : ''}${sc != null ? chip(sc + '%', 'score', 'puntaje') : ''}</div></div>
+      <div class="rdcr"><div class="rdcrt"><span>${esc(L2('Credits', 'Créditos'))}</span><b>${esc(crDone + ' ' + L2('of', 'de') + ' ' + crTop)}${goal ? ` <em>${esc(L2('goal', 'meta'))}</em>` : ''}</b></div>
+        <div class="rdcrb${grow ? ' grow' : ''}" style="--w:${crPct}%;--w0:${prev ? prev.c : crPct}%"><i></i></div></div></div>`;
+  // Next: the room in progress, else one sent back, else the first room to clean
+  const nx = open.find(r => ['cln', 'pau'].includes(rcStKey(r))) || open.find(r => rcStKey(r) === 'ret') || open.find(r => rcStKey(r) === 'todo');
+  let next = '';
+  if (nx) { const k = rcStKey(nx), on = k === 'cln' || k === 'pau', id = esc(nx.id);
+    const step = (n, en, es, s) => `<li data-st="${s}"><i>${s === 'ok' ? '✓' : n}</i>${esc(L2(en, es))}</li>`;
+    next = `<button type="button" class="rdnext" data-rcgo="${id}" data-s="${k}" aria-label="${esc(L2('Go into room ', 'Entrar al cuarto ') + nx.room)}">
+      <div class="rdnxh"><span>${esc(on ? L2('You are cleaning', 'Estás limpiando') : k === 'ret' ? L2('Fix this room', 'Corrige este cuarto') : L2('Next up', 'Sigue'))}</span>${on ? `<b class="rdclk" data-bdclock="${id}">${bdClock(bdSecs(nx))}</b>` : ''}</div>
+      <div class="rdnxm"><b>${esc(nx.room)}</b><div><span class="rck" data-k="${nx.kind === 'so' ? 'so' : 'co'}">${esc(rcKind(nx))}</span><span class="rdnxs">${esc(rcSt(nx))}</span></div><span class="rdgo" aria-hidden="true">›</span></div>
+      <ol class="rdsteps">${step(1, 'Before photo', 'Foto antes', on || k === 'ret' ? 'ok' : 'now')}${step(2, 'Clean', 'Limpiar', on || k === 'ret' ? 'now' : '')}${step(3, 'After photo', 'Foto después', '')}</ol></button>`; }
+  const seg = list.length ? `<div class="rdseg" role="tablist" data-on="${BDSeg}"><i aria-hidden="true"></i>
+      <button type="button" role="tab" data-rdseg="open" aria-selected="${BDSeg === 'open'}">${esc(L2('Pending', 'Pendientes'))} <b>${open.length}</b></button>
+      <button type="button" role="tab" data-rdseg="done" aria-selected="${BDSeg === 'done'}">${esc(L2('Done', 'Terminados'))} <b>${fin.length}</b></button></div>` : '';
+  const tile = r => { const k = rcStKey(r);
+    return `<button type="button" class="rdtile" data-rcgo="${esc(r.id)}" data-s="${k}" aria-label="${esc(L2('Room ', 'Cuarto ') + r.room + ' · ' + rcKind(r) + ' · ' + rcSt(r))}">`
+      + `<span class="rdtn">${esc(r.room)}</span><span class="rdtk">${esc(rcKind(r))}</span><span class="rdts"><i aria-hidden="true">${rcIco[k] || '●'}</i>${esc(rcSt(r))}</span></button>`; };
+  const doneTile = r => `<div class="rdtile" data-s="done" role="listitem" aria-label="${esc(L2('Room ', 'Cuarto ') + r.room + ' · ' + L2('done', 'terminado'))}"><span class="rdtn">${esc(r.room)}</span><span class="rdtk">${esc(rcKind(r))}</span><span class="rdts"><i aria-hidden="true">✓</i>${esc(r.score != null ? r.score + '%' : r.status === 'insp' ? L2('Inspected', 'Inspeccionado') : L2('Done', 'Terminado'))}</span></div>`;
+  let grid = '';
+  if (BDSeg === 'done') grid = `<div class="rdgrid" role="list">${fin.map(doneTile).join('')}</div>`;
+  else if (open.length) grid = `<div class="rdgrid" role="list">${open.map(tile).join('')}</div>`;
+  const all0 = !open.length && list.length ? `<div class="rdall"><b>🎉</b>${esc(L2('All your rooms are done. Great work!', '¡Terminaste todos tus cuartos. Buen trabajo!'))}</div>` : '';
   const offH = off.length ? `<div class="rcoff"><b>🚫 ${esc(L2('Does not want service today', 'No quiere servicio hoy'))}</b><div class="rcoffl">${off.map(r => `<button type="button" class="rcchip" data-rcgo="${esc(r.id)}" aria-label="${esc(L2('Room ', 'Cuarto ') + r.room)}">${esc(r.room)}</button>`).join('')}</div></div>` : '';
-  return `<div class="card bdmine hkmine">${hero}${rows}${offH}</div>`;
+  return `<div class="bdmine rdmine">${hero}${all0}${next}${seg}${grid}${offH}</div>`;
 }
 // 1.96.0: inside the room. One big Start that opens the camera: the before photo comes first, then the room starts.
 // Only then come the details: stripped (optional, check-outs), supplies, a note, something broken, a lost item, and Finished,
@@ -15849,16 +15883,18 @@ async function plExport(){
 /* ---- the Menu's categories: Operations, Front Office and Housekeeping (1.19.0). 'res' stays the Front Office key so saved choices keep working ---- */
 // 1.29.0: a 'Me' group with what each person asks for themselves
 // 1.75.0: six groups (Arian's idea): Workspace, Shift Log, Front Desk, Housekeeping, Me, Management
-const MCATS = [['ops', 'Workspace', 'Workspace'], ['log', 'Shift Log', 'Shift Log'], ['res', 'Front Desk', 'Front Desk'], ['hk', 'Housekeeping', 'Housekeeping'], ['me', 'Me', 'Me'], ['mgmt', 'Management', 'Management']];
-const CAT_TABS = {log: ['passon', 'srep'], res: ['guests', 'pkgs', 'resv'], hk: ['hkplan', 'board', 'laundry', 'linv'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm'], mgmt: ['kpi', 'raudit', 'livefc', 'inv', 'pl', 'perf', 'team']};
+// 2.0.0: eight groups with plain names: Today, Shift, Front Desk, Housekeeping, Revenue, Finance, Team, Me
+const MCATS = [['ops', 'Today', 'Hoy'], ['log', 'Shift', 'Turno'], ['res', 'Front Desk', 'Front Desk'], ['hk', 'Housekeeping', 'Housekeeping'], ['rev', 'Revenue', 'Revenue'], ['fin', 'Finance', 'Finanzas'], ['mgmt', 'Team', 'Equipo'], ['me', 'Me', 'Yo']];
+const CAT_TABS = {log: ['passon', 'lost', 'srep'], res: ['guests', 'pkgs', 'resv'], hk: ['board', 'hkplan', 'laundry', 'linv'], rev: ['kpi', 'raudit', 'livefc'], fin: ['inv', 'pl'], mgmt: ['perf', 'team'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm']};
 const RES_TABS = CAT_TABS.res;
-const catOf = t => t === 'lost' ? 'log' : (Object.keys(CAT_TABS).find(k => CAT_TABS[k].includes(t)) || 'ops');
+const catOf = t => (Object.keys(CAT_TABS).find(k => CAT_TABS[k].includes(t)) || 'ops');
 const catOk = c => MCATS.some(m => m[0] === c) ? c : 'ops';
 S.cat = catOk(ls.get('sc.cat', 'ops'));
 (function catBuild(){
   const tabs = $('#tabs'), first = tabs && tabs.querySelector('button[data-tab]'); if (!first) return;
   const g = document.createElement('div'); g.className = 'mcats'; g.id = 'mCats'; g.setAttribute('role', 'group'); g.setAttribute('data-noi18n', ''); g.setAttribute('aria-label', L2('Category', 'Categoría'));
-  const ico = {log: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>', mgmt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>',
+  const ico = {rev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>', fin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>',
+    log: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>', mgmt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
     ops: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>',
     res: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 15l2 2 4-4"/></svg>',
     hk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 19v-7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v7M2 15h20M2 19v2M22 19v2M6 10V7a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg>',
@@ -16212,6 +16248,110 @@ document.addEventListener('click', e => {
   if (m) { e.stopPropagation(); if (m.dataset.tdm === 'new') tdNew(); else setTab('todo'); }
 }, true);
 catPaint();
+
+/* ===== 2.0.0 redesign (Franklin's "Constrúyelo así", Dec 9): clearer names, a Back button that also answers the phone's back
+   gesture, a bottom bar on the phone with the 4 places each role uses most, and a soft slide between pages. No data changes. ===== */
+const RDX = {stack: [], on: false, back: false, pushed: 0, room: false};
+const RD_RM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : {matches: false};
+const RD_NAMES = {map: ['Hotel map', 'Mapa del hotel'], pkgs: ['Packages', 'Paquetes'], linv: ['Linen inventory', 'Inventario de linen'], sched: ['Schedules', 'Horarios'], lost: ['Lost & found', 'Objetos olvidados']};
+const rdHk = () => !!(S.me && S.me.role === 'hk');
+function rdLabels(){
+  Object.entries(RD_NAMES).forEach(([t, [en, es]]) => { const el = document.querySelector(`#tabs button[data-tab="${t}"] .tl`); if (!el) return;
+    const v = L2(en, es); if (el.textContent !== v) { el.textContent = v; el.setAttribute('data-noi18n', ''); } });
+  const bt = document.querySelector('#boardTab .tl'); if (bt) { const v = rdHk() ? L2('My rooms', 'Mis cuartos') : 'Board'; if (bt.textContent !== v) bt.textContent = v; }
+}
+const rdTabName = t => { const b = document.querySelector(`#tabs button[data-tab="${t}"] .tl`); return b ? b.textContent.trim() : t === 'rooms' ? L2('Rooms', 'Habitaciones') : ''; };
+// the view that shows a tab
+const rdView = t => (t === 'chat' || t === 'orders') ? (!$('#view-dash').hidden ? $('#view-dash') : $('#main')) : document.getElementById('view-' + t);
+function rdAnim(t, back){
+  if (RD_RM.matches) return; const el = rdView(t); if (!el || el.hidden || typeof el.animate !== 'function') return;
+  try { el.animate([{opacity: 0, transform: `translateX(${back ? -26 : 26}px)`}, {opacity: 1, transform: 'none'}], {duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)'}); } catch {}
+}
+const rdSetTab0 = setTab;
+setTab = function(t){
+  const from = S.tab, back = RDX.back; RDX.back = false;
+  rdSetTab0(t);
+  const to = S.tab;
+  if (to === from) { rdPaint(); return; }
+  if (RDX.on && from && !back && to === t) {
+    if (RDX.stack[RDX.stack.length - 1] !== from) RDX.stack.push(from);
+    if (RDX.stack.length > 30) RDX.stack.shift();
+    try { history.pushState({fs: to}, ''); RDX.pushed++; } catch {}
+  }
+  rdAnim(to, back); rdPaint();
+};
+const rdEnter0 = enterApp;
+enterApp = function(){ RDX.on = false; const r = rdEnter0.apply(this, arguments); setTimeout(() => { RDX.stack.length = 0; RDX.on = true; rdPaint(); }, 900); return r; };
+const rdRoomOpen = () => S.tab === 'board' && !!BDRoom;
+function rdBackStep(){
+  const m = $('#modal'); if (m && !m.hidden) { closeModal(); return; }
+  if ($('#app').classList.contains('menu-open')) { menuOpen(false); return; }
+  if (rdRoomOpen()) { BDRoom = null; bdRender(); rdAnim('board', true); rdPaint(); return; }
+  const t = RDX.stack.pop(); if (t) { RDX.back = true; setTab(t); } rdPaint();
+}
+function rdGoBack(){ if (RDX.pushed > 0) history.back(); else rdBackStep(); }
+window.addEventListener('popstate', () => { if (RDX.pushed > 0) RDX.pushed--; rdBackStep(); });
+// going into a room is a step too, so Back (or the phone's back gesture) comes out of the room first
+document.addEventListener('click', e => { if (!e.target.closest || !e.target.closest('#view-board [data-rcgo]')) return;
+  setTimeout(() => { if (rdRoomOpen()) { try { history.pushState({fs: 'room'}, ''); RDX.pushed++; } catch {} rdAnim('board', false); rdPaint(); } }); }, true);
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#view-board [data-rcback]')) setTimeout(rdPaint); }, true);
+// Pending / Done on My rooms
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-rdseg]'); if (!b) return; e.preventDefault(); e.stopPropagation();
+  if (BDSeg === b.dataset.rdseg) return; BDSeg = b.dataset.rdseg; bdRender();
+  if (!RD_RM.matches) { const g = document.querySelector('#bdBody .rdgrid'); if (g && g.animate) try { g.animate([{opacity: 0, transform: `translateX(${BDSeg === 'done' ? 18 : -18}px)`}, {opacity: 1, transform: 'none'}], {duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)'}); } catch {} } }, true);
+(function rdBuild(){
+  const app = $('#app'), top = document.querySelector('header.top'), tabs = $('#tabs'); if (!app) return;
+  const chev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
+  const mk = cls => { const b = document.createElement('button'); b.type = 'button'; b.className = 'rdback ' + cls; b.hidden = true; b.setAttribute('data-noi18n', '');
+    b.innerHTML = chev + `<span>${esc(L2('Back', 'Regresar'))}</span>`; b.addEventListener('click', e => { e.stopPropagation(); rdGoBack(); }); return b; };
+  if (top) top.insertBefore(mk('rdbk-top'), top.firstChild);
+  if (tabs) { const b = mk('rdbk-rail'); b.style.order = -1; tabs.insertBefore(b, tabs.firstChild); }
+  const nav = document.createElement('nav'); nav.className = 'rdnav'; nav.id = 'rdNav'; nav.hidden = true; nav.setAttribute('data-noi18n', ''); nav.setAttribute('aria-label', L2('Main places', 'Lugares principales'));
+  app.appendChild(nav);
+  nav.addEventListener('click', e => { const b = e.target.closest('[data-rdgo]'); if (!b) return; const t = b.dataset.rdgo;
+    if (t === 'menu') { menuOpen(!app.classList.contains('menu-open')); return; } if (t === S.tab && t === 'board' && BDRoom) { rdGoBack(); return; } setTab(t); });
+  // the bar steps aside while the keyboard is up
+  document.addEventListener('focusin', e => { if (e.target.matches && e.target.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]),textarea,select,[contenteditable]')) app.classList.add('rdkb'); });
+  document.addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (!a || !a.matches || !a.matches('input,textarea,select,[contenteditable]')) app.classList.remove('rdkb'); }, 60));
+})();
+const RD_SHORT = {home: ['Home', 'Inicio'], chat: ['Chat', 'Chat'], todo: ['To-Do', 'To-Do'], board: ['Board', 'Board'], kpi: ['KPI', 'KPI'], guests: ['Guests', 'Huéspedes'],
+  sched: ['Schedule', 'Horario'], passon: ['Pass-on', 'Entregas'], prof: ['Me', 'Yo'], hkplan: ['Game Plan', 'Game Plan'], laundry: ['Laundry', 'Laundry']};
+function rdNavTabs(){
+  if (!S.me) return [];
+  const r = S.me.role, own = S.owner || S.me.owner;
+  const want = ['hk', 'hm', 'sup'].includes(r) ? ['home', 'board', 'chat', 'todo'] : r === 'fd' ? ['home', 'chat', 'todo', 'guests'] : (own || r === 'mgr' || r === 'sub') ? ['home', 'kpi', 'todo', 'chat'] : ['home', 'chat', 'todo', 'sched'];
+  const ok = t => t === 'chat' || catTabOk(t), out = want.filter(ok);
+  ['home', 'chat', 'todo', 'board', 'passon', 'sched', 'prof'].forEach(t => { if (out.length < 4 && !out.includes(t) && ok(t)) out.push(t); });
+  return out.slice(0, 4);
+}
+function rdNavPaint(){
+  const nav = $('#rdNav'); if (!nav || !S.me) return;
+  const list = rdNavTabs(), sig = list.join() + '|' + LANG + '|' + rdHk();
+  if (nav.dataset.sig !== sig) { nav.dataset.sig = sig;
+    nav.innerHTML = list.map(t => { const src = document.querySelector(`#tabs button[data-tab="${t}"] svg`), nm = t === 'board' && rdHk() ? L2('My rooms', 'Mis cuartos') : L2(...(RD_SHORT[t] || [rdTabName(t), rdTabName(t)]));
+      return `<button type="button" data-rdgo="${t}"><span class="rdni">${src ? src.outerHTML.replace(/ id="[^"]*"/g, '') : ''}<i class="rddot" hidden></i></span><span class="rdnl">${esc(nm)}</span></button>`; }).join('')
+      + `<button type="button" data-rdgo="menu" aria-haspopup="true"><span class="rdni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="rddot" hidden></i></span><span class="rdnl">${esc(L2('Menu', 'Menú'))}</span></button>`; }
+  nav.querySelectorAll('[data-rdgo]').forEach(b => { const t = b.dataset.rdgo, on = t === S.tab || (t === 'chat' && S.tab === 'orders');
+    if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    let n = 0;
+    if (t === 'menu') { document.querySelectorAll('#tabs button[data-tab] .cnt').forEach(c => { const tt = c.closest('button[data-tab]').dataset.tab; if (!list.includes(tt) && !c.hidden && catTabOk(tt)) n += parseInt(c.textContent, 10) || 0; }); }
+    else { const c = document.querySelector(`#tabs button[data-tab="${t}"] .cnt`); if (c && !c.hidden) n = parseInt(c.textContent, 10) || 0; }
+    const d = b.querySelector('.rddot'); if (d) { const txt = n > 99 ? '99+' : n ? String(n) : ''; if (d.textContent !== txt) d.textContent = txt; d.hidden = !n; } });
+  const show = list.length > 0; nav.hidden = !show; $('#app').classList.toggle('rdnav-on', show);
+}
+function rdPaint(){
+  const can = RDX.stack.length > 0 || rdRoomOpen();
+  const prev = rdRoomOpen() ? (rdHk() ? L2('My rooms', 'Mis cuartos') : 'Board') : rdTabName(RDX.stack[RDX.stack.length - 1]);
+  document.querySelectorAll('.rdback').forEach(b => { if (b.hidden !== !can) b.hidden = !can; b.setAttribute('aria-label', L2('Back to ', 'Regresar a ') + (prev || L2('the last page', 'la página anterior'))); });
+  $('#app') && $('#app').classList.toggle('rdcanback', can);
+  try { rdNavPaint(); } catch {}
+}
+const rdCatPaint0 = catPaint;
+catPaint = function(){ try { rdLabels(); } catch {} rdCatPaint0(); try { rdNavPaint(); } catch {} };
+const rdCatCounts0 = catCounts;
+catCounts = function(){ rdCatCounts0(); try { rdNavPaint(); } catch {} };
+
+rdLabels(); rdPaint();
 
 /* 1.92.0 fast start: index.html is a small shell that names the build it expects (FS_SHELL), and the service worker keeps
    index.html, app.css and app.js on the phone. If this app.js is not the build the shell expects (a half-updated copy),
