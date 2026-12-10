@@ -4281,8 +4281,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.3.0';
+const APP_VERSION = '2.4.0';
 const CHANGES = [
+  {v: '2.4.0', d: '2026-12-10', en: ['P&L: new Productivity table under the P&L, read from the Productivity Analysis pages of the Income Statement PDF. Wages, hours, average wage, productivity (hours per occupied room) and FTE for each position and department, Actual vs Budget, for this month or the year', 'It has its own search box (Spanish works too: recepcionista, camarista, lavandería, contrato…), filters for More hours than budget and Only contract labor, and a tap on a row shows its detail with last year. It also goes in the Excel export', 'For a month already loaded, drop the same Income Statement PDF again to read this section'],
+    es: ['P&L: nueva tabla de Productividad debajo del P&L, leída de las páginas Productivity Analysis del PDF del Income Statement. Sueldos, horas, sueldo promedio, productividad (horas por cuarto ocupado) y FTE de cada puesto y departamento, Real vs Presupuesto, del mes o del año', 'Tiene su propio buscador (también en español: recepcionista, camarista, lavandería, contrato…), filtros de Más horas que budget y Solo contract labor, y al tocar una fila ves su detalle con el año pasado. También sale en el Excel exportado', 'Para un mes ya cargado, vuelve a soltar el mismo PDF del Income Statement para leer esta sección']},
   {v: '2.3.0', d: '2026-12-10', en: ['P&L: new search box next to the filters. As you type it suggests P&L lines, GL accounts and GL entries (vendor, invoice #, JE, date or amount), close matches too if a word is misspelled, and Spanish words find the English account names (agua, luz, sábanas, nómina…)', 'Pick a suggestion to jump to that line with its GL account or entry marked in Traceability. Press Enter to filter the table to every line that matches. Choose All, P&L or GL to narrow it, and it works together with Only over budget, Show savings and With comments'],
     es: ['P&L: nuevo buscador junto a los filtros. Mientras escribes te sugiere líneas del P&L, cuentas del GL y movimientos del GL (proveedor, factura, JE, fecha o monto), también aproximados si una palabra está mal escrita, y las palabras en español encuentran las cuentas en inglés (agua, luz, sábanas, nómina…)', 'Toca una sugerencia para ir a esa línea con su cuenta o movimiento del GL marcado en Trazabilidad. Presiona Enter para filtrar la tabla a todas las líneas que coinciden. Elige Todo, P&L o GL para acotarlo, y se combina con Mostrar solo fuera de Budget, Mostrar ahorros y Con comentarios']},
   {v: '2.1.0', d: '2026-12-10', en: ['Packages: the label photo is now read much better. It fills the name, who sends it (new From field), the carrier, the tracking number, the room if it is printed, and anything else on the label, like box 1 of 2 or perishable', 'Everything it filled is marked in purple. What it could not find stays blank, and the note says what was missing so the front desk can fill it in', 'Works with Log with a photo and with Quick scan. You can search packages by who sent them'],
@@ -15536,6 +15538,31 @@ PLP.parseGL = pages => {
   return out;
 };
 
+// 2.4.0 Productivity Analysis (the Income Statement's labor pages): one block per position, with wages, hours,
+// average wage, productivity, FTE and labor CPOR, each PTD / budget / variance / last year and the same for YTD
+PLP.prodKind = l => /CPOR$/i.test(l) ? 'cpor' : /Average Wage$/i.test(l) ? 'avg' : /Prod\w*ivity$/i.test(l) ? 'prod' : /\bFTE$/i.test(l) ? 'fte' : /\bHours?\b/i.test(l) ? 'hours' : 'wages';
+PLP.parseProd = pages => {
+  const out = []; let on = false, sec = '', cur = null;
+  pages.forEach((items, pi) => {
+    const ph = items.find(i => /^PTD$/.test(String(i.s).trim())), yh = items.find(i => /^YTD$/.test(String(i.s).trim()));
+    const off = ph && yh ? yh.x - ph.x : 591, lx0 = 440, lx1 = 600, YC = [[lx1, 125 + off, 'act']].concat(PL_COLS.ptd.slice(1).map(c => [c[0] + off, c[1] === 440 ? 1e9 : c[1] + off, c[2]]));
+    PLP.rows(items).forEach(r => {
+      const lab = r.it.filter(i => i.x >= lx0 && i.x < lx1 && !/^-?[\d,.%()\s-]+$/.test(i.s)).map(i => String(i.s).trim()).join(' ').replace(/\s+/g, ' ').trim();
+      if (!lab || /^(Page \d|PTD|YTD|As of|Period from|Year from|As defined)/i.test(lab) || /Income Statement/i.test(lab) || r.it.some(i => /^PTD$/.test(String(i.s).trim())) || r.y > 545) return;
+      if (!on) { if (/^PRODUCTIVITY ANALYSIS$/i.test(lab)) on = true; return; }
+      const p = PLP.side(r.it.filter(i => i.x < lx0), PL_COLS.ptd), y = PLP.side(r.it.filter(i => i.x >= lx1), YC);
+      if (p.act == null && y.act == null) { if (lab === lab.toUpperCase() && /[A-Z]{3}/.test(lab)) { sec = lab; cur = null; } return; }
+      const k = PLP.prodKind(lab), v = {act: p.act ?? 0, bud: p.bud ?? 0, var: p.var ?? null, ly: p.ly ?? null, ytd: y.act ?? null, ytd_bud: y.bud ?? null, ytd_var: y.var ?? null, ytd_ly: y.ly ?? null};
+      if (!cur || k === 'wages' || cur.m[k] || (k === 'hours' && (cur.m.avg || cur.m.prod || cur.m.fte))) { cur = {sec, name: '', page: pi + 1, m: {}}; out.push(cur); }
+      cur.m[k] = v;
+      if (k === 'wages') cur.name = lab.replace(/\s+Wages$/i, '');
+      else if (k === 'hours' && !cur.name) cur.name = lab.replace(/^Hours?\s*-\s*/i, '').replace(/\s+Hours?$/i, '');
+    });
+  });
+  const zero = b => Object.values(b.m).every(v => ['act', 'bud', 'ly', 'ytd', 'ytd_bud', 'ytd_ly'].every(k => !v[k]));
+  return out.filter(b => b.name || !zero(b)).map((b, i) => Object.assign(b, {i, tot: /\b(total|subtotal)\b/i.test(b.name), cl: /(^|[\s(])CL\b|CL-|contract/i.test(b.name + ' ' + b.sec)}));
+};
+
 /* ---- Excel / CSV: the header row says which column is what ---- */
 PLP.cell = v => v == null ? '' : String(v).trim();
 PLP.amt = v => { const t = PLP.cell(v); if (!t || /[a-z]{2}/i.test(t.replace(/^[A-Z]{3}\s/, ''))) return null; return PLP.num(t.replace(/^\$|^-\$/, m => m === '-$' ? '-' : '')); };
@@ -15666,8 +15693,8 @@ PLP.link = (top, gl) => {
    PDFs are read here on the device with pdf.js (Intacct Income Statement + GL Activity Detail); Excel/CSV by their header row.
    Nothing of this runs in the 4-second sync: it loads only when the P&L tab opens. */
 const PL = {hotel: '', m: null, d: null, b: null, accs: {}, loading: false, missing: false, err: '', busy: '', open: new Set(['rev', 'cogs', 'opex']), sel: '',
-  f: {out: false, sav: false, com: false}, tol: 2, q: '', qf: '', qs: 'all', qi: -1, hl: null, ix: null};
-try { PL.tol = Number(ls.get('sc.plTol', 2)) || 2; PL.hotel = ls.get('sc.plHotel', '') || ''; } catch {}
+  f: {out: false, sav: false, com: false}, tol: 2, q: '', qf: '', qs: 'all', qi: -1, hl: null, ix: null, pq: '', pp: 'ptd', pfl: {hrs: false, cl: false, zero: false}, po: new Set()};
+try { PL.tol = Number(ls.get('sc.plTol', 2)) || 2; PL.hotel = ls.get('sc.plHotel', '') || ''; PL.pp = ls.get('sc.plPp', 'ptd') === 'ytd' ? 'ytd' : 'ptd'; } catch {}
 const plAllowed = () => !!(S.me && (S.owner || S.me.owner || ['mgr', 'sub'].includes(S.me.role)));
 const PL_ERR = {MANAGER_ONLY: ['Only managers can use P&L.', 'Solo los gerentes pueden usar P&L.'], BAD_HOTEL: ["That hotel isn't one of yours.", 'Ese hotel no es tuyo.'],
   TOO_BIG: ['That file is too big to keep. Try the PDF or a smaller export.', 'Ese archivo es muy grande para guardarlo. Prueba con el PDF o un export más pequeño.'],
@@ -15700,7 +15727,7 @@ async function plLoad(force){
 function plShow(){ if (!plAllowed()) { setTab('chat'); return; } if (!PL.m) PL.m = plMonth0(); plRender(); plLoad(true); }
 function plBuild(){
   const docs = (PL.d && PL.d.docs) || {}, pl = docs.pl && docs.pl.data, gl = docs.gl && docs.gl.data;
-  PL.ix = null; PL._qh = null; PL.b = pl ? PLP.build(pl, gl) : null; PL.accs = {}; if (gl) gl.accounts.forEach(a => { PL.accs[a.code] = a; });
+  PL.ix = null; PL._qh = null; PL._pr = null; PL.po = new Set(); PL.b = pl ? PLP.build(pl, gl) : null; PL.accs = {}; if (gl) gl.accounts.forEach(a => { PL.accs[a.code] = a; });
   if (PL.b && PL.sel && !plFind(PL.sel)) PL.sel = '';
 }
 const plWalk = (f) => { const out = []; const w = (n, d, par) => { out.push(n); f && f(n, d, par); n.children.forEach(c => w(c, d + 1, n)); }; (PL.b ? PL.b.top : []).forEach(n => w(n, 0, null)); return out; };
@@ -15725,7 +15752,7 @@ async function plRead(f, want){
   let data = null, kind = want;
   if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') {
     const pages = await plPages(await f.arrayBuffer());
-    if (PLP.isGL(pages)) { data = PLP.parseGL(pages); kind = 'gl'; } else if (PLP.isPL(pages)) { data = PLP.parsePL(pages); kind = 'pl'; }
+    if (PLP.isGL(pages)) { data = PLP.parseGL(pages); kind = 'gl'; } else if (PLP.isPL(pages)) { data = PLP.parsePL(pages); try { data.prod = PLP.parseProd(pages); } catch { data.prod = []; } kind = 'pl'; }
     else throw new Error(L2("I couldn't find an Income Statement or a General Ledger in that PDF.", 'No encontré un Income Statement ni un General Ledger en ese PDF.'));
     data.hotel_text = pages[0].concat(pages[1] || []).map(i => i.s).find(s => /Developer Inn|Baymont|Travelodge|Howard Johnson/i.test(s)) || '';
   } else {
@@ -16037,12 +16064,160 @@ function plRender(){
       ? L2(`${qh.size} ${qh.size === 1 ? 'line matches' : 'lines match'} “${PL.qf}”${PL.qs === 'pl' ? ' in the P&L' : PL.qs === 'gl' ? ' in the GL' : ' in the P&L or its GL'}`, `${qh.size} ${qh.size === 1 ? 'línea coincide' : 'líneas coinciden'} con “${PL.qf}”${PL.qs === 'pl' ? ' en el P&L' : PL.qs === 'gl' ? ' en el GL' : ' en el P&L o su GL'}`)
       : L2(`No line matches “${PL.qf}”.`, `Ninguna línea coincide con “${PL.qf}”.`))}</span><button type="button" class="pl-lk" data-plqx>${esc(L2('Clear search', 'Quitar búsqueda'))}</button></div>` : '';
   const y = window.scrollY, ae = document.activeElement, qa = ae && ae.id === 'plQ' ? [ae.selectionStart, ae.selectionEnd, !!($('#plQl') && !$('#plQl').hidden)] : null;
-  box.innerHTML = head + zones + plKpis() + tools + legend + `<div class="pl-grid"><div class="pl-left">${qbar}${table}</div><aside class="pl-right">${plSummary()}${plTrace()}</aside></div>`;
+  box.innerHTML = head + zones + plKpis() + tools + legend + `<div class="pl-grid"><div class="pl-left">${qbar}${table}</div><aside class="pl-right">${plSummary()}${plTrace()}</aside></div>` + plProd();
   plWire(); if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
   if (qa) { const i = $('#plQ'); if (i) { PL._nf = 1; i.focus({preventScroll: true}); PL._nf = 0; try { i.setSelectionRange(qa[0], qa[1]); } catch {} if (qa[2]) plSugShow(); } }
 }
+/* 2.4.0 Productivity Analysis: its own table under the P&L, with its own search box, PTD / YTD, and filters.
+   It comes from the Income Statement PDF's labor pages (PLP.parseProd), kept in the P&L file as data.prod. */
+const PL_PSYN = {recepcion: ['guest service', 'front desk'], recepcionista: ['guest service', 'front desk'], recepcionistas: ['guest service', 'front desk'], auditor: ['audit'], auditoria: ['audit'],
+  nocturno: ['night'], noche: ['night'], desayuno: ['breakfast'], camarista: ['room attendant'], camaristas: ['room attendant'], housekeeper: ['room attendant'], housekeepers: ['room attendant'],
+  limpieza: ['housekeeping', 'room attendant'], inspectora: ['inspectors'], inspectoras: ['inspectors'], inspector: ['inspectors'], supervisora: ['supervisor'], supervisores: ['supervisor'],
+  houseman: ['house attendant'], housemen: ['house attendant'], areas: ['public area'], publicas: ['public area'], mantenimiento: ['engineers', 'engineer', 'maintenance'], ingeniero: ['engineers', 'engineer'],
+  ingenieros: ['engineers', 'engineer'], lavanderia: ['laundry'], ventas: ['sales'], mercadeo: ['marketing'], gerente: ['manager'], gerentes: ['manager'], contratista: ['contract'], contrato: ['contract'],
+  contratos: ['contract'], agencia: ['contract'], tercerizado: ['contract'], sueldos: ['wages'], salarios: ['wages'], nomina: ['wages'], horas: ['hours'], chofer: ['driver'], seguridad: ['security'],
+  contabilidad: ['accounting'], recursos: ['human resources'], humanos: ['human resources'], administracion: ['admin'], habitaciones: ['rooms'], cuartos: ['rooms'], ama: ['housekeeping'], llaves: ['housekeeping']};
+const PL_PDEP = {'ROOMS': ['Rooms', 'Habitaciones (Rooms)'], 'ADMIN & GENERAL': ['Admin & General', 'Administración (A&G)'], 'INFO SYSTEMS & TELECOM': ['IT & Telecom (IS&T)', 'Sistemas y telecom (IS&T)'],
+  'SALES & MARKETING': ['Sales & Marketing', 'Ventas y mercadeo (S&M)'], 'PROPERTY OPS & MTC.': ['Maintenance (POM)', 'Mantenimiento (POM)'], 'LAUNDRY': ['Laundry', 'Lavandería (Laundry)'],
+  'CAFETERIA': ['Cafeteria', 'Cafetería'], 'PROPERTY': ['Whole hotel', 'Todo el hotel']};
+const plProdDept = s => { s = String(s || '').toUpperCase().trim(); if (/^PROPERTY (SUBTOTAL|GRAND TOTAL)/.test(s)) return 'PROPERTY';
+  return s.replace(/^GRAND TOTAL\s+/, '').replace(/^TOTAL\s+/, '').replace(/\s*-\s*(ADP( ONLY)?|CONTRACT LABOR)$/, '').trim(); };
+const plProdDeptName = d => PL_PDEP[d] ? L2(...PL_PDEP[d]) : d.toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase());
+const plProdData = () => { const p = PL.d && PL.d.docs && PL.d.docs.pl; return p && p.data && Array.isArray(p.data.prod) ? p.data.prod : null; };
+// one row per block, with its department, level (g grand total, t total) and the words the search looks in
+function plProdRows(){
+  const prod = plProdData(); if (!prod) return null; if (PL._pr && PL._pr.src === prod) return PL._pr.rows;
+  const rows = prod.map(b => { const dep = plProdDept(b.sec), lev = /^(GRAND TOTAL|PROPERTY GRAND TOTAL)/i.test(b.sec) || /^grand total$/i.test(b.name) ? 'g' : b.tot || /^(TOTAL|PROPERTY SUBTOTAL)\b/i.test(b.sec) ? 't' : '';
+    const name = b.name || (b.sec ? b.sec.toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase()) : '—');
+    return {b, dep, lev, name, nn: ' ' + plWords(name).join(' ') + ' ', nw: [...new Set(plWords([name, b.cl ? 'contract labor cl' : ''].join(' ')))], dw: [...new Set(plWords([b.sec, dep, ...(PL_PDEP[dep] || [])].join(' ')))]}; });
+  PL._pr = {src: prod, rows}; return rows;
+}
+const plPK = () => PL.pp === 'ytd' ? ['ytd', 'ytd_bud', 'ytd_ly'] : ['act', 'bud', 'ly'];
+const plPV = (r, m) => { const v = r.b.m[m]; if (!v) return null; const [a, b, l] = plPK(); return {act: v[a], bud: v[b], ly: v[l]}; };
+// costs: over budget is red, under budget is green; hours and productivity (hours per occupied room) the same way
+function plPSt(x, small){
+  if (!x || x.act == null) return {v: null, s: 'in'}; const v = (x.act || 0) - (x.bud || 0), p = x.bud ? v / Math.abs(x.bud) : null;
+  if (Math.abs(v) < (small || 1)) return {v, p, s: 'in'}; if (p != null && Math.abs(p) * 100 <= PL.tol) return {v, p, s: 'in'}; return {v, p, s: v > 0 ? 'out' : 'fav'};
+}
+const plPN = (v, d) => v == null || Number.isNaN(Number(v)) ? '—' : (Number(v) < 0 ? '−' : '') + Math.abs(Number(v)).toLocaleString('en-US', {minimumFractionDigits: d || 0, maximumFractionDigits: d || 0});
+const plPM = (v, d) => v == null || Number.isNaN(Number(v)) ? '—' : (Number(v) < 0 ? '−$' : '$') + Math.abs(Number(v)).toLocaleString('en-US', {minimumFractionDigits: d || 0, maximumFractionDigits: d || 0});
+const plPVar = (st, f) => st.v == null ? '—' : `<span class="pp-v ${st.s}">${st.v > 0 ? '+' : ''}${f(st.v)}</span>`;
+function plProdQ(){
+  const raw = String(PL.pq || '').trim(); if (!raw) return null; const m = raw.replace(/[\s$]/g, '').match(/^-?\(?([\d,]+(?:\.\d{1,2})?)\)?$/);
+  if (m && /\d/.test(m[1])) { const num = Number(m[1].replace(/,/g, '')); return {raw, num, digits: m[1].replace(/,/g, '').split('.')[0], toks: [{t: m[1].replace(/,/g, ''), alts: [m[1].replace(/,/g, '')]}]}; }
+  return {raw, num: null, toks: plWords(raw).filter(t => t !== 'de' && t !== 'del' && t !== 'la' && t !== 'el' && t !== 'los' && t !== 'las').map(t => ({t, alts: [t].concat(PL_PSYN[t] || [], PL_SYN[t] || [])}))};
+}
+// a query word fits a row when it (or one of its Spanish alternatives) fits the position's name; a short word like CL must be the whole word
+function plProdTok(tk, r, dept){
+  if (!dept) for (const a of tk.alts) if (a.includes(' ') && r.nn.includes(' ' + a)) return true;
+  const one = {t: tk.t, alts: tk.alts.filter(a => !a.includes(' '))}, words = dept ? r.dw : r.nw;
+  if (one.t.length <= 2) return words.includes(one.t); return one.alts.length > 0 && plTokScore(one, words).s > 0;
+}
+function plProdNum(r, Q){ const [a, b] = plPK(); return Object.values(r.b.m).some(v => [v[a], v[b]].some(x => x != null && x !== 0 && (Math.abs(Math.abs(x) - Q.num) < 0.006 || Math.abs(Math.round(Math.abs(x)) - Q.num) < 0.5 || Q.digits.length >= 3 && String(Math.round(Math.abs(x))).startsWith(Q.digits)))); }
+// rows whose name fits every word; if a word names a department, the whole department; if nothing fits by name, name or department word by word
+function plProdMatch(rows, Q){
+  if (!Q) return null; if (Q.num != null) return new Set(rows.filter(r => plProdNum(r, Q)).map(r => r.b.i)); if (!Q.toks.length) return new Set();
+  const by = rows.filter(r => Q.toks.every(tk => plProdTok(tk, r))), dep = rows.filter(r => Q.toks.every(tk => plProdTok(tk, r, 1)));
+  const hit = by.concat(dep); return new Set((hit.length ? hit : rows.filter(r => Q.toks.every(tk => plProdTok(tk, r) || plProdTok(tk, r, 1)))).map(r => r.b.i));
+}
+function plProdVis(){
+  const rows = plProdRows() || [], Q = plProdQ(), f = PL.pfl, [a, b] = plPK(), hit = plProdMatch(rows, Q);
+  return rows.filter(r => {
+    if (!f.zero && Object.values(r.b.m).every(v => !v[a] && !v[b])) return false;
+    if (f.cl && !r.b.cl) return false;
+    if (f.hrs) { const st = plPSt(plPV(r, 'hours'), 0.5); if (st.s !== 'out') return false; }
+    return !hit || hit.has(r.b.i);
+  });
+}
+function plProdKpis(){
+  const rows = plProdRows() || [], grand = rows.filter(r => r.dep === 'PROPERTY' && r.lev === 'g').pop() || rows.filter(r => r.lev === 'g').pop(), rooms = rows.find(r => r.dep === 'ROOMS' && r.lev === 'g' && r.b.m.cpor);
+  if (!grand) return '';
+  const tile = (lab, x, f, small, note) => { if (!x || x.act == null) return ''; const st = plPSt(x, small);
+    return `<div class="pp-k ${st.s}"><span class="pl-kl">${esc(lab)}</span><b>${f(x.act)}</b><span class="pl-kb">${esc(L2('Budget', 'Presupuesto'))} ${f(x.bud)}${note ? ' · ' + esc(note) : ''}</span>${st.s === 'in' ? '' : `<span class="pl-badge ${st.s}">${st.v > 0 ? '+' : ''}${f(st.v)}</span>`}</div>`; };
+  const fte = plPV(grand, 'fte');
+  return `<div class="pp-ks">${tile(L2('Wages, whole hotel', 'Sueldos, todo el hotel'), plPV(grand, 'wages'), v => plPM(v))}${tile(L2('Hours, whole hotel', 'Horas, todo el hotel'), plPV(grand, 'hours'), v => plPN(v), 0.5)}
+    ${rooms ? tile(L2('Rooms labor cost per occupied room', 'Costo de mano de obra por cuarto ocupado (Rooms)'), plPV(rooms, 'cpor'), v => plPM(v, 2), 0.01) : ''}
+    ${fte && fte.act != null ? `<div class="pp-k in"><span class="pl-kl">${esc(L2('FTE, whole hotel', 'FTE (empleados de tiempo completo), todo el hotel'))}</span><b>${plPN(fte.act, 1)}</b><span class="pl-kb">${esc(L2('Last year', 'Año pasado'))} ${plPN(fte.ly, 1)}</span></div>` : ''}</div>`;
+}
+function plProdTable(){
+  const all = plProdRows(); if (!all) return '';
+  const vis = plProdVis(), Q = plProdQ(), hi = s => plHi(s, Q && Q.num == null ? Q : null);
+  const head = `<thead><tr class="pp-g"><th rowspan="2" class="pp-n">${esc(L2('Position', 'Puesto'))}</th><th colspan="3">${esc(L2('Wages', 'Sueldos'))}</th><th colspan="3">${esc(L2('Hours', 'Horas'))}</th><th rowspan="2">${esc(L2('Avg. wage', 'Sueldo prom.'))}</th><th rowspan="2" title="${esc(L2('Hours per occupied room', 'Horas por cuarto ocupado'))}">${esc(L2('Productivity', 'Productividad'))}</th><th rowspan="2">FTE</th></tr>
+    <tr><th>${esc(L2('Actual', 'Real'))}</th><th>${esc(L2('Budget', 'Presup.'))}</th><th>${esc(L2('Var.', 'Var.'))}</th><th>${esc(L2('Actual', 'Real'))}</th><th>${esc(L2('Budget', 'Presup.'))}</th><th>${esc(L2('Var.', 'Var.'))}</th></tr></thead>`;
+  let body = '', dep = null;
+  vis.forEach(r => {
+    if (r.dep !== dep) { dep = r.dep; body += `<tr class="pp-dep"><th colspan="10">${hi(plProdDeptName(dep))}</th></tr>`; }
+    const w = plPV(r, 'wages'), h = plPV(r, 'hours'), av = plPV(r, 'avg'), pr = plPV(r, 'prod'), fte = plPV(r, 'fte'), sw = plPSt(w), sh = plPSt(h, 0.5), sp = plPSt(pr, 0.005), open = PL.po.has(r.b.i);
+    const sub = (x, d, m) => x && x.act != null ? `${m ? plPM(x.act, d) : plPN(x.act, d)}<small>${esc(L2('bud.', 'presup.'))} ${m ? plPM(x.bud, d) : plPN(x.bud, d)}</small>` : '—';
+    body += `<tr class="pp-r${r.lev ? ' ' + r.lev : ''}${open ? ' open' : ''}" data-ppr="${r.b.i}" tabindex="0" aria-expanded="${open}"><th class="pp-n" scope="row"><span>${PL_IC.car}${hi(r.name)}${r.b.cl ? `<em class="pp-cl">${esc(L2('Contract', 'Contrato'))}</em>` : ''}</span></th>
+      <td>${w ? plPM(w.act) : '—'}</td><td class="pp-b">${w ? plPM(w.bud) : '—'}</td><td>${plPVar(sw, v => plPM(v))}</td>
+      <td>${h ? plPN(h.act) : '—'}</td><td class="pp-b">${h ? plPN(h.bud) : '—'}</td><td>${plPVar(sh, v => plPN(v))}</td>
+      <td>${sub(av, 2, 1)}</td><td class="${sp.s === 'in' ? '' : 'pp-c ' + sp.s}">${sub(pr, 2)}</td><td>${fte && fte.act != null ? plPN(fte.act, 1) : '—'}</td></tr>`;
+    if (open) body += `<tr class="pp-det"><td colspan="10">${plProdDet(r)}</td></tr>`;
+  });
+  const n = vis.filter(r => !r.lev).length, f = PL.pfl, any = Q || f.cl || f.hrs;
+  const count = `<p class="pp-cnt" role="status">${esc(any ? L2(`${vis.length} ${vis.length === 1 ? 'row' : 'rows'} shown`, `${vis.length} ${vis.length === 1 ? 'fila' : 'filas'} a la vista`) : L2(`${n} positions and their totals`, `${n} puestos y sus totales`))}${Q ? ` · “${esc(Q.raw)}”` : ''}${any ? ` <button type="button" class="pl-lk" data-ppx>${esc(L2('Show all', 'Ver todo'))}</button>` : ''}</p>`;
+  return count + (vis.length ? `<div class="pp-sc"><table class="pp-t">${head}<tbody>${body}</tbody></table></div>` : `<p class="pl-empty">${esc(Q ? L2(`Nothing matches “${Q.raw}”.`, `Nada coincide con “${Q.raw}”.`) : L2('Nothing matches those filters.', 'Nada coincide con esos filtros.'))}</p>`);
+}
+function plProdDet(r){
+  const M = [['wages', L2('Wages', 'Sueldos'), v => plPM(v), 1], ['hours', L2('Hours', 'Horas'), v => plPN(v), 0.5], ['avg', L2('Average wage', 'Sueldo promedio'), v => plPM(v, 2), 0.01],
+    ['prod', L2('Productivity (hours per occupied room)', 'Productividad (horas por cuarto ocupado)'), v => plPN(v, 2), 0.005], ['fte', 'FTE', v => plPN(v, 2), 0.01], ['cpor', L2('Labor cost per occupied room', 'Costo de mano de obra por cuarto ocupado'), v => plPM(v, 2), 0.01]];
+  const per = PL.pp === 'ytd' ? L2('Year to date', 'En el año (YTD)') : L2('This month', 'Este mes (PTD)');
+  return `<div class="pp-dw"><p class="pp-dh"><b>${esc(r.name)}</b> · ${esc(plProdDeptName(r.dep))} · ${esc(per)} · ${esc(L2('Page', 'Página'))} ${r.b.page}</p>
+    <table class="pp-dt"><thead><tr><th></th><th>${esc(L2('Actual', 'Real'))}</th><th>${esc(L2('Budget', 'Presupuesto'))}</th><th>${esc(L2('Variance', 'Variación'))}</th><th>${esc(L2('Last year', 'Año pasado'))}</th></tr></thead>
+    <tbody>${M.filter(([k]) => r.b.m[k]).map(([k, lab, f, sm]) => { const x = plPV(r, k), st = plPSt(x, sm), nob = k === 'fte' && !x.bud;
+      return `<tr><th>${esc(lab)}</th><td>${f(x.act)}</td><td>${nob ? '—' : f(x.bud)}</td><td>${nob ? '—' : plPVar(st, f)}</td><td>${f(x.ly)}</td></tr>`; }).join('')}</tbody></table></div>`;
+}
+function plProd(){
+  const docs = PL.d && PL.d.docs, pl = docs && docs.pl; if (!pl) return '';
+  const rows = plProdRows(), f = PL.pfl;
+  const title = `<div class="pp-hd"><div><h2 class="pp-h">${esc(L2('Productivity Analysis', 'Productividad (Productivity Analysis)'))}</h2><p class="pl-lead">${esc(L2('Wages, hours, average wage, productivity and FTE by position, from the Income Statement.', 'Sueldos, horas, sueldo promedio, productividad y FTE por puesto, del Income Statement.'))}</p></div>`
+    + (rows ? `<div class="pl-seg pp-per" role="radiogroup" aria-label="${esc(L2('Period', 'Periodo'))}">${[['ptd', L2('This month (PTD)', 'Este mes (PTD)')], ['ytd', L2('Year (YTD)', 'En el año (YTD)')]].map(([v, l]) => `<label><input type="radio" name="plPp" value="${v}" data-ppp="${v}"${PL.pp === v ? ' checked' : ''}><span>${esc(l)}</span></label>`).join('')}</div>` : '') + '</div>';
+  if (!rows) { const pdf = /\.pdf$/i.test(pl.file_name || '');
+    return `<section class="pl-card pp" id="plProd">${title}<p class="pl-empty pp-none">${esc(pdf ? L2('This P&L was saved before this section existed. Drop the same Income Statement PDF again in the first box to read its Productivity Analysis.', 'Este P&L se guardó antes de que existiera esta sección. Vuelve a soltar el mismo PDF del Income Statement en el primer recuadro para leer su Productivity Analysis.')
+      : L2('The Productivity Analysis is read only from the Income Statement PDF. Drop the PDF in the first box to see it.', 'La Productividad solo se lee del PDF del Income Statement. Suelta el PDF en el primer recuadro para verla.'))}</p></section>`; }
+  if (!rows.length) return `<section class="pl-card pp" id="plProd">${title}<p class="pl-empty pp-none">${esc(L2("This Income Statement has no Productivity Analysis pages.", 'Este Income Statement no trae las páginas de Productivity Analysis.'))}</p></section>`;
+  return `<section class="pl-card pp" id="plProd">${title}${plProdKpis()}
+    <div class="pp-tools"><div class="pl-srch${PL.pq ? ' on' : ''}" id="plPs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input type="search" id="plPq" value="${esc(PL.pq)}" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-controls="plPt" aria-label="${esc(L2('Search positions', 'Buscar puestos'))}" placeholder="${esc(L2('Search a position or department: night audit, laundry, contract…', 'Busca un puesto o departamento: recepcionista, camarista, lavandería, contrato…'))}">
+      <button type="button" class="pl-ib sm" data-ppq aria-label="${esc(L2('Clear the search', 'Borrar la búsqueda'))}"${PL.pq ? '' : ' hidden'}>${PL_IC.x}</button></div>
+      <div class="pl-flt" role="group" aria-label="${esc(L2('Filters', 'Filtros'))}">
+      <button type="button" class="pl-fc out" data-ppf="hrs" aria-pressed="${f.hrs}">${esc(L2('More hours than budget', 'Más horas que budget'))}</button>
+      <button type="button" class="pl-fc" data-ppf="cl" aria-pressed="${f.cl}">${esc(L2('Only contract labor', 'Solo contract labor'))}</button>
+      <button type="button" class="pl-fc" data-ppf="zero" aria-pressed="${f.zero}">${esc(L2('Show positions at zero', 'Ver puestos en cero'))}</button></div></div>
+    <div id="plPt">${plProdTable()}</div></section>`;
+}
+function plProdRefresh(){
+  const t = $('#plPt'); if (t) t.innerHTML = plProdTable();
+  const s = $('#plPs'); if (s) { s.classList.toggle('on', !!PL.pq); const x = s.querySelector('[data-ppq]'); if (x) x.hidden = !PL.pq; }
+  document.querySelectorAll('#plProd [data-ppf]').forEach(b => b.setAttribute('aria-pressed', String(!!PL.pfl[b.dataset.ppf])));
+}
+function plProdWire(box){
+  box.addEventListener('click', e => {
+    const t = e.target.closest('[data-ppf],[data-ppr],[data-ppx],[data-ppq]'); if (!t) return;
+    if (t.dataset.ppf) { PL.pfl[t.dataset.ppf] = !PL.pfl[t.dataset.ppf]; plProdRefresh(); return; }
+    if ('ppq' in t.dataset) { PL.pq = ''; const i = $('#plPq'); if (i) { i.value = ''; i.focus(); } plProdRefresh(); return; }
+    if ('ppx' in t.dataset) { PL.pq = ''; PL.pfl.hrs = false; PL.pfl.cl = false; const i = $('#plPq'); if (i) i.value = ''; plProdRefresh(); return; }
+    const k = Number(t.dataset.ppr); PL.po.has(k) ? PL.po.delete(k) : PL.po.add(k); plProdRefresh();
+    const r = box.querySelector(`[data-ppr="${k}"]`); if (r) r.focus({preventScroll: true});
+  });
+  box.addEventListener('change', e => { const p = e.target.closest('[data-ppp]'); if (p) { PL.pp = p.dataset.ppp; ls.set('sc.plPp', PL.pp); plProdRefresh(); } });
+  box.addEventListener('input', e => { if (e.target.id === 'plPq') { PL.pq = e.target.value; clearTimeout(PL._pt); PL._pt = setTimeout(plProdRefresh, 80); } });
+  box.addEventListener('keydown', e => {
+    if (e.target.id === 'plPq') { if (e.key === 'Escape' && PL.pq) { e.preventDefault(); PL.pq = ''; e.target.value = ''; plProdRefresh(); } else if (e.key === 'Enter') e.preventDefault(); return; }
+    const r = e.target.closest('[data-ppr]'); if (r && e.target === r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); r.click(); } });
+}
+function plProdSheet(X){
+  const rows = plProdRows(); if (!rows || !rows.length) return null;
+  const M = [['wages', L2('Wages', 'Sueldos')], ['hours', L2('Hours', 'Horas')], ['avg', L2('Avg. wage', 'Sueldo prom.')], ['prod', L2('Productivity', 'Productividad')], ['fte', 'FTE'], ['cpor', 'CPOR']];
+  const P = [['act', 'bud', 'PTD'], ['ytd', 'ytd_bud', 'YTD']], r2 = v => v == null ? '' : Math.round(v * 100) / 100;
+  const aoa = [[L2(`Productivity Analysis ${hotelShort(PL.hotel)} · ${plMonthName(PL.m)}`, `Productividad ${hotelShort(PL.hotel)} · ${plMonthName(PL.m)}`)], [],
+    [L2('Department', 'Departamento'), L2('Position', 'Puesto'), L2('Contract labor', 'Contract labor')].concat(M.flatMap(([, l]) => P.flatMap(([, , p]) => [`${l} ${p} ${L2('Actual', 'Real')}`, `${l} ${p} ${L2('Budget', 'Presup.')}`, `${l} ${p} Var.`])))];
+  rows.forEach(r => aoa.push([plProdDeptName(r.dep), r.name, r.b.cl ? L2('Yes', 'Sí') : ''].concat(M.flatMap(([k]) => P.flatMap(([a, b]) => { const v = r.b.m[k]; return v ? [r2(v[a]), r2(v[b]), v[a] == null ? '' : r2((v[a] || 0) - (v[b] || 0))] : ['', '', '']; })))));
+  const ws = X.utils.aoa_to_sheet(aoa); ws['!cols'] = [{wch: 26}, {wch: 38}, {wch: 8}].concat(Array(36).fill({wch: 12})); return ws;
+}
 function plWire(){
-  const box = $('#plBody'); if (!box || box._plw) return; box._plw = 1;
+  const box = $('#plBody'); if (!box || box._plw) return; box._plw = 1; plProdWire(box);
   box.addEventListener('click', e => {
     const t = e.target.closest('[data-plgo],[data-plqs],[data-plqx],[data-plh],[data-plm],[data-pltog],[data-plref],[data-plnote],[data-plf],[data-plall],[data-plexp],[data-pldel],[data-plsel],[data-plrow]'); if (!t) return;
     if (t.dataset.plgo) { plGo(t.dataset.plgo); return; }
@@ -16130,7 +16305,7 @@ async function plExport(){
   ws['!cols'] = [{wch: 48}, {wch: 14}, {wch: 14}, {wch: 14}, {wch: 12}, {wch: 20}, {wch: 44}, {wch: 14}, {wch: 60}]; wg['!cols'] = [{wch: 36}, {wch: 11}, {wch: 34}, {wch: 11}, {wch: 30}, {wch: 34}, {wch: 14}, {wch: 14}, {wch: 12}];
   for (let r = 4; r < rows.length; r++) { ['B', 'C', 'D', 'H'].forEach(c => { const x = ws[c + (r + 1)]; if (x && typeof x.v === 'number') x.z = '$#,##0;[Red]-$#,##0'; }); const p = ws['E' + (r + 1)]; if (p && typeof p.v === 'number') p.z = '0.0%'; }
   for (let r = 1; r < gl.length; r++) { const x = wg['I' + (r + 1)]; if (x) x.z = '$#,##0.00;[Red]-$#,##0.00'; }
-  X.utils.book_append_sheet(wb, ws, 'P&L'); X.utils.book_append_sheet(wb, wg, 'GL');
+  X.utils.book_append_sheet(wb, ws, 'P&L'); X.utils.book_append_sheet(wb, wg, 'GL'); const wp = plProdSheet(X); if (wp) X.utils.book_append_sheet(wb, wp, L2('Productivity', 'Productividad'));
   X.writeFile(wb, `P&L ${PL.hotel} ${PL.m.slice(0, 7)} ${L2('analyzed', 'analizado')}.xlsx`);
 }
 /* ---- the Menu's categories: Operations, Front Office and Housekeeping (1.19.0). 'res' stays the Front Office key so saved choices keep working ---- */
