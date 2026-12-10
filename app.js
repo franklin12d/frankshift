@@ -2443,6 +2443,7 @@ function menuSet(d){
   { const lt2 = $('#plTab'); if (lt2) lt2.classList.toggle('menuoff', !plAllowed()); if (S.tab === 'pl' && !plAllowed()) setTab('chat'); }
   { const pt = $('#peTab'); if (pt) pt.classList.toggle('menuoff', !peAllowed()); if (S.tab === 'perf' && !peAllowed()) setTab('chat'); }
   { const li = $('#liTab'); if (li) li.classList.toggle('menuoff', !liAllowed()); if (S.tab === 'linv' && !liAllowed()) setTab('chat'); }
+  { const hh = $('#hhTab'); if (hh) hh.classList.toggle('menuoff', !hhAllowed()); if (S.tab === 'hkhist' && !hhAllowed()) setTab('chat'); } // 2.2.0 HK History: supervisors and managers
   { const kt = $('#kpTab'); if (kt) kt.classList.toggle('menuoff', !kpiAllowed()); } // KPI: Managers, the superuser and the people the superuser adds
   { const lf = $('#lfTab'); if (lf) lf.classList.toggle('menuoff', hid.has('passon')); } // 2.0.0 Lost & found follows Pass-on
   if (S.tab && hid.has(S.tab === 'lost' ? 'passon' : S.tab)) setTab('chat');
@@ -3819,7 +3820,7 @@ function setTab(t){
   const inMain = t === 'chat' || t === 'orders', dash = desktop && t === 'orders';
   $('#main').hidden = !inMain || dash; $('#main').dataset.tab = t; $('#view-dash').hidden = !dash;
   if (dash) dashLoad();
-  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc','inv','linv','prof','perf','xpadm','pl'].forEach(v => $('#view-' + v).hidden = t !== v);
+  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc','inv','linv','prof','perf','xpadm','pl','hkhist'].forEach(v => $('#view-' + v).hidden = t !== v);
   if (t === 'kpi') setTimeout(kpiShow);
   if (t === 'raudit') setTimeout(raShow);
   if (t === 'livefc') setTimeout(lvShow);
@@ -3828,6 +3829,7 @@ function setTab(t){
   if (t === 'pl') setTimeout(plShow);
   if (t === 'xpadm') setTimeout(xaShow);
   if (t === 'linv') setTimeout(liShow);
+  if (t === 'hkhist') setTimeout(hhShow);
   if (t === 'prof') setTimeout(pfShow);
   if (t === 'home') setTimeout(hmShow); else if (typeof hmLeave === 'function') hmLeave();
   if (t === 'guests') setTimeout(gqShow); else gqLeave();
@@ -4279,7 +4281,7 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.1.0';
+const APP_VERSION = '2.2.0';
 const CHANGES = [
   {v: '2.1.0', d: '2026-12-10', en: ['Packages: the label photo is now read much better. It fills the name, who sends it (new From field), the carrier, the tracking number, the room if it is printed, and anything else on the label, like box 1 of 2 or perishable', 'Everything it filled is marked in purple. What it could not find stays blank, and the note says what was missing so the front desk can fill it in', 'Works with Log with a photo and with Quick scan. You can search packages by who sent them'],
     es: ['Paquetes: la foto de la etiqueta ahora se lee mucho mejor. Llena el nombre, quién lo envía (campo nuevo Remitente), la mensajería, el tracking, la habitación si viene impresa, y lo demás que diga la etiqueta, como caja 1 de 2 o perecedero', 'Todo lo que llenó queda marcado en morado. Lo que no encontró queda en blanco, y la nota dice qué faltó para que recepción lo llene', 'Funciona con Registrar con foto y con Escaneo rápido. Puedes buscar paquetes por quién los envió']},
@@ -15963,7 +15965,7 @@ async function plExport(){
 // 1.75.0: six groups (Arian's idea): Workspace, Shift Log, Front Desk, Housekeeping, Me, Management
 // 2.0.0: eight groups with plain names: Today, Shift, Front Desk, Housekeeping, Revenue, Finance, Team, Me
 const MCATS = [['ops', 'Today', 'Hoy'], ['log', 'Shift', 'Turno'], ['res', 'Front Desk', 'Front Desk'], ['hk', 'Housekeeping', 'Housekeeping'], ['rev', 'Revenue', 'Revenue'], ['fin', 'Finance', 'Finanzas'], ['mgmt', 'Team', 'Equipo'], ['me', 'Me', 'Yo']];
-const CAT_TABS = {log: ['passon', 'lost', 'srep'], res: ['guests', 'pkgs', 'resv'], hk: ['board', 'hkplan', 'laundry', 'linv'], rev: ['kpi', 'raudit', 'livefc'], fin: ['inv', 'pl'], mgmt: ['perf', 'team'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm']};
+const CAT_TABS = {log: ['passon', 'lost', 'srep'], res: ['guests', 'pkgs', 'resv'], hk: ['board', 'hkhist', 'hkplan', 'laundry', 'linv'], rev: ['kpi', 'raudit', 'livefc'], fin: ['inv', 'pl'], mgmt: ['perf', 'team'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm']};
 const RES_TABS = CAT_TABS.res;
 const catOf = t => (Object.keys(CAT_TABS).find(k => CAT_TABS[k].includes(t)) || 'ops');
 const catOk = c => MCATS.some(m => m[0] === c) ? c : 'ops';
@@ -16331,7 +16333,7 @@ catPaint();
    gesture, a bottom bar on the phone with the 4 places each role uses most, and a soft slide between pages. No data changes. ===== */
 const RDX = {stack: [], on: false, back: false, pushed: 0, room: false};
 const RD_RM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : {matches: false};
-const RD_NAMES = {map: ['Hotel map', 'Mapa del hotel'], pkgs: ['Packages', 'Paquetes'], linv: ['Linen inventory', 'Inventario de linen'], sched: ['Schedules', 'Horarios'], lost: ['Lost & found', 'Objetos olvidados']};
+const RD_NAMES = {hkhist: ['HK History', 'Historial HK'], map: ['Hotel map', 'Mapa del hotel'], pkgs: ['Packages', 'Paquetes'], linv: ['Linen inventory', 'Inventario de linen'], sched: ['Schedules', 'Horarios'], lost: ['Lost & found', 'Objetos olvidados']};
 const rdHk = () => !!(S.me && S.me.role === 'hk');
 function rdLabels(){
   Object.entries(RD_NAMES).forEach(([t, [en, es]]) => { const el = document.querySelector(`#tabs button[data-tab="${t}"] .tl`); if (!el) return;
@@ -16442,5 +16444,202 @@ const fsHeal = (() => {
   if (window.caches) caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('fs-shell')).map(n => caches.delete(n)))).then(go, go); else go();
   return true;
 })();
+/* ===== 2.2.0 HK History (Franklin, Dec 10): "para la supervisora de HK: una sesión donde pueda revisar las tablas del día anterior, para su record
+   pueda consultar qué pasó, cuándo y quién, que se organice por día, por día empleado o por habitación". Read only: sc_hk_history.
+   Supervisors, managers, sub managers and the superuser. Times are Orlando time. ===== */
+const HH = {d: null, date: '', mode: 'day', room: '', rd: null, busy: false, rbusy: false, err: '', h: '', q: '', missing: false};
+function hhAllowed(){ return !!(S.me && (S.owner || S.me.owner || ['mgr', 'sub', 'sup'].includes(S.me.role))); } // a declaration: the menu may ask before this line runs
+const hhLoc = () => LANG === 'es' ? 'es-US' : 'en-US';
+const hhT = x => { if (!x) return ''; try { return new Date(x).toLocaleTimeString(hhLoc(), {timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit'}); } catch { return ''; } };
+const hhDay = (d, long) => { try { return new Date(d + 'T12:00:00').toLocaleDateString(hhLoc(), long ? {weekday: 'long', month: 'long', day: 'numeric'} : {weekday: 'short', month: 'short', day: 'numeric'}); } catch { return d; } };
+const hhShift = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const hhNyToday = () => { try { return new Intl.DateTimeFormat('en-CA', {timeZone: 'America/New_York'}).format(new Date()); } catch { return new Date().toISOString().slice(0, 10); } };
+const hhKind = k => k === 'so' ? L2('Stayover', 'Stayover') : 'Check-out';
+const hhMin = n => n == null ? '' : (Math.round(n) + ' min');
+const hhErr = e => { const m = (e && e.message) || ''; return m === 'SUPERVISOR_ONLY' ? L2('Only supervisors and managers can see this.', 'Solo supervisoras y gerentes pueden ver esto.')
+  : m === 'BAD_DATE' ? L2('Pick a day from the last 4 months, up to today.', 'Escoge un día de los últimos 4 meses, hasta hoy.') : m; };
+const HH_IC = {start: '▶', done: '✓', insp: '★', back: '↩', strip: '🧺', out: '🚪', note: '✎', dnd: '⛔', noshow: '⚑', ext: '⏱', hm: '🧹', photo: '📷'};
+
+// every timestamp on a room row (and every inspection) becomes one line: when, which room, who, what
+function hhEvents(rooms, insp, hm){
+  const ev = [], inspBy = new Set((insp || []).map(i => i.board_id));
+  (rooms || []).forEach(r => {
+    const add = (at, ic, who, en, es, extra) => { if (at) ev.push({at, room: r.room, id: r.id, day: r.day, ic, who: who || '', txt: L2(en, es), extra: extra || '', r}); };
+    add(r.vacated_at, 'out', r.vacated_by, 'Marked the room vacant (guest left)', 'Marcó el cuarto vacío (el huésped salió)');
+    add(r.stripped_at, 'strip', r.stripped_by, 'Stripped the room', 'Stripeó el cuarto');
+    add(r.started_at, 'start', r.to_name, `Started cleaning (${hhKind(r.kind)})`, `Empezó a limpiar (${hhKind(r.kind)})`);
+    add(r.finished_at, 'done', r.to_name, 'Finished cleaning' + (r.mpr != null ? ` · ${hhMin(r.mpr)}` : ''), 'Terminó de limpiar' + (r.mpr != null ? ` · ${hhMin(r.mpr)}` : ''));
+    if (!inspBy.has(r.id)) add(r.inspected_at, 'insp', r.inspected_by, 'Inspected', 'Inspeccionó');
+    add(r.returned_at, 'back', r.returned_by, 'Sent the room back' + (r.returns > 1 ? ` (${r.returns} times)` : ''), 'Devolvió el cuarto' + (r.returns > 1 ? ` (${r.returns} veces)` : ''));
+    add(r.hk_note_at, 'note', r.hk_note_by, 'Note', 'Nota', r.hk_note);
+    add(r.asg_note_at, 'note', r.asg_note_by, 'Note on the assignment', 'Nota de la asignación', r.asg_note);
+    add(r.dnd_at, 'dnd', r.dnd_by, 'Marked Do not disturb', 'Marcó No molestar (DND)');
+    add(r.noshow_at, 'noshow', r.noshow_by, 'Marked No Show', 'Marcó No Show');
+    add(r.ext_req_at, 'ext', r.ext_req_by, 'Asked Front desk about an extension', 'Le preguntó a Front desk por una extensión');
+  });
+  (insp || []).forEach(i => {
+    const fails = (i.fails || []).map(bdCheckName).join(', ');
+    ev.push({at: i.at, room: i.room, id: i.board_id, day: i.day, ic: i.passed ? 'insp' : 'back', who: i.by || '', score: i.score,
+      txt: i.passed ? L2(`Inspected and approved · housekeeper ${i.hk || '—'}`, `Inspeccionó y aprobó · housekeeper ${i.hk || '—'}`)
+        : L2(`Inspected and sent back · housekeeper ${i.hk || '—'}`, `Inspeccionó y devolvió · housekeeper ${i.hk || '—'}`),
+      extra: [fails ? L2('Failed: ', 'Falló: ') + fails : '', i.note || ''].filter(Boolean).join(' · ')});
+  });
+  (hm || []).forEach(h => ev.push({at: h.at, room: '', ic: 'hm', who: h.by || '', txt: 'Houseman · ' + (h.title || '') + (h.state && h.state !== 'done' ? ` (${h.state})` : ''), extra: ''}));
+  return ev.sort((a, b) => new Date(a.at) - new Date(b.at));
+}
+function hhSummary(rooms, insp){
+  const n = rooms.length, co = rooms.filter(r => r.kind === 'co').length, done = rooms.filter(r => r.finished_at).length;
+  const sc = (insp || []).map(i => i.score).filter(x => x != null), avg = sc.length ? Math.round(sc.reduce((a, b) => a + b, 0) / sc.length) : null;
+  const back = (insp || []).filter(i => !i.passed).length, dnd = rooms.filter(r => r.dnd || r.status === 'refused').length, ns = rooms.filter(r => r.noshow).length;
+  const t = (v, en, es, sub) => `<div class="hh-tile"><b>${v}</b><span>${esc(L2(en, es))}</span>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
+  return `<div class="hh-tiles">${t(n, 'Rooms', 'Cuartos', `${co} CO · ${n - co} SO`)}${t(done, 'Cleaned', 'Limpiados', '')}`
+    + `${t((insp || []).length, 'Inspections', 'Inspecciones', avg != null ? L2(`average ${avg}%`, `promedio ${avg}%`) : '')}${t(back, 'Sent back', 'Devueltos', '')}`
+    + `${t(dnd, 'DND / refused', 'DND / rechazó', '')}${t(ns, 'No Show', 'No Show', '')}</div>`;
+}
+function hhEvHtml(list, showDay){
+  if (!list.length) return `<div class="card hh-empty">${esc(L2('Nothing recorded.', 'No hay nada registrado.'))}</div>`;
+  return `<ol class="hh-tl">${list.map(e => `<li${e.id ? ` data-hhr="${esc(e.id)}"` : ''} class="hh-ev" data-ic="${e.ic}">
+    <time>${esc(showDay ? hhDay(e.day) + ' · ' : '')}${esc(hhT(e.at))}</time>
+    <span class="hh-ic" aria-hidden="true">${HH_IC[e.ic] || '•'}</span>
+    <span class="hh-tx">${e.room ? `<b class="hh-rm">${esc(e.room)}</b> ` : ''}${esc(e.txt)}${e.score != null ? ' ' + bdScore(e.score) : ''}
+      ${e.who ? `<span class="hh-who">${esc(e.who)}</span>` : ''}${e.extra ? `<span class="hh-ex">${esc(e.extra)}</span>` : ''}</span></li>`).join('')}</ol>`;
+}
+function hhFilter(list){
+  const q = HH.q.trim().toLowerCase(); if (!q) return list;
+  return list.filter(e => (e.room || '').includes(q) || (e.who || '').toLowerCase().includes(q) || (e.txt || '').toLowerCase().includes(q) || (e.extra || '').toLowerCase().includes(q));
+}
+function hhPhotoN(r){ const p = r.photos || {}; return Object.values(p).reduce((a, b) => a + (+b || 0), 0); }
+function hhRowCells(r, insp){
+  const ins = (insp || []).filter(i => i.board_id === r.id), last = ins[ins.length - 1];
+  const ip = last ? `${bdScore(last.score)} <span class="hh-sm">${esc(last.by || '')}${ins.length > 1 ? ' · ' + ins.length + 'x' : ''}</span>` : (r.inspected_at ? `<span class="hh-sm">${esc(r.inspected_by || '')} ${esc(hhT(r.inspected_at))}</span>` : '<span class="hh-sm">—</span>');
+  const flags = [r.dnd ? 'DND' : '', r.status === 'refused' ? L2('Refused', 'Rechazó') : '', r.noshow ? 'No Show' : '', r.returns ? L2(`Back ${r.returns}x`, `Devuelto ${r.returns}x`) : '',
+    (r.hk_note || r.asg_note) ? L2('Note', 'Nota') : '', hhPhotoN(r) ? '📷 ' + hhPhotoN(r) : ''].filter(Boolean).map(f => `<i class="hh-flag">${esc(f)}</i>`).join('');
+  return {ip, flags};
+}
+function hhEmpHtml(d){
+  const g = new Map();
+  d.rooms.forEach(r => { const k = r.to || ('n:' + (r.to_name || '')); if (!g.has(k)) g.set(k, {name: r.to_name || L2('Not assigned', 'Sin asignar'), none: !r.to && !r.to_name, rooms: []}); g.get(k).rooms.push(r); });
+  const q = HH.q.trim().toLowerCase();
+  const groups = [...g.values()].filter(x => !q || x.name.toLowerCase().includes(q) || x.rooms.some(r => r.room.includes(q)))
+    .sort((a, b) => (a.none - b.none) || a.name.localeCompare(b.name));
+  if (!groups.length) return `<div class="card hh-empty">${esc(L2('Nothing recorded.', 'No hay nada registrado.'))}</div>`;
+  return groups.map(x => {
+    const rs = x.rooms.slice().sort((a, b) => (a.started_at ? new Date(a.started_at) : 9e15) - (b.started_at ? new Date(b.started_at) : 9e15) || +a.room - +b.room);
+    const co = rs.filter(r => r.kind === 'co').length, done = rs.filter(r => r.finished_at).length, avg = bdAvg(rs);
+    const ins = d.insp.filter(i => rs.some(r => r.id === i.board_id)), sc = ins.map(i => i.score).filter(v => v != null), sa = sc.length ? Math.round(sc.reduce((a, b) => a + b, 0) / sc.length) : null;
+    const back = ins.filter(i => !i.passed).length;
+    const first = rs.find(r => r.started_at), lastF = rs.filter(r => r.finished_at).sort((a, b) => new Date(b.finished_at) - new Date(a.finished_at))[0];
+    return `<section class="card hh-emp"><header><h3>${esc(x.name)}</h3><p>${esc(L2(`${rs.length} rooms · ${co} CO · ${rs.length - co} SO · ${done} cleaned`, `${rs.length} cuartos · ${co} CO · ${rs.length - co} SO · ${done} limpiados`))}
+      ${avg != null ? ' · ' + esc(L2(`${avg} min average`, `${avg} min promedio`)) : ''}${sa != null ? ' · ' + bdScore(sa) : ''}${back ? ' · ' + esc(L2(`${back} sent back`, `${back} devueltos`)) : ''}</p>
+      ${first ? `<p class="hh-sm">${esc(L2('First start ', 'Empezó ') + hhT(first.started_at))}${lastF ? esc(L2(' · last finish ', ' · terminó el último ') + hhT(lastF.finished_at)) : ''}</p>` : ''}</header>
+      <div class="hh-tw"><table class="hh-tab"><thead><tr><th>${esc(L2('Room', 'Cuarto'))}</th><th>${esc(L2('Type', 'Tipo'))}</th><th>${esc(L2('Started', 'Empezó'))}</th><th>${esc(L2('Finished', 'Terminó'))}</th><th class="n">Min</th><th>${esc(L2('Inspection', 'Inspección'))}</th><th></th></tr></thead>
+      <tbody>${rs.map(r => { const c = hhRowCells(r, d.insp); return `<tr data-hhr="${esc(r.id)}"><td><b>${esc(r.room)}</b></td><td>${esc(r.kind === 'so' ? 'SO' : 'CO')}</td><td>${esc(hhT(r.started_at)) || '—'}</td><td>${esc(hhT(r.finished_at)) || '—'}</td><td class="n">${r.mpr != null ? Math.round(r.mpr) : '—'}</td><td>${c.ip}</td><td>${c.flags}</td></tr>`; }).join('')}</tbody></table></div></section>`;
+  }).join('');
+}
+function hhRoomsHtml(d){
+  const q = HH.q.trim().toLowerCase();
+  const rs = d.rooms.filter(r => !q || r.room.includes(q) || (r.to_name || '').toLowerCase().includes(q));
+  if (!rs.length) return `<div class="card hh-empty">${esc(L2('Nothing recorded.', 'No hay nada registrado.'))}</div>`;
+  return `<div class="card hh-tw"><table class="hh-tab"><thead><tr><th>${esc(L2('Room', 'Cuarto'))}</th><th>${esc(L2('Type', 'Tipo'))}</th><th>Housekeeper</th><th>${esc(L2('Cleaning', 'Limpieza'))}</th><th>${esc(L2('How it ended', 'Cómo terminó'))}</th><th>${esc(L2('Inspection', 'Inspección'))}</th><th></th></tr></thead>
+    <tbody>${rs.map(r => { const c = hhRowCells(r, d.insp); return `<tr data-hhr="${esc(r.id)}"><td><b>${esc(r.room)}</b></td><td>${esc(r.kind === 'so' ? 'SO' : 'CO')}</td><td>${esc(r.to_name || '—')}</td>
+      <td>${r.started_at ? esc(hhT(r.started_at) + ' – ' + (hhT(r.finished_at) || '…')) : '—'}</td><td>${esc(bdSt(r.status))}</td><td>${c.ip}</td><td>${c.flags}<button type="button" class="hh-go" data-hhroom="${esc(r.room)}" title="${esc(L2('Last 30 days of this room', 'Últimos 30 días de este cuarto'))}">30d ›</button></td></tr>`; }).join('')}</tbody></table></div>`;
+}
+function hhRoomHistHtml(){
+  const back = `<button type="button" class="btn sm" data-hhroomoff>‹ ${esc(L2('All rooms', 'Todos los cuartos'))}</button>`;
+  if (HH.rbusy || !HH.rd) return `<div class="hh-rh">${back}</div><div class="card hh-empty">${esc(L2('Loading…', 'Cargando…'))}</div>`;
+  const rd = HH.rd, days = [...new Set(rd.rooms.map(r => r.day))];
+  const head = `<div class="hh-rh">${back}<h2>${esc(L2('Room ', 'Cuarto ') + HH.room)}</h2><span class="hh-sm">${esc(L2(`${hhDay(rd.from)} to ${hhDay(rd.to)} · ${days.length} days on the board`, `${hhDay(rd.from)} al ${hhDay(rd.to)} · ${days.length} días en el Board`))}</span></div>`;
+  if (!days.length) return head + `<div class="card hh-empty">${esc(L2('This room was not on the board in these 30 days.', 'Este cuarto no estuvo en el Board en estos 30 días.'))}</div>`;
+  return head + days.map(day => { const r = rd.rooms.find(x => x.day === day), ins = rd.insp.filter(i => i.day === day);
+    return `<section class="card hh-rday"><header><b>${esc(hhDay(day, true))}</b><span>${esc(hhKind(r.kind) + ' · ' + (r.to_name || L2('Not assigned', 'Sin asignar')) + ' · ' + bdSt(r.status))}</span>
+      ${hhPhotoN(r) ? `<button type="button" class="btn sm" data-hhpics="${esc(r.id)}">📷 ${esc(L2('Photos', 'Fotos'))} (${hhPhotoN(r)})</button>` : ''}</header>${hhEvHtml(hhEvents([r], ins, []), false)}</section>`; }).join('');
+}
+function hhRender(){
+  const box = $('#hhBody'); if (!box) return;
+  const today = hhNyToday(), d = HH.d;
+  const modes = [['day', 'By day', 'Por día'], ['emp', 'By employee', 'Por empleado'], ['room', 'By room', 'Por habitación']]
+    .map(([k, en, es]) => `<button type="button" data-hhm="${k}" aria-pressed="${HH.mode === k}">${esc(L2(en, es))}</button>`).join('');
+  const head = `<div class="hh-head"><div><h1 class="hh-h1">${esc(L2('HK History', 'Historial HK'))}</h1><p class="hh-lead">${esc(L2('What happened on the board each day: what, when and who.', 'Lo que pasó en el Board cada día: qué, cuándo y quién.'))}</p></div></div>
+    <div class="hh-bar"><div class="hh-date"><button type="button" class="btn sm" data-hhd="-1" aria-label="${esc(L2('Day before', 'Día anterior'))}">‹</button>
+      <label><input type="date" id="hhDate" aria-label="${esc(L2('Day', 'Día'))}" value="${esc(HH.date)}" max="${esc(today)}" min="${esc(hhShift(today, -120))}"></label>
+      <button type="button" class="btn sm" data-hhd="1" ${HH.date >= today ? 'disabled' : ''} aria-label="${esc(L2('Next day', 'Día siguiente'))}">›</button>
+      <span class="hh-dname">${esc(hhDay(HH.date, true))}${S.hotel ? ' · ' + esc(hotelShort(S.hotel.id)) : ''}</span></div>
+      <div class="hh-seg" role="group" aria-label="${esc(L2('Organize', 'Organizar'))}">${modes}</div></div>`;
+  if (HH.mode === 'room' && HH.room) { box.innerHTML = head + hhRoomHistHtml(); return; }
+  const search = `<div class="hh-q"><input type="search" id="hhQ" value="${esc(HH.q)}" autocomplete="off" placeholder="${esc(HH.mode === 'room' ? L2('Room number', 'Número de cuarto') : L2('Search a room or a name', 'Busca un cuarto o un nombre'))}" ${HH.mode === 'room' ? 'inputmode="numeric"' : ''}>
+    ${HH.mode === 'room' ? `<button type="button" class="btn sm" id="hhQgo">${esc(L2('Last 30 days', 'Últimos 30 días'))}</button>` : ''}</div>`;
+  if (HH.missing) { box.innerHTML = head + `<div class="card hh-empty">${esc(L2('HK History turns on with the database update.', 'Historial HK se activa con la actualización de la base de datos.'))}</div>`; return; }
+  if (!d || d.date !== HH.date) { box.innerHTML = head + `<div class="card hh-empty">${HH.err ? esc(HH.err) : esc(L2('Loading…', 'Cargando…'))}</div>`; return; }
+  if (!d.rooms.length && !d.hm.length) { box.innerHTML = head + `<div class="card hh-empty">${esc(L2('The board had no rooms that day.', 'El Board no tuvo cuartos ese día.'))}</div>`; return; }
+  const body = HH.mode === 'emp' ? hhEmpHtml(d) : HH.mode === 'room' ? hhRoomsHtml(d) : hhEvHtml(hhFilter(hhEvents(d.rooms, d.insp, d.hm)), false);
+  box.innerHTML = head + hhSummary(d.rooms, d.insp) + search + `<div id="hhList">${body}</div>`;
+}
+function hhPaintList(){ const d = HH.d, l = $('#hhList'); if (!d || !l) return hhRender();
+  l.innerHTML = HH.mode === 'emp' ? hhEmpHtml(d) : HH.mode === 'room' ? hhRoomsHtml(d) : hhEvHtml(hhFilter(hhEvents(d.rooms, d.insp, d.hm)), false); }
+async function hhLoad(){
+  const want = HH.date; HH.busy = true; HH.err = '';
+  try { const r = await call('sc_hk_history', {p_date: want}); if (want === HH.date) { HH.d = r; HH.h = S.hotel && S.hotel.id; HH.missing = false; } }
+  catch (e) { const m = (e && e.message) || ''; if (/sc_hk_history|PGRST202|Could not find the function/i.test(m)) HH.missing = true; else HH.err = hhErr(e); }
+  HH.busy = false; if (S.tab === 'hkhist') hhRender();
+}
+async function hhRoomLoad(room){
+  room = String(room || '').trim(); if (!/^\d{3,4}$/.test(room)) { toast(esc(L2('Type a room number.', 'Escribe un número de cuarto.'))); return; }
+  HH.mode = 'room'; HH.room = room; HH.rd = null; HH.rbusy = true; hhRender();
+  try { const r = await call('sc_hk_history', {p_date: HH.date, p_room: room}); if (HH.room === room) HH.rd = r; }
+  catch (e) { toast(esc(hhErr(e))); HH.room = ''; }
+  HH.rbusy = false; if (S.tab === 'hkhist') hhRender();
+}
+function hhShow(){
+  if (!hhAllowed()) { setTab('chat'); return; }
+  const h = S.hotel && S.hotel.id; if (HH.h && HH.h !== h) { HH.d = null; HH.rd = null; HH.room = ''; }
+  if (!HH.date) HH.date = hhShift(hhNyToday(), -1);
+  hhRender(); hhLoad();
+}
+function hhSetDate(v){ if (!v || v === HH.date) return; const t = hhNyToday(); if (v > t) v = t; HH.date = v; HH.d = null; if (HH.room) { const r = HH.room; HH.room = ''; hhRender(); hhLoad(); hhRoomLoad(r); return; } hhRender(); hhLoad(); }
+// one room on one day: everything that happened, its photos, and a way to its last 30 days
+function hhRoomOpen(id){
+  const src = HH.mode === 'room' && HH.rd ? HH.rd : HH.d; if (!src) return;
+  const r = src.rooms.find(x => x.id === id); if (!r) return;
+  const ins = src.insp.filter(i => i.board_id === id);
+  const notes = [r.note ? L2('Front desk / board: ', 'Front desk / Board: ') + r.note : '', r.hk_note ? 'Housekeeper: ' + r.hk_note : '', r.asg_note ? L2('Assignment: ', 'Asignación: ') + r.asg_note : ''].filter(Boolean);
+  openModal(`<div data-noi18n class="hh-modal"><h2>${esc(L2('Room ', 'Cuarto ') + r.room)} · ${esc(hhDay(r.day, true))}</h2>
+    <p class="hint">${esc(hhKind(r.kind) + ' · ' + (r.to_name || L2('Not assigned', 'Sin asignar')) + ' · ' + bdSt(r.status) + (r.late_at ? ' · ' + L2('late check-out ', 'salida tarde ') + bdHM(r.late_at) : '') + (r.ext === 'yes' ? ' · ' + L2('extended', 'extendió') : ''))}</p>
+    ${notes.map(n => `<p class="hh-note">${esc(n)}</p>`).join('')}
+    ${hhEvHtml(hhEvents([r], ins, []), false)}
+    <div class="btnrow" style="margin-top:12px">${hhPhotoN(r) ? `<button class="btn" type="button" data-hhpics="${esc(r.id)}">📷 ${esc(L2('Photos', 'Fotos'))} (${hhPhotoN(r)})</button>` : ''}
+      ${HH.mode === 'room' && HH.room === r.room ? '' : `<button class="btn" type="button" data-hhroom="${esc(r.room)}">${esc(L2('Last 30 days of this room', 'Últimos 30 días de este cuarto'))}</button>`}
+      <button class="btn" type="button" data-close>${esc(L2('Close', 'Cerrar'))}</button></div></div>`);
+}
+async function hhPics(id){
+  const src = [...((HH.d && HH.d.rooms) || []), ...((HH.rd && HH.rd.rooms) || [])], r = src.find(x => x.id === id);
+  openModal(`<div data-noi18n><h2>${esc(L2('Room ', 'Cuarto ') + (r ? r.room + ' · ' + hhDay(r.day) : ''))}</h2><div class="photos" id="hhpBox"><div class="small">…</div></div>
+    <div class="btnrow" style="margin-top:12px"><button class="btn" type="button" data-close>${esc(L2('Close', 'Cerrar'))}</button></div></div>`);
+  try { const p = await withPhotos(await call('sc_board_photos', {p_id: id})); const box = $('#hhpBox'); if (!box) return;
+    const img = x => `<figure><img src="${esc(x.data)}" alt=""><figcaption>${esc((x.added_by || '') + ' · ' + hhT(x.created_at))}</figcaption></figure>`;
+    const grp = (en, es, l) => l.length ? `<h3 class="bdpgrp">${esc(L2(en, es))}</h3>` + l.map(img).join('') : '';
+    box.innerHTML = !p.length ? `<div class="small">${esc(L2('No photos.', 'Sin fotos.'))}</div>`
+      : grp('Before: how the housekeeper found it', 'Antes: cómo lo encontró la housekeeper', p.filter(x => x.kind === 'before')) + grp('After: how the housekeeper left it', 'Después: cómo lo dejó la housekeeper', p.filter(x => x.kind === 'hk'))
+        + grp('Does not want service', 'No quiere servicio', p.filter(x => x.kind === 'nosvc')) + grp('Supervisor', 'Supervisora', p.filter(x => !['hk', 'before', 'nosvc'].includes(x.kind))); }
+  catch (e) { const box = $('#hhpBox'); if (box) box.innerHTML = `<div class="small">${esc(hhErr(e))}</div>`; }
+}
+$('#view-hkhist').addEventListener('click', e => {
+  const t = e.target;
+  const m = t.closest('[data-hhm]'); if (m) { HH.mode = m.dataset.hhm; if (HH.mode !== 'room') HH.room = ''; HH.q = ''; hhRender(); return; }
+  const dd = t.closest('[data-hhd]'); if (dd && !dd.disabled) { hhSetDate(hhShift(HH.date, +dd.dataset.hhd)); return; }
+  if (t.closest('[data-hhroomoff]')) { HH.room = ''; HH.rd = null; HH.q = ''; hhRender(); return; }
+  const go = t.closest('[data-hhroom]'); if (go) { hhRoomLoad(go.dataset.hhroom); return; }
+  const pc = t.closest('[data-hhpics]'); if (pc) { hhPics(pc.dataset.hhpics); return; }
+  if (t.id === 'hhQgo') { hhRoomLoad(($('#hhQ') || {}).value); return; }
+  const row = t.closest('[data-hhr]'); if (row) hhRoomOpen(row.dataset.hhr);
+});
+$('#view-hkhist').addEventListener('input', e => { if (e.target.id === 'hhQ') { HH.q = e.target.value; hhPaintList(); } });
+$('#view-hkhist').addEventListener('change', e => { if (e.target.id === 'hhDate') hhSetDate(e.target.value); });
+$('#view-hkhist').addEventListener('keydown', e => { if (e.target.id === 'hhQ' && e.key === 'Enter' && HH.mode === 'room') hhRoomLoad(e.target.value); });
+// the modal's buttons live outside the view
+document.addEventListener('click', e => {
+  if (S.tab !== 'hkhist') return; const mb = e.target.closest('#modal [data-hhroom], #modal [data-hhpics]'); if (!mb) return;
+  if (mb.dataset.hhpics) { hhPics(mb.dataset.hhpics); return; }
+  closeModal(); hhRoomLoad(mb.dataset.hhroom);
+});
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();
