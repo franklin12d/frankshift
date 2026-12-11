@@ -4283,8 +4283,9 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.7.0';
+const APP_VERSION = '2.7.1';
 const CHANGES = [
+  {v: '2.7.1', d: '2026-12-10', en: ['Radio: if a phone microphone sends silence, the message no longer goes out empty. The radio tells you and opens the microphone a simpler way next time', 'Radio > Preferences: new Microphone test with a sound bar'], es: ['Radio: si el micrófono de un teléfono manda silencio, el mensaje ya no sale vacío. La radio te avisa y la próxima vez abre el micrófono de otra forma más simple', 'Radio > Preferencias: nueva Prueba de micrófono con barra de sonido']},
   {v: '2.7.0', d: '2026-12-10', en: ['Radio: a walkie-talkie inside FrankShift. Hold the round button (it floats on every page) and talk; let go and everyone on the channel hears you. On a computer the space bar works too', 'Channels for each hotel: General, Front Desk, Housekeeping and Maintenance, plus 3 Hotels for management. Tap a channel to talk there and Listen to hear more channels at once. Shows who is online and who is talking', 'If someone is already talking the channel is busy. Managers, sub managers and supervisors (at their hotel) can use Priority to cut in, and priority calls come through even with Do not disturb on priority only', 'Log: every message with its text (when text is turned on), search, play again, export to Excel, and Pin to Shift Report', 'Preferences: floating button on or off and its position, hold or tap to talk, volume, beeps, vibration, Do not disturb, the channel when you open the app and the microphone (Bluetooth headsets too)', 'Sound plays only while FrankShift is open on the screen. Audio is kept 90 days; the text stays'],
     es: ['Radio: un walkie-talkie dentro de FrankShift. Mantén el botón redondo (flota en todas las páginas) y habla; suelta y todos en el canal te oyen. En computadora también sirve la barra espaciadora', 'Canales por hotel: General, Front Desk, Housekeeping y Mantenimiento, más 3 Hoteles para gerencia. Toca un canal para hablar ahí y Escuchar para oír más canales a la vez. Muestra quién está en línea y quién habla', 'Si alguien ya está hablando, el canal está ocupado. Gerentes, sub gerentes y supervisores (en su hotel) pueden usar Prioridad para entrar, y las llamadas de prioridad entran aunque tengas No molestar en solo prioridad', 'Bitácora: cada mensaje con su texto (cuando el texto está activado), búsqueda, volver a escuchar, exportar a Excel y Fijar al Shift Report', 'Preferencias: botón flotante prendido o apagado y su posición, mantener o tocar para hablar, volumen, pitidos, vibración, No molestar, el canal al abrir la app y el micrófono (también audífonos Bluetooth)', 'El sonido solo se oye con FrankShift abierto en la pantalla. El audio se guarda 90 días; el texto se queda']},
   {v: '2.6.0', d: '2026-12-10', en: ['Package log: packages for the same person are grouped in one box (name, room, how many, how many waiting). Tap See each one to open it, or Deliver to hand them all over at once. Group by person turns it on or off', 'Deliver now asks to scan the label of each box first, with the camera, a USB scanner or a photo. If the label belongs to someone else, or to a package already delivered, it says so in red. Only checked boxes are delivered, with one signature for all', 'If a label can’t be scanned: type the tracking number (or its last 6), or tap Can’t scan it and write why. Details show how each delivery was checked, and the list marks Not scanned'],
@@ -17394,10 +17395,12 @@ function ptMicClose(){ clearTimeout(PT.streamT); if (PT.stream) { try { PT.strea
 async function ptMic(){
   clearTimeout(PT.streamT);
   if (PT.stream && PT.stream.getAudioTracks().some(t => t.readyState === 'live')) return PT.stream;
-  let dev = ''; try { dev = localStorage.getItem('fsptt.mic') || ''; } catch {}
-  const base = {echoCancellation: true, noiseSuppression: true, autoGainControl: true};
-  try { PT.stream = await navigator.mediaDevices.getUserMedia({audio: dev ? {...base, deviceId: {exact: dev}} : base}); }
-  catch (e) { if (dev && e && e.name === 'OverconstrainedError') PT.stream = await navigator.mediaDevices.getUserMedia({audio: base}); else throw e; }
+  let dev = '', lvl = 0; try { dev = localStorage.getItem('fsptt.mic') || ''; lvl = Number(localStorage.getItem('fsptt.micfb')) || 0; } catch {}
+  // 0 = cleaned-up voice (echo and noise filters); 1 = default mic, no filters; 2 = the plainest request. Some Android phones give silence with the filters on.
+  const base = lvl >= 2 ? true : lvl === 1 ? {echoCancellation: false, noiseSuppression: false, autoGainControl: false} : {echoCancellation: true, noiseSuppression: true, autoGainControl: true};
+  const want = dev && lvl === 0 ? {...base, deviceId: {exact: dev}} : base;
+  try { PT.stream = await navigator.mediaDevices.getUserMedia({audio: want}); }
+  catch (e) { if (want !== base && e && e.name === 'OverconstrainedError') PT.stream = await navigator.mediaDevices.getUserMedia({audio: base}); else throw e; }
   return PT.stream;
 }
 async function ptStart(){
@@ -17437,11 +17440,36 @@ function ptStop(cancel){
   PT.streamT = setTimeout(ptMicClose, 20000);
   ptLabel(); setTimeout(ptPlayNext, 300);
 }
+function ptMicLvl(){ try { return Number(localStorage.getItem('fsptt.micfb')) || 0; } catch { return 0; } }
+function ptMicSilent(){
+  const lvl = ptMicLvl(); ptMicClose(); ptTone(PT_ERR, true); ptVib([80, 40, 80]);
+  if (lvl < 2) { try { localStorage.setItem('fsptt.micfb', String(lvl + 1)); if (lvl === 0) localStorage.removeItem('fsptt.mic'); } catch {}
+    toast(esc(L2('Your microphone sent silence, so the message did not go out. I changed how the radio opens it: try again.', 'Tu micrófono mandó silencio y el mensaje no salió. Cambié cómo la radio lo abre: prueba otra vez.'))); }
+  else toast(esc(L2('Your microphone still sends silence. Close any app using it (a call, WhatsApp, a recorder) and check Chrome can use the microphone. Radio > Preferences has a microphone test.', 'Tu micrófono sigue mandando silencio. Cierra cualquier app que lo use (llamada, WhatsApp, grabadora) y revisa que Chrome pueda usar el micrófono. En Radio > Preferencias hay una prueba de micrófono.')));
+}
+async function ptMicTest(btn){
+  const out = $('#ptMicOut'), bar = $('#ptMicBar'); if (!out || !bar || PT.s === 'tx') return;
+  btn.disabled = true; out.textContent = L2('Talk now…', 'Habla ahora…'); let peak = 0, src, an, iv;
+  try {
+    ptAc = ptAc || new (window.AudioContext || window.webkitAudioContext)(); await ptAc.resume();
+    const st = await ptMic(); src = ptAc.createMediaStreamSource(st); an = ptAc.createAnalyser(); an.fftSize = 1024; src.connect(an);
+    const buf = new Float32Array(an.fftSize);
+    iv = setInterval(() => { an.getFloatTimeDomainData(buf); let m = 0; for (const v of buf) m = Math.max(m, Math.abs(v)); peak = Math.max(peak, m); bar.style.width = Math.min(100, Math.round(m * 260)) + '%'; }, 80);
+    await new Promise(r => setTimeout(r, 4000));
+  } catch (e) { out.textContent = L2('The microphone could not open. Allow it for this site in Chrome.', 'No se pudo abrir el micrófono. Permítelo para este sitio en Chrome.'); btn.disabled = false; return; }
+  finally { clearInterval(iv); try { src && src.disconnect(); } catch {} bar.style.width = '0%'; }
+  btn.disabled = false;
+  if (peak > .02) out.textContent = L2('It hears you. The radio can send your voice.', 'Te oye bien. La radio puede mandar tu voz.');
+  else { const l = ptMicLvl(); ptMicClose(); if (l < 2) try { localStorage.setItem('fsptt.micfb', String(l + 1)); if (l === 0) localStorage.removeItem('fsptt.mic'); } catch {}
+    out.textContent = l < 2 ? L2('No sound came in. I changed how the radio opens the microphone: test again.', 'No entró sonido. Cambié cómo la radio abre el micrófono: prueba otra vez.') : L2('Still no sound. Close any app using the microphone and check Chrome may use it.', 'Sigue sin sonido. Cierra cualquier app que use el micrófono y revisa que Chrome pueda usarlo.'); }
+}
 async function ptSendClip(chunks, type, mine, drop){
   if (!mine || drop) return;
   const dur = Math.round((Date.now() - mine.t) / 100) / 10 - .14;
   const blob = new Blob(chunks, {type: type.split(';')[0]});
   if (dur < .6 || blob.size < 400) { toast(esc(L2('Too short. Hold the button while you talk.', 'Muy corto. Mantén el botón mientras hablas.'))); return; }
+  // A clip with sound is at least ~2,000 bytes a second at this quality; a few hundred means the microphone gave silence
+  if (/webm|ogg/.test(type) && dur >= 1 && (blob.size - 300) / dur < 700) { ptMicSilent(); return; }
   const fd = new FormData(); fd.append('token', S.token); fd.append('channel', mine.ch); fd.append('pri', mine.pri ? '1' : '0'); fd.append('dur', String(Math.min(dur, 185)));
   fd.append('audio', blob, 'clip.' + (/mp4/.test(type) ? 'm4a' : /ogg/.test(type) ? 'ogg' : 'webm'));
   PT.sending = (PT.sending || 0) + 1; ptLabel();
@@ -17610,6 +17638,8 @@ function ptRenderPref(){
     ${row(L2('Do not disturb', 'No molestar'), `<select data-ptpref="dnd_mode"><option value="off" ${p.dnd_mode === 'off' ? 'selected' : ''}>${esc(L2('Off', 'Apagado'))}</option><option value="priority_only" ${p.dnd_mode === 'priority_only' ? 'selected' : ''}>${esc(L2('Only priority calls', 'Solo llamadas de prioridad'))}</option><option value="mute_all" ${p.dnd_mode === 'mute_all' ? 'selected' : ''}>${esc(L2('Silence everything', 'Silenciar todo'))}</option></select>`, L2('What you miss stays in the Log.', 'Lo que no oigas queda en la Bitácora.'))}
     ${row(L2('Channel when you open the app', 'Canal al abrir la app'), `<select data-ptpref="default_channel_id"><option value="">${esc(L2('My department', 'Mi departamento'))}</option>${PT.chans.filter(c => c.talk).map(c => `<option value="${c.id}" ${p.default_channel_id === c.id ? 'selected' : ''}>${esc(ptChName(c))}</option>`).join('')}</select>`)}
     ${row(L2('Microphone', 'Micrófono'), `<select id="ptMicSel"><option value="">${esc(L2('Phone or computer default', 'El del teléfono o computadora'))}</option>${mics.map(m => `<option value="${esc(m.deviceId)}" ${m.deviceId === micSel ? 'selected' : ''}>${esc(m.label || L2('Microphone', 'Micrófono'))}</option>`).join('')}</select>`, L2('A Bluetooth headset shows here once it is connected and you allowed the microphone. Its own talk button does not work with the web app.', 'Un audífono Bluetooth sale aquí cuando está conectado y ya permitiste el micrófono. Su botón propio de hablar no funciona con la app web.'))}
+    ${row(L2('Microphone test', 'Prueba de micrófono'), `<button type="button" class="btn" id="ptMicTest">${esc(L2('Test', 'Probar'))}</button>`, '')}
+    <div class="pt-mict"><div class="pt-mbar"><i id="ptMicBar"></i></div><small id="ptMicOut">${esc(L2('Tap Test and talk for a few seconds.', 'Toca Probar y habla unos segundos.'))}</small></div>
     <p class="pt-hint">${esc(L2('Sound only plays while FrankShift is open on the screen. On iPhone, tap the screen once after opening so it can play.', 'El sonido solo se oye con FrankShift abierto en la pantalla. En iPhone, toca la pantalla una vez al abrir para que pueda sonar.'))}</p></div>`;
 }
 async function ptLoadLog(more){
@@ -17673,7 +17703,8 @@ function ptWire(box){
     ptPrefSave({[k]: v}); if (k === 'dnd_mode') PT.missed = 0; ptFab(); if (k === 'rx_volume') ptTone(PT_RX);
   });
   const rs = $('#ptReset'); if (rs) rs.onclick = () => { try { localStorage.removeItem('fsptt.pos'); } catch {} ptPrefSave({floating_position_json: {edge: 'right', y_percent: 72}}); ptPlace(); };
-  const ms = $('#ptMicSel'); if (ms) ms.onchange = () => { try { localStorage.setItem('fsptt.mic', ms.value); } catch {} ptMicClose(); toast(esc(L2('Saved on this device', 'Guardado en este equipo')), 'new'); };
+  const mt = $('#ptMicTest'); if (mt) mt.onclick = () => ptMicTest(mt);
+  const ms = $('#ptMicSel'); if (ms) ms.onchange = () => { try { localStorage.setItem('fsptt.mic', ms.value); localStorage.setItem('fsptt.micfb', '0'); } catch {} ptMicClose(); toast(esc(L2('Saved on this device', 'Guardado en este equipo')), 'new'); };
 }
 async function ptMics(){
   try { const d = await navigator.mediaDevices.enumerateDevices(); PT.mics = d.filter(x => x.kind === 'audioinput' && x.deviceId && x.deviceId !== 'default'); } catch { PT.mics = []; }

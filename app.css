@@ -4761,3 +4761,6 @@ header.top .rdbk-top span{position:absolute;width:1px;height:1px;overflow:hidden
 .pt-prefs .pt-hint{border-top:1px solid var(--line);margin:0;padding:12px 0}
 @media(max-width:560px){.pt-pr{flex-wrap:wrap}.pt-pr select{max-width:100%;width:100%}.pt-pr input[type=range]{width:100%}.pt-hear span{display:none}.pt-hear{padding:0 10px}}
 #view-radio .inner{padding-bottom:120px}
+
+.pt-mict{padding:0 0 12px}.pt-mbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:2px 0 6px}.pt-mbar i{display:block;height:100%;width:0;background:var(--pt-ok,#635BFF);transition:width .08s}
+.pt-mict small{color:var(--muted,#64748B)}
