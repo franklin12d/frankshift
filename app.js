@@ -4406,8 +4406,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.9.2';
+const APP_VERSION = '2.9.3';
 const CHANGES = [
+  {v: '2.9.3', d: '2026-12-11', en: ["Board: the estimated out time now adds the 30-minute break, and the detail says so. Board: a housekeeper's room note can become an order. While she writes it, the app suggests who gets it from her words (Maintenance, Houseman, or only the supervisor) and she can pick another; Maintenance and Houseman create the order with the room and her note. The HK supervisor can also turn any note into an order with Make it an order."],
+    es: ["Board: la hora de salida aproximada ahora suma los 30 minutos de break, y el detalle lo dice. Board: la nota de la housekeeper en un cuarto puede volverse orden. Mientras la escribe, la app sugiere a quién le llega según lo que dice (Mantenimiento, Houseman o solo la supervisora) y ella puede elegir otro; Mantenimiento y Houseman crean la orden con el cuarto y su nota. La supervisora de HK también puede convertir cualquier nota en orden con Crear orden."]},
   {v: '2.9.2', d: '2026-12-11', en: ['Invoice: "Attribute to" picks the day an invoice or receipt counts for, and that day decides its month, not the invoice or order date. It is a column in the list of receipts read from a PDF, and a field in New entry and in the debit card charge, also when you edit one already saved'],
     es: ['Invoice: "Atribuir a" elige el día al que cuenta un invoice o recibo, y ese día decide su mes, no la fecha del invoice o de la orden. Es una columna en la lista de recibos leídos de un PDF, y una casilla en New entry y en el cargo de debit card, también al editar uno ya guardado']},
   {v: '2.9.1', d: '2026-12-11', en: ["Board: each housekeeper's estimated out time, from her start time on the schedule (or 9:00 AM) plus 27 minutes per check-out and 15 per stayover. It shows under the credits in Assignment, under each name on the Live board, and next to the name on the printed sheet.", "Printed sheet: in the stayovers table, the date the guest arrived and how many nights, plus a Linens box. Every 3 nights it is marked DUE, and the housekeeper ticks it when she changes the sheets.", "Finishing a room: you can add several photos (camera or gallery, up to 10). Photos are not required; with none, the app warns you and asks why, and your supervisor sees that note."],
@@ -6943,17 +6945,80 @@ async function rcNoSvcSave(id, data){
   toast(esc(L2('Room ', 'Cuarto ') + (r ? r.room : '') + L2(': does not want service. It left your list.', ': no quiere servicio. Salió de tu lista.')), 'new');
   bdRender(); try { window.scrollTo({top: 0}); } catch {}
 }
+// 2.9.3: a housekeeper's note can become an order. Her words suggest where it goes; she or the supervisor can pick another.
+const NOR_FOLD = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const NOR_ENG = /(moho|humedad|hongo|gotea|goteo|fuga|filtra|tuberia|plomer|inodoro|tapad|tapon|lavamanos|lavabo|ducha|regadera|desague|drenaje|aire acondicionado|\ba\/?c\b|termostato|calefac|bombill|foco|\bluz\b|\bluces\b|lampara|enchufe|tomacorriente|electric|\btv\b|\btele\b|televisor|control remoto|cerradura|chapa|vidrio|cortinero|\broto|\brota|danad|\bdano|quebrad|pintura|hueco|gabinete|gaveta|cajon|nevera|refri|microondas|cafetera|ventilador|extractor|detector|\bgas\b|azulejo|loseta|no sirve|no prende|no funciona|no enfria|no calienta|no cierra|no abre|mold|leak|broken|bulb|outlet|\block|heater|clog|drain|shower|sink|fridge|remote|not working)/g;
+// places only count half: "stain by the window" is not a Maintenance job
+const NOR_ENG_W = /(puerta|ventana|pared|techo|\bdoor|window|wall|ceiling)/g;
+const NOR_SUP = /(mancha|sucio|sucia|olor|pelo|polvo|limpi|huesped dejo|olvid|maleta|objeto|stain|dirty|smell|hair|dust)/g;
+const NOR_HM = /(toalla|sabana|funda|almohada|edredon|duvet|cobija|manta|colcha|alfombras? de bano|tapete|papel|jabon|shampoo|champu|amenidad|\bcafe\b|vaso|bolsa|cuna|cama extra|rollaway|plancha|secador|blancos|towel|sheet|pillow|blanket|crib|\biron\b|kleenex|panuelo)/g;
+const NOR_DEST = {maintenance: ['🔧', 'Maintenance', 'Mantenimiento'], housekeeping: ['🧺', 'Houseman', 'Houseman'], sup: ['👩', 'Supervisor only', 'Solo la supervisora']};
+const norName = k => L2(NOR_DEST[k][1], NOR_DEST[k][2]);
+function norGuess(t){
+  const x = NOR_FOLD(t).replace(/papel (de )?(bano|higienico)|toilet paper/g, ' papel '), n = re => (x.match(re) || []).length;
+  const e = n(NOR_ENG) + n(NOR_ENG_W) / 2, h = n(NOR_HM), su = n(NOR_SUP);
+  return !e && !h ? 'sup' : e >= h && e > su ? 'maintenance' : h && h >= su ? 'housekeeping' : e > su ? 'maintenance' : 'sup';
+}
+// the order made from this note: same room, same text (any state but cleared)
+function norOrder(r, text){
+  const t = String(text == null ? (r && r.hk_note) || '' : text).trim(); if (!r || !t) return null;
+  return ((typeof S !== 'undefined' && S.orders) || []).filter(o => o && String(o.room || '') === String(r.room) && String(o.details || '').trim() === t
+    && (o.category === 'maintenance' || o.category === 'housekeeping') && o.status !== 'dismissed').sort((a, b) => (b.created_at || 0) - (a.created_at || 0))[0] || null;
+}
+async function norCreate(room, cat, text, urg){
+  const x = await call('sc_order_new', {p_category: cat, p_room: room, p_details: text, p_urgent: !!urg});
+  try { S.known.set(x.order_id, 'open'); notify([x.order_id]); refresh(); } catch {}
+  return x;
+}
+const norHint = (k, o) => o ? L2('This note already has order ', 'Esta nota ya tiene la orden ') + (o.ticket || '') + '.'
+  : k === 'maintenance' ? L2('An order goes to Maintenance with the room and your note.', 'Se crea una orden para Mantenimiento con el cuarto y tu nota.')
+  : k === 'housekeeping' ? L2('It goes to the houseman as a request for this room.', 'Le llega al houseman como pedido para este cuarto.')
+  : L2('Only your supervisor sees it on the room, as now.', 'Solo la ve la supervisora en el cuarto, como ahora.');
+// the supervisor turns a note into an order
+function norConvert(id){
+  const r = (BD.rooms || []).find(x => x.id === id); if (!r || !r.hk_note) return;
+  const g = norGuess(r.hk_note); let k = g === 'sup' ? 'maintenance' : g;
+  const paint = () => $('#modalBody').querySelectorAll('[data-norc]').forEach(b => b.setAttribute('aria-pressed', b.dataset.norc === k));
+  openModal(`<div data-noi18n><h2>➜ ${esc(L2('Order from the note · room ', 'Orden con la nota · cuarto ') + r.room)}</h2>
+    <blockquote class="norq">“${esc(r.hk_note)}”<small>${esc(r.hk_note_by || r.to_name || '')}</small></blockquote>
+    <div class="nordest"><span class="small">${esc(L2('Send it to', 'Enviarla a'))}</span><div class="norbtns">${['maintenance', 'housekeeping'].map(c => `<button type="button" class="norb" data-norc="${c}" aria-pressed="${c === k}">${NOR_DEST[c][0]} ${esc(norName(c))}</button>`).join('')}</div>
+      ${g === 'sup' ? '' : `<div class="small">${esc(L2('Suggested from what she wrote.', 'Sugerido por lo que escribió.'))}</div>`}</div>
+    <label class="hqurg"><input type="checkbox" id="norUrg"> ${esc(L2('Urgent', 'Urgente'))}</label>
+    <div class="err" id="norErr"></div>
+    <div class="btnrow rcbtns"><button class="btn pri rcbig" type="button" id="norGo">${esc(L2('Create order', 'Crear orden'))}</button><button class="btn" type="button" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
+  $('#modalBody').querySelectorAll('[data-norc]').forEach(b => b.onclick = () => { k = b.dataset.norc; paint(); });
+  $('#norGo').onclick = async () => {
+    const b = $('#norGo'); b.disabled = true; $('#norErr').textContent = '';
+    if (norOrder(r)) { closeModal(); return bdRender(); }
+    try { await norCreate(r.room, k, r.hk_note.trim(), $('#norUrg').checked); }
+    catch (e) { b.disabled = false; $('#norErr').textContent = e.message || bdErr(e); return; }
+    closeModal(); fx('done'); toast(esc(L2('Order created for ', 'Orden creada para ') + norName(k) + L2(' · room ', ' · cuarto ') + r.room), 'new'); bdRender();
+  };
+}
 function rcNote(id){
   const r = (BD.rooms || []).find(x => x.id === id); if (!r) return;
+  const had = norOrder(r); let k = had ? had.category : r.hk_note ? norGuess(r.hk_note) : 'sup', manual = !!had;
   openModal(`<div data-noi18n><h2>📝 ${esc(L2('Note · room ', 'Nota · cuarto ') + r.room)}</h2>
     <div class="field"><label for="rcNoteT">${esc(L2('What should your supervisor know?', '¿Qué debe saber la supervisora?'))}</label><textarea id="rcNoteT" rows="3" maxlength="300" placeholder="${esc(L2('Stain on the carpet by the window', 'Mancha en la alfombra junto a la ventana'))}">${esc(r.hk_note || '')}</textarea></div>
+    <div class="nordest"><span class="small">${esc(L2('Who gets it?', '¿A quién le llega?'))}</span><div class="norbtns">${Object.keys(NOR_DEST).map(c => `<button type="button" class="norb" data-nord="${c}" aria-pressed="${c === k}">${NOR_DEST[c][0]} ${esc(norName(c))}</button>`).join('')}</div><div class="small" id="norHint"></div></div>
     <div class="err" id="rcNoteErr"></div>
     <div class="btnrow rcbtns"><button class="btn pri rcbig" type="button" id="rcNoteGo">${esc(L2('Save note', 'Guardar nota'))}</button><button class="btn" type="button" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
-  setTimeout(() => { const t = $('#rcNoteT'); if (t) t.focus(); }, 50);
+  const ta = $('#rcNoteT');
+  const paint = () => { $('#modalBody').querySelectorAll('[data-nord]').forEach(b => b.setAttribute('aria-pressed', b.dataset.nord === k));
+    const h = $('#norHint'); if (h) h.textContent = norHint(k, k !== 'sup' ? norOrder(r, ta.value) : null);
+    const g = $('#rcNoteGo'); if (g) g.textContent = k !== 'sup' && ta.value.trim() && !norOrder(r, ta.value) ? L2('Save and send to ', 'Guardar y enviar a ') + norName(k) : L2('Save note', 'Guardar nota'); };
+  ta.oninput = () => { if (!manual) k = norGuess(ta.value); paint(); };
+  $('#modalBody').querySelectorAll('[data-nord]').forEach(b => b.onclick = () => { k = b.dataset.nord; manual = true; paint(); });
+  paint(); setTimeout(() => { try { ta.focus(); } catch {} }, 50);
   $('#rcNoteGo').onclick = async () => {
-    const b = $('#rcNoteGo'); b.disabled = true;
-    try { bdSet(await call('sc_board_act', {p_id: id, p_act: 'hknote', p_status: $('#rcNoteT').value.trim()}), true); closeModal(); pip(); }
-    catch (e) { b.disabled = false; $('#rcNoteErr').textContent = bdErr(e); }
+    const b = $('#rcNoteGo'), text = ta.value.trim(); b.disabled = true;
+    try { bdSet(await call('sc_board_act', {p_id: id, p_act: 'hknote', p_status: text}), true); }
+    catch (e) { b.disabled = false; $('#rcNoteErr').textContent = bdErr(e); return; }
+    closeModal(); pip();
+    if (k === 'sup' || !text || norOrder(r, text)) return;
+    try { await norCreate(r.room, k, text, false); toast(esc(L2('Note saved and sent to ', 'Nota guardada y enviada a ') + norName(k)), 'new'); }
+    catch (e) { toast(esc(L2('The note was saved, but the order did not go: ', 'La nota se guardó, pero la orden no salió: ') + (e.message || bdErr(e)))); }
+    bdRender();
   };
 }
 $('#view-board').addEventListener('click', e => {
@@ -7324,13 +7389,15 @@ function bdHkLine(r){
   const nb = +r.before_photos || 0, n = r.hk_photos || 0, nn = +r.nosvc_photos || 0;
   if (!(r.hk_note || n || nb || nn || r.nophoto) || ['dirty', 'ready'].includes(r.status)) return '';
   const id = esc(r.id), ph = [nn ? L2('No service ', 'No quiere servicio ') + nn : '', nb ? L2('Before ', 'Antes ') + nb : '', n ? L2('After ', 'Después ') + n : ''].filter(Boolean).join(' · ');
-  return `<div class="bdhkn">${r.nophoto ? `<b class="bdnoph">📷✕ ${esc(L2('No photo: ', 'Sin foto: ') + r.nophoto)}</b>${r.hk_note || ph ? ' · ' : ''}` : ''}${r.hk_note ? `<b>⚠ ${esc(r.hk_note)}</b>` : ''}${r.hk_note && ph ? ' · ' : ''}${ph ? `<button class="linkbtn" type="button" data-bdpics="${id}">📷 ${esc(ph)}</button>` : ''}</div>`;
+  const ng = r.hk_note && bdBoss() && !norOrder(r) ? `<button class="linkbtn norgo" type="button" data-norgo="${id}">➜ ${esc(L2('Make it an order', 'Crear orden'))}</button>` : '';
+  return `<div class="bdhkn">${r.nophoto ? `<b class="bdnoph">📷✕ ${esc(L2('No photo: ', 'Sin foto: ') + r.nophoto)}</b>${r.hk_note || ph ? ' · ' : ''}` : ''}${r.hk_note ? `<b>⚠ ${esc(r.hk_note)}</b>` : ''}${ng}${r.hk_note && ph ? ' · ' : ''}${ph ? `<button class="linkbtn" type="button" data-bdpics="${id}">📷 ${esc(ph)}</button>` : ''}</div>`;
 }
 function bdHkBox(r){
   const nb = +r.before_photos || 0;
   if (!(r.hk_note || r.hk_photos || nb || r.nophoto)) return '';
   const load = `<span class="small">${esc(L2('Loading photos…', 'Cargando fotos…'))}</span>`;
-  return `<div class="bdhkbox">${r.nophoto ? `<div class="bdnoph"><b>📷✕ ${esc(L2('Finished without a photo', 'Terminó sin foto'))}:</b> ${esc(r.nophoto)}</div>` : ''}${r.hk_note ? `<div><b>⚠ ${esc(L2('Detail from ', 'Detalle de ') + (r.hk_note_by || r.to_name || L2('the housekeeper', 'la housekeeper')))}:</b> ${esc(r.hk_note)}</div>` : r.hk_photos || r.status === 'insp' ? `<div><b>✓ ${esc(L2('Housekeeper: everything OK', 'Housekeeper: todo bien'))}</b></div>` : ''}
+  const ng = r.hk_note && bdBoss() && !norOrder(r) ? `<button class="linkbtn norgo" type="button" data-norgo="${esc(r.id)}">➜ ${esc(L2('Make it an order', 'Crear orden'))}</button>` : '';
+  return `<div class="bdhkbox">${r.nophoto ? `<div class="bdnoph"><b>📷✕ ${esc(L2('Finished without a photo', 'Terminó sin foto'))}:</b> ${esc(r.nophoto)}</div>` : ''}${r.hk_note ? `<div><b>⚠ ${esc(L2('Detail from ', 'Detalle de ') + (r.hk_note_by || r.to_name || L2('the housekeeper', 'la housekeeper')))}:</b> ${esc(r.hk_note)} ${ng}</div>` : r.hk_photos || r.status === 'insp' ? `<div><b>✓ ${esc(L2('Housekeeper: everything OK', 'Housekeeper: todo bien'))}</b></div>` : ''}
     ${nb || r.hk_photos ? `<div class="bfba">${nb ? `<div><small>${esc(L2('Before', 'Antes'))} · ${nb}</small><div class="bdrpics" id="bdkBf">${load}</div></div>` : ''}${r.hk_photos ? `<div><small>${esc(L2('After', 'Después'))} · ${r.hk_photos}</small><div class="bdrpics" id="bdkHk">${load}</div></div>` : ''}</div>` : ''}</div>`;
 }
 async function bdHkLoad(r){
@@ -7874,13 +7941,13 @@ function bwpNote(r){
   if (r.asg_note) n.push(r.asg_note);
   return n.join(' · ');
 }
-// estimated out time: when the housekeeper starts (schedule, or 9:00 AM) plus BW_MIN_CO minutes per check-out and BW_MIN_SO per stayover
-const BW_MIN_CO = 27, BW_MIN_SO = 15, BW_START0 = 9 * 60, bwMinS = m => bwMin(m).replace(/(AM|PM)$/, ' $1');
+// estimated out time: when the housekeeper starts (schedule, or 9:00 AM) plus BW_MIN_CO minutes per check-out, BW_MIN_SO per stayover and a BW_BREAK-minute break
+const BW_MIN_CO = 27, BW_MIN_SO = 15, BW_BREAK = 30, BW_START0 = 9 * 60, bwMinS = m => bwMin(m).replace(/(AM|PM)$/, ' $1');
 function bwEta(id, list){
   if (!list.length) return null;
   const sc = bwSc(), x = sc && sc.by && sc.by[id], st = x && !x.off && x.start != null ? +x.start : null, start = st == null ? BW_START0 : st;
-  const co = list.filter(r => r.kind === 'co').length, so = list.length - co, end = Math.round((start + co * BW_MIN_CO + so * BW_MIN_SO) / 5) * 5;
-  return {end, txt: bwMinS(end), why: L2(`Starts ${bwMinS(start)}${st == null ? ' (no schedule)' : ''} + ${co} C/O × ${BW_MIN_CO} min + ${so} SO × ${BW_MIN_SO} min`, `Entra ${bwMinS(start)}${st == null ? ' (sin horario)' : ''} + ${co} salidas × ${BW_MIN_CO} min + ${so} servicios × ${BW_MIN_SO} min`)};
+  const co = list.filter(r => r.kind === 'co').length, so = list.length - co, end = Math.round((start + co * BW_MIN_CO + so * BW_MIN_SO + BW_BREAK) / 5) * 5;
+  return {end, txt: bwMinS(end), why: L2(`Starts ${bwMinS(start)}${st == null ? ' (no schedule)' : ''} + ${co} C/O × ${BW_MIN_CO} min + ${so} SO × ${BW_MIN_SO} min + ${BW_BREAK} min break`, `Entra ${bwMinS(start)}${st == null ? ' (sin horario)' : ''} + ${co} salidas × ${BW_MIN_CO} min + ${so} servicios × ${BW_MIN_SO} min + ${BW_BREAK} min de break`)};
 }
 const bwEtaChip = (id, list) => { const e = bwEta(id, list); return e ? `<em class="bweta" title="${esc(e.why)}">🕒 ${esc(L2('Out ~', 'Sale ~') + e.txt)}</em>` : ''; };
 // 2.9.1: when the guest arrived and whether today is a linen change (every 3 nights)
@@ -8023,6 +8090,7 @@ $('#view-board').addEventListener('click', e => {
   const oc = e.target.closest('[data-bdocc]'); if (oc) return bdAct(oc.dataset.bdocc, oc.getAttribute('aria-pressed') === 'true' ? 'occupy' : 'vacate', null, oc);
   const pm = e.target.closest('[data-bdpms]'); if (pm) return bdAct(pm.dataset.bdpms, 'pms', pm.getAttribute('aria-pressed') === 'true' ? 'off' : 'on', pm);
   const rt = e.target.closest('[data-bdret]'); if (rt) return bdReturn(rt.dataset.bdret);
+  const ng = e.target.closest('[data-norgo]'); if (ng) return norConvert(ng.dataset.norgo);
   const pc = e.target.closest('[data-bdpics]'); if (pc) return bdPics(pc.dataset.bdpics);
   const rp = e.target.closest('[data-bdrep]'); if (rp) return bdReport(rp.dataset.room, rp.dataset.bdrep);
   if (e.target.closest('#bdDeps')) return bdDeps();

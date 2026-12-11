@@ -4840,3 +4840,12 @@ header.top .rdbk-top span{position:absolute;width:1px;height:1px;overflow:hidden
 @media (max-width:899px){.ivm-t td.at{width:auto}.ivm-l{display:block;font-size:11px;font-weight:600;color:var(--ink-2);margin-bottom:2px}}
 .iv-at small{display:block;font-size:12px;color:var(--ink-2);margin-top:3px}
 .iv-attr{display:block;font-size:11px;font-weight:600;color:var(--accent);white-space:nowrap}
+
+/* 2.9.3 note -> order */
+.nordest{margin:8px 0 6px}
+.norbtns{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.norb{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 13px;font:600 14px var(--f-body);cursor:pointer}
+.norb[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.linkbtn.norgo{color:var(--accent);padding:2px 6px;font-size:13px;font-weight:700}
+.norq{margin:6px 0 10px;padding:10px 12px;border-left:3px solid #C2410C;background:var(--surface);border-radius:8px;font-weight:600;color:var(--ink)}
+.norq small{display:block;font-weight:500;color:var(--ink-3);margin-top:4px}
