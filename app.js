@@ -2483,7 +2483,8 @@ function menuSet(d){
   { const hh = $('#hhTab'); if (hh) hh.classList.toggle('menuoff', !hhAllowed()); if (S.tab === 'hkhist' && !hhAllowed()) setTab('chat'); } // 2.2.0 HK History: supervisors and managers
   { const kt = $('#kpTab'); if (kt) kt.classList.toggle('menuoff', !kpiAllowed()); } // KPI: Managers, the superuser and the people the superuser adds
   { const qt = $('#wqTab'); if (qt) qt.classList.toggle('menuoff', !wqAllowed()); if (S.tab === 'wqa' && !wqAllowed()) setTab('chat'); } // 2.10.0 Wyndham QA: Front desk, HK supervisors, Sub manager, Manager, superuser
-  { const gt = $('#gsTab'); if (gt) gt.classList.toggle('menuoff', !gsAllowed()); if (S.tab === 'gss' && !gsAllowed()) setTab('chat'); } // GSS: Manager, Sub manager, superuser (same as Invoice and P&L)
+  { const gt = $('#gsTab'); if (gt) gt.classList.toggle('menuoff', !gsAllowed()); if (S.tab === 'gss' && !gsAllowed()) setTab('chat'); }
+  { const sk = $('#smTab'); if (sk) sk.classList.toggle('menuoff', !smAllowed()); if (S.tab === 'smk' && !smAllowed()) setTab('chat'); try { smPendFetch(); } catch {} } // 2.12.0 Schedule Maker: supervisors (level 2+), Sub manager, Manager, superuser // GSS: Manager, Sub manager, superuser (same as Invoice and P&L)
   { const lf = $('#lfTab'); if (lf) lf.classList.toggle('menuoff', hid.has('passon')); } // 2.0.0 Lost & found follows Pass-on
   try { if (typeof ptTick === 'function') ptTick(); } catch {} // 2.7.0 Radio: hidden in the Menu turns the floating button off
   if (S.tab && hid.has(S.tab === 'lost' ? 'passon' : S.tab)) setTab('chat');
@@ -3946,7 +3947,7 @@ function setTab(t){
   const inMain = t === 'chat' || t === 'orders', dash = desktop && t === 'orders';
   $('#main').hidden = !inMain || dash; $('#main').dataset.tab = t; $('#view-dash').hidden = !dash;
   if (dash) dashLoad();
-  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc','inv','linv','prof','perf','xpadm','pl','hkhist','radio','wqa','gss'].forEach(v => $('#view-' + v).hidden = t !== v);
+  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc','inv','linv','prof','perf','xpadm','pl','hkhist','radio','wqa','gss','smk'].forEach(v => $('#view-' + v).hidden = t !== v);
   if (t === 'kpi') setTimeout(kpiShow);
   if (t === 'raudit') setTimeout(raShow);
   if (t === 'livefc') setTimeout(lvShow);
@@ -3957,6 +3958,7 @@ function setTab(t){
   if (t === 'linv') setTimeout(liShow);
   if (t === 'wqa') setTimeout(wqShow); // 2.10.0 Wyndham QA
   if (t === 'gss') setTimeout(gsShow); // GSS (Medallia)
+  if (t === 'smk') setTimeout(smShow); // 2.12.0 Schedule Maker
   if (t === 'hkhist') setTimeout(hhShow);
   if (t === 'radio') setTimeout(ptShow);
   if (t === 'prof') setTimeout(pfShow);
@@ -4410,7 +4412,7 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.11.2';
+const APP_VERSION = '2.12.0';
 const CHANGES = [
   {v: '2.11.2', d: '2026-12-11', en: ['Houseman tasks on a phone: each task shows its full name on top, with its status and buttons on the line below.'],
     es: ['Tareas del houseman en el teléfono: cada tarea se ve con su nombre completo arriba, y su estado y botones en la línea de abajo.']},
@@ -16860,7 +16862,7 @@ async function plExport(){
 // 1.75.0: six groups (Arian's idea): Workspace, Shift Log, Front Desk, Housekeeping, Me, Management
 // 2.0.0: eight groups with plain names: Today, Shift, Front Desk, Housekeeping, Revenue, Finance, Team, Me
 const MCATS = [['ops', 'Today', 'Hoy'], ['log', 'Shift', 'Turno'], ['res', 'Front Desk', 'Front Desk'], ['hk', 'Housekeeping', 'Housekeeping'], ['rev', 'Revenue', 'Revenue'], ['fin', 'Finance', 'Finanzas'], ['mgmt', 'Team', 'Equipo'], ['me', 'Me', 'Yo']];
-const CAT_TABS = {log: ['passon', 'lost', 'srep', 'radio'], res: ['guests', 'pkgs', 'resv', 'wqa'], hk: ['board', 'hkhist', 'hkplan', 'laundry', 'linv'], rev: ['kpi', 'raudit', 'livefc', 'gss'], fin: ['inv', 'pl'], mgmt: ['perf', 'team'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm']};
+const CAT_TABS = {log: ['passon', 'lost', 'srep', 'radio'], res: ['guests', 'pkgs', 'resv', 'wqa'], hk: ['board', 'hkhist', 'hkplan', 'laundry', 'linv'], rev: ['kpi', 'raudit', 'livefc', 'gss'], fin: ['inv', 'pl'], mgmt: ['smk', 'perf', 'team'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm']};
 const RES_TABS = CAT_TABS.res;
 const catOf = t => (Object.keys(CAT_TABS).find(k => CAT_TABS[k].includes(t)) || 'ops');
 const catOk = c => MCATS.some(m => m[0] === c) ? c : 'ops';
@@ -18545,5 +18547,793 @@ async function gsSave(){
   v.addEventListener('dragleave', e => { const z = e.target.closest('[data-gsdrop]'); if (z) z.classList.remove('over'); });
   v.addEventListener('drop', e => { const z = e.target.closest('[data-gsdrop]'); if (!z) return; e.preventDefault(); z.classList.remove('over'); gsDrop(e.dataTransfer.files); });
 })();
+/* ---- 2.12.0 Schedule Maker: supervisors and managers build the week (by person or by shift), see coverage, submit; Franklin approves and it publishes to Schedules ---- */
+// 2.12.0 also: times as 7:00 AM - 3:00 PM, colors by start time, add people (from FrankShift or new with no user), supervisors add shifts, printed sheet like the Google Sheets masters.
+// Ideas taken from 7shifts (shift colors, hours per person, overtime warnings), Deputy (coverage rules, auto-fill, approval) and When I Work (drag and drop, time-off conflicts, copy last week).
+const SM = {d: null, at: 0, loading: false, missing: false, err: '', view: 'week', lay: 'person', wk: null, mon: null, hotel: 'ALL', dept: 'all', ptab: 'emp', pos: [], q: '',
+  cells: {}, brush: null, undo: [], queue: [], qt: 0, saving: false, pend: [], warnOpen: false, key: ''};
+try { const o = JSON.parse(ls.get('sc.smk', '{}') || '{}'); ['view', 'lay', 'hotel', 'dept', 'ptab'].forEach(k => { if (o[k]) SM[k] = o[k]; }); } catch {}
+const smSaveUi = () => { try { ls.set('sc.smk', JSON.stringify({view: SM.view, lay: SM.lay, hotel: SM.hotel, dept: SM.dept, ptab: SM.ptab})); } catch {} };
+const smAllowed = () => !!(S.me && (S.owner || S.me.owner || ['mgr', 'sub'].includes(S.me.role) || (S.me.level || 1) >= 2));
+const SM_H = ['HWY', 'FDT', 'MGT'];
+const SM_DEPT = {fd: ['Front Desk', 'Recepción'], hk: ['Housekeeping', 'Housekeeping'], eng: ['Maintenance', 'Mantenimiento'], mgmt: ['Management', 'Gerencia']};
+const SM_POS_ORDER = ['mgr', 'sub', 'fd_sup', 'fd', 'sup', 'hk', 'hm', 'p_breakfast', 'p_laundry', 'eng_chief', 'eng'];
+const SM_OFF = {off: ['OFF', 'OFF'], off_r: ['OFF (R)', 'OFF (R)'], pto: ['PTO', 'PTO']};
+const SM_OFFC = {off: '#E6E8EE', off_r: '#DCE3F5', pto: '#FFE4A8'};
+const SM_ERR = {NOT_ALLOWED: ['Schedule Maker is for supervisors and managers.', 'Schedule Maker es para supervisores y gerentes.'], NOT_YOUR_DEPT: ["That person isn't in a department you plan.", 'Esa persona no es de un departamento que tú planificas.'],
+  NOT_YOURS: ['Someone from another department or hotel planned that day.', 'Ese día lo planificó otro departamento u hotel.'], BAD_HOTEL: ["That hotel isn't one of yours.", 'Ese hotel no es tuyo.'], EMPTY_WEEK: ['That week has nothing planned yet.', 'Esa semana todavía no tiene nada.'],
+  APPROVER_ONLY: ['Only Franklin approves schedules.', 'Solo Franklin aprueba horarios.'], NOT_SUBMITTED: ['That week was changed or is no longer waiting.', 'Esa semana cambió o ya no está esperando.'], NEED_NOTE: ['Write what to fix.', 'Escribe qué hay que corregir.'],
+  BAD_DATE: ['That date is out of range.', 'Esa fecha está fuera de rango.'], NEED_NAME: ['Write the first name.', 'Escribe el nombre.'], BAD_PERSON: ["That person isn't active.", 'Esa persona no está activa.'], BAD_RANGE: ['That range is too long.', 'Ese rango es muy largo.']};
+const smE = e => { const k = Object.keys(SM_ERR).find(x => String(e && e.message || e).includes(x)); return k ? L2(...SM_ERR[k]) : String(e && e.message || e); };
+const smP = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d, 12); };
+const smI = dt => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+const smAdd = (s, n) => { const d = smP(s); d.setDate(d.getDate() + n); return smI(d); };
+const smMon = s => { const d = smP(s); return smAdd(s, -((d.getDay() + 6) % 7)); };
+const smDow = s => ((smP(s).getDay() + 6) % 7) + 1; // 1 Monday .. 7 Sunday
+const smDays = wk => Array.from({length: 7}, (_, i) => smAdd(wk, i));
+const smToday = () => (SM.d && SM.d.today) || smI(new Date());
+const smFmt = (s, o) => smP(s).toLocaleDateString(LOC(), o || {month: 'short', day: 'numeric'});
+const smWd = s => smP(s).toLocaleDateString(LOC(), {weekday: 'short'}).replace('.', '');
+const smT = m => { if (m == null) return ''; m = ((m % 1440) + 1440) % 1440; const h = Math.floor(m / 60), mi = m % 60; return (h % 12 || 12) + ':' + String(mi).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); };
+const smTT = (s, e) => s == null ? '' : smT(s) + (e == null ? '' : ' - ' + smT(e));
+// a shift's own name without its hours ("Breakfast 6:45 AM - 12:00 PM" -> "Breakfast")
+const smTName = l => String(l || '').replace(/\s*\d{1,2}(:\d\d)?\s*(AM|PM)?\s*[–-]\s*\d{1,2}(:\d\d)?\s*(AM|PM)?/i, '').trim();
+const smTL = t => t ? (t.s == null ? t.label : [smTName(t.label), smTT(t.s, t.e)].filter(Boolean).join(' ')) : '';
+// color from the start time: early morning dark blue, morning light blue, afternoon green, night orange; on call yellow, on duty gray
+const SM_BANDS = [['#3F7FE0', 'Early morning', 'Madrugada', '4:00 AM - 7:59 AM'], ['#7FB0F0', 'Morning', 'Mañana', '8:00 AM - 11:59 AM'], ['#5DBB63', 'Afternoon', 'Tarde', '12:00 PM - 6:59 PM'], ['#F2A65A', 'Night', 'Noche', '7:00 PM - 3:59 AM']];
+const smColor = (s, l) => s == null ? (/call/i.test(l || '') ? '#F5D547' : '#B8BDC9') : s >= 240 && s < 480 ? SM_BANDS[0][0] : s >= 480 && s < 720 ? SM_BANDS[1][0] : s >= 720 && s < 1140 ? SM_BANDS[2][0] : SM_BANDS[3][0];
+const smTC = t => smColor(t && t.s, t && t.label);
+const SM_BRAND = {FDT: ['TRAVELODGE', 'Travelodge'], HWY: ['HOWARD JOHNSON', 'Howard J.'], MGT: ['BAYMONT', 'Baymont']};
+const smLen = (s, e) => s == null || e == null ? 0 : (((e - s) + 1440) % 1440) || 1440;
+const smHrs = m => { const h = m / 60; return Number.isInteger(h) ? String(h) : h.toFixed(1); };
+const smK = (p, d) => p + '|' + d;
+const smHot = h => hotelShort(h);
+const smAb = h => ({HWY: 'HWY', FDT: 'FND', MGT: 'MGT'})[h] || h;
+const smTpl = id => ((SM.d && SM.d.tpl) || []).find(t => t.id === id);
+const smStaff = id => ((SM.d && SM.d.staff) || []).find(p => p.id === id);
+const smMe = () => (SM.d && SM.d.me) || {depts: [], approver: false};
+const smCanDept = dp => (smMe().depts || []).includes(dp);
+const smHotels = () => (SM.d && SM.d.hotels) || [];
+const smVisH = () => SM.hotel === 'ALL' || !smHotels().includes(SM.hotel) ? smHotels() : [SM.hotel];
+const smPosName = p => p && p.pos_name ? (LANG === 'es' ? p.pos_name.es : p.pos_name.en) : '';
+const smPlan = (h, wk) => ((SM.d && SM.d.plans) || []).find(x => x.hotel === h && x.week === wk) || {hotel: h, week: wk, status: 'none'};
+// holidays the hotels plan around (highlighted like the coverage sheet)
+function smHoliday(s){
+  const d = smP(s), y = d.getFullYear(), m = d.getMonth(), dd = d.getDate(), wd = d.getDay();
+  const nth = (n, w) => wd === w && Math.ceil(dd / 7) === n, last = w => wd === w && dd + 7 > new Date(y, m + 1, 0).getDate();
+  if (m === 0 && dd === 1) return L2("New Year's Day", 'Año Nuevo');
+  if (m === 4 && last(1)) return 'Memorial Day';
+  if (m === 6 && dd === 4) return L2('Independence Day', '4 de julio');
+  if (m === 8 && nth(1, 1)) return L2('Labor Day', 'Día del Trabajo');
+  if (m === 10 && nth(4, 4)) return 'Thanksgiving';
+  if (m === 11 && dd === 24) return L2('Christmas Eve', 'Nochebuena');
+  if (m === 11 && dd === 25) return L2('Christmas', 'Navidad');
+  if (m === 11 && dd === 31) return L2("New Year's Eve", 'Fin de año');
+  return '';
+}
+const smBlack = (h, s) => ((SM.d && SM.d.blackouts) || []).find(b => (!h || b.hotel === h) && b.s <= s && b.e >= s);
+const smOffReq = (p, s) => ((SM.d && SM.d.dayoff) || []).filter(q => q.p === p && q.s <= s && q.r > s).sort((a, b) => (a.st === 'pending') - (b.st === 'pending'))[0];
+
+/* ---- data ---- */
+function smRange(){
+  if (SM.view === 'month') { const m = smP(SM.mon || smToday()); const f = smI(new Date(m.getFullYear(), m.getMonth(), 1, 12)), l = smI(new Date(m.getFullYear(), m.getMonth() + 1, 0, 12)); return [smMon(f), smAdd(smMon(l), 6)]; }
+  if (SM.view === 'quarter') { const m = smP(SM.mon || smToday()), q0 = Math.floor(m.getMonth() / 3) * 3; const f = smI(new Date(m.getFullYear(), q0, 1, 12)), l = smI(new Date(m.getFullYear(), q0 + 3, 0, 12)); return [smMon(f), smAdd(smMon(l), 6)]; }
+  return [smAdd(SM.wk, -7), smAdd(SM.wk, 6)];
+}
+async function smLoad(force){
+  if (SM.loading || SM.missing || !S.token || !S.me) return;
+  const [f, t] = smRange(), key = f + t;
+  if (!force && SM.d && SM.key === key && Date.now() - SM.at < 60e3) return;
+  if (SM.queue.length || SM.saving) { setTimeout(() => smLoad(force), 600); return; }
+  SM.loading = true; if (S.tab === 'smk' && SM.key !== key) smRender();
+  try {
+    const d = await call('sc_smk', {p_hotels: null, p_from: f, p_to: t});
+    SM.d = d; SM.key = key; SM.err = ''; SM.cells = {};
+    (d.cells || []).forEach(c => { SM.cells[smK(c.p, c.d)] = c; });
+    if (SM.hotel !== 'ALL' && !(d.hotels || []).includes(SM.hotel)) SM.hotel = (d.hotels || []).length > 1 ? 'ALL' : (d.hotels || ['ALL'])[0];
+    if (SM.dept !== 'all' && !(d.me.depts || []).includes(SM.dept)) SM.dept = 'all';
+    if ((d.me.depts || []).length === 1) SM.dept = d.me.depts[0];
+  } catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) SM.missing = true; else SM.err = smE(e); }
+  SM.loading = false; SM.at = Date.now(); if (S.tab === 'smk') smRender();
+}
+async function smPendFetch(){
+  if (!S.token || !S.me || !(S.owner || S.me.owner)) return;
+  try { SM.pend = await call('sc_smk_pending', {}); } catch { SM.pend = []; }
+  const t = $('#smTab'), c = t && t.querySelector('.cnt'); if (c) { c.textContent = SM.pend.length || ''; c.hidden = !SM.pend.length; }
+}
+function smShow(){
+  if (!smAllowed()) { setTab('chat'); return; }
+  if (!SM.wk) SM.wk = smMon(smI(new Date()));
+  if (!SM.mon) SM.mon = SM.wk;
+  smRender(); smLoad(true);
+}
+
+/* ---- who shows, hours, coverage, warnings ---- */
+function smPeople(){
+  const hs = smVisH(), [f, t] = smRange();
+  return ((SM.d && SM.d.staff) || []).filter(p => {
+    if (SM.dept !== 'all' && p.dept !== SM.dept) return false;
+    if (!smCanDept(p.dept)) return false;
+    if (SM.pos.length && !SM.pos.includes(p.pos)) return false;
+    if (SM.q && !p.name.toLowerCase().includes(SM.q.toLowerCase())) return false;
+    const at = !p.gone && ((p.hotels || []).some(h => hs.includes(h)) || hs.includes(p.hotel));
+    if (at) return true;
+    return Object.values(SM.cells).some(c => c.p === p.id && hs.includes(c.h) && c.d >= f && c.d <= t);
+  }).sort((a, b) => (SM_POS_ORDER.indexOf(a.pos) + 99) % 99 - (SM_POS_ORDER.indexOf(b.pos) + 99) % 99 || a.name.localeCompare(b.name));
+}
+const smCell = (p, d) => SM.cells[smK(p, d)];
+const smCellMin = c => c && c.k === 'shift' ? smLen(c.s, c.e) : 0;
+function smWeekMin(p, wk, h){ return smDays(wk).reduce((a, d) => { const c = smCell(p, d); return a + (c && (!h || c.h === h) ? smCellMin(c) : 0); }, 0); }
+const smSpan = (s, e) => s == null ? null : [s, e == null ? s : (e <= s ? e + 1440 : e)];
+function smCovers(c, tp){
+  if (!c || c.k !== 'shift' || c.c === false) return false;
+  if (c.tpl && c.tpl === tp.id) return true;
+  const a = smSpan(c.s, c.e), r = smSpan(tp.s, tp.e);
+  if (!a || !r || c.e == null) return false;
+  const dp = c.dept || (smStaff(c.p) || {}).dept;
+  return dp === tp.dept && a[0] <= r[0] && a[1] >= r[1];
+}
+// coverage of one hotel's required shifts on one day: [{req, tpl, need, have:[cells]}]
+function smCov(h, d){
+  const dw = smDow(d), out = [];
+  ((SM.d && SM.d.req) || []).filter(r => r.hotel === h && (r.days || []).includes(dw)).forEach(r => {
+    const tp = smTpl(r.tpl); if (!tp) return;
+    if (SM.dept !== 'all' && tp.dept !== SM.dept) return;
+    const have = Object.values(SM.cells).filter(c => c.d === d && c.h === h && smCovers(c, tp));
+    out.push({req: r, tpl: tp, need: r.n, have});
+  });
+  return out.sort((a, b) => a.tpl.sort - b.tpl.sort);
+}
+function smStats(wk, hs){
+  hs = hs || smVisH();
+  let need = 0, got = 0, slots = 0, slotsOk = 0, open = 0;
+  hs.forEach(h => smDays(wk).forEach(d => smCov(h, d).forEach(x => { need += x.need; got += Math.min(x.need, x.have.length); slots++; if (x.have.length >= x.need) slotsOk++; else open += x.need - x.have.length; })));
+  const ppl = smPeople().filter(p => smCanDept(p.dept)); let pd = 0, pdOk = 0;
+  ppl.forEach(p => smDays(wk).forEach(d => { pd++; if (smCell(p.id, d)) pdOk++; }));
+  const tot = need + pd, ok = got + pdOk;
+  return {pct: tot ? Math.round(ok * 100 / tot) : 0, need, got, pd, pdOk, open, empty: pd - pdOk};
+}
+function smWarns(wk){
+  const out = [], hs = smVisH(), days = smDays(wk), ppl = smPeople();
+  hs.forEach(h => days.forEach(d => smCov(h, d).forEach(x => {
+    if (x.have.length < x.need) out.push({lv: 'err', d, h, txt: L2(`${smHot(h)} ${smWd(d)} ${smFmt(d)}: ${smTL(x.tpl)} has nobody` + (x.need > 1 ? ` (${x.have.length}/${x.need})` : ''), `${smHot(h)} ${smWd(d)} ${smFmt(d)}: ${smTL(x.tpl)} sin cubrir` + (x.need > 1 ? ` (${x.have.length}/${x.need})` : ''))});
+    else if (x.have.length > x.need) out.push({lv: 'info', d, h, txt: L2(`${smHot(h)} ${smWd(d)} ${smFmt(d)}: ${x.have.length} people on ${smTL(x.tpl)} (needs ${x.need})`, `${smHot(h)} ${smWd(d)} ${smFmt(d)}: ${x.have.length} personas en ${smTL(x.tpl)} (necesita ${x.need})`)});
+  })));
+  ppl.forEach(p => {
+    const mins = smWeekMin(p.id, wk), tgt = (p.target || 40) * 60;
+    if (mins > tgt) out.push({lv: mins > 40 * 60 ? 'err' : 'warn', p: p.id, txt: L2(`${p.name}: ${smHrs(mins)} hrs, over ${p.target || 40}` + (mins > 2400 ? ' (overtime)' : ''), `${p.name}: ${smHrs(mins)} hrs, pasa de ${p.target || 40}` + (mins > 2400 ? ' (overtime)' : ''))});
+    let run = 0, prev = null, miss = 0;
+    days.forEach(d => {
+      const c = smCell(p.id, d), q = smOffReq(p.id, d);
+      if (c && c.k === 'shift' && q) out.push({lv: q.st === 'pending' ? 'warn' : 'err', p: p.id, d, txt: L2(`${p.name} works ${smWd(d)} ${smFmt(d)} but has a day off ${q.st === 'pending' ? 'requested' : 'approved'}`, `${p.name} trabaja el ${smWd(d)} ${smFmt(d)} pero tiene un día libre ${q.st === 'pending' ? 'pedido' : 'aprobado'}`)});
+      if (!c && q && q.st !== 'pending') out.push({lv: 'info', p: p.id, d, txt: L2(`${p.name} has an approved day off ${smWd(d)} ${smFmt(d)}: mark it ${q.pto ? 'PTO' : 'OFF'}`, `${p.name} tiene día libre aprobado el ${smWd(d)} ${smFmt(d)}: márcalo ${q.pto ? 'PTO' : 'OFF'}`)});
+      if (c && c.k === 'pto') { const b = smBlack(c.h, d); if (b) out.push({lv: 'warn', p: p.id, d, txt: L2(`${p.name} has PTO on a blocked date (${b.reason})`, `${p.name} tiene PTO en una fecha bloqueada (${b.reason})`)}); }
+      if (!c && smCanDept(p.dept)) miss++;
+      if (c && c.k === 'shift') {
+        run++;
+        const pc = prev || smCell(p.id, smAdd(d, -1));
+        if (pc && pc.k === 'shift' && pc.s != null && pc.e != null && c.s != null) {
+          const endPrev = (pc.e <= pc.s ? pc.e + 1440 : pc.e) - 1440, rest = c.s - endPrev;
+          if (rest < 480) out.push({lv: 'warn', p: p.id, d, txt: L2(`${p.name}: only ${smHrs(Math.max(0, rest))} hrs of rest before ${smWd(d)} ${smFmt(d)}`, `${p.name}: solo ${smHrs(Math.max(0, rest))} hrs de descanso antes del ${smWd(d)} ${smFmt(d)}`)});
+        }
+      } else run = 0;
+      prev = c || null;
+    });
+    if (run >= 7) out.push({lv: 'warn', p: p.id, txt: L2(`${p.name} works 7 days in a row`, `${p.name} trabaja 7 días seguidos`)});
+    if (miss) out.push({lv: 'todo', p: p.id, txt: L2(`${p.name}: ${miss} day${miss > 1 ? 's' : ''} without a shift or day off`, `${p.name}: ${miss} día${miss > 1 ? 's' : ''} sin turno ni libre`)});
+  });
+  const rank = {err: 0, warn: 1, todo: 2, info: 3};
+  return out.sort((a, b) => rank[a.lv] - rank[b.lv]);
+}
+
+/* ---- saving: change cells on screen at once, send in small batches, undo ---- */
+function smApply(items, label){
+  const before = items.map(it => ({k: smK(it.p, it.d), c: SM.cells[smK(it.p, it.d)] ? {...SM.cells[smK(it.p, it.d)]} : null}));
+  const bad = items.find(it => { const p = smStaff(it.p); const old = SM.cells[smK(it.p, it.d)]; return !p || !smCanDept(it.dept || (it.tpl && (smTpl(it.tpl) || {}).dept) || p.dept) || (old && !smCanDept(old.dept || p.dept)); });
+  if (bad) { toast(esc(L2(SM_ERR.NOT_YOUR_DEPT[0], SM_ERR.NOT_YOUR_DEPT[1]))); return false; }
+  items.forEach(it => {
+    const k = smK(it.p, it.d);
+    if (it.del) delete SM.cells[k];
+    else { const tp = it.tpl ? smTpl(it.tpl) : null; SM.cells[k] = {p: it.p, d: it.d, h: it.h, k: it.k, tpl: tp ? tp.id : null, dept: tp ? tp.dept : (smStaff(it.p) || {}).dept, l: tp ? tp.label : (it.l || null), s: tp ? tp.s : (it.s ?? null), e: tp ? tp.e : (it.e ?? null), c: tp ? tp.counts !== false : true}; }
+  });
+  SM.undo.push({label, before}); if (SM.undo.length > 40) SM.undo.shift();
+  items.forEach(it => { SM.queue = SM.queue.filter(q => !(q.p === it.p && q.d === it.d)); SM.queue.push(it); });
+  smMarkDraft(items);
+  clearTimeout(SM.qt); SM.qt = setTimeout(smFlush, 450);
+  smRender(true); return true;
+}
+function smMarkDraft(items){
+  const ks = new Set(items.map(it => (it.h || (SM.cells[smK(it.p, it.d)] || {}).h) + '|' + smMon(it.d)));
+  ks.forEach(k => { const [h, wk] = k.split('|'); if (!h || h === 'undefined') return; const pl = (SM.d.plans || []).find(x => x.hotel === h && x.week === wk); if (pl) pl.status = 'draft'; else (SM.d.plans = SM.d.plans || []).push({hotel: h, week: wk, status: 'draft'}); });
+}
+async function smFlush(){
+  if (SM.saving || !SM.queue.length) return;
+  SM.saving = true; const batch = SM.queue.splice(0, 300); smBar();
+  try {
+    const r = await call('sc_smk_set', {p_items: batch.map(it => it.del ? {p: it.p, d: it.d, del: true} : {p: it.p, d: it.d, h: it.h, k: it.k, tpl: it.tpl || null, s: it.s ?? null, e: it.e ?? null, l: it.l || null, dept: it.dept || null})});
+    (r.plans || []).forEach(np => { const i = (SM.d.plans || []).findIndex(x => x.hotel === np.hotel && x.week === np.week); if (i >= 0) SM.d.plans[i] = {...SM.d.plans[i], ...np}; else SM.d.plans.push(np); });
+    SM.saved = Date.now();
+  } catch (e) { toast(esc(smE(e))); SM.queue = []; SM.saving = false; SM.at = 0; await smLoad(true); return; }
+  SM.saving = false; if (SM.queue.length) smFlush(); else if (S.tab === 'smk') smRender(true);
+}
+function smUndo(){
+  const u = SM.undo.pop(); if (!u) return;
+  const items = u.before.map(b => { const [p, d] = b.k.split('|'); return b.c ? {p, d, h: b.c.h, k: b.c.k, tpl: b.c.tpl, s: b.c.s, e: b.c.e, l: b.c.l, dept: b.c.dept} : {p, d, del: true}; });
+  smApply(items, 'undo'); SM.undo.pop();
+}
+
+/* ---- what lands where ---- */
+// h for an off/PTO day: the hotel on screen, else the person's home hotel
+const smOffH = p => SM.hotel !== 'ALL' && smHotels().includes(SM.hotel) ? SM.hotel : (smHotels().includes(p.hotel) ? p.hotel : ((p.hotels || []).find(h => smHotels().includes(h)) || smHotels()[0]));
+function smItem(src, p, d){
+  const ps = smStaff(p); if (!ps) return null;
+  if (src.t === 'tpl') { const tp = smTpl(src.id); return tp ? {p, d, h: tp.hotel, k: 'shift', tpl: tp.id, dept: tp.dept} : null; }
+  if (src.t === 'off') return {p, d, h: smOffH(ps), k: src.k};
+  if (src.t === 'del') return {p, d, del: true};
+  return null;
+}
+function smDropOn(src, el, copy){
+  if (el.dataset.smc) {
+    const [p, d] = el.dataset.smc.split('|');
+    if (src.t === 'cell') {
+      const c = smCell(src.p, src.d); if (!c || (src.p === p && src.d === d)) return;
+      const its = [{p, d, h: c.h, k: c.k, tpl: c.tpl, s: c.s, e: c.e, l: c.l, dept: c.dept}];
+      if (!copy) its.push({p: src.p, d: src.d, del: true});
+      smApply(its, copy ? 'copy' : 'move'); return;
+    }
+    if (src.t === 'emp') return;
+    const it = smItem(src, p, d); if (it) smApply([it], 'set');
+  } else if (el.dataset.smslot) {
+    const [tid, d] = el.dataset.smslot.split('|');
+    const pid = src.t === 'emp' ? src.p : src.t === 'cell' ? src.p : null; if (!pid) return;
+    const its = [{p: pid, d, h: smTpl(tid).hotel, k: 'shift', tpl: tid, dept: smTpl(tid).dept}];
+    if (src.t === 'cell' && src.d !== d && !copy) its.push({p: src.p, d: src.d, del: true});
+    const old = smCell(pid, d);
+    if (old && old.k === 'shift' && old.tpl !== tid && src.t === 'emp' && !confirm(L2(`${smStaff(pid).name} already has ${old.l || smTT(old.s, old.e)} that day. Change it?`, `${smStaff(pid).name} ya tiene ${old.l || smTT(old.s, old.e)} ese día. ¿Cambiarlo?`))) return;
+    smApply(its, 'slot');
+  } else if (el.dataset.smtrash != null && src.t === 'cell') smApply([{p: src.p, d: src.d, del: true}], 'del');
+}
+
+/* ---- drawing ---- */
+function smChip(c, h){
+  if (!c) return '';
+  if (c.k !== 'shift') return `<span class="sm-chip off" style="--c:${SM_OFFC[c.k]}">${esc(L2(...SM_OFF[c.k]))}</span>`;
+  const tp = c.tpl ? smTpl(c.tpl) : null, away = h && c.h !== h;
+  const t = c.s == null ? (c.l || L2('Shift', 'Turno')) : smTT(c.s, c.e);
+  const sub = c.s != null ? smTName(tp ? tp.label : c.l) : '';
+  return `<span class="sm-chip${away ? ' away' : ''}" style="--c:${away ? liHot(c.h) : smColor(c.s, tp ? tp.label : c.l)}"${away ? ` title="${esc(smHot(c.h))}"` : ''}>${away ? `<b>${esc(smAb(c.h))}</b>` : ''}<span>${esc(t)}</span>${sub && !away ? `<i>${esc(sub)}</i>` : ''}</span>`;
+}
+function smHead(){
+  const me = smMe(), hs = smHotels(), st = SM.d ? smStats(SM.wk) : null;
+  const deps = Object.keys(SM_DEPT).filter(k => (me.depts || []).includes(k));
+  const vw = [['week', 'Week', 'Semana'], ['month', 'Month', 'Mes'], ['quarter', 'Quarter', 'Trimestre']];
+  let per = '';
+  if (SM.view === 'week') per = `${smFmt(SM.wk)} – ${smFmt(smAdd(SM.wk, 6), {month: 'short', day: 'numeric', year: 'numeric'})}`;
+  else if (SM.view === 'month') per = smP(SM.mon).toLocaleDateString(LOC(), {month: 'long', year: 'numeric'});
+  else { const m = smP(SM.mon); per = `Q${Math.floor(m.getMonth() / 3) + 1} ${m.getFullYear()}`; }
+  return `<header class="sm-top">
+    <div class="sm-tl"><h1>Schedule Maker</h1><p>${esc(L2('Plan the week, cover every shift, send it for approval.', 'Arma la semana, cubre cada turno y envíala a aprobar.'))}</p></div>
+    <div class="sm-nav"><button class="sm-ib" data-smnav="-1" aria-label="${esc(L2('Previous', 'Anterior'))}">‹</button><button class="sm-today" data-smnav="0">${esc(L2('Today', 'Hoy'))}</button><button class="sm-ib" data-smnav="1" aria-label="${esc(L2('Next', 'Siguiente'))}">›</button><b class="sm-per">${esc(per)}</b></div>
+    <div class="sm-seg" role="group">${vw.map(([k, en, es]) => `<button data-smview="${k}" aria-pressed="${SM.view === k}">${esc(L2(en, es))}</button>`).join('')}</div>
+  </header>
+  <div class="sm-filters">
+    ${hs.length > 1 ? `<div class="sm-pills">${['ALL', ...hs].map(h => `<button data-smhotel="${h}" aria-pressed="${SM.hotel === h}" style="--hc:${h === 'ALL' ? 'var(--accent)' : liHot(h)}">${h === 'ALL' ? esc(L2('All hotels', 'Todos los hoteles')) : `<i></i>${esc(smHot(h))}`}</button>`).join('')}</div>` : `<div class="sm-pills"><button aria-pressed="true" style="--hc:${liHot(hs[0])}"><i></i>${esc(smHot(hs[0] || ''))}</button></div>`}
+    ${deps.length > 1 ? `<div class="sm-pills dep">${['all', ...deps].map(k => `<button data-smdept="${k}" aria-pressed="${SM.dept === k}">${esc(k === 'all' ? L2('All departments', 'Todos los departamentos') : L2(...SM_DEPT[k]))}</button>`).join('')}</div>` : ''}
+  </div>
+  ${SM.view === 'week' && st ? smProg(st) : ''}`;
+}
+function smProg(st){
+  const pct = st.pct, tone = pct >= 100 ? 'var(--ok)' : pct >= 70 ? 'var(--accent)' : 'var(--high)';
+  return `<section class="sm-prog" aria-label="${esc(L2('Progress', 'Progreso'))}">
+    <div class="sm-pt"><b style="color:${tone}">${pct}%</b><span>${esc(pct >= 100 ? L2('Complete. Ready to submit.', 'Completo. Listo para someter.') : L2('to finish this week', 'para completar la semana'))}</span></div>
+    <div class="sm-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%;background:${tone}"></i></div>
+    <div class="sm-pn"><span><b>${st.got}/${st.need}</b> ${esc(L2('required shifts covered', 'turnos requeridos cubiertos'))}</span><span><b>${st.pdOk}/${st.pd}</b> ${esc(L2('person-days assigned', 'días-persona asignados'))}</span>${st.open ? `<span class="bad"><b>${st.open}</b> ${esc(L2('open shifts', 'turnos sin cubrir'))}</span>` : ''}</div>
+  </section>`;
+}
+function smStatus(h, wk){
+  const pl = smPlan(h, wk), m = {none: ['Not started', 'Sin empezar', ''], draft: ['Draft', 'Borrador', 'dr'], submitted: ['Waiting for Franklin', 'Esperando a Franklin', 'sb'], approved: ['Approved · published', 'Aprobado · publicado', 'ok'], rejected: ['Sent back', 'Devuelto', 'bad']}[pl.status] || ['', '', ''];
+  return `<span class="sm-st ${m[2]}" title="${esc(pl.dec_note || pl.sub_note || '')}">${esc(L2(m[0], m[1]))}</span>`;
+}
+function smActions(){
+  const me = smMe(), wk = SM.wk, hs = smVisH();
+  const sub = hs.filter(h => smPlan(h, wk).status === 'submitted');
+  const back = hs.map(h => smPlan(h, wk)).filter(p => p.status === 'rejected' && p.dec_note);
+  const pub = ((SM.d && SM.d.published) || []).filter(x => x.week === wk && hs.includes(x.hotel));
+  const nothing = hs.filter(h => !Object.values(SM.cells).some(c => c.h === h && smMon(c.d) === wk));
+  return `<div class="sm-acts">
+    <div class="sm-stl">${hs.map(h => `<span class="sm-sth"><i style="background:${liHot(h)}"></i>${esc(smAb(h))} ${smStatus(h, wk)}</span>`).join('')}</div>
+    <div class="sm-btns">
+      <button class="sm-b" data-smact="undo" ${SM.undo.length ? '' : 'disabled'} title="Ctrl+Z">${esc(L2('Undo', 'Deshacer'))}</button>
+      <button class="sm-b" data-smact="copy">${esc(L2('Copy last week', 'Copiar semana anterior'))}</button>
+      ${pub.length && nothing.length ? `<button class="sm-b" data-smact="master">${esc(L2('Start from published', 'Empezar del publicado'))}</button>` : ''}
+      <button class="sm-b" data-smact="auto">${esc(L2('Auto-fill', 'Autollenar'))}</button>
+      <button class="sm-b ghost" data-smact="clear">${esc(L2('Clear', 'Limpiar'))}</button>
+      <button class="sm-b ghost" data-smact="add">+ ${esc(L2('Person', 'Persona'))}</button>
+      <button class="sm-b ghost" data-smact="tpl">${esc(me.req_edit ? L2('Shifts and coverage', 'Turnos y cobertura') : L2('Shifts', 'Turnos'))}</button>
+      <button class="sm-b ghost" data-smact="print">${esc(L2('Print', 'Imprimir'))}</button>
+      ${me.approver && sub.length ? `<button class="sm-b pri" data-smact="review">${esc(L2('Review and approve', 'Revisar y aprobar'))}</button>` : ''}
+      <button class="sm-b pri" data-smact="submit">${esc(L2('Submit for approval', 'Someter para aprobación'))}</button>
+    </div>
+  </div>
+  ${back.map(p => `<div class="sm-note bad"><b>${esc(smHot(p.hotel))}: ${esc(L2('sent back by', 'devuelto por'))} ${esc(p.dec_by || 'Franklin')}</b><span>${esc(p.dec_note)}</span></div>`).join('')}
+  ${pub.length && nothing.length ? `<div class="sm-note"><span>${esc(L2(`${nothing.map(smHot).join(', ')} already has a published schedule this week. You can start from it.`, `${nothing.map(smHot).join(', ')} ya tiene horario publicado esta semana. Puedes empezar desde él.`))}</span></div>` : ''}`;
+}
+function smPanel(){
+  const tabs = [['emp', 'Employees', 'Empleados'], ['shifts', 'Shifts', 'Turnos'], ['off', 'Days off', 'Libres y PTO'], ['pos', 'Positions', 'Posiciones']];
+  let body = '';
+  if (SM.ptab === 'emp') {
+    const ppl = smPeople(); let lastPos = '';
+    body = `<button class="sm-b sm-w" data-smact="add">+ ${esc(L2('Add a person to the schedule', 'Agregar persona al horario'))}</button><input class="sm-q" type="search" data-smq placeholder="${esc(L2('Search a name', 'Buscar un nombre'))}" value="${esc(SM.q)}">` + (ppl.length ? ppl.map(p => {
+      const mins = smWeekMin(p.id, SM.wk), tg = p.target || 40, pc = Math.min(100, Math.round(mins / (tg * 60) * 100)), over = mins > tg * 60;
+      const hdr = p.pos !== lastPos ? `<div class="sm-ph">${esc(smPosName(p) || p.pos)}</div>` : ''; lastPos = p.pos;
+      const sel = SM.brush && SM.brush.t === 'emp' && SM.brush.p === p.id;
+      return `${hdr}<div class="sm-emp${sel ? ' sel' : ''}${smCanDept(p.dept) ? '' : ' ro'}" draggable="${smCanDept(p.dept)}" data-smdrag='${esc(JSON.stringify({t: 'emp', p: p.id}))}' data-smbrush='${esc(JSON.stringify({t: 'emp', p: p.id}))}'>
+        <span class="sm-av" style="--hc:${liHot(p.hotel)}">${esc((p.first || p.name).slice(0, 1))}</span>
+        <span class="sm-en"><b>${esc(p.name)}</b><small>(<span class="${over ? 'ot' : ''}">${smHrs(mins)}</span>/<button type="button" data-smtgt="${p.id}" title="${esc(L2('Weekly hours goal', 'Meta de horas por semana'))}">${tg}</button> hrs schedule)</small><span class="sm-hb"><i style="width:${pc}%;${over ? 'background:var(--urgent)' : ''}"></i></span></span>
+        <span class="sm-hh">${(p.hotels || []).filter(h => smHotels().includes(h)).map(h => `<i style="background:${liHot(h)}" title="${esc(smHot(h))}"></i>`).join('')}</span></div>`;
+    }).join('') : `<p class="sm-empty">${esc(L2('Nobody matches.', 'Nadie coincide.'))}</p>`);
+  } else if (SM.ptab === 'shifts') {
+    const hs = smVisH();
+    body = hs.map(h => {
+      const tps = ((SM.d && SM.d.tpl) || []).filter(t => t.hotel === h && (SM.dept === 'all' ? smCanDept(t.dept) : t.dept === SM.dept));
+      if (!tps.length) return '';
+      return `<div class="sm-ph" style="color:${liHot(h)}">${esc(smHot(h))}</div>` + tps.map(t => {
+        const src = JSON.stringify({t: 'tpl', id: t.id}), sel = SM.brush && SM.brush.t === 'tpl' && SM.brush.id === t.id;
+        return `<div class="sm-tp${sel ? ' sel' : ''}" draggable="true" data-smdrag='${esc(src)}' data-smbrush='${esc(src)}' style="--c:${smTC(t)}"><i></i><span><b>${esc(smTL(t))}</b><small>${esc(L2(...SM_DEPT[t.dept]))}${t.s != null ? ' · ' + smHrs(smLen(t.s, t.e)) + ' hrs' : ''}${t.counts ? '' : ' · ' + esc(L2('not counted as coverage', 'no cuenta como cobertura'))}</small></span></div>`;
+      }).join('');
+    }).join('') || `<p class="sm-empty">${esc(L2('No shifts for this filter.', 'No hay turnos para este filtro.'))}</p>`;
+    body = `<button class="sm-b sm-w" data-smact="tplnew">+ ${esc(L2('New shift', 'Turno nuevo'))}</button><div class="sm-leg">${SM_BANDS.map(b => `<span><i style="background:${b[0]}"></i>${esc(L2(b[1], b[2]))}</span>`).join('')}</div>` + body;
+  } else if (SM.ptab === 'off') {
+    body = Object.keys(SM_OFF).map(k => { const src = JSON.stringify({t: 'off', k}), sel = SM.brush && SM.brush.t === 'off' && SM.brush.k === k;
+      return `<div class="sm-tp off${sel ? ' sel' : ''}" draggable="true" data-smdrag='${esc(src)}' data-smbrush='${esc(src)}' style="--c:${SM_OFFC[k]}"><i></i><span><b>${esc(L2(...SM_OFF[k]))}</b><small>${esc({off: L2('Day off', 'Día libre'), off_r: L2('Requested day off', 'Libre pedido'), pto: L2('Paid time off', 'Vacaciones pagadas')}[k])}</small></span></div>`; }).join('')
+      + `<div class="sm-tp off${SM.brush && SM.brush.t === 'del' ? ' sel' : ''}" data-smbrush='{"t":"del"}' style="--c:transparent"><i class="x"></i><span><b>${esc(L2('Eraser', 'Borrador'))}</b><small>${esc(L2('Tap cells to empty them', 'Toca celdas para vaciarlas'))}</small></span></div>`
+      + `<div class="sm-ph">${esc(L2('Requests this week', 'Pedidos de esta semana'))}</div>` + (((SM.d && SM.d.dayoff) || []).filter(q => q.s <= smAdd(SM.wk, 6) && q.r > SM.wk && smPeople().some(p => p.id === q.p)).map(q => `<div class="sm-rq ${q.st === 'pending' ? 'pend' : ''}"><b>${esc((smStaff(q.p) || {}).name || '')}</b><small>${esc(smFmt(q.s))} – ${esc(smFmt(smAdd(q.r, -1)))} · ${q.pto ? 'PTO' : 'OFF'} · ${esc(q.st === 'pending' ? L2('pending', 'pendiente') : L2('approved', 'aprobado'))}</small></div>`).join('') || `<p class="sm-empty">${esc(L2('No day-off requests.', 'No hay pedidos de día libre.'))}</p>`);
+  } else {
+    const all = [...new Map(((SM.d && SM.d.staff) || []).filter(p => SM.dept === 'all' || p.dept === SM.dept).map(p => [p.pos, p])).values()].sort((a, b) => SM_POS_ORDER.indexOf(a.pos) - SM_POS_ORDER.indexOf(b.pos));
+    body = `<p class="sm-hint">${esc(L2('Show only these positions:', 'Mostrar solo estas posiciones:'))}</p>` + all.map(p => `<label class="sm-ck"><input type="checkbox" data-smpos="${esc(p.pos)}" ${SM.pos.includes(p.pos) ? 'checked' : ''}> ${esc(smPosName(p) || p.pos)} <small>${((SM.d && SM.d.staff) || []).filter(x => x.pos === p.pos).length}</small></label>`).join('') + (SM.pos.length ? `<button class="sm-b sm-w" data-smposclr>${esc(L2('Show all', 'Mostrar todas'))}</button>` : '');
+  }
+  return `<aside class="sm-panel"><div class="sm-ptabs" role="tablist">${tabs.map(([k, en, es]) => `<button role="tab" data-smptab="${k}" aria-selected="${SM.ptab === k}">${esc(L2(en, es))}</button>`).join('')}</div>
+    <div class="sm-pbody">${body}</div>
+    <div class="sm-trash" data-smtrash>${esc(L2('Drag here to remove', 'Arrastra aquí para quitar'))}</div></aside>`;
+}
+function smGridPerson(){
+  const days = smDays(SM.wk), ppl = smPeople(), hs = smVisH(), h1 = hs.length === 1 ? hs[0] : null, today = smToday();
+  let lastPos = '';
+  const head = `<div class="sm-gh sm-nm">${esc(L2('Employee', 'Empleado'))}</div>` + days.map(d => { const hol = smHoliday(d), bl = hs.map(h => smBlack(h, d)).find(Boolean);
+    return `<div class="sm-gh${d === today ? ' now' : ''}${hol ? ' hol' : ''}"${hol || bl ? ` title="${esc([hol, bl && bl.reason].filter(Boolean).join(' · '))}"` : ''}><b>${esc(smWd(d))}</b><span>${esc(smFmt(d))}</span>${hol ? '<em>★</em>' : bl ? '<em>⛔</em>' : ''}</div>`; }).join('') + `<div class="sm-gh sm-hc">${esc(L2('Hours', 'Horas'))}</div>`;
+  const rows = ppl.map(p => {
+    const hdr = p.pos !== lastPos ? `<div class="sm-gp">${esc(smPosName(p) || p.pos)}</div>` : ''; lastPos = p.pos;
+    const mins = smWeekMin(p.id, SM.wk), here = h1 ? smWeekMin(p.id, SM.wk, h1) : mins, tg = p.target || 40, ok = smCanDept(p.dept);
+    return hdr + `<div class="sm-nm sm-rn" data-smperson="${p.id}" title="${esc(L2('Hours goal, take off the schedule', 'Meta de horas, quitar del horario'))}"><span class="sm-av" style="--hc:${liHot(p.hotel)}">${esc((p.first || p.name).slice(0, 1))}</span><span><b>${esc(p.name)}</b><small>${esc(smAb(p.hotel))}${p.new ? ' · ' + esc(L2('no user', 'sin usuario')) : ''}</small></span></div>` + days.map(d => {
+      const c = smCell(p.id, d), q = smOffReq(p.id, d), hol = smHoliday(d);
+      const flag = q && (!c || c.k === 'shift') ? `<em class="sm-fl ${q.st === 'pending' ? 'w' : 'e'}" title="${esc(q.st === 'pending' ? L2('Day off requested', 'Día libre pedido') : L2('Day off approved', 'Día libre aprobado'))}">${q.pto ? 'PTO' : 'OFF'}?</em>` : '';
+      return `<div class="sm-c${ok ? '' : ' ro'}${hol ? ' hol' : ''}${d === today ? ' now' : ''}" data-smc="${p.id}|${d}" ${ok ? 'data-smdrop' : ''}>${c ? `<div class="sm-cd" draggable="${ok}" data-smdrag='${esc(JSON.stringify({t: 'cell', p: p.id, d}))}'>${smChip(c, h1)}</div>` : `<span class="sm-plus">+</span>`}${flag}</div>`;
+    }).join('') + `<div class="sm-hc sm-hv${mins > tg * 60 ? ' ot' : ''}"><b>${smHrs(here)}</b>${h1 && here !== mins ? `<small>${smHrs(mins)} ${esc(L2('all', 'total'))}</small>` : `<small>/ ${tg}</small>`}</div>`;
+  }).join('');
+  // per hotel and day: hours and coverage totals, like the 168 at the foot of the Front Desk sheet
+  const foot = hs.map(h => `<div class="sm-nm sm-ft"><i style="background:${liHot(h)}"></i>${esc(smHot(h))}</div>` + days.map(d => { const cv = smCov(h, d), need = cv.reduce((a, x) => a + x.need, 0), have = cv.reduce((a, x) => a + Math.min(x.need, x.have.length), 0);
+    const mins = Object.values(SM.cells).filter(c => c.d === d && c.h === h && (SM.dept === 'all' || c.dept === SM.dept)).reduce((a, c) => a + smCellMin(c), 0);
+    return `<div class="sm-ftc ${need && have < need ? 'bad' : need ? 'ok' : ''}">${need ? `<b>${have}/${need}</b>` : ''}<small>${smHrs(mins)} h</small></div>`; }).join('') + `<div class="sm-ftc sm-hc"><b>${smHrs(Object.values(SM.cells).filter(c => c.h === h && smMon(c.d) === SM.wk && (SM.dept === 'all' || c.dept === SM.dept)).reduce((a, c) => a + smCellMin(c), 0))}</b></div>`).join('');
+  return ppl.length ? `<div class="sm-grid" style="--n:7">${head}${rows}${foot}</div>` : `<div class="sm-empty big">${esc(L2('Nobody to plan with these filters.', 'No hay a quién planificar con estos filtros.'))}</div>`;
+}
+function smGridShift(){
+  const days = smDays(SM.wk), hs = smVisH(), today = smToday();
+  const head = `<div class="sm-gh sm-nm">${esc(L2('Shift', 'Turno'))}</div>` + days.map(d => `<div class="sm-gh${d === today ? ' now' : ''}${smHoliday(d) ? ' hol' : ''}"><b>${esc(smWd(d))}</b><span>${esc(smFmt(d))}</span>${smHoliday(d) ? '<em>★</em>' : ''}</div>`).join('');
+  const rows = hs.map(h => {
+    const tps = [...new Map(days.flatMap(d => smCov(h, d)).map(x => [x.tpl.id, x.tpl])).values()].sort((a, b) => a.sort - b.sort);
+    if (!tps.length) return `<div class="sm-gp" style="--hc:${liHot(h)}"><i></i>${esc(smHot(h))}</div><div class="sm-empty sm-span">${esc(L2('No required shifts for this filter. Managers set them in Shifts and coverage.', 'No hay turnos requeridos para este filtro. Los gerentes los ponen en Turnos y cobertura.'))}</div>`;
+    return `<div class="sm-gp" style="--hc:${liHot(h)}"><i></i>${esc(smHot(h))}</div>` + tps.map(tp => `<div class="sm-nm sm-rn sm-tr" style="--c:${smTC(tp)}"><i></i><span><b>${esc(smTL(tp))}</b><small>${esc(L2(...SM_DEPT[tp.dept]))}</small></span></div>` + days.map(d => {
+      const x = smCov(h, d).find(y => y.tpl.id === tp.id);
+      if (!x) return `<div class="sm-c na"></div>`;
+      const miss = Math.max(0, x.need - x.have.length), ok = smCanDept(tp.dept);
+      return `<div class="sm-c sm-slot ${miss ? 'open' : 'full'}${smHoliday(d) ? ' hol' : ''}" data-smslot="${tp.id}|${d}" ${ok ? 'data-smdrop' : ''}>${x.have.map(c => { const p = smStaff(c.p) || {name: '?'};
+        return `<span class="sm-who${ok ? '' : ' ro'}" data-smc="${c.p}|${d}" draggable="${ok}" data-smdrag='${esc(JSON.stringify({t: 'cell', p: c.p, d}))}' style="--c:${smTC(tp)}">${esc(p.first || p.name)}${c.tpl !== tp.id ? `<small>${esc(smTT(c.s, c.e))}</small>` : ''}</span>`; }).join('')}${miss ? `<span class="sm-need">${esc(L2(`Needs ${miss}`, `Falta ${miss}`))}</span>` : ''}</div>`;
+    }).join('')).join('');
+  }).join('');
+  return `<div class="sm-grid sm-gs" style="--n:7;--hcw:0px">${head}${rows}</div>`;
+}
+function smWarnBox(){
+  const ws = smWarns(SM.wk), n = {err: 0, warn: 0, todo: 0, info: 0}; ws.forEach(w => n[w.lv]++);
+  const lbl = {err: ['Problems', 'Problemas'], warn: ['Warnings', 'Avisos'], todo: ['To assign', 'Por asignar'], info: ['Notes', 'Notas']};
+  if (!ws.length) return `<section class="sm-warn ok"><b>✓ ${esc(L2('No problems found this week.', 'Sin problemas esta semana.'))}</b></section>`;
+  const show = SM.warnOpen ? ws : ws.slice(0, 5);
+  return `<section class="sm-warn"><div class="sm-wh">${Object.keys(n).filter(k => n[k]).map(k => `<span class="sm-wc ${k}">${n[k]} ${esc(L2(...lbl[k]))}</span>`).join('')}</div>
+    <ul>${show.map(w => `<li class="${w.lv}">${esc(w.txt)}</li>`).join('')}</ul>${ws.length > 5 ? `<button class="sm-lnk" data-smwarn>${esc(SM.warnOpen ? L2('Show less', 'Ver menos') : L2(`Show all ${ws.length}`, `Ver los ${ws.length}`))}</button>` : ''}</section>`;
+}
+function smMonth(){
+  const [f, t] = smRange(), m = smP(SM.mon).getMonth(), hs = smVisH(), today = smToday(), weeks = [];
+  for (let w = f; w <= t; w = smAdd(w, 7)) weeks.push(w);
+  const wd = smDays(weeks[0]).map(d => `<div class="sm-mh">${esc(smWd(d))}</div>`).join('');
+  return `<div class="sm-month"><div class="sm-mw"></div>${wd}${weeks.map(w => { const st = smStats(w, hs);
+    return `<button class="sm-mw" data-smweek="${w}" title="${esc(L2('Open week', 'Abrir semana'))}"><b>${st.pct}%</b><span class="sm-bar s"><i style="width:${st.pct}%"></i></span>${hs.map(h => smStatus(h, w).replace('sm-st', 'sm-st xs')).join('')}</button>` + smDays(w).map(d => {
+      const hol = smHoliday(d), out = smP(d).getMonth() !== m;
+      return `<button class="sm-md${out ? ' out' : ''}${hol ? ' hol' : ''}${d === today ? ' now' : ''}" data-smweek="${w}"><span class="sm-dn">${smP(d).getDate()}${hol ? `<em title="${esc(hol)}">★</em>` : ''}</span>${hs.map(h => { const cv = smCov(h, d), need = cv.reduce((a, x) => a + x.need, 0), have = cv.reduce((a, x) => a + Math.min(x.need, x.have.length), 0);
+        if (!need) return ''; const names = cv.filter(x => x.tpl.dept === 'hk' || cv.length <= 3).flatMap(x => x.have.map(c => ((smStaff(c.p) || {}).first || ''))).slice(0, 3);
+        return `<span class="sm-mc ${have < need ? 'bad' : 'ok'}" style="--hc:${liHot(h)}"><i></i>${esc(smAb(h))} ${have}/${need}${names.length && hs.length === 1 ? `<small>${esc(names.join(', '))}</small>` : ''}</span>`; }).join('')}</button>`;
+    }).join(''); }).join('')}</div>`;
+}
+function smQuarter(){
+  const [f, t] = smRange(), hs = smVisH(), weeks = [];
+  for (let w = f; w <= t; w = smAdd(w, 7)) weeks.push(w);
+  return `<div class="sm-qt" style="--qh:${hs.length}"><div class="sm-qr sm-qh"><span>${esc(L2('Week', 'Semana'))}</span><span>${esc(L2('Progress', 'Progreso'))}</span>${hs.map(h => `<span><i style="background:${liHot(h)}"></i>${esc(smHot(h))}</span>`).join('')}<span>${esc(L2('Hours', 'Horas'))}</span><span>${esc(L2('Open', 'Sin cubrir'))}</span></div>
+    ${weeks.map(w => { const st = smStats(w, hs), mins = Object.values(SM.cells).filter(c => hs.includes(c.h) && smMon(c.d) === w && (SM.dept === 'all' || c.dept === SM.dept)).reduce((a, c) => a + smCellMin(c), 0), hol = smDays(w).map(smHoliday).filter(Boolean);
+      return `<button class="sm-qr" data-smweek="${w}"><span><b>${esc(smFmt(w))} – ${esc(smFmt(smAdd(w, 6)))}</b>${hol.length ? `<small>★ ${esc(hol.join(', '))}</small>` : ''}</span><span class="sm-qp"><span class="sm-bar s"><i style="width:${st.pct}%;${st.pct >= 100 ? 'background:var(--ok)' : ''}"></i></span><b>${st.pct}%</b></span>${hs.map(h => `<span>${smStatus(h, w)}</span>`).join('')}<span>${smHrs(mins)}</span><span class="${st.open ? 'bad' : ''}">${st.open || '–'}</span></button>`; }).join('')}</div>`;
+}
+function smBar(){
+  const b = $('#smSave'); if (!b) return;
+  b.textContent = SM.saving || SM.queue.length ? L2('Saving…', 'Guardando…') : SM.saved ? L2('Saved', 'Guardado') : '';
+}
+function smRender(keepScroll){
+  const v = $('#view-smk'); if (!v) return;
+  const body = $('#smBody') || v; const sc = keepScroll ? (v.querySelector('.sm-gwrap') || {}).scrollLeft : 0, sy = keepScroll ? (v.querySelector('.sm-gwrap') || {}).scrollTop : 0;
+  if (SM.missing) { body.innerHTML = `<div class="sm-empty big">${esc(L2('Schedule Maker is being set up. Try again in a few minutes.', 'Schedule Maker se está activando. Prueba en unos minutos.'))}</div>`; return; }
+  if (!SM.d) { body.innerHTML = SM.err ? `<div class="sm-empty big">${esc(SM.err)}</div>` : `<div class="sm-empty big"><span class="sm-spin"></span>${esc(L2('Loading…', 'Cargando…'))}</div>`; return; }
+  let main = '';
+  if (SM.view === 'week') {
+    main = `<div class="sm-wrap"><div class="sm-cal">
+      ${smActions()}
+      <div class="sm-lay"><div class="sm-seg">${[['person', 'By person', 'Por persona'], ['shift', 'By shift', 'Por turno']].map(([k, en, es]) => `<button data-smlay="${k}" aria-pressed="${SM.lay === k}">${esc(L2(en, es))}</button>`).join('')}</div><span id="smSave" class="sm-saved"></span></div>
+      ${SM.brush ? `<div class="sm-brush"><span>${esc(SM.brush.t === 'emp' ? L2(`Tap an open slot to give it to ${(smStaff(SM.brush.p) || {}).name || ''}`, `Toca un turno abierto para dárselo a ${(smStaff(SM.brush.p) || {}).name || ''}`) : L2('Tap the days to fill them', 'Toca los días para llenarlos'))}</span><button class="sm-b sm" data-smbrushoff>${esc(L2('Done', 'Listo'))}</button></div>` : ''}
+      <div class="sm-gwrap">${SM.lay === 'shift' ? smGridShift() : smGridPerson()}</div>
+      ${smWarnBox()}
+    </div>${smPanel()}</div>`;
+  } else main = `<div class="sm-cal sm-full">${SM.view === 'month' ? smMonth() : smQuarter()}<p class="sm-hint">${esc(L2('Tap a week to plan it.', 'Toca una semana para planificarla.'))}</p></div>`;
+  const pend = smMe().approver ? ((SM.d && SM.d.plans) || []).filter(p => p.status === 'submitted') : [];
+  body.innerHTML = `<div class="sm${SM.loading ? ' busy' : ''}">${smHead()}${pend.length ? `<div class="sm-appr"><b>${esc(L2(`${pend.length} schedule${pend.length > 1 ? 's' : ''} waiting for your approval`, `${pend.length} horario${pend.length > 1 ? 's' : ''} esperando tu aprobación`))}</b><span>${pend.map(p => `<button class="sm-lnk" data-smgo="${p.hotel}|${p.week}">${esc(smHot(p.hotel))} · ${esc(smFmt(p.week))}</button>`).join(' ')}</span></div>` : ''}${main}</div>`;
+  const g = v.querySelector('.sm-gwrap'); if (g && keepScroll) { g.scrollLeft = sc || 0; g.scrollTop = sy || 0; }
+  smBar();
+}
+
+/* ---- buttons that do more ---- */
+function smCopyWeek(){
+  const prev = smAdd(SM.wk, -7), its = [];
+  smPeople().filter(p => smCanDept(p.dept)).forEach(p => smDays(SM.wk).forEach((d, i) => {
+    if (smCell(p.id, d)) return; const c = smCell(p.id, smAdd(prev, i)); if (!c || !smHotels().includes(c.h)) return;
+    if (c.k === 'off_r' || c.k === 'pto') return; // requested days off and PTO don't repeat
+    its.push({p: p.id, d, h: c.h, k: c.k, tpl: c.tpl, s: c.s, e: c.e, l: c.l, dept: c.dept});
+  }));
+  if (!its.length) { toast(esc(L2('Nothing to copy: last week is empty or these days are already filled.', 'Nada que copiar: la semana anterior está vacía o estos días ya están llenos.'))); return; }
+  smApply(its, 'copy-week'); toast(esc(L2(`Copied ${its.length} days from last week.`, `Copié ${its.length} días de la semana anterior.`)));
+}
+async function smFromMaster(){
+  const hs = smVisH(), its = [];
+  for (const h of hs) {
+    let rows = []; try { rows = await call('sc_smk_master', {p_hotel: h, p_week: SM.wk}); } catch (e) { toast(esc(smE(e))); continue; }
+    rows.forEach(r => {
+      const p = smStaff(r.p); if (!p || !smCanDept(p.dept) || smCell(r.p, r.d) || its.some(x => x.p === r.p && x.d === r.d)) return;
+      if (r.away) return; // the other hotel's master brings that day
+      if (r.off) { const l = String(r.l || '').toUpperCase(); its.push({p: r.p, d: r.d, h, k: /PTO|VAC/.test(l) ? 'pto' : /\(R\)|REQ/.test(l) ? 'off_r' : 'off'}); return; }
+      const tp = ((SM.d && SM.d.tpl) || []).find(t => t.hotel === h && t.s === r.s && (t.e === r.e || r.e == null) && (t.dept === p.dept || !p.dept));
+      if (tp) its.push({p: r.p, d: r.d, h, k: 'shift', tpl: tp.id, dept: tp.dept});
+      else if (r.s != null) its.push({p: r.p, d: r.d, h, k: 'shift', s: r.s, e: r.e, l: r.l, dept: p.dept});
+    });
+  }
+  if (!its.length) { toast(esc(L2('Nothing new in the published schedule.', 'No hay nada nuevo en el horario publicado.'))); return; }
+  smApply(its, 'master'); toast(esc(L2(`Brought ${its.length} days from the published schedule.`, `Traje ${its.length} días del horario publicado.`)));
+}
+// who fits a required shift: same department, the right position for supervisor, breakfast, laundry and houseman shifts, works at that hotel
+function smFits(p, tp){
+  if (p.dept !== tp.dept || !smCanDept(p.dept)) return false;
+  const l = tp.label.toLowerCase();
+  if (/supervis/.test(l)) return p.pos === 'sup';
+  if (/breakfast|desayuno/.test(l)) return p.pos === 'p_breakfast';
+  if (/laundry|lavander/.test(l)) return p.pos === 'p_laundry';
+  if (/houseman/.test(l)) return p.pos === 'hm';
+  if (/housekeeper/.test(l)) return p.pos === 'hk';
+  if (tp.dept === 'fd') return ['fd', 'fd_sup'].includes(p.pos);
+  if (tp.dept === 'eng') return ['eng', 'eng_chief'].includes(p.pos);
+  return true;
+}
+function smAutoPlan(){
+  const hs = smVisH(), days = smDays(SM.wk), ppl = smPeople(), its = [], taken = {}, mins = {};
+  ppl.forEach(p => { mins[p.id] = smWeekMin(p.id, SM.wk); });
+  const has = (p, d) => smCell(p, d) || taken[smK(p, d)];
+  const restOk = (p, d, tp) => { const pc = has(p, smAdd(d, -1)), nc = has(p, smAdd(d, 1));
+    const endOf = c => c && c.k === 'shift' && c.s != null && c.e != null ? (c.e <= c.s ? c.e + 1440 : c.e) : null;
+    if (pc && endOf(pc) != null && tp.s - (endOf(pc) - 1440) < 480) return false;
+    if (nc && nc.k === 'shift' && nc.s != null && tp.e != null && (nc.s + 1440) - (tp.e <= tp.s ? tp.e + 1440 : tp.e) < 480) return false;
+    return true; };
+  days.forEach(d => hs.forEach(h => smCov(h, d).forEach(x => {
+    let miss = x.need - x.have.length - its.filter(i => i.d === d && i.tpl === x.tpl.id).length;
+    while (miss > 0) {
+      const len = smLen(x.tpl.s, x.tpl.e);
+      const cand = ppl.filter(p => smFits(p, x.tpl) && ((p.hotels || []).includes(h) || p.hotel === h) && !has(p.id, d) && !smOffReq(p.id, d) && mins[p.id] + len <= (p.target || 40) * 60 && restOk(p.id, d, x.tpl))
+        .sort((a, b) => (((a.hotel === h) ? 0 : 1) - ((b.hotel === h) ? 0 : 1)) || mins[a.id] - mins[b.id] || a.name.localeCompare(b.name))[0];
+      if (!cand) break;
+      const it = {p: cand.id, d, h, k: 'shift', tpl: x.tpl.id, dept: x.tpl.dept};
+      its.push(it); taken[smK(cand.id, d)] = {k: 'shift', s: x.tpl.s, e: x.tpl.e}; mins[cand.id] += len; miss--;
+    }
+  })));
+  // approved days off become OFF or PTO; then people who reached their hours get OFF on the empty days
+  const offs = [];
+  ppl.filter(p => smCanDept(p.dept)).forEach(p => days.forEach(d => { if (has(p.id, d)) return; const q = smOffReq(p.id, d);
+    if (q && q.st !== 'pending') { offs.push({p: p.id, d, h: smOffH(p), k: q.pto ? 'pto' : 'off_r'}); taken[smK(p.id, d)] = {k: 'off'}; } }));
+  ppl.filter(p => smCanDept(p.dept) && mins[p.id] >= (p.target || 40) * 60 - 60).forEach(p => days.forEach(d => { if (!has(p.id, d)) { offs.push({p: p.id, d, h: smOffH(p), k: 'off'}); taken[smK(p.id, d)] = {k: 'off'}; } }));
+  return {its, offs};
+}
+function smAuto(){
+  const {its, offs} = smAutoPlan(), left = smStats(SM.wk).open - its.length;
+  if (!its.length && !offs.length) { toast(esc(L2('Nothing to fill: every required shift has someone, or nobody else is free.', 'Nada que llenar: cada turno requerido tiene a alguien, o no hay nadie más libre.'))); return; }
+  openModal(`<div class="sm-mod"><h2>${esc(L2('Auto-fill this week', 'Autollenar esta semana'))}</h2>
+    <p>${esc(L2(`I'll give ${its.length} open shift${its.length === 1 ? '' : 's'} to people who are free, work at that hotel, have the right position and are under their hours, fewest hours first. ${offs.length} empty day${offs.length === 1 ? '' : 's'} become OFF (approved requests become PTO or OFF (R)).`, `Voy a dar ${its.length} turno${its.length === 1 ? '' : 's'} abierto${its.length === 1 ? '' : 's'} a personas libres, del hotel, de la posición correcta y por debajo de sus horas, primero a quien tenga menos. ${offs.length} día${offs.length === 1 ? '' : 's'} vacío${offs.length === 1 ? '' : 's'} pasan a OFF (los pedidos aprobados quedan como PTO u OFF (R)).`))}</p>
+    ${left > 0 ? `<p class="sm-note bad">${esc(L2(`${left} shift${left === 1 ? '' : 's'} will still be open: nobody fits.`, `${left} turno${left === 1 ? '' : 's'} seguirán abiertos: nadie encaja.`))}</p>` : ''}
+    <p class="sm-hint">${esc(L2('You can undo it with one tap.', 'Puedes deshacerlo con un toque.'))}</p>
+    <div class="sm-mb"><button class="sm-b" data-smclose>${esc(L2('Cancel', 'Cancelar'))}</button><button class="sm-b pri" data-smautogo>${esc(L2('Fill it', 'Llenar'))}</button></div></div>`);
+  $('#modalBody').querySelector('[data-smautogo]').onclick = () => { closeModal(); smApply([...its, ...offs], 'auto'); };
+  $('#modalBody').querySelector('[data-smclose]').onclick = closeModal;
+}
+function smClear(){
+  const hs = smVisH(), its = Object.values(SM.cells).filter(c => smMon(c.d) === SM.wk && hs.includes(c.h) && smCanDept(c.dept || (smStaff(c.p) || {}).dept) && smPeople().some(p => p.id === c.p)).map(c => ({p: c.p, d: c.d, del: true}));
+  if (!its.length) return;
+  if (!confirm(L2(`Empty ${its.length} days of this week (with these filters)? You can undo it.`, `¿Vaciar ${its.length} días de esta semana (con estos filtros)? Puedes deshacerlo.`))) return;
+  smApply(its, 'clear');
+}
+function smCellMenu(p, d){
+  const ps = smStaff(p); if (!ps || !smCanDept(ps.dept)) return;
+  const c = smCell(p, d), q = smOffReq(p, d);
+  const tps = ((SM.d && SM.d.tpl) || []).filter(t => smCanDept(t.dept) && t.dept === ps.dept && (SM.hotel === 'ALL' ? (ps.hotels || []).includes(t.hotel) || t.hotel === ps.hotel : t.hotel === SM.hotel || (ps.hotels || []).includes(t.hotel)));
+  const byH = [...new Set(tps.map(t => t.hotel))];
+  openModal(`<div class="sm-mod"><h2>${esc(ps.name)}</h2><p class="sm-hint">${esc(smP(d).toLocaleDateString(LOC(), {weekday: 'long', month: 'long', day: 'numeric'}))}${q ? ' · ' + esc(q.st === 'pending' ? L2('day off requested', 'pidió el día libre') : L2('day off approved', 'día libre aprobado')) : ''}</p>
+    ${byH.map(h => `<div class="sm-ph" style="color:${liHot(h)}">${esc(smHot(h))}</div><div class="sm-opts">${tps.filter(t => t.hotel === h).map(t => `<button class="sm-opt${c && c.tpl === t.id ? ' on' : ''}" data-smset='${esc(JSON.stringify({t: 'tpl', id: t.id}))}' style="--c:${smTC(t)}"><i></i>${esc(smTL(t))}</button>`).join('')}</div>`).join('')}
+    <div class="sm-ph">${esc(L2('Day off', 'Libre'))}</div><div class="sm-opts">${Object.keys(SM_OFF).map(k => `<button class="sm-opt${c && c.k === k ? ' on' : ''}" data-smset='${esc(JSON.stringify({t: 'off', k}))}' style="--c:${SM_OFFC[k]}"><i></i>${esc(L2(...SM_OFF[k]))}</button>`).join('')}</div>
+    <div class="sm-ph">${esc(L2('Other hours', 'Otro horario'))}</div>
+    <div class="sm-cust"><select id="smCH">${smHotels().filter(h => (ps.hotels || []).includes(h) || ps.hotel === h || SM.hotel === h).map(h => `<option value="${h}" ${(c ? c.h : smOffH(ps)) === h ? 'selected' : ''}>${esc(smHot(h))}</option>`).join('')}</select><input type="time" id="smCS" value="${c && c.k === 'shift' && c.s != null && !c.tpl ? String(Math.floor(c.s / 60)).padStart(2, '0') + ':' + String(c.s % 60).padStart(2, '0') : '09:00'}"><span>–</span><input type="time" id="smCE" value="${c && c.k === 'shift' && c.e != null && !c.tpl ? String(Math.floor(c.e / 60)).padStart(2, '0') + ':' + String(c.e % 60).padStart(2, '0') : '17:00'}"><button class="sm-b" data-smcust>${esc(L2('Use', 'Usar'))}</button></div>
+    <div class="sm-mb">${c ? `<button class="sm-b ghost" data-smset='{"t":"del"}'>${esc(L2('Empty the day', 'Vaciar el día'))}</button>` : ''}<button class="sm-b" data-smclose>${esc(L2('Close', 'Cerrar'))}</button></div></div>`);
+  const mb = $('#modalBody');
+  mb.querySelectorAll('[data-smset]').forEach(b => b.onclick = () => { const it = smItem(JSON.parse(b.dataset.smset), p, d); closeModal(); if (it) smApply([it], 'set'); });
+  mb.querySelector('[data-smclose]').onclick = closeModal;
+  mb.querySelector('[data-smcust]').onclick = () => { const tm = id => { const v = $('#' + id).value; if (!/^\d\d:\d\d$/.test(v)) return null; const [a, b2] = v.split(':').map(Number); return a * 60 + b2; };
+    const s = tm('smCS'), e = tm('smCE'); if (s == null) return; closeModal(); smApply([{p, d, h: $('#smCH') ? $('#smCH').value : smOffH(ps), k: 'shift', s, e, l: smTT(s, e), dept: ps.dept}], 'set'); };
+}
+function smTarget(pid){
+  const p = smStaff(pid); if (!p || !smCanDept(p.dept)) return;
+  const v = prompt(L2(`Weekly hours goal for ${p.name}`, `Meta de horas por semana de ${p.name}`), String(p.target || 40)); if (v == null) return;
+  const n = Math.round(Number(v)); if (!(n >= 0 && n <= 80)) { toast(esc(L2('Use a number from 0 to 80.', 'Usa un número del 0 al 80.'))); return; }
+  p.target = n; smRender(true);
+  call('sc_smk_target', {p_staff: pid, p_hours: n}).catch(e => toast(esc(smE(e))));
+}
+function smSubmit(){
+  const hs = smVisH().filter(h => Object.values(SM.cells).some(c => c.h === h && smMon(c.d) === SM.wk));
+  if (!hs.length) { toast(esc(L2(SM_ERR.EMPTY_WEEK[0], SM_ERR.EMPTY_WEEK[1]))); return; }
+  const rows = hs.map(h => { const st = smStats(SM.wk, [h]), pl = smPlan(h, SM.wk); return {h, st, pl}; });
+  const errs = smWarns(SM.wk).filter(w => w.lv === 'err').length;
+  openModal(`<div class="sm-mod"><h2>${esc(L2('Submit for approval', 'Someter para aprobación'))}</h2><p>${esc(L2(`Franklin Alvarez gets the week of ${smFmt(SM.wk)} to approve. Once he approves it, it's published in Schedules for everyone.`, `Franklin Alvarez recibe la semana del ${smFmt(SM.wk)} para aprobarla. Cuando la apruebe, se publica en Horarios para todos.`))}</p>
+    ${rows.map(r => `<label class="sm-sr"><input type="checkbox" data-smsh="${r.h}" ${r.pl.status === 'submitted' || r.pl.status === 'approved' ? '' : 'checked'}><span class="sm-sth"><i style="background:${liHot(r.h)}"></i><b>${esc(smHot(r.h))}</b></span><span class="sm-bar s"><i style="width:${r.st.pct}%"></i></span><b>${r.st.pct}%</b>${smStatus(r.h, SM.wk)}</label>`).join('')}
+    ${smPeople().some(p => p.new && smDays(SM.wk).some(d => smCell(p.id, d))) ? `<p class="sm-hint">${esc(L2("People with no FrankShift user print on the sheet but aren't published to Schedules.", 'Las personas sin usuario salen en la hoja impresa pero no se publican en Horarios.'))}</p>` : ''}
+    ${errs ? `<p class="sm-note bad">${esc(L2(`There ${errs === 1 ? 'is 1 problem' : `are ${errs} problems`} (open shifts, day-off conflicts or overtime). You can still submit it with a note.`, `Hay ${errs} problema${errs === 1 ? '' : 's'} (turnos sin cubrir, choques con días libres u overtime). Puedes someterlo igual con una nota.`))}</p>` : ''}
+    <textarea id="smNote" rows="3" maxlength="500" placeholder="${esc(L2('Note for Franklin (optional)', 'Nota para Franklin (opcional)'))}"></textarea>
+    <div class="sm-mb"><button class="sm-b" data-smclose>${esc(L2('Cancel', 'Cancelar'))}</button><button class="sm-b pri" data-smsubgo>${esc(L2('Submit', 'Someter'))}</button></div></div>`);
+  const mb = $('#modalBody'); mb.querySelector('[data-smclose]').onclick = closeModal;
+  mb.querySelector('[data-smsubgo]').onclick = async ev => {
+    const pick = [...mb.querySelectorAll('[data-smsh]:checked')].map(x => x.dataset.smsh); if (!pick.length) return;
+    ev.target.disabled = true; await smWaitSave(); const note = $('#smNote').value; let ok = 0;
+    for (const h of pick) { try { const r = await call('sc_smk_submit', {p_hotel: h, p_week: SM.wk, p_note: note}); smPlanSet(r); ok++; } catch (e) { toast(esc(smHot(h) + ': ' + smE(e))); } }
+    closeModal(); if (ok) toast(esc(L2(`Sent to Franklin: ${ok} hotel${ok > 1 ? 's' : ''}.`, `Enviado a Franklin: ${ok} hotel${ok > 1 ? 'es' : ''}.`))); smRender(true);
+  };
+}
+const smPlanSet = r => { if (!r || !r.hotel_id) return; const np = {hotel: r.hotel_id, week: r.week_start, status: r.status, sub_by: r.submitted_by, sub_at: r.submitted_at, sub_note: r.sub_note, dec_by: r.decided_by, dec_at: r.decided_at, dec_note: r.dec_note, pub_at: r.published_at};
+  const i = (SM.d.plans || []).findIndex(x => x.hotel === np.hotel && x.week === np.week); if (i >= 0) SM.d.plans[i] = np; else SM.d.plans.push(np); };
+async function smWaitSave(){ clearTimeout(SM.qt); await smFlush(); for (let i = 0; i < 40 && (SM.saving || SM.queue.length); i++) await new Promise(r => setTimeout(r, 150)); }
+function smReview(){
+  const hs = smHotels().filter(h => smPlan(h, SM.wk).status === 'submitted');
+  if (!hs.length) return;
+  openModal(`<div class="sm-mod"><h2>${esc(L2('Approve the week of', 'Aprobar la semana del'))} ${esc(smFmt(SM.wk))}</h2>
+    ${hs.map(h => { const pl = smPlan(h, SM.wk), st = smStats(SM.wk, [h]); const w = smWarns(SM.wk).filter(x => !x.h || x.h === h).filter(x => x.lv === 'err').length;
+      return `<div class="sm-rv"><div class="sm-sth"><i style="background:${liHot(h)}"></i><b>${esc(smHot(h))}</b><span>${esc(L2('by', 'por'))} ${esc(pl.sub_by || '')}</span></div>
+        <div class="sm-rvs"><span class="sm-bar s"><i style="width:${st.pct}%"></i></span><b>${st.pct}%</b><span>${st.got}/${st.need} ${esc(L2('shifts covered', 'turnos cubiertos'))}</span>${w ? `<span class="bad">${w} ${esc(L2('problems', 'problemas'))}</span>` : ''}</div>
+        ${pl.sub_note ? `<p class="sm-q2">“${esc(pl.sub_note)}”</p>` : ''}
+        <textarea rows="2" maxlength="500" data-smdn="${h}" placeholder="${esc(L2('Note (needed to send it back)', 'Nota (necesaria para devolverlo)'))}"></textarea>
+        <div class="sm-mb"><button class="sm-b ghost" data-smdec="${h}|0">${esc(L2('Send back', 'Devolver'))}</button><button class="sm-b okb" data-smdec="${h}|1">${esc(L2('Approve and publish', 'Aprobar y publicar'))}</button></div></div>`; }).join('')}
+    <div class="sm-mb"><button class="sm-b" data-smclose>${esc(L2('Close', 'Cerrar'))}</button></div></div>`);
+  const mb = $('#modalBody'); mb.querySelector('[data-smclose]').onclick = closeModal;
+  mb.querySelectorAll('[data-smdec]').forEach(b => b.onclick = async () => {
+    const [h, ok] = b.dataset.smdec.split('|'), note = mb.querySelector(`[data-smdn="${h}"]`).value.trim();
+    if (ok === '0' && !note) { toast(esc(L2(SM_ERR.NEED_NOTE[0], SM_ERR.NEED_NOTE[1]))); return; }
+    b.disabled = true;
+    try { const r = await call('sc_smk_decide', {p_hotel: h, p_week: SM.wk, p_ok: ok === '1', p_note: note || null}); smPlanSet(r);
+      toast(esc(ok === '1' ? L2(`${smHot(h)} approved and published in Schedules.`, `${smHot(h)} aprobado y publicado en Horarios.`) : L2(`${smHot(h)} sent back with your note.`, `${smHot(h)} devuelto con tu nota.`)));
+      b.closest('.sm-rv').remove(); if (!mb.querySelector('.sm-rv')) closeModal(); smPendFetch(); smRender(true);
+    } catch (e) { b.disabled = false; toast(esc(smE(e))); }
+  });
+}
+function smTplEdit(addNew){
+  const hs = smHotels(), me = smMe(), boss = !!me.req_edit; let h = SM.hotel !== 'ALL' && hs.includes(SM.hotel) ? SM.hotel : hs[0];
+  const deps = Object.keys(SM_DEPT).filter(smCanDept);
+  const hm = m => m == null ? '' : String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  const tm = v => /^\d\d:\d\d$/.test(v) ? +v.slice(0, 2) * 60 + +v.slice(3) : null;
+  const draw = add => {
+    const tps = ((SM.d && SM.d.tpl) || []).filter(t => t.hotel === h && smCanDept(t.dept)), rq = ((SM.d && SM.d.req) || []).filter(r => r.hotel === h);
+    const dn = Array.from({length: 7}, (_, i) => smWd(smAdd(smMon(smToday()), i)));
+    const row = (t, i) => { const r = rq.find(x => x.tpl === t.id) || {n: 0, days: [1, 2, 3, 4, 5, 6, 7]};
+      return `<div class="sm-te${boss ? '' : ' nr'}" data-i="${i}" data-id="${t.id || ''}"><span class="sm-sw" style="--c:${smTC(t)}" title="${esc(L2('Color by start time', 'Color según la hora de entrada'))}"></span>
+        <input data-f="name" value="${esc(t.s == null ? t.label : smTName(t.label))}" maxlength="22" placeholder="${esc(L2('Name (optional)', 'Nombre (opcional)'))}">
+        <select data-f="dept">${deps.map(k => `<option value="${k}" ${t.dept === k ? 'selected' : ''}>${esc(L2(...SM_DEPT[k]))}</option>`).join('')}</select>
+        <input type="time" data-f="s" value="${hm(t.s)}" aria-label="${esc(L2('Start', 'Entrada'))}"><input type="time" data-f="e" value="${hm(t.e)}" aria-label="${esc(L2('End', 'Salida'))}">
+        <label class="sm-ck"><input type="checkbox" data-f="counts" ${t.counts ? 'checked' : ''}>${esc(L2('coverage', 'cobertura'))}</label>
+        ${boss ? `<label class="sm-tn">${esc(L2('Needed', 'Necesarios'))} <input type="number" min="0" max="20" data-f="n" value="${r.n}"></label><span class="sm-td">${dn.map((x, j) => `<label><input type="checkbox" data-f="d${j + 1}" ${r.days.includes(j + 1) ? 'checked' : ''}>${esc(x.slice(0, 2))}</label>`).join('')}</span>` : ''}
+        <button class="sm-ib" data-del title="${esc(L2('Remove', 'Quitar'))}">✕</button><small class="sm-tl2">${esc(t.s == null ? '' : smTT(t.s, t.e) + ' · ' + smHrs(smLen(t.s, t.e)) + ' hrs')}</small></div>`; };
+    const blank = () => ({id: '', label: '', dept: SM.dept !== 'all' && smCanDept(SM.dept) ? SM.dept : deps[0], s: 540, e: 1020, counts: true});
+    openModal(`<div class="sm-mod wide"><h2>${esc(boss ? L2('Shifts and coverage', 'Turnos y cobertura') : L2('Shifts', 'Turnos'))}</h2>
+      <p class="sm-hint">${esc(boss ? L2('Each shift is a block you drag onto the calendar. Its color comes from the start time. "Needed" is how many people each day must have it; 0 means optional.', 'Cada turno es un bloque que arrastras al calendario. El color sale de la hora de entrada. "Necesarios" es cuántas personas debe tener cada día; 0 es opcional.') : L2('Add or change the shifts of your department. Its color comes from the start time. Managers set how many each day needs.', 'Agrega o cambia los turnos de tu departamento. El color sale de la hora de entrada. Los gerentes deciden cuántos necesita cada día.'))}</p>
+      <div class="sm-leg">${SM_BANDS.map(b => `<span><i style="background:${b[0]}"></i>${esc(L2(b[1], b[2]))} <small>${esc(b[3])}</small></span>`).join('')}</div>
+      <div class="sm-pills">${hs.map(x => `<button data-th="${x}" aria-pressed="${x === h}" style="--hc:${liHot(x)}"><i></i>${esc(smHot(x))}</button>`).join('')}</div>
+      <div class="sm-tes">${tps.map(row).join('')}${add ? row(blank(), tps.length) : ''}</div><button class="sm-b" data-add>+ ${esc(L2('New shift', 'Turno nuevo'))}</button>
+      <div class="sm-mb"><button class="sm-b" data-smclose>${esc(L2('Cancel', 'Cancelar'))}</button><button class="sm-b pri" data-save>${esc(L2('Save', 'Guardar'))}</button></div></div>`);
+    const mb = $('#modalBody'); mb.querySelector('[data-smclose]').onclick = closeModal;
+    mb.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { h = b.dataset.th; draw(false); });
+    mb.querySelector('[data-add]').onclick = () => { const box = mb.querySelector('.sm-tes'); box.insertAdjacentHTML('beforeend', row(blank(), box.children.length)); const r = box.lastElementChild; r.scrollIntoView({block: 'nearest'}); r.querySelector('[data-f="name"]').focus(); };
+    const box = mb.querySelector('.sm-tes');
+    box.addEventListener('click', e => { const x = e.target.closest('[data-del]'); if (x) x.closest('.sm-te').classList.toggle('gone'); });
+    box.addEventListener('input', e => { const r = e.target.closest('.sm-te'); if (!r || !/^[se]$/.test(e.target.dataset.f || '') && e.target.dataset.f !== 'name') return;
+      const s = tm(r.querySelector('[data-f="s"]').value), en = tm(r.querySelector('[data-f="e"]').value), nm = r.querySelector('[data-f="name"]').value;
+      r.querySelector('.sm-sw').style.setProperty('--c', smColor(s, nm)); r.querySelector('.sm-tl2').textContent = s == null ? '' : smTT(s, en) + (en == null ? '' : ' · ' + smHrs(smLen(s, en)) + ' hrs'); });
+    if (add) { const r = box.lastElementChild; if (r) { r.scrollIntoView({block: 'nearest'}); r.querySelector('[data-f="name"]').focus(); } }
+    mb.querySelector('[data-save]').onclick = async ev => {
+      const tpl = [], req = [];
+      [...mb.querySelectorAll('.sm-te')].forEach((r, i) => { const g = f => r.querySelector(`[data-f="${f}"]`);
+        const del = r.classList.contains('gone'); if (del && !r.dataset.id) return;
+        const s = tm(g('s').value), e = tm(g('e').value), nm = g('name').value.trim();
+        const label = (s == null ? nm || L2('On call', 'On call') : [nm, smTT(s, e)].filter(Boolean).join(' ')).slice(0, 40);
+        tpl.push({id: r.dataset.id || null, del, dept: g('dept').value, label, s, e, counts: g('counts').checked, sort: i + 1});
+        if (boss) { const n = +g('n').value || 0, days = [1, 2, 3, 4, 5, 6, 7].filter(j => g('d' + j).checked);
+          if (!del && n > 0 && days.length) req.push({tpl: r.dataset.id || 'new:' + (tpl.length - 1), days, n}); } });
+      if (!tpl.length) { closeModal(); return; }
+      ev.target.disabled = true;
+      try { await call('sc_smk_tpl_save', {p_hotel: h, p_tpl: tpl, p_req: req}); closeModal(); toast(esc(L2('Saved.', 'Guardado.'))); SM.at = 0; smLoad(true); }
+      catch (e) { ev.target.disabled = false; toast(esc(smE(e))); }
+    };
+  };
+  draw(!!addNew);
+}
+
+/* ---- people: add someone to a hotel's schedule, or take them off ---- */
+function smAddPerson(){
+  const hs = smHotels(); let h = SM.hotel !== 'ALL' && hs.includes(SM.hotel) ? SM.hotel : hs[0], q = '';
+  const pos = ((SM.d && SM.d.positions) || []).filter(p => smCanDept(p.dept));
+  const draw = () => {
+    const on = new Set(((SM.d && SM.d.staff) || []).filter(p => (p.hotels || []).includes(h) && !p.gone).map(p => p.id));
+    const list = ((SM.d && SM.d.pool) || []).filter(p => !on.has(p.id) && smCanDept(p.dept) && (!q || p.name.toLowerCase().includes(q.toLowerCase()))).slice(0, 40);
+    openModal(`<div class="sm-mod"><h2>${esc(L2('Add a person to the schedule', 'Agregar persona al horario'))}</h2>
+      <div class="sm-pills">${hs.map(x => `<button data-ah="${x}" aria-pressed="${x === h}" style="--hc:${liHot(x)}"><i></i>${esc(smHot(x))}</button>`).join('')}</div>
+      <div class="sm-ph">${esc(L2('Someone in FrankShift', 'Alguien de FrankShift'))}</div>
+      <input class="sm-q" type="search" data-aq placeholder="${esc(L2('Search a name', 'Buscar un nombre'))}" value="${esc(q)}">
+      <div class="sm-pool">${list.map(p => `<div class="sm-pr"><span class="sm-av" style="--hc:${liHot(p.hotel)}">${esc(p.name.slice(0, 1))}</span><span><b>${esc(p.name)}</b><small>${esc(p.pos_name ? (LANG === 'es' ? p.pos_name.es : p.pos_name.en) : '')} · ${esc(smHot(p.hotel))}</small></span><button class="sm-b sm" data-apick="${p.id}">${esc(L2('Add', 'Agregar'))}</button></div>`).join('') || `<p class="sm-empty">${esc(q ? L2('Nobody matches.', 'Nadie coincide.') : L2('Everyone is already on this schedule.', 'Todos ya están en este horario.'))}</p>`}</div>
+      <div class="sm-ph">${esc(L2('New person with no FrankShift user yet', 'Persona nueva, sin usuario en FrankShift'))}</div>
+      <div class="sm-np"><input data-nf placeholder="${esc(L2('First name', 'Nombre'))}" maxlength="30"><input data-nl placeholder="${esc(L2('Last name', 'Apellido'))}" maxlength="30">
+        <select data-npos>${pos.map(p => `<option value="${esc(p.id)}">${esc(LANG === 'es' ? p.es : p.en)}</option>`).join('')}</select><button class="sm-b pri sm" data-anew>${esc(L2('Add', 'Agregar'))}</button></div>
+      <p class="sm-hint">${esc(L2("A new person shows on the schedule and the printed sheet. Their days aren't published to Schedules until a manager gives them a user in Team.", 'Una persona nueva sale en el horario y en la hoja impresa. Sus días no se publican en Horarios hasta que un gerente le cree usuario en Equipo.'))}</p>
+      <div class="sm-mb"><button class="sm-b" data-smclose>${esc(L2('Close', 'Cerrar'))}</button></div></div>`);
+    const mb = $('#modalBody'); mb.querySelector('[data-smclose]').onclick = closeModal;
+    mb.querySelectorAll('[data-ah]').forEach(b => b.onclick = () => { h = b.dataset.ah; draw(); });
+    const qi = mb.querySelector('[data-aq]'); qi.oninput = () => { q = qi.value; const pos2 = qi.selectionStart; draw(); const n = $('#modalBody [data-aq]'); n.focus(); try { n.setSelectionRange(pos2, pos2); } catch {} };
+    const done = async (args, b) => { b.disabled = true;
+      try { await call('sc_smk_person_add', {p_hotel: h, p_staff: null, p_first: null, p_last: null, p_pos: null, ...args}); toast(esc(L2(`Added to ${smHot(h)}.`, `Agregado a ${smHot(h)}.`))); SM.at = 0; await smLoad(true); if (!$('#modal').hidden) draw(); }
+      catch (e) { b.disabled = false; toast(esc(smE(e))); } };
+    mb.querySelectorAll('[data-apick]').forEach(b => b.onclick = () => done({p_staff: b.dataset.apick}, b));
+    mb.querySelector('[data-anew]').onclick = ev => { const f = mb.querySelector('[data-nf]').value.trim(); if (!f) { toast(esc(L2(SM_ERR.NEED_NAME[0], SM_ERR.NEED_NAME[1]))); return; }
+      done({p_first: f, p_last: mb.querySelector('[data-nl]').value.trim(), p_pos: mb.querySelector('[data-npos]').value}, ev.target); };
+  };
+  draw();
+}
+function smPersonMenu(pid){
+  const p = smStaff(pid); if (!p) return;
+  const off = (p.added || []).filter(h => smHotels().includes(h)), ok = smCanDept(p.dept);
+  openModal(`<div class="sm-mod"><h2>${esc(p.name)}</h2><p class="sm-hint">${esc(smPosName(p))} · ${esc((p.hotels || [p.hotel]).map(smHot).join(', '))}${p.new ? ' · ' + esc(L2('no FrankShift user yet', 'sin usuario en FrankShift')) : ''}</p>
+    ${ok ? `<label class="sm-tn">${esc(L2('Weekly hours goal', 'Meta de horas por semana'))} <input type="number" min="0" max="80" data-pt value="${p.target || 40}"></label>` : ''}
+    ${ok && off.length ? `<div class="sm-ph">${esc(L2('Take off the schedule', 'Quitar del horario'))}</div><div class="sm-opts">${off.map(h => `<button class="sm-opt" data-prm="${h}" style="--c:${liHot(h)}"><i></i>${esc(smHot(h))}</button>`).join('')}</div><p class="sm-hint">${esc(L2('Days already planned stay as they are.', 'Los días ya planificados se quedan como están.'))}</p>` : ''}
+    ${!off.length && ok ? `<p class="sm-hint">${esc(L2('This person belongs to the hotel in FrankShift. Team manages that.', 'Esta persona es del hotel en FrankShift. Eso se maneja en Equipo.'))}</p>` : ''}
+    <div class="sm-mb"><button class="sm-b" data-smclose>${esc(L2('Close', 'Cerrar'))}</button>${ok ? `<button class="sm-b pri" data-psave>${esc(L2('Save', 'Guardar'))}</button>` : ''}</div></div>`);
+  const mb = $('#modalBody'); mb.querySelector('[data-smclose]').onclick = closeModal;
+  const sv = mb.querySelector('[data-psave]'); if (sv) sv.onclick = () => { const n = Math.round(Number(mb.querySelector('[data-pt]').value));
+    if (!(n >= 0 && n <= 80)) { toast(esc(L2('Use a number from 0 to 80.', 'Usa un número del 0 al 80.'))); return; }
+    closeModal(); if (n === (p.target || 40)) return; p.target = n; smRender(true); call('sc_smk_target', {p_staff: pid, p_hours: n}).catch(e => toast(esc(smE(e)))); };
+  mb.querySelectorAll('[data-prm]').forEach(b => b.onclick = async () => {
+    if (!confirm(L2(`Take ${p.name} off the ${smHot(b.dataset.prm)} schedule?`, `¿Quitar a ${p.name} del horario de ${smHot(b.dataset.prm)}?`))) return;
+    b.disabled = true;
+    try { await call('sc_smk_person_remove', {p_hotel: b.dataset.prm, p_person: pid}); closeModal(); toast(esc(L2('Done.', 'Listo.'))); SM.at = 0; smLoad(true); }
+    catch (e) { b.disabled = false; toast(esc(smE(e))); }
+  });
+}
+
+/* ---- printed sheet, laid out like the Google Sheets masters: one landscape page per hotel ---- */
+const smInk = hex => { const n = parseInt(String(hex).slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#111' : '#fff'; };
+function smSheet(h){
+  const wk = SM.wk, days = smDays(wk), dep = SM.dept;
+  const ppl = ((SM.d && SM.d.staff) || []).filter(p => (dep === 'all' || p.dept === dep) && (((p.hotels || []).includes(h) && !p.gone) || days.some(d => { const c = smCell(p.id, d); return c && c.h === h; })))
+    .sort((a, b) => (SM_POS_ORDER.indexOf(a.pos) + 99) % 99 - (SM_POS_ORDER.indexOf(b.pos) + 99) % 99 || a.name.localeCompare(b.name));
+  const fc = d => ((SM.d && SM.d.fc) || []).find(x => x.h === h && x.d === d);
+  const hasFc = days.some(fc), md = d => `${smP(d).getMonth() + 1}/${smP(d).getDate()}`;
+  const cell = (p, d) => {
+    const c = smCell(p.id, d);
+    if (!c) return '<td></td>';
+    if (c.k !== 'shift') return `<td class="off">${c.k === 'pto' ? 'OFF PTO' : c.k === 'off_r' ? 'OFF (R)' : 'OFF'}</td>`;
+    if (c.h !== h) { const col = getComputedStyle(document.documentElement).getPropertyValue('--h-' + c.h).trim() || '#999'; return `<td style="background:${col};color:${smInk(col)}">${esc((SM_BRAND[c.h] || [c.h, c.h])[1].toUpperCase())}</td>`; }
+    const tp = c.tpl ? smTpl(c.tpl) : null, lb = tp ? tp.label : c.l, col = smColor(c.s, lb), nm = c.s != null ? smTName(lb) : '';
+    return `<td style="background:${col};color:${smInk(col)}">${esc(c.s == null ? String(lb || '').toUpperCase() : smTT(c.s, c.e))}${nm && !/^(housekeeper|front desk)$/i.test(nm) ? `<small>${esc(nm.toUpperCase())}</small>` : ''}</td>`;
+  };
+  let rows = '', last = null, n = 0;
+  const groups = []; ppl.forEach(p => { if (!last || last.pos !== p.pos) { last = {pos: p.pos, name: (p.pos_name && p.pos_name.en) || p.pos, ppl: []}; groups.push(last); } last.ppl.push(p); });
+  groups.forEach(g => {
+    const tot = g.ppl.reduce((a, p) => a + smWeekMin(p.id, wk, h), 0);
+    rows += `<tr class="sec"><th colspan="8">${esc(String(g.name).toUpperCase())}</th><th>${tot ? smHrs(tot) : ''}</th></tr>`;
+    g.ppl.forEach(p => { n++; rows += `<tr><th>${esc(p.name)}</th>${days.map(d => cell(p, d)).join('')}<td class="h">${smHrs(smWeekMin(p.id, wk, h))}</td></tr>`; });
+  });
+  const hcol = getComputedStyle(document.documentElement).getPropertyValue('--h-' + h).trim() || '#3B7A2E';
+  const pl = smPlan(h, wk), st = {approved: L2('Approved', 'Aprobado'), submitted: L2('Waiting for approval', 'Esperando aprobación'), draft: L2('Draft', 'Borrador'), rejected: L2('Sent back', 'Devuelto'), none: L2('Draft', 'Borrador')}[pl.status];
+  const rh = Math.min(7, Math.max(4.2, 150 / (n + groups.length + (hasFc ? 6 : 3)))).toFixed(2);
+  return `<section class="smp" style="--smprh:${rh}mm;--smphc:${hcol}"><header><b>${esc((SM_BRAND[h] || [smHot(h)])[0])} SCHEDULE</b><span>${esc(md(wk))}/${smP(wk).getFullYear()}</span></header>
+    <table><thead><tr class="dt"><th>DATE:</th>${days.map(d => `<th>${esc(md(d))}${smHoliday(d) ? ' ★' : ''}</th>`).join('')}<th></th></tr>
+      <tr class="dn"><th></th>${days.map(d => `<th>${esc(smP(d).toLocaleDateString('en-US', {weekday: 'long'}).toUpperCase())}</th>`).join('')}<th>H</th></tr></thead>
+    <tbody>${hasFc ? `<tr class="fch"><th colspan="9">Forecast</th></tr>
+      <tr class="fc"><th>Check-Ins</th>${days.map(d => `<td>${fc(d) && fc(d).arr != null ? fc(d).arr : ''}</td>`).join('')}<td></td></tr>
+      <tr class="fc"><th>Check-Outs</th>${days.map(d => `<td>${fc(d) && fc(d).dep != null ? fc(d).dep : ''}</td>`).join('')}<td></td></tr>
+      <tr class="fc"><th>Occupancy %</th>${days.map(d => `<td>${fc(d) && fc(d).occ != null ? Number(fc(d).occ).toFixed(2) + '%' : ''}</td>`).join('')}<td></td></tr>` : ''}
+    ${rows}</tbody></table>
+    <footer><span>${SM_BANDS.map(b => `<i style="background:${b[0]}"></i>${esc(L2(b[1], b[2]))}`).join(' ')}</span><span>${esc(st)}${pl.dec_by && pl.status === 'approved' ? ' · ' + esc(pl.dec_by) : ''} · ${esc(L2('Printed', 'Impreso'))} ${esc(new Date().toLocaleString(LOC(), {month: 'numeric', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit'}))}</span></footer></section>`;
+}
+function smPrint(){
+  const hs = smVisH(), go = pick => {
+    let box = $('#smpArea'); if (!box) { box = document.createElement('div'); box.id = 'smpArea'; box.setAttribute('aria-hidden', 'true'); document.body.appendChild(box); }
+    box.innerHTML = pick.map(smSheet).join('');
+    let pg = $('#smpPage'); if (!pg) { pg = document.createElement('style'); pg.id = 'smpPage'; document.head.appendChild(pg); } pg.textContent = '@page{size:letter landscape;margin:0}';
+    document.body.classList.add('smpon');
+    const off = () => { document.body.classList.remove('smpon'); box.innerHTML = ''; pg.textContent = ''; window.removeEventListener('afterprint', off); };
+    window.addEventListener('afterprint', off); setTimeout(() => { window.print(); setTimeout(off, 60000); }, 60);
+  };
+  if (hs.length === 1) return go(hs);
+  openModal(`<div class="sm-mod"><h2>${esc(L2('Print the week', 'Imprimir la semana'))}</h2><p class="sm-hint">${esc(L2('One landscape page per hotel, like the Google Sheets schedule.', 'Una página horizontal por hotel, como el horario de Google Sheets.'))}</p>
+    ${hs.map(h => `<label class="sm-ck"><input type="checkbox" data-ph="${h}" checked> <i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${liHot(h)}"></i> ${esc(smHot(h))}</label>`).join('')}
+    <div class="sm-mb"><button class="sm-b" data-smclose>${esc(L2('Cancel', 'Cancelar'))}</button><button class="sm-b pri" data-pgo>${esc(L2('Print', 'Imprimir'))}</button></div></div>`);
+  const mb = $('#modalBody'); mb.querySelector('[data-smclose]').onclick = closeModal;
+  mb.querySelector('[data-pgo]').onclick = () => { const pick = [...mb.querySelectorAll('[data-ph]:checked')].map(x => x.dataset.ph); closeModal(); if (pick.length) go(pick); };
+}
+
+/* ---- wiring: clicks, drag and drop (computer), tap to paint (phone) ---- */
+(function smWire(){
+  const v = $('#view-smk'); if (!v) return;
+  let drag = null;
+  v.addEventListener('click', e => {
+    const t = e.target.closest('[data-smnav],[data-smview],[data-smhotel],[data-smdept],[data-smlay],[data-smptab],[data-smact],[data-smweek],[data-smtgt],[data-smbrush],[data-smbrushoff],[data-smc],[data-smslot],[data-smwarn],[data-smposclr],[data-smgo],[data-smperson]'); if (!t) return;
+    const ds = t.dataset;
+    if (ds.smnav != null) { const n = +ds.smnav;
+      if (SM.view === 'week') SM.wk = n ? smAdd(SM.wk, 7 * n) : smMon(smI(new Date()));
+      else if (SM.view === 'month') { const m = smP(SM.mon); SM.mon = n ? smI(new Date(m.getFullYear(), m.getMonth() + n, 1, 12)) : smI(new Date()); }
+      else { const m = smP(SM.mon); SM.mon = n ? smI(new Date(m.getFullYear(), m.getMonth() + 3 * n, 1, 12)) : smI(new Date()); }
+      smRender(); smLoad(); }
+    else if (ds.smview) { SM.view = ds.smview; if (SM.view !== 'week') SM.mon = SM.wk; smSaveUi(); smRender(); smLoad(); }
+    else if (ds.smweek) { SM.wk = ds.smweek; SM.view = 'week'; smSaveUi(); smRender(); smLoad(); }
+    else if (ds.smgo) { const [h, w] = ds.smgo.split('|'); SM.wk = w; SM.view = 'week'; SM.hotel = h; smSaveUi(); smRender(); smLoad(); }
+    else if (ds.smhotel) { SM.hotel = ds.smhotel; smSaveUi(); smRender(); }
+    else if (ds.smdept) { SM.dept = ds.smdept; SM.pos = []; smSaveUi(); smRender(); }
+    else if (ds.smlay) { SM.lay = ds.smlay; SM.brush = null; smSaveUi(); smRender(); }
+    else if (ds.smptab) { SM.ptab = ds.smptab; smSaveUi(); smRender(true); }
+    else if (ds.smwarn != null) { SM.warnOpen = !SM.warnOpen; smRender(true); }
+    else if (ds.smposclr != null) { SM.pos = []; smRender(true); }
+    else if (ds.smtgt) { e.stopPropagation(); smTarget(ds.smtgt); }
+    else if (ds.smperson) smPersonMenu(ds.smperson);
+    else if (ds.smbrushoff != null) { SM.brush = null; smRender(true); }
+    else if (ds.smbrush) { const b = JSON.parse(ds.smbrush); if (b.t === 'emp' && SM.lay !== 'shift') { SM.lay = 'shift'; smSaveUi(); } const same = SM.brush && JSON.stringify(SM.brush) === JSON.stringify(b); SM.brush = same ? null : b; smRender(true); }
+    else if (ds.smact) { ({undo: smUndo, copy: smCopyWeek, master: smFromMaster, auto: smAuto, clear: smClear, tpl: () => smTplEdit(false), tplnew: () => smTplEdit(true), add: smAddPerson, print: smPrint, submit: smSubmit, review: smReview})[ds.smact](); }
+    else if (ds.smc) { const [p, d] = ds.smc.split('|'); if (t.classList.contains('ro')) return;
+      if (SM.brush && SM.brush.t !== 'emp') { const it = smItem(SM.brush, p, d); if (it) smApply([it], 'paint'); } else smCellMenu(p, d); }
+    else if (ds.smslot) { if (SM.brush && SM.brush.t === 'emp') smDropOn(SM.brush, t, true);
+      else if (!e.target.closest('.sm-who')) toast(esc(L2('Drag a person here, or tap a name in Employees and then this slot.', 'Arrastra a una persona aquí, o toca un nombre en Empleados y luego este turno.'))); }
+  });
+  v.addEventListener('input', e => { if (e.target.matches('[data-smq]')) { SM.q = e.target.value; const pos = e.target.selectionStart; smRender(true); const q = v.querySelector('[data-smq]'); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch {} } } });
+  v.addEventListener('change', e => { if (e.target.matches('[data-smpos]')) { const k = e.target.dataset.smpos; SM.pos = e.target.checked ? [...SM.pos, k] : SM.pos.filter(x => x !== k); smRender(true); } });
+  v.addEventListener('dragstart', e => { const s = e.target.closest && e.target.closest('[data-smdrag]'); if (!s || s.getAttribute('draggable') !== 'true') return;
+    drag = JSON.parse(s.dataset.smdrag); try { e.dataTransfer.setData('text/plain', s.dataset.smdrag); e.dataTransfer.effectAllowed = 'copyMove'; } catch {} v.classList.add('sm-dragging'); });
+  v.addEventListener('dragend', () => { drag = null; v.classList.remove('sm-dragging'); v.querySelectorAll('.over').forEach(x => x.classList.remove('over')); });
+  v.addEventListener('dragover', e => { if (!drag) return; const z = e.target.closest('[data-smdrop],[data-smtrash]'); if (!z) return;
+    if (drag.t === 'emp' && !z.dataset.smslot) return; if (z.dataset.smtrash != null && drag.t !== 'cell') return;
+    e.preventDefault(); try { e.dataTransfer.dropEffect = e.altKey || e.ctrlKey || e.metaKey ? 'copy' : 'move'; } catch {}
+    v.querySelectorAll('.over').forEach(x => x !== z && x.classList.remove('over')); z.classList.add('over'); });
+  v.addEventListener('dragleave', e => { const z = e.target.closest('[data-smdrop],[data-smtrash]'); if (z && !z.contains(e.relatedTarget)) z.classList.remove('over'); });
+  v.addEventListener('drop', e => { const z = e.target.closest('[data-smdrop],[data-smtrash]'); if (!z || !drag) return; e.preventDefault(); z.classList.remove('over');
+    const src = drag; drag = null; v.classList.remove('sm-dragging'); smDropOn(src, z, e.altKey || e.ctrlKey || e.metaKey); });
+  document.addEventListener('keydown', e => { if (S.tab !== 'smk' || !(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'z' || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '')) return; if (!$('#modal').hidden) return; e.preventDefault(); smUndo(); });
+  window.addEventListener('beforeunload', e => { if (SM.queue.length || SM.saving) { e.preventDefault(); e.returnValue = ''; } });
+})();
+
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();
