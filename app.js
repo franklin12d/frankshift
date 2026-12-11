@@ -1666,22 +1666,22 @@ async function refresh(){
       if (!S.firstLoad) {
         const lt = isLater(o);
         if (S.knownLater.has(o.id) && !lt && o.status === 'open') { const u = prioOf(o).level === 'urgent';
-          if (orderForMe(o, u) || o.created_by === S.me.id) { toast(`<b>${u ? 'URGENT · ' : ''}${o.guest ? L2('GUEST · ', 'HUÉSPED · ') : ''}Scheduled order due · ${esc(o.ticket)}</b> ${esc(o.summary)}`, u ? 'new urgent' : 'new'); newSound = pickSound(newSound, o, u); } }
+          if ((orderForMe(o, u) || o.created_by === S.me.id) && (u || nfOn('sched_order'))) { toast(`<b>${u ? 'URGENT · ' : ''}${o.guest ? L2('GUEST · ', 'HUÉSPED · ') : ''}Scheduled order due · ${esc(o.ticket)}</b> ${esc(o.summary)}`, u ? 'new urgent' : 'new'); newSound = pickSound(newSound, o, u); } }
         if (prev === undefined && o.status === 'open' && !lt && o.created_by !== S.me.id) { const u = prioOf(o).level === 'urgent';
-          if (orderForMe(o, u)) { toast(`<b>${u ? 'URGENT · ' : ''}${o.guest ? L2('GUEST · ', 'HUÉSPED · ') : ''}${o.category === 'maintenance' ? '🔧 ' : ''}${esc(o.ticket)}</b> ${esc(o.summary)}`, u ? 'new urgent' : 'new'); newSound = pickSound(newSound, o, u); } }
+          if (orderForMe(o, u) && (u || nfOn('order'))) { toast(`<b>${u ? 'URGENT · ' : ''}${o.guest ? L2('GUEST · ', 'HUÉSPED · ') : ''}${o.category === 'maintenance' ? '🔧 ' : ''}${esc(o.ticket)}</b> ${esc(o.summary)}`, u ? 'new urgent' : 'new'); newSound = pickSound(newSound, o, u); } }
         const pa = S.knownAsg.get(o.id);
         if (prev !== undefined && prev === o.status && pa !== S.me.id && o.assigned_to === S.me.id && (o.status === 'open' || o.status === 'in_progress') && !isLater(o)) {
           const u = prioOf(o).level === 'urgent';
-          if (onShift() || u) { toast(`<b>Assigned to you · ${esc(o.ticket)}</b> ${esc(o.summary)}`, u ? 'new urgent' : 'new'); newSound = pickSound(newSound, o, u); } }
-        if (prev === 'open' && o.status === 'in_progress' && o.created_by === S.me.id && o.assigned_to !== S.me.id) {
+          if ((onShift() || u) && (u || nfOn('order'))) { toast(`<b>Assigned to you · ${esc(o.ticket)}</b> ${esc(o.summary)}`, u ? 'new urgent' : 'new'); newSound = pickSound(newSound, o, u); } }
+        if (prev === 'open' && o.status === 'in_progress' && o.created_by === S.me.id && o.assigned_to !== S.me.id && nfOn('status')) {
           toast(`<b>${esc(o.assigned_name || 'Someone')} is on it</b> ${esc(o.ticket)} · ${esc(o.summary)}`, 'new'); startSound = true; }
-        if ((prev === 'open' || prev === 'in_progress') && o.status === 'dismissed' && o.created_by === S.me.id && o.done_by_id !== S.me.id) {
+        if ((prev === 'open' || prev === 'in_progress') && o.status === 'dismissed' && o.created_by === S.me.id && o.done_by_id !== S.me.id && nfOn('status')) {
           toast(`<b>${esc(o.done_by || 'Someone')}: not a task</b> ${esc(o.ticket)} · ${esc(o.summary)}`); }
-        if ((prev === 'open' || prev === 'in_progress') && o.status === 'done' && o.done_by_id !== S.me.id) { toast(killLine(o).replace('<span class="k-ico">✓</span>', '✓ ')); if (o.created_by === S.me.id) doneSound = true; }
+        if ((prev === 'open' || prev === 'in_progress') && o.status === 'done' && o.done_by_id !== S.me.id) { toast(killLine(o).replace('<span class="k-ico">✓</span>', '✓ ')); if (o.created_by === S.me.id && nfOn('status')) doneSound = true; }
       }
       if (!S.firstLoad && prev !== undefined && o.edited_at && S.knownEdit.get(o.id) !== o.edited_at && o.edited_by !== S.me.name
           && (o.status === 'open' || o.status === 'in_progress') && !isLater(o)) { const u = prioOf(o).level === 'urgent';
-        if (orderForMe(o, u) || o.created_by === S.me.id) { toast(`<b>✏️ <span>Order changed</span> · ${esc(o.ticket)}</b> <span>${esc(o.edited_by || '')}</span> · <span>${esc(o.summary)}</span>`, 'new'); editSound = true; } }
+        if ((orderForMe(o, u) || o.created_by === S.me.id) && (u || nfOn('edit'))) { toast(`<b>✏️ <span>Order changed</span> · ${esc(o.ticket)}</b> <span>${esc(o.edited_by || '')}</span> · <span>${esc(o.summary)}</span>`, 'new'); editSound = true; } }
       S.knownEdit.set(o.id, o.edited_at || null);
       S.known.set(o.id, o.status); S.knownAsg.set(o.id, o.assigned_to || null); if (isLater(o)) S.knownLater.add(o.id); else S.knownLater.delete(o.id);
     });
@@ -1689,14 +1689,14 @@ async function refresh(){
       if (!S.firstLoad && !S.knownMsg.has(m.id) && m.staff_id !== S.me.id) newMsg = true;
       if (!S.firstLoad && !S.knownMsg.has(m.id) && mentionsMe(m)) {
         const u = msgUrgent(m);
-        if (onShift() || u) { toast(`<b>@ ${esc(m.author)}</b> ${esc(!m.body ? 'Sent a photo' : m.body.length > 90 ? m.body.slice(0, 90) + '…' : m.body)}`, u ? 'new urgent' : 'new'); newSound = u ? 'urgent' : (newSound || 'normal'); }
+        if ((onShift() || u) && (u || nfOn('mention'))) { toast(`<b>@ ${esc(m.author)}</b> ${esc(!m.body ? 'Sent a photo' : m.body.length > 90 ? m.body.slice(0, 90) + '…' : m.body)}`, u ? 'new urgent' : 'new'); newSound = u ? 'urgent' : (newSound || 'normal'); }
       }
       S.knownMsg.add(m.id);
     });
     S.resets = d.resets || [];
     S.resets.forEach(x => {
       const rk = (x.locked ? 'L' : 'R') + x.id + x.at;
-      if (!S.firstLoad && !S.knownReset.has(rk)) {
+      if (!S.firstLoad && !S.knownReset.has(rk) && nfOn('reset')) {
         if (x.locked) toast(`<span data-noi18n><b>${esc(L2('Account locked', 'Cuenta bloqueada'))}</b> ${esc(x.name)} (${esc(x.user)}). ${esc(L2('Too many wrong PINs. If it was not them, nothing to do; if it was, reset the PIN in Manager.', 'Muchos PIN equivocados. Si no fue esa persona, no hay que hacer nada; si fue, reinicia el PIN en Gerente.'))}</span>`, 'new');
         else toast(`<b>PIN reset request</b> ${esc(x.name)} (${esc(x.user)}). Open Manager to reset it.`, 'new');
         newSound = newSound || 'normal'; }
@@ -3050,6 +3050,92 @@ function alertsHtml(){
 }
 function wireAlerts(){
   document.querySelectorAll('#modalBody [data-alert]').forEach(b => b.onclick = () => { if (b.dataset.alert === 'on' || b.dataset.alert === 'wiz') { openAlertWizard(b.dataset.alert === 'on' ? alertRoute() : 'intro'); } else { b.disabled = true; testAlert(); } });
+  document.querySelectorAll('#modalBody [data-nfopen]').forEach(b => b.onclick = () => openNotifPanel());
+}
+
+/* ===== Notifications panel: each person picks which notifications reach their phone =====
+   The choice is saved on the server (notif_prefs), so it applies to every phone where the person signs in, and the
+   server leaves those phones out (notify asks fs_notif_allowed). Urgent orders and urgent mentions always ring.
+   Inside the open app the same choice mutes that type's pop-up and sound; lists still show everything. */
+var NF = { off: new Set(ls.get('sc.nfOff', [])), loaded: false };
+function nfOn(k){ return !(NF && NF.off && NF.off.has(k)); }
+const nfMgr = () => !!S.owner || !!(S.me && (S.me.level >= 3 || ['mgr', 'sub'].includes(S.me.role)));
+const nfLaundry = () => nfMgr() || !!(S.me && ['hk', 'hm', 'sup'].includes(S.me.role));
+const nfInsp = () => nfMgr() || !!(S.me && S.me.role === 'sup');
+const nfLost = () => nfMgr() || !!(S.me && ((S.me.position || '') === 'fd_sup' || (myDept() === 'fd' && (S.me.level || 1) >= 2)));
+function nfGroups(){
+  const g = [
+    {en: 'Orders', es: 'Órdenes', items: [
+      {k: 'urgent', lock: true, en: 'Urgent orders', es: 'Órdenes urgentes', den: 'New urgent orders and the reminder every 2 minutes until someone takes it. Always on, so nothing urgent is missed.', des: 'Órdenes urgentes nuevas y el recordatorio cada 2 minutos hasta que alguien la tome. Siempre activas, para que nada urgente se pierda.'},
+      {k: 'order', en: 'New orders', es: 'Órdenes nuevas', den: 'New requests for your department and orders assigned to you.', des: 'Pedidos nuevos de tu departamento y órdenes asignadas a ti.'},
+      {k: 'wait', en: 'Guest waiting', es: 'Huésped esperando', den: 'A reminder when a guest order has waited 15 or 30 minutes.', des: 'Un recordatorio cuando un pedido de huésped lleva 15 o 30 minutos esperando.'},
+      {k: 'sched_order', en: 'Scheduled orders', es: 'Órdenes programadas', den: 'When an order scheduled for later comes due.', des: 'Cuando llega la hora de una orden programada.'},
+      {k: 'status', en: 'Updates on your requests', es: 'Avances de tus pedidos', den: 'When someone is on it, finishes it or marks it not a task.', des: 'Cuando alguien la atiende, la termina o la marca como no es tarea.'},
+      {k: 'edit', en: 'Order changed', es: 'Orden cambiada', den: 'When an order you have or asked for is changed.', des: 'Cuando cambian una orden que tienes o que pediste.'},
+      {k: 'note', en: 'Notes on orders', es: 'Notas en órdenes', den: 'A note or photo on an order you have or asked for.', des: 'Una nota o foto en una orden que tienes o que pediste.'}]},
+    {en: 'Chat and Pass-on', es: 'Chat y Entregas', items: [
+      {k: 'mention', en: 'Mentions in chat', es: 'Menciones en el chat', den: 'When someone writes @ to you. Urgent mentions always ring.', des: 'Cuando alguien te escribe con @. Las menciones urgentes siempre suenan.'},
+      {k: 'alarm', en: 'Pass-on alarms', es: 'Alarmas de entrega', den: 'An alarm on a Pass-on note when its time comes.', des: 'La alarma de una nota de Entregas cuando llega su hora.'}]},
+    {en: 'Housekeeping and Laundry', es: 'Housekeeping y Lavandería', items: [
+      nfInsp() && {k: 'insp', en: 'Rooms ready to inspect', es: 'Cuartos listos para inspección', den: 'When a housekeeper marks a room ready on the Board.', des: 'Cuando una housekeeper marca un cuarto listo en el Board.'},
+      nfLaundry() && {k: 'laundry', en: 'Laundry loads', es: 'Cargas de lavandería', den: 'When a load you started finishes or someone stops it.', des: 'Cuando termina una carga que pusiste o alguien la detiene.'},
+      nfLaundry() && {k: 'supply', en: 'Laundry supplies', es: 'Suministros de lavandería', den: 'Supply requests, supplies running low and the answer to what you asked for.', des: 'Pedidos de suministro, cuando se están acabando y la respuesta a lo que pediste.'},
+      nfInsp() && {k: 'lnrep', en: 'Laundry end of shift', es: 'Fin de turno de lavandería', den: 'The laundry report at the end of each shift, with photos.', des: 'El reporte de lavandería al final de cada turno, con fotos.'}]},
+    {en: 'Schedule', es: 'Horario', items: [
+      {k: 'shift', en: "Tomorrow's shift", es: 'Turno de mañana', den: 'The evening before, your shift for tomorrow.', des: 'La noche anterior, tu turno de mañana.'},
+      {k: 'shift_change', en: 'Schedule changes', es: 'Cambios de horario', den: 'When a published schedule changes one of your days.', des: 'Cuando un horario publicado cambia uno de tus días.'}]},
+    {en: 'Management', es: 'Gerencia', items: [
+      nfLost() && {k: 'lost', en: 'Lost & Found reminders', es: 'Recordatorios de objetos perdidos', den: 'Items on hold for 10, 20, 30, 60 and 90 days.', des: 'Objetos guardados 10, 20, 30, 60 y 90 días.'},
+      nfMgr() && {k: 'reset', en: 'PIN reset requests', es: 'Solicitudes de PIN nuevo', den: 'When someone asks for a new PIN.', des: 'Cuando alguien pide un PIN nuevo.'}]}];
+  return g.map(x => ({...x, items: x.items.filter(Boolean)})).filter(x => x.items.length);
+}
+const nfCount = () => { const all = nfGroups().flatMap(g => g.items); return [all.filter(i => i.lock || nfOn(i.k)).length, all.length]; };
+function nfPhoneLabel(){
+  if (!('Notification' in window) || !('serviceWorker' in navigator)) return L2('This browser cannot get notifications.', 'Este navegador no puede recibir notificaciones.');
+  if (isIOS && !standalone) return L2('Add FrankShift to the Home Screen to get notifications.', 'Agrega FrankShift a la pantalla de inicio para recibir notificaciones.');
+  if (Notification.permission === 'denied') return L2("Notifications are blocked in this phone's settings.", 'Las notificaciones están bloqueadas en los ajustes de este teléfono.');
+  return alertsOn() ? L2('Notifications are on for this phone.', 'Las notificaciones están activas en este teléfono.') : L2('Notifications are off for this phone.', 'Las notificaciones están apagadas en este teléfono.');
+}
+function nfSectHtml(){
+  const [on, all] = nfCount();
+  return `<p class="hint">${esc(nfPhoneLabel())} ${esc(L2(`${on} of ${all} types on.`, `${on} de ${all} tipos activos.`))}</p>
+    <div class="btnrow"><button class="btn pri sm" data-nfopen>${esc(L2('Choose notifications', 'Elegir notificaciones'))}</button>${canTurnOnAlerts() ? `<button class="btn sm" data-alert="on">${esc(L2('Turn on for this phone', 'Activar en este teléfono'))}</button>` : ''}</div>`;
+}
+function nfRowHtml(i){
+  const on = i.lock || nfOn(i.k);
+  return `<button type="button" class="nfrow" role="switch" aria-checked="${on}" data-nfk="${i.k}"${i.lock ? ' aria-disabled="true"' : ''}>
+    <span class="nftx"><b>${esc(L2(i.en, i.es))}</b><span>${esc(L2(i.den, i.des))}</span>${i.lock ? `<em>${esc(L2('Always on', 'Siempre activa'))}</em>` : ''}</span>
+    <span class="dytrack"><span class="dyknob"></span></span></button>`;
+}
+function nfPanelHtml(){
+  const [on, all] = nfCount();
+  return `<div data-noi18n class="nfpanel"><h2>${esc(L2('Notifications', 'Notificaciones'))}</h2>
+    <p class="lead">${esc(L2('Choose what reaches your phone. Your choice works on every phone where you sign in.', 'Elige qué llega a tu teléfono. Lo que elijas vale para todos los teléfonos donde entras.'))}</p>
+    <div class="nfphone"><p class="hint" style="margin:0 0 8px">${esc(nfPhoneLabel())}${onShift() ? '' : ' ' + esc(L2('You are off shift: only urgent ones reach you until you start your shift.', 'Estás fuera de turno: solo te llegan las urgentes hasta que empieces tu turno.'))}</p>
+      <div class="btnrow">${canTurnOnAlerts() ? `<button class="btn pri sm" data-alert="on">${esc(L2('Turn on for this phone', 'Activar en este teléfono'))}</button>` : ''}<button class="btn sm" data-alert="wiz">${esc(L2('Setup guide', 'Guía de configuración'))}</button>${alertsOn() ? `<button class="btn sm" data-alert="test">${esc(L2('Send a test', 'Enviar una prueba'))}</button>` : ''}</div></div>
+    <div class="nfsum" id="nfSum">${esc(L2(`${on} of ${all} on`, `${on} de ${all} activas`))}</div>
+    ${nfGroups().map(g => `<div class="nfgrp"><h3>${esc(L2(g.en, g.es))}</h3>${g.items.map(nfRowHtml).join('')}</div>`).join('')}
+    <div class="err" id="nfErr" aria-live="polite"></div>
+    <div class="btnrow" style="margin-top:14px"><button class="btn pri" data-close>${esc(L2('Done', 'Listo'))}</button></div></div>`;
+}
+function nfSave(list){ NF.off = new Set(list || []); ls.set('sc.nfOff', [...NF.off]); }
+async function nfLoad(){ if (!S.token) return; try { const r = await call('sc_notif_prefs_get', {}); if (r) { nfSave(r.off); NF.loaded = true; } } catch {} }
+function nfPaint(){
+  document.querySelectorAll('#modalBody [data-nfk]').forEach(b => { const k = b.dataset.nfk; if (b.getAttribute('aria-disabled') !== 'true') b.setAttribute('aria-checked', nfOn(k)); });
+  const [on, all] = nfCount(), t = $('#nfSum'); if (t) t.textContent = L2(`${on} of ${all} on`, `${on} de ${all} activas`);
+}
+function openNotifPanel(){
+  if (!S.me) return;
+  openModal(nfPanelHtml()); wireAlerts();
+  if (!NF.loaded) nfLoad().then(() => { if ($('#nfSum')) nfPaint(); });
+  $('#modalBody').querySelectorAll('[data-nfk]').forEach(b => b.onclick = async () => {
+    const k = b.dataset.nfk; $('#nfErr').textContent = '';
+    if (b.getAttribute('aria-disabled') === 'true') { $('#nfErr').textContent = L2('Urgent orders always ring, so nothing urgent is missed.', 'Las órdenes urgentes siempre suenan, para que nada urgente se pierda.'); return; }
+    const want = !nfOn(k), before = [...NF.off];
+    if (want) NF.off.delete(k); else NF.off.add(k); nfPaint(); pip();
+    try { const r = await call('sc_notif_prefs_set', {p_type: k, p_on: want}); nfSave(r && r.off); nfPaint(); }
+    catch (err) { nfSave(before); nfPaint(); $('#nfErr').textContent = L2('Could not save. Check the connection and try again.', 'No se pudo guardar. Revisa la conexión e intenta otra vez.'); }
+  });
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
@@ -3267,7 +3353,7 @@ $('#forgotBtn').onclick = async () => {
   catch (err) { $('#loginErr').textContent = err.message; }
 };
 function signOut(expired){
-  const t = S.token; S.token = null; S.me = null; authToSW(); ls.del('sc.token'); ls.del('sc.me'); ls.del('sc.kpiOk'); S.kpiOk = null; clearInterval(timer); S.knownLater.clear(); try { const f = $('#mapFrame'); f.removeAttribute('src'); f.dataset.h = ''; } catch {}
+  const t = S.token; S.token = null; S.me = null; authToSW(); ls.del('sc.token'); ls.del('sc.me'); ls.del('sc.kpiOk'); S.kpiOk = null; if (NF) { NF.off = new Set(); NF.loaded = false; } ls.del('sc.nfOff'); clearInterval(timer); S.knownLater.clear(); try { const f = $('#mapFrame'); f.removeAttribute('src'); f.dataset.h = ''; } catch {}
   if (t && !expired) rpc('sc_logout', {p_token: t}).catch(() => {});
   S.known.clear(); S.firstLoad = true; S.syncFp = null; S.syncTxt = null; showLogin(expired ? ERR.SESSION_EXPIRED : '');
 }
@@ -3277,7 +3363,7 @@ $('#whoBtn').onclick = () => {
   <div class="btnrow"><button class="btn sm gearbtn" id="mSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span>Settings</span></button><button class="btn sm gearbtn" id="reloadBtn" title="Refresh the app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span>Refresh</span></button></div></div></div>
   <div class="sect" style="margin-top:0;border-top:0;padding-top:0"><h3>Shift</h3><div class="shiftrow"><p class="hint" style="margin:0">${onShift() ? 'On shift: you get the alerts meant for you.' : 'Off shift: you only get urgent alerts.'}</p><button class="btn sm ${onShift() ? '' : 'pri'}" id="mShift">${onShift() ? 'Go off shift' : 'Start shift'}</button></div></div>
   <div class="sect"><h3>App</h3><p class="hint">${esc(appLabel())}</p>${standalone ? '' : '<button class="btn sm pri" id="mInstall">Install app</button>'}</div>
-  <div class="sect"><h3>Alerts</h3>${alertsHtml()}</div>
+  <div class="sect" data-noi18n><h3>${esc(L2('Notifications', 'Notificaciones'))}</h3>${nfSectHtml()}</div>
   <div class="sect"><h3>Sounds</h3><p class="hint">FrankShift has its own tone for new orders and a stronger one for urgent orders.</p>
   <div class="sound-test"><button class="btn sm" id="tNormal">Play new order</button><button class="btn sm" id="tUrgent">Play urgent</button><button class="btn sm" id="tPip">Play chat pip</button></div></div>
   <p class="small">On a shared phone or computer, sign out at the end of your shift.</p>
@@ -3332,7 +3418,7 @@ function openSettings(){
       <div class="err" id="pfErr"></div>
       <button class="btn pri" type="submit" id="pfSave">Save profile</button>
     </form></div>
-  <div class="sect setsect"><h3>Alerts</h3>${alertsHtml()}</div>
+  <div class="sect setsect" data-noi18n><h3>${esc(L2('Notifications', 'Notificaciones'))}</h3>${nfSectHtml()}</div>
   <div class="sect setsect"><h3>Security</h3><p class="hint">Change your PIN any time. Other phones signed in as you are signed out.</p><button class="btn sm" id="sPin">Change PIN</button></div>
   <div class="sect setsect"><h3>Chat pip</h3><p class="hint">A soft pip for each new chat message. Alerts meant for you keep their own tone.</p>${segHtml('pip', pipOn() ? 'on' : 'off', [['on', 'On'], ['off', 'Off']])}</div>
   <div class="sect setsect"><h3>Language</h3>${segHtml('lang', LANG, [['en', 'English'], ['es', 'Español']])}</div>
@@ -3377,7 +3463,7 @@ function enterApp(){
   authToSW();
   $('#login').hidden = true; $('#app').hidden = false;
   $('#sfRole').innerHTML = ROLES.map(r => `<option value="${r.id}">${r.label}</option>`).join('');
-  setSoundIcon(); pushState(); checkAlerts(true); refresh(); startPolling(); maybeAlertWizard();
+  setSoundIcon(); pushState(); checkAlerts(true); refresh(); startPolling(); maybeAlertWizard(); nfLoad();
   if (!location.hash || location.hash === '#home') setTab('home'); else setTimeout(() => hmLoad(true), 1500);
   if (location.hash === '#orders') setTab('orders');
   if (location.hash === '#passon') setTab('passon');
@@ -4320,8 +4406,9 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.8.1';
+const APP_VERSION = '2.9.0';
 const CHANGES = [
+  {v: '2.9.0', d: '2026-12-11', en: ['Alerts are now Notifications: in Settings and in your profile, Choose notifications opens a panel with an on/off switch for each type (new orders, guest waiting, updates on your requests, mentions, Pass-on alarms, schedule and more). Each person only sees the types for their position', 'What you turn off stops reaching your phones, on every phone where you sign in, and its pop-up and sound inside the app stop too. Lists still show everything', 'Urgent orders and urgent mentions always ring'], es: ['Avisos ahora se llama Notificaciones: en Ajustes y en tu perfil, Elegir notificaciones abre un panel con un interruptor por cada tipo (órdenes nuevas, huésped esperando, avances de tus pedidos, menciones, alarmas de Entregas, horario y más). Cada persona solo ve los tipos de su puesto', 'Lo que apagues deja de llegar a tus teléfonos, en todos los teléfonos donde entras, y también se apaga su aviso y su sonido dentro de la app. Las listas siguen mostrando todo', 'Las órdenes urgentes y las menciones urgentes siempre suenan']},
   {v: '2.8.1', d: '2026-12-11', en: ['When the connection is slow or drops, the app stops waiting after 15 seconds and says so plainly, in English or Spanish. Screens that only read try once more by themselves; anything you save is never sent twice', 'More words now show in Spanish, like Schedules on Home', 'The bottom bar now marks where you are: To-Do for maintenance, and Menu when you open a section from the Menu'],
     es: ['Cuando la conexión está lenta o se cae, la app deja de esperar a los 15 segundos y lo dice claro, en inglés o español. Las pantallas que solo leen vuelven a intentar solas; lo que guardas nunca se envía dos veces', 'Más textos ahora salen en español, como Horarios en Inicio', 'La barra de abajo ahora marca dónde estás: To-Do para mantenimiento, y Menú cuando abres una sección desde el Menú']},
   {v: '2.8.0', d: '2026-12-11', en: ['Sub managers now earn XP for management work: deciding attendance points and employee tasks, answering day-off requests, fixing punches, closing pass-on alarms (faster gives more), kudos, coaching notes and Hotel News posts', 'Profile, for sub managers: This week’s evaluation, a 0 to 100 score with stars from 5 criteria (team answered within 24 h, orders on time, pass-on alarms closed within 4 h, coaching, scheduled days with activity) and a tip to go up. A week of 80 or more gives +50 XP', 'Performance: new Management view for managers, with each sub manager week by week and the detail of each criterion'],
