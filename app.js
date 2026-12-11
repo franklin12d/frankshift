@@ -4410,7 +4410,7 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.11.0';
+const APP_VERSION = '2.11.1';
 const CHANGES = [
   {v: '2.9.4', d: '2026-12-11', en: ['HK Game Plan is now called Check-Outs, in the Menu and on its screen.'],
     es: ['HK Game Plan ahora se llama Check-Outs, en el Menú y en su pantalla.']},
@@ -18241,8 +18241,7 @@ async function wqSet(key, status, note, rating){
   });
 })();
 setInterval(() => { if (S.me && S.tab === 'wqa' && !document.hidden && $('#modal').hidden && !WQ.busy.size && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('#view-wqa textarea'))) wqLoad(true); }, 60e3);
-if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
-})();
+// GSS (2.11.0, moved inside the app's scope in 2.11.1)
 // FrankShift GSS: reads Medallia "Satisfaction Table" exports (YTD: Jan..Dec, Total, Benchmark, Variance).
 // parseText: the flattened text where the numbers run together. parseCells: rows of cells from the .xls (SheetJS or an HTML table).
 const GSSP = (function () {
@@ -18543,4 +18542,6 @@ async function gsSave(){
   v.addEventListener('dragover', e => { const z = e.target.closest('[data-gsdrop]'); if (z) { e.preventDefault(); z.classList.add('over'); } });
   v.addEventListener('dragleave', e => { const z = e.target.closest('[data-gsdrop]'); if (z) z.classList.remove('over'); });
   v.addEventListener('drop', e => { const z = e.target.closest('[data-gsdrop]'); if (!z) return; e.preventDefault(); z.classList.remove('over'); gsDrop(e.dataTransfer.files); });
+})();
+if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();
