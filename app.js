@@ -998,12 +998,49 @@ function prioOf(o){
 
 
 /* API */
+/* 2.8.1 (audit, phase 1): a call that gets no answer stops after 15 s (90 s when it carries photos or files), and a read tries once more
+   after a short wait (RPC_READ lists the functions that only read; checked against the database Dec 11). A call that writes is never sent twice, because the first one may have been saved. Errors say plainly what happened. */
+const RPC_WAIT = 15000, RPC_WAIT_BIG = 90000;
+const RPC_READ = new Set(['sc_sync', 'sc_sync_fp', 'sc_home', 'sc_hotels', 'sc_menu', 'sc_menu_rules', 'sc_board', 'sc_board_photos',
+  'sc_hk_history', 'sc_hkplan', 'sc_guests', 'sc_pkgs', 'sc_pkg_get', 'sc_resv', 'sc_profile_get', 'sc_positions', 'sc_perf', 'sc_perf_person', 'sc_perf_mgmt',
+  'sc_order_calendar', 'sc_ln_reps', 'sc_ln_photos', 'sc_kpi', 'sc_eng_list', 'sc_eng_top', 'sc_xp_me', 'sc_xp_team', 'sc_xp_wins', 'sc_xp_person',
+  'sc_xpadm_get', 'sc_supply', 'sc_supply_requests', 'sc_staff_all', 'sc_staff_admin', 'sc_sched',
+  'sc_sched_people', 'sc_room', 'sc_reminders', 'sc_readings', 'sc_ra_list', 'sc_ra_get', 'sc_ra_pickup', 'sc_punch', 'sc_ptt_log',
+  'sc_pl_month', 'sc_photos', 'sc_passons', 'sc_map_events', 'sc_login_names', 'sc_live_fc', 'sc_linv', 'sc_linv_moves',
+  'sc_lf_history', 'sc_laundry', 'sc_laundry_history', 'sc_insp_stats', 'sc_feed', 'sc_feed_detail', 'sc_days', 'sc_dayoff',
+  'sc_avatars', 'sc_alarms', 'sc_account_log']);
+const rpcSleep = ms => new Promise(z => setTimeout(z, ms));
+function rpcNetErr(kind, write){
+  const L2 = (en, es) => { try { return LANG === 'es' ? es : en; } catch { return en; } };
+  const off = kind === 'off' || navigator.onLine === false;
+  const m = off ? L2('No connection. Check the Wi-Fi or mobile data and try again.', 'Sin conexión. Revisa el Wi-Fi o los datos y vuelve a intentar.')
+    : write ? L2('The server did not answer in time. Check whether it was saved before you try again.', 'El servidor no respondió a tiempo. Revisa si se guardó antes de volver a intentar.')
+    : L2('The server is taking too long to answer. Try again in a moment.', 'El servidor está tardando en responder. Vuelve a intentar en un momento.');
+  const e = new Error(m); e.net = off ? 'off' : 'slow'; return e;
+}
 async function rpc(fn, args){
-  const r = await fetch(API + '/rest/v1/rpc/' + fn, { method:'POST', headers:{'Content-Type':'application/json', apikey: KEY}, body: JSON.stringify(args || {}) });
-  const txt = await r.text(); let j = null; try { j = txt ? JSON.parse(txt) : null; } catch {}
+  const body = JSON.stringify(args || {}), read = RPC_READ.has(fn), wait = body.length > 150000 ? RPC_WAIT_BIG : RPC_WAIT;
+  let r = null, txt = '';
+  for (let tries = 0; ; tries++) {
+    if (navigator.onLine === false) throw rpcNetErr('off', !read);
+    const ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac ? setTimeout(() => ac.abort(), wait) : null;
+    try {
+      r = await fetch(API + '/rest/v1/rpc/' + fn, { method:'POST', headers:{'Content-Type':'application/json', apikey: KEY}, body, signal: ac ? ac.signal : undefined });
+      txt = await r.text();
+    } catch (e) {
+      r = null;
+      if (read && tries < 1) { await rpcSleep(1500); continue; }
+      throw rpcNetErr(ac && ac.signal.aborted ? 'slow' : 'off', !read);
+    } finally { if (tm) clearTimeout(tm); }
+    // the server was busy (gateway error or a statement that ran out of time): a read waits and tries once more
+    if (read && tries < 1 && (r.status === 502 || r.status === 503 || r.status === 504)) { await rpcSleep(1500); continue; }
+    break;
+  }
+  let j = null; try { j = txt ? JSON.parse(txt) : null; } catch {}
   if (!r.ok) {
     const code = (j && j.message) || 'ERROR';
     if (code === 'SESSION_EXPIRED' || code === 'PIN_CHANGE_REQUIRED') { signOut(true); }
+    if (r.status >= 502 && r.status <= 504) throw rpcNetErr('slow', !read);
     throw new Error(ERR[code] || code);
   }
   return j;
@@ -3843,7 +3880,7 @@ function setTab(t){
   if (t === 'dayoff') setTimeout(dyShow);
   if (t === 'sched') setTimeout(shShow);
   if (t === 'hkplan') setTimeout(hkShow);
-  if (t === 'lost') setTimeout(() => { $('#lfRecQ').placeholder = L2('Search item, room or name', 'Busca artículo, habitación o nombre'); lfShow(); });
+  if (t === 'lost') setTimeout(() => { $('#lfRecQ').placeholder = L2('Search item, room or name', 'Busca artículo, habitación o nombre'); $('#lfRecQ').setAttribute('aria-label', L2('Search the record', 'Buscar en el registro')); lfShow(); });
   try { if (t !== 'laundry') LN.on = false; else if (!LN.on) { LN.on = true; lnHistReset(); } } catch {}
   if (t === 'laundry') setTimeout(() => { lnRender(); lnLoad(); spRender(); spLoad(); lsRender(); lsLoad(true); liLnLoad(); ftLoad(); });
   if (t === 'eng') setTimeout(engShow);
@@ -4283,8 +4320,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.8.0';
+const APP_VERSION = '2.8.1';
 const CHANGES = [
+  {v: '2.8.1', d: '2026-12-11', en: ['When the connection is slow or drops, the app stops waiting after 15 seconds and says so plainly, in English or Spanish. Screens that only read try once more by themselves; anything you save is never sent twice', 'More words now show in Spanish, like Schedules on Home', 'The bottom bar now marks where you are: To-Do for maintenance, and Menu when you open a section from the Menu'],
+    es: ['Cuando la conexión está lenta o se cae, la app deja de esperar a los 15 segundos y lo dice claro, en inglés o español. Las pantallas que solo leen vuelven a intentar solas; lo que guardas nunca se envía dos veces', 'Más textos ahora salen en español, como Horarios en Inicio', 'La barra de abajo ahora marca dónde estás: To-Do para mantenimiento, y Menú cuando abres una sección desde el Menú']},
   {v: '2.8.0', d: '2026-12-11', en: ['Sub managers now earn XP for management work: deciding attendance points and employee tasks, answering day-off requests, fixing punches, closing pass-on alarms (faster gives more), kudos, coaching notes and Hotel News posts', 'Profile, for sub managers: This week’s evaluation, a 0 to 100 score with stars from 5 criteria (team answered within 24 h, orders on time, pass-on alarms closed within 4 h, coaching, scheduled days with activity) and a tip to go up. A week of 80 or more gives +50 XP', 'Performance: new Management view for managers, with each sub manager week by week and the detail of each criterion'],
     es: ['Los sub gerentes ahora ganan XP por trabajo de gerencia: decidir puntos de asistencia y tareas de empleados, responder días libres, corregir ponchadas, cerrar alarmas de pass-on (más rápido da más), reconocimientos, notas de coaching y publicaciones en Hotel News', 'Perfil, para sub gerentes: Evaluación de la semana, una nota de 0 a 100 con estrellas sobre 5 criterios (equipo respondido en 24 h, órdenes a tiempo, alarmas de pass-on cerradas en 4 h, coaching, días de horario con actividad) y un consejo para subir. Una semana con 80 o más da +50 XP', 'Performance: nueva vista Gerencia para los gerentes, con cada sub gerente semana por semana y el detalle de cada criterio']},
   {v: '2.7.2', d: '2026-12-11', en: ["Board, Today's split: the buttons now read Back (purple, to keep handing out rooms) and Continue (green, to the live board)."],
@@ -10639,7 +10678,7 @@ function shRender(){
   const box = $('#shBody'); if (!box) return;
   if (SHU) return shReviewRender();
   const seg = [['mine', L2('Mine', 'Mío')], ['team', L2('Team', 'Equipo')], ['cal', L2('Calendar', 'Calendario')]];
-  box.innerHTML = `<div class="enghead"><div class="grow"><h2>Schedules</h2>
+  box.innerHTML = `<div class="enghead"><div class="grow"><h2>${esc(L2('Schedules', 'Horarios'))}</h2>
       <div class="sub">${L2('Your shifts, your team and the month. The evening before you work, you get a reminder at 6 PM.', 'Tus turnos, tu equipo y el mes. La noche antes de trabajar te llega un aviso a las 6 PM.')}</div></div></div>
     <div class="mpseg shviews" role="tablist">${seg.map(([k, t]) => `<button type="button" role="tab" data-shv="${k}" aria-pressed="${SHV === k}" aria-selected="${SHV === k}">${esc(t)}</button>`).join('')}</div>
     <div id="shView">${SHV === 'team' ? shTeamView() : SHV === 'cal' ? shCalView() : shMineView()}</div>${shBlackView()}`;
@@ -10726,7 +10765,7 @@ function shReviewAsk(){
     return `<div class="mpsum"><span>${esc(shName(d.hotel) + ' · ' + L2('week of ', 'semana del ') + shDay(d.week))}</span><b>${esc(L2(n + ' people', n + ' personas') + (sk ? L2(`, ${sk} skipped`, `, ${sk} sin publicar`) : '') + (again ? L2(' · replaces the published week', ' · reemplaza la semana publicada') : ''))}</b></div>`; };
   openModal(`<div data-noi18n><h2>${esc(L2('Publish the schedule?', '¿Publicar el horario?'))}</h2>
     <div class="mpsums">${U.drafts.map(line).join('')}</div>
-    <p class="hint">${esc(L2('Each person sees their shifts in Schedules, and gets a reminder at 6 PM the evening before they work.', 'Cada persona ve sus turnos en Schedules y le llega un aviso a las 6 PM la noche antes de trabajar.'))}</p>
+    <p class="hint">${esc(L2('Each person sees their shifts in Schedules, and gets a reminder at 6 PM the evening before they work.', 'Cada persona ve sus turnos en Horarios y le llega un aviso a las 6 PM la noche antes de trabajar.'))}</p>
     <div class="btnrow" style="margin-top:12px"><button class="btn pri" type="button" id="shuSend">${esc(L2('Publish', 'Publicar'))}</button><button class="btn" type="button" data-close>${esc(L2('Back', 'Volver'))}</button></div></div>`);
   $('#shuSend').onclick = async () => {
     const b = $('#shuSend'); b.disabled = true; b.textContent = L2('Publishing…', 'Publicando…');
@@ -10847,7 +10886,7 @@ function hmKpiHtml(){
     <p class="hmfoot">${esc(L2('Expected today, from the 4 AM SynXis forecast', 'Esperados hoy, según el pronóstico de SynXis de las 4 AM'))}</p></div>`;
 }
 const HM_GO = [['dayoff', 'Day off request', 'Pedir día libre', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M9 15.5l2 2 4-4"/></svg>'],
-  ['sched', 'Schedules', 'Schedules', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M7 14h4M7 17.5h7"/><circle cx="17" cy="15.5" r="2.5"/></svg>'],
+  ['sched', 'Schedules', 'Horarios', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M7 14h4M7 17.5h7"/><circle cx="17" cy="15.5" r="2.5"/></svg>'],
   ['chat', 'Chat', 'Chat', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>']];
 function hmGoHtml(){
   const ok = HM_GO.filter(([t]) => t === 'chat' || (typeof catTabOk === 'function' ? catTabOk(t) : true));
@@ -14617,7 +14656,7 @@ function pfAttHtml(){
   const mark = d.lead ? `<button type="button" class="btn pri" data-pfmark>${esc(L2('Mark attendance', 'Marcar asistencia'))}</button>` : '';
   return top + `<div class="card"><div class="pf-ch"><h3>${esc(L2('My points', 'Mis puntos'))}</h3>${mark}</div>${list}</div>`
     + `<div class="card pf-rules"><h3>${esc(L2('How points work', 'Cómo funcionan los puntos'))}</h3><ul>${Object.keys(PF_KIND).map(k => `<li><b>${esc(L2(...PF_KIND[k]))}</b> ${esc(L2(...PF_KIND_HINT[k]))}</li>`).join('')}
-      <li>${esc(L2('Blackout day (in Schedules): double.', 'Día blackout (en Schedules): el doble.'))}</li><li>${esc(L2('Approved day off, PTO, accepted doctor note or approved swap: 0.', 'Day off aprobado, PTO, nota médica aceptada o cambio aprobado: 0.'))}</li>
+      <li>${esc(L2('Blackout day (in Schedules): double.', 'Día blackout (en Horarios): el doble.'))}</li><li>${esc(L2('Approved day off, PTO, accepted doctor note or approved swap: 0.', 'Day off aprobado, PTO, nota médica aceptada o cambio aprobado: 0.'))}</li>
       <li>${esc(L2('Each point expires 6 months after the day.', 'Cada punto vence 6 meses después del día.'))}</li></ul></div>`;
 }
 // who: 'me' (my own list), 'boss' (can confirm / excuse), 'lead' (marked by me)
@@ -15458,7 +15497,7 @@ function peDetHtml(p, team){
   if (m) { const v = s.rows.map(r => ({d: r.d, w: !!(r.o.sh || PE_ACT.some(k => r.o[k] > 0)), x: m.v(r.o), ap: r.o.ap})), mx = Math.max(1, t || 0, ...v.map(x => x.x));
     bars = `<h3 class="pe-h3">${esc(L2('Day by day', 'Día por día'))} · ${esc(L2(...m.u))}</h3><div class="pe-bars" style="--n:${v.length}">${v.map(x => `<button type="button" class="pe-bar${x.w ? '' : ' off'}${PE.day === x.d ? ' on' : ''}" data-peday="${x.d}" title="${esc(peDay(x.d) + ': ' + (x.w ? peN(x.x) : L2('off', 'libre')))}" aria-label="${esc(peDay(x.d) + ': ' + (x.w ? peN(x.x) : L2('off', 'libre')))}"><i style="height:${x.w ? Math.max(4, x.x / mx * 100) : 3}%"></i>${x.ap ? '<u></u>' : ''}</button>`).join('')}${t ? `<div class="pe-avg" style="bottom:${(t / mx * 100).toFixed(1)}%"><span>${esc(L2('team ', 'equipo ') + peN(t))}</span></div>` : ''}</div>
       <div class="pe-lbl" style="--n:${v.length}">${v.map((x, i) => `<span>${i % Math.ceil(v.length / 10) === 0 ? esc(peDay(x.d, {day: 'numeric'})) : ''}</span>`).join('')}</div>
-      <p class="pe-muted">${esc(L2('Grey: day off or no shift in Schedules. Red mark: attendance point. Tap a day to see its rooms or orders.', 'Gris: libre o sin turno en Schedules. Marca roja: punto de asistencia. Toca un día para ver sus cuartos u órdenes.'))}</p>`; }
+      <p class="pe-muted">${esc(L2('Grey: day off or no shift in Schedules. Red mark: attendance point. Tap a day to see its rooms or orders.', 'Gris: libre o sin turno en Horarios. Marca roja: punto de asistencia. Toca un día para ver sus cuartos u órdenes.'))}</p>`; }
   return top + (s.use === 'low' || s.use === 'none' ? `<p class="pe-warn">${esc(L2('Uses the app little in these days, so these numbers fall short of what they really did.', 'Usa poco la app en estos días, así que estos números se quedan cortos de lo que de verdad hizo.'))}</p>` : '')
     + `<div class="pe-kp">${kp.join('')}</div>` + bars + `<div id="peDayBox">${peDayHtml(p)}</div>` + peNotesHtml(p) + acts;
 }
@@ -16620,8 +16659,8 @@ S.cat = catOk(ls.get('sc.cat', 'ops'));
   // 1.22.0: on a computer every section shows, under its category's heading
   tabs.querySelectorAll('button[data-tab]').forEach(b => { b.dataset.cg = catOf(b.dataset.tab); });
   MCATS.forEach(([k, en, es]) => { const hd = document.createElement('div'); hd.className = 'railhd'; hd.dataset.cg = k; hd.setAttribute('data-noi18n', '');
-    hd.innerHTML = `<span class="rhl">${esc(L2(en, es))}</span><span class="rhcnt" hidden></span><span class="mnmv"><span role="button" tabindex="0" data-mnmv="-1" aria-label="${esc(L2('Move up: ', 'Subir: ') + en)}">▲</span><span role="button" tabindex="0" data-mnmv="1" aria-label="${esc(L2('Move down: ', 'Bajar: ') + en)}">▼</span></span>`
-      + `<span role="button" tabindex="0" class="rhtog" aria-expanded="true" aria-label="${esc(L2('Show or hide ', 'Mostrar u ocultar ') + en)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>`;
+    hd.innerHTML = `<span class="rhl">${esc(L2(en, es))}</span><span class="rhcnt" hidden></span><span class="mnmv"><span role="button" tabindex="0" data-mnmv="-1" aria-label="${esc(L2('Move up: ', 'Subir: ') + L2(en, es))}">▲</span><span role="button" tabindex="0" data-mnmv="1" aria-label="${esc(L2('Move down: ', 'Bajar: ') + L2(en, es))}">▼</span></span>`
+      + `<span role="button" tabindex="0" class="rhtog" aria-expanded="true" aria-label="${esc(L2('Show or hide ', 'Mostrar u ocultar ') + L2(en, es))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>`;
     tabs.appendChild(hd); });
   tabs.querySelectorAll('button[data-tab]').forEach(b => { const t = (b.querySelector('.tl') || b).textContent.trim(), m = document.createElement('span'); m.className = 'mnmv'; m.setAttribute('data-noi18n', '');
     m.innerHTML = `<span role="button" tabindex="-1" data-mnmv="-1" aria-label="${esc(L2('Move up: ', 'Subir: ') + t)}">▲</span><span role="button" tabindex="-1" data-mnmv="1" aria-label="${esc(L2('Move down: ', 'Bajar: ') + t)}">▼</span>`; b.appendChild(m); });
@@ -16974,6 +17013,9 @@ const rdHk = () => !!(S.me && S.me.role === 'hk');
 function rdLabels(){
   Object.entries(RD_NAMES).forEach(([t, [en, es]]) => { const el = document.querySelector(`#tabs button[data-tab="${t}"] .tl`); if (!el) return;
     const v = L2(en, es); if (el.textContent !== v) { el.textContent = v; el.setAttribute('data-noi18n', ''); } });
+  // 2.8.1: the reorder arrows read the section's name as it shows now (it may have been renamed above)
+  document.querySelectorAll('#tabs button[data-tab]').forEach(b => { const tl = b.querySelector('.tl'); if (!tl) return; const t = tl.textContent.trim();
+    b.querySelectorAll(':scope > .mnmv [data-mnmv]').forEach(x => { const v = (x.dataset.mnmv === '-1' ? L2('Move up: ', 'Subir: ') : L2('Move down: ', 'Bajar: ')) + t; if (x.getAttribute('aria-label') !== v) x.setAttribute('aria-label', v); }); });
   const bt = document.querySelector('#boardTab .tl'); if (bt) { const v = rdHk() ? L2('My rooms', 'Mis cuartos') : 'Board'; if (bt.textContent !== v) bt.textContent = v; }
 }
 const rdTabName = t => { const b = document.querySelector(`#tabs button[data-tab="${t}"] .tl`); return b ? b.textContent.trim() : t === 'rooms' ? L2('Rooms', 'Habitaciones') : ''; };
@@ -17047,7 +17089,10 @@ function rdNavPaint(){
     nav.innerHTML = list.map(t => { const src = document.querySelector(`#tabs button[data-tab="${t}"] svg`), nm = t === 'board' && rdHk() ? L2('My rooms', 'Mis cuartos') : L2(...(RD_SHORT[t] || [rdTabName(t), rdTabName(t)]));
       return `<button type="button" data-rdgo="${t}"><span class="rdni">${src ? src.outerHTML.replace(/ id="[^"]*"/g, '') : ''}<i class="rddot" hidden></i></span><span class="rdnl">${esc(nm)}</span></button>`; }).join('')
       + `<button type="button" data-rdgo="menu" aria-haspopup="true"><span class="rdni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="rddot" hidden></i></span><span class="rdnl">${esc(L2('Menu', 'Menú'))}</span></button>`; }
-  nav.querySelectorAll('[data-rdgo]').forEach(b => { const t = b.dataset.rdgo, on = t === S.tab || (t === 'chat' && S.tab === 'orders');
+  // 2.8.1: To-Do opens as 'eng' for maintenance (and 'orders' for the computer board), so the bar marks To-Do for both;
+  // a section that is not on the bar marks Menu, so the bar always shows where you are
+  const cur = S.tab === 'eng' || S.tab === 'orders' ? 'todo' : S.tab, inBar = list.includes(cur);
+  nav.querySelectorAll('[data-rdgo]').forEach(b => { const t = b.dataset.rdgo, on = t === 'menu' ? !inBar && !!cur : t === cur;
     if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     let n = 0;
     if (t === 'menu') { document.querySelectorAll('#tabs button[data-tab] .cnt').forEach(c => { const tt = c.closest('button[data-tab]').dataset.tab; if (!list.includes(tt) && !c.hidden && catTabOk(tt)) n += parseInt(c.textContent, 10) || 0; }); }
@@ -17068,6 +17113,20 @@ const rdCatCounts0 = catCounts;
 catCounts = function(){ rdCatCounts0(); try { rdNavPaint(); } catch {} };
 
 rdLabels(); rdPaint();
+/* 2.8.1 (audit, phase 1): words that stayed in English for Spanish users, in parts of the page the translator skips */
+(function fixWords(){
+  const at = (sel, a, en, es) => { const el = document.querySelector(sel); if (el) el.setAttribute(a, L2(en, es)); };
+  at('#view-guests', 'aria-label', 'Guest check-in', 'Registro de huéspedes');
+  at('#view-sched', 'aria-label', 'Schedules', 'Horarios');
+  at('#teamSort', 'aria-label', 'Sort the team', 'Ordenar el equipo');
+  document.querySelectorAll('#teamSort button').forEach(b => { b.textContent = b.dataset.v === 'dept' ? L2('Department', 'Departamento') : L2('Name', 'Nombre'); });
+  at('#lfRecQ', 'aria-label', 'Search the record', 'Buscar en el registro');
+  at('#lfRecQ', 'placeholder', 'Search item, room or name', 'Busca artículo, habitación o nombre');
+  at('#poText', 'placeholder', '305 late checkout at 2 PM\nGuest in 210 waiting for a refund\nDec 4 at 9am - Group from Baymont arrives (reminder on Home)',
+    '305 salida tarde a las 2 PM\nHuésped de la 210 espera un reembolso\n4 de dic. a las 9am - Llega el grupo de Baymont (aviso en Inicio)');
+  const lh = $('#lnHistH'); if (lh) lh.textContent = L2('Last loads', 'Últimas tandas');
+  const rh = $('#lfRecH'); if (rh && rh.textContent === 'Record') rh.textContent = L2('Record', 'Registro');
+})();
 
 /* 1.92.0 fast start: index.html is a small shell that names the build it expects (FS_SHELL), and the service worker keeps
    index.html, app.css and app.js on the phone. If this app.js is not the build the shell expects (a half-updated copy),
