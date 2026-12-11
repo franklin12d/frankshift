@@ -4283,8 +4283,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.7.2';
+const APP_VERSION = '2.8.0';
 const CHANGES = [
+  {v: '2.8.0', d: '2026-12-11', en: ['Sub managers now earn XP for management work: deciding attendance points and employee tasks, answering day-off requests, fixing punches, closing pass-on alarms (faster gives more), kudos, coaching notes and Hotel News posts', 'Profile, for sub managers: This week’s evaluation, a 0 to 100 score with stars from 5 criteria (team answered within 24 h, orders on time, pass-on alarms closed within 4 h, coaching, scheduled days with activity) and a tip to go up. A week of 80 or more gives +50 XP', 'Performance: new Management view for managers, with each sub manager week by week and the detail of each criterion'],
+    es: ['Los sub gerentes ahora ganan XP por trabajo de gerencia: decidir puntos de asistencia y tareas de empleados, responder días libres, corregir ponchadas, cerrar alarmas de pass-on (más rápido da más), reconocimientos, notas de coaching y publicaciones en Hotel News', 'Perfil, para sub gerentes: Evaluación de la semana, una nota de 0 a 100 con estrellas sobre 5 criterios (equipo respondido en 24 h, órdenes a tiempo, alarmas de pass-on cerradas en 4 h, coaching, días de horario con actividad) y un consejo para subir. Una semana con 80 o más da +50 XP', 'Performance: nueva vista Gerencia para los gerentes, con cada sub gerente semana por semana y el detalle de cada criterio']},
   {v: '2.7.2', d: '2026-12-11', en: ["Board, Today's split: the buttons now read Back (purple, to keep handing out rooms) and Continue (green, to the live board)."],
     es: ["Board, El reparto de hoy: los botones ahora dicen Volver (morado, para seguir repartiendo) y Continuar (verde, al tablero en vivo)."]},
   {v: '2.7.1', d: '2026-12-10', en: ['Radio: if a phone microphone sends silence, the message no longer goes out empty. The radio tells you and opens the microphone a simpler way next time', 'Radio > Preferences: new Microphone test with a sound bar'], es: ['Radio: si el micrófono de un teléfono manda silencio, el mensaje ya no sale vacío. La radio te avisa y la próxima vez abre el micrófono de otra forma más simple', 'Radio > Preferencias: nueva Prueba de micrófono con barra de sonido']},
@@ -14459,6 +14461,15 @@ function pfFeedTxt(f){
     case 'award': return r || L2('Task confirmed', 'Tarea confirmada');
     case 'manual': return r || L2('XP from a manager', 'XP de un gerente');
     case 'minus': return L2('Deduction: ', 'Descuento: ') + r;
+    case 'att_decide': return L2('Attendance point decided', 'Punto de asistencia decidido');
+    case 'task_decide': return L2('Employee task reviewed', 'Tarea de empleado revisada') + (r ? ' · ' + r : '');
+    case 'dayoff_ans': return L2('Day-off request answered', 'Solicitud de día libre respondida') + (r ? ' · ' + r : '');
+    case 'punch_fix': return L2('Punch fixed', 'Ponchada corregida') + (r ? ' · ' + r : '');
+    case 'alarm_close': return L2('Pass-on alarm closed', 'Alarma de pass-on cerrada');
+    case 'kudos_give': return L2('Kudos given to the team', 'Reconocimiento dado al equipo');
+    case 'coach_note': return L2('Coaching note written', 'Nota de coaching escrita');
+    case 'news_post': return L2('Hotel News post', 'Publicación en Hotel News');
+    case 'mgmt_week': { const sc = r.split('|')[0]; return L2('Week evaluation ', 'Evaluación de la semana ') + (sc || '') + ' · ' + L2('80 or more', '80 o más'); }
   }
   return f.src;
 }
@@ -14481,6 +14492,7 @@ function pfStarsTxt(s){
   if (s.m === 'ontime') return L2(`${s.v}% of orders on time`, `${s.v}% de órdenes a tiempo`);
   if (s.m === 'passon') return L2(`Pass-on on ${s.v}% of shifts`, `Pass-on en ${s.v}% de los turnos`);
   if (s.m === 'inspect') return L2(`${s.v} inspections per shift`, `${s.v} inspecciones por turno`);
+  if (s.m === 'mgmt') return L2(`Week evaluation ${s.v} of 100`, `Evaluación de la semana ${s.v} de 100`);
   return '';
 }
 const pfStarsHtml = s => `<span class="pf-stars" role="img" aria-label="${s ? s.stars + ' / 5' : L2('No stars yet', 'Sin estrellas todavía')}">${[1, 2, 3, 4, 5].map(i => `<i class="${s && i <= s.stars ? 'on' : ''}">${PF_ICO.star}</i>`).join('')}</span>`;
@@ -14532,6 +14544,49 @@ function pfRender(){
   else body = pfProgHtml();
   box.innerHTML = top + tabs + (PF.err && d ? `<p class="err">${esc(PF.err)}</p>` : '') + body;
 }
+/* ---------- sub manager weekly evaluation ---------- */
+const MW_C = {
+  team: [['Team answered within 24 h', 'Equipo respondido en 24 h'], ['Attendance points, employee tasks, day-off requests and punch fixes at your hotel.', 'Puntos de asistencia, tareas de empleados, días libres y ponchadas de tu hotel.']],
+  orders: [['Orders on time', 'Órdenes a tiempo'], ['Urgent or guest orders within 60 minutes, the rest within 4 hours.', 'Urgentes o de huésped en 60 minutos, las demás en 4 horas.']],
+  passon: [['Pass-on alarms closed within 4 h', 'Alarmas de pass-on cerradas en 4 h'], ['Counted from when the alarm went off.', 'Desde que sonó la alarma.']],
+  coach: [['Coaching', 'Coaching'], ['Kudos and coaching notes you give: 3 a week is 100.', 'Reconocimientos y notas de coaching que das: 3 por semana es 100.']],
+  presence: [['Scheduled days with activity', 'Días de horario con actividad'], ['Days on your schedule where you used FrankShift.', 'Días de tu horario en que usaste FrankShift.']]
+};
+const MW_TIP = {
+  team: ['Answer attendance points, tasks, day-off requests and punches the same day: that weighs the most.', 'Responde puntos de asistencia, tareas, días libres y ponchadas el mismo día: es lo que más pesa.'],
+  orders: ['Check open orders each hour and push the ones close to their time.', 'Revisa las órdenes abiertas cada hora y empuja las que están por pasarse de tiempo.'],
+  passon: ['When a pass-on alarm goes off, close it within 4 hours.', 'Cuando suene una alarma de pass-on, ciérrala antes de 4 horas.'],
+  coach: ['Give 3 kudos or coaching notes this week: it is the quickest way to raise your score.', 'Da 3 reconocimientos o notas de coaching esta semana: es lo más rápido para subir tu nota.'],
+  presence: ['Open FrankShift on each day of your schedule.', 'Abre FrankShift cada día de tu horario.']
+};
+const mwCol = v => v == null ? 'var(--line)' : v >= 80 ? 'var(--ok)' : v >= 60 ? 'var(--high)' : 'var(--urgent)';
+function mwRange(wk){ return wk ? pfDay(wk) + ' – ' + pfDay(pfAddDays(wk, 6)) : ''; }
+function mwTip(w){
+  if (!w || !w.c) return '';
+  const c = w.c.filter(x => !x.nd && x.v != null && x.v < 100).sort((a, b) => (b.w * (100 - b.v)) - (a.w * (100 - a.v)))[0];
+  return c ? L2(...MW_TIP[c.k]) : '';
+}
+function mwCritHtml(w){
+  return `<div class="mw-crit">${(w.c || []).map(c => { const t = MW_C[c.k] || [[c.k, c.k], ['', '']];
+    const sub = c.nd ? L2(`${c.n} case${c.n === 1 ? '' : 's'}: under 3, its weight goes to the rest`, `${c.n} caso${c.n === 1 ? '' : 's'}: menos de 3, su peso pasa a los demás`)
+      : c.k === 'coach' ? L2(`${c.n} given`, `${c.n} dado${c.n === 1 ? '' : 's'}`) : `${c.ok} ${L2('of', 'de')} ${c.n}`;
+    return `<div class="mw-cr"><div class="mw-row"><b>${esc(L2(...t[0]))} <small>${c.w}%</small></b><span class="mw-v">${c.nd ? `<span class="mw-na">${esc(L2('no data', 'sin datos'))}</span>` : c.v + '%'}</span></div>
+      <div class="mw-meter"><span style="width:${c.nd ? 0 : c.v}%;background:${mwCol(c.nd ? null : c.v)}"></span></div><div class="pf-muted">${esc(sub)} · ${esc(L2(...t[1]))}</div></div>`; }).join('')}</div>`;
+}
+function mwHead(w, label){
+  return `<div class="mw-head"><div class="mw-score" style="--c:${mwCol(w && w.score)}">${w && w.score != null ? w.score : '–'}</div>
+    <div><b>${esc(label)}</b><div class="pf-muted">${esc(mwRange(w && w.wk))}${w && !w.done ? ' · ' + esc(L2('so far', 'hasta hoy')) : ''}</div>${pfStarsHtml(w && w.score != null ? {stars: w.stars} : null)}</div></div>`;
+}
+function pfMgmtHtml(d){
+  const m = d && d.mgmt; if (!m) return '';
+  const now = m.now, last = m.last, tip = mwTip(now && now.score != null ? now : last);
+  return `<div class="card mw-card">${mwHead(now, L2('This week’s evaluation', 'Evaluación de la semana'))}
+    ${now && now.score == null ? `<p class="pf-muted">${esc(L2('Not enough cases yet this week. Your score shows after a few days.', 'Todavía no hay suficientes casos esta semana. Tu nota sale en unos días.'))}</p>` : ''}
+    ${now ? mwCritHtml(now) : ''}
+    ${last && last.score != null ? `<div class="mw-last">${esc(L2('Last week', 'Semana pasada'))} · <b>${last.score}</b> ${pfStarsHtml({stars: last.stars})}</div>` : ''}
+    ${tip ? `<p class="mw-tip"><b>${esc(L2('To go up', 'Para subir'))}:</b> ${esc(tip)}</p>` : ''}
+    <p class="pf-muted">${esc(L2('A week with 80 or more gives +50 XP when it ends. Your managers see this evaluation.', 'Una semana con 80 o más te da +50 XP al cerrar. Tus gerentes ven esta evaluación.'))}</p></div>`;
+}
 function pfProgHtml(){
   const d = PF.d, coach = d.coach || [], first = coach.find(c => c.k !== 'next'), nx = coach.find(c => c.k === 'next');
   const p = d.pressure;
@@ -14546,7 +14601,7 @@ function pfProgHtml(){
   const have = d.badges || [];
   const badges = `<div class="pf-badges">${Object.keys(PF_BADGE).map(k => { const b = PF_BADGE[k], on = have.includes(k);
     return `<div class="pf-bd ${on ? 'on' : ''}" title="${esc(L2(b[2], b[3]))}"><span>${PF_ICO.badge}</span><b>${esc(L2(b[0], b[1]))}</b><small>${esc(L2(b[2], b[3]))}</small></div>`; }).join('')}</div>`;
-  return press + pfBoostHtml(d) + stats + tip + `<div class="card"><div class="pf-ch"><h3>${esc(L2('Latest XP', 'Último XP'))}</h3><button type="button" class="linkbtn" data-pfhow>${esc(L2('How XP works', 'Cómo funciona el XP'))}</button></div>${feed}</div>`
+  return press + pfMgmtHtml(d) + pfBoostHtml(d) + stats + tip + `<div class="card"><div class="pf-ch"><h3>${esc(L2('Latest XP', 'Último XP'))}</h3><button type="button" class="linkbtn" data-pfhow>${esc(L2('How XP works', 'Cómo funciona el XP'))}</button></div>${feed}</div>`
     + `<div class="card"><div class="pf-ch"><h3>${esc(L2('Badges', 'Insignias'))}</h3><span class="pf-muted">${have.length} / ${Object.keys(PF_BADGE).length}</span></div>${badges}</div>`
     + `<div class="card pf-set"><div><b>${esc(L2('Time-pressure tick', 'Tic-tac de tiempo'))}</b><span>${esc(L2('A soft tick when your shift is almost over with rooms left, or an order is late. Turns off with the app sound too.', 'Un tic-tac suave cuando se acaba tu turno y quedan cuartos, o una orden va tarde. También se apaga con el sonido de la app.'))}</span></div>${segHtml('pfpress', pfPressOn() ? 'on' : 'off', [['on', L2('On', 'Sí')], ['off', L2('Off', 'No')]])}</div>`;
 }
@@ -15193,8 +15248,8 @@ function pfGive(sid, iid){
 }
 function pfHowRules(rules){
   const g = {}; (rules || []).forEach(r => { (g[r.dept] = g[r.dept] || []).push(r); });
-  const DN = {hk: ['Housekeeping', 'Housekeeping'], fd: ['Front desk', 'Front desk'], eng: ['Maintenance and houseman', 'Mantenimiento y houseman'], hm: ['Houseman', 'Houseman'], laundry: ['Laundry', 'Laundry'], all: ['Everyone', 'Todos']};
-  return ['hk', 'hm', 'eng', 'fd', 'laundry', 'all'].filter(k => g[k]).map(k => [L2(...DN[k]), g[k].map(r => L2(r.en, r.es) + ' ' + (r.off ? L2('no XP', 'sin XP') : r.xp + (r.cap ? L2(` (${r.cap} a day)`, ` (${r.cap} al día)`) : ''))).join(' · ')]);
+  const DN = {hk: ['Housekeeping', 'Housekeeping'], fd: ['Front desk', 'Front desk'], eng: ['Maintenance and houseman', 'Mantenimiento y houseman'], hm: ['Houseman', 'Houseman'], laundry: ['Laundry', 'Laundry'], mgmt: ['Sub managers', 'Sub gerentes'], all: ['Everyone', 'Todos']};
+  return ['hk', 'hm', 'eng', 'fd', 'laundry'].concat(PF.d && PF.d.mgmt ? ['mgmt'] : [], ['all']).filter(k => g[k]).map(k => [L2(...DN[k]), g[k].map(r => L2(r.en, r.es) + ' ' + (r.off ? L2('no XP', 'sin XP') : r.xp + (r.cap ? L2(` (${r.cap} a day)`, ` (${r.cap} al día)`) : ''))).join(' · ')]);
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-pftask],[data-pfawph],[data-pfawok],[data-pfawno],[data-pfgive]');
@@ -15219,6 +15274,8 @@ function pfPersonXp(id, p){
 /* ---- 1.87.0 Performance (Manager, Sub manager, superuser): each employee's work day by day, against the team.
    Everything is computed on read from what FrankShift already stores (sc_perf / sc_perf_person). Notes are the only thing saved here. */
 const PE = {d: null, f: {h: '', dept: 'all', r: 14, sort: 'name', q: ''}, sel: null, det: null, detId: null, day: null, loading: false, missing: false, err: '', at: 0};
+const PM = {view: 'emp', d: null, sel: null, wk: 0, loading: false, missing: false, err: '', at: 0};
+const peMgmtCan = () => !!(S.me && (S.owner || S.me.owner || S.me.role === 'mgr'));
 try { const sv = JSON.parse(ls.get('sc.peF', '{}') || '{}'); if (sv && typeof sv === 'object') { if ([7, 14, 30].includes(sv.r)) PE.f.r = sv.r; if (typeof sv.h === 'string') PE.f.h = sv.h; if (typeof sv.dept === 'string') PE.f.dept = sv.dept; if (['name', 'best', 'use'].includes(sv.sort)) PE.f.sort = sv.sort; } } catch {}
 const peSave = () => { try { ls.set('sc.peF', JSON.stringify({r: PE.f.r, h: PE.f.h, dept: PE.f.dept, sort: PE.f.sort})); } catch {} };
 const peAllowed = () => !!(S.me && (S.owner || S.me.owner || ['mgr', 'sub'].includes(S.me.role)));
@@ -15281,7 +15338,45 @@ async function peLoad(force){
   catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) PE.missing = true; else { PE.err = peE(e); if (/BAD_HOTEL/.test(e.message)) { PE.f.h = ''; peSave(); } } }
   PE.loading = false; PE.at = Date.now(); if (S.tab === 'perf') peRender();
 }
-function peShow(){ if (!peAllowed()) { setTab('chat'); return; } peRender(); peLoad(true); }
+function peShow(){ if (!peAllowed()) { setTab('chat'); return; } if (!peMgmtCan()) PM.view = 'emp'; peRender(); if (PM.view === 'mgmt') pmLoad(true); else peLoad(true); }
+try { if (ls.get('sc.peView', '') === 'mgmt') PM.view = 'mgmt'; } catch {}
+async function pmLoad(force){
+  if (PM.loading || PM.missing || (!force && PM.d && Date.now() - PM.at < 60e3)) return;
+  PM.loading = true;
+  try { PM.d = await call('sc_perf_mgmt', {p_weeks: 6}); PM.err = ''; }
+  catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) PM.missing = true; else PM.err = peE(e); }
+  PM.loading = false; PM.at = Date.now(); if (S.tab === 'perf') peRender();
+}
+function pmBars(p){
+  const ws = (p.weeks || []).slice().reverse();
+  return `<span class="pm-bars" aria-hidden="true">${ws.map(w => `<i style="height:${w && w.score != null ? Math.max(8, w.score) : 8}%;background:${mwCol(w && w.score)}"></i>`).join('')}</span>`;
+}
+function pmHtml(){
+  const intro = `<p class="pe-lead pm-lead">${esc(L2('Sub managers, week by week (Monday to Sunday, at their main hotel). Criteria and weights are the same for everyone; with fewer than 3 cases a criterion shows "no data" and its weight goes to the rest.', 'Sub gerentes, semana por semana (lunes a domingo, en su hotel principal). Los criterios y pesos son iguales para todos; con menos de 3 casos un criterio sale "sin datos" y su peso pasa a los demás.'))}</p>`;
+  if (PM.missing) return intro + `<div class="card pe-empty">${esc(L2('Management evaluation turns on with the database update.', 'La evaluación de gerencia se activa con la actualización de la base de datos.'))}</div>`;
+  if (!PM.d) return intro + `<div class="card pe-empty">${PM.err ? esc(PM.err) : esc(L2('Loading…', 'Cargando…'))}</div>`;
+  const list = PM.d.people || [];
+  if (!list.length) return intro + `<div class="card pe-empty">${esc(L2('No sub managers at your hotels.', 'No hay sub gerentes en tus hoteles.'))}</div>`;
+  if (PM.sel && !list.some(p => p.id === PM.sel)) PM.sel = null;
+  if (!PM.sel && window.matchMedia('(min-width:900px)').matches) PM.sel = list[0].id;
+  const rows = list.map(p => { const now = (p.weeks || [])[0], last = (p.weeks || [])[1];
+    return `<div class="pe-row pm-row${PM.sel === p.id ? ' sel' : ''}" role="button" tabindex="0" data-pmsel="${esc(p.id)}"><div class="pe-who">${pfAv(p.id, p.name, 'sub')}<div class="pe-id"><b>${esc(p.name)}</b><small>${esc(L2('Sub manager', 'Sub gerente'))} · ${esc(hotelShort(p.hotel))}</small></div></div>
+      <div class="pm-sc"><b style="color:${mwCol(now && now.score)}">${now && now.score != null ? now.score : '–'}</b><small>${esc(L2('this week', 'esta semana'))}</small></div>
+      <div class="pm-sc"><b style="color:${mwCol(last && last.score)}">${last && last.score != null ? last.score : '–'}</b>${pfStarsHtml(last && last.score != null ? {stars: last.stars} : null)}</div>
+      ${pmBars(p)}<span class="pe-lv">${esc(pfN(p.xp))} XP</span></div>`; }).join('');
+  const lst = `<div class="card pe-list"><div class="pe-lh pm-lh"><span>${esc(L2('Sub manager', 'Sub gerente'))}</span><span>${esc(L2('This week', 'Esta semana'))}</span><span>${esc(L2('Last week', 'Semana pasada'))}</span><span>${esc(L2('6 weeks', '6 semanas'))}</span><span>XP</span></div>${rows}</div>`;
+  return intro + `<div class="pe-grid">${lst}<div class="card pe-det" id="pmDet">${pmDetHtml(list.find(p => p.id === PM.sel))}</div></div>`;
+}
+function pmDetHtml(p){
+  if (!p) return `<p class="pe-na pe-pad">${esc(L2('Pick a sub manager to see each week.', 'Elige un sub gerente para ver cada semana.'))}</p>`;
+  const ws = p.weeks || [], w = ws[PM.wk] || ws[0], tip = mwTip(w);
+  const chips = `<div class="pe-chips pm-wks" role="group" aria-label="${esc(L2('Week', 'Semana'))}">${ws.map((x, i) => x ? `<button type="button" class="iv-chip" data-pmwk="${i}" aria-pressed="${PM.wk === i}">${esc(pfDay(x.wk))} <b style="color:${mwCol(x.score)}">${x.score != null ? x.score : '–'}</b></button>` : '').join('')}</div>`;
+  return `<div class="pe-who">${pfAv(p.id, p.name, 'sub', 'lg')}<div class="pe-id"><h2>${esc(p.name)}</h2><small>${esc(L2('Sub manager', 'Sub gerente'))} · ${esc(hotelShort(p.hotel))} · ${esc(pfN(p.xp))} XP</small>
+    <small>${esc(L2('Last in the app: ', 'Última vez en la app: '))}${p.seen ? esc(new Date(p.seen).toLocaleString(LOC(), {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'})) : esc(L2('never', 'nunca'))}</small></div></div>${chips}
+    ${w ? mwHead(w, PM.wk === 0 ? L2('This week', 'Esta semana') : L2('Week of ', 'Semana del ') + pfDay(w.wk)) + (w.score == null ? `<p class="pf-muted">${esc(L2('Not enough cases this week for a score.', 'No hay suficientes casos esta semana para dar nota.'))}</p>` : '') + mwCritHtml(w) : ''}
+    ${tip ? `<p class="mw-tip"><b>${esc(L2('Where to push', 'Dónde empujar'))}:</b> ${esc(tip)}</p>` : ''}
+    <p class="pf-muted">${esc(L2('Stars: 90 or more 5, 80 4, 70 3, 60 2, under 60 1. A week with 80 or more gives +50 XP.', 'Estrellas: 90 o más 5, 80 4, 70 3, 60 2, menos de 60 1. Una semana con 80 o más da +50 XP.'))}</p>`;
+}
 function peSpark(p){
   const m = p._s.m; if (!m || p._s.use === 'never') return '<span class="pe-sp"></span>';
   const rows = p._s.rows.slice(-14), v = rows.map(r => (r.o.sh || PE_ACT.some(k => r.o[k] > 0)) ? m.v(r.o) : null), mx = Math.max(1, ...v.filter(x => x != null));
@@ -15290,11 +15385,13 @@ function peSpark(p){
 }
 function peRender(){
   const box = $('#peBody'); if (!box) return;
-  if (!box.dataset.on) { box.dataset.on = '1'; box.addEventListener('click', peClick); box.addEventListener('input', peInput); box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-pesel]')) { e.preventDefault(); e.target.click(); } }); }
+  if (!box.dataset.on) { box.dataset.on = '1'; box.addEventListener('click', peClick); box.addEventListener('input', peInput); box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-pesel],[data-pmsel]')) { e.preventDefault(); e.target.click(); } }); }
   const head = `<div class="pe-head"><div><h1 class="pe-h1">Performance</h1><p class="pe-lead">${esc(L2('How each person is doing, day by day, next to their team. Only Managers and Sub managers see this.', 'Cómo va cada persona, día por día, al lado de su equipo. Solo lo ven Gerentes y Sub gerentes.'))}</p></div>
-    <div class="seg pe-rng" role="group" aria-label="${esc(L2('Period', 'Periodo'))}">${[7, 14, 30].map(r => `<button type="button" data-per="${r}" aria-pressed="${PE.f.r === r}">${r} ${esc(L2('days', 'días'))}</button>`).join('')}</div></div>`;
-  if (PE.missing) { box.innerHTML = head + `<div class="card pe-empty">${esc(L2('Performance turns on with the database update.', 'Performance se activa con la actualización de la base de datos.'))}</div>`; return; }
-  if (!PE.d) { box.innerHTML = head + `<div class="card pe-empty">${PE.err ? esc(PE.err) : esc(L2('Loading…', 'Cargando…'))}</div>`; return; }
+    ${PM.view === 'mgmt' && peMgmtCan() ? '' : `<div class="seg pe-rng" role="group" aria-label="${esc(L2('Period', 'Periodo'))}">${[7, 14, 30].map(r => `<button type="button" data-per="${r}" aria-pressed="${PE.f.r === r}">${r} ${esc(L2('days', 'días'))}</button>`).join('')}</div>`}</div>`;
+  const vsw = peMgmtCan() ? `<div class="seg pe-view" role="group" aria-label="${esc(L2('Who', 'Quiénes'))}">${[['emp', L2('Employees', 'Empleados')], ['mgmt', L2('Management', 'Gerencia')]].map(([k, l]) => `<button type="button" data-peview="${k}" aria-pressed="${PM.view === k}">${esc(l)}</button>`).join('')}</div>` : '';
+  if (PM.view === 'mgmt' && peMgmtCan()) { box.innerHTML = head + vsw + pmHtml(); return; }
+  if (PE.missing) { box.innerHTML = head + vsw + `<div class="card pe-empty">${esc(L2('Performance turns on with the database update.', 'Performance se activa con la actualización de la base de datos.'))}</div>`; return; }
+  if (!PE.d) { box.innerHTML = head + vsw + `<div class="card pe-empty">${PE.err ? esc(PE.err) : esc(L2('Loading…', 'Cargando…'))}</div>`; return; }
   const hs = PE.d.hotels || [];
   const hch = hs.length > 1 ? `<div class="pe-chips" role="group" aria-label="Hotel"><button type="button" class="iv-chip" data-peh="" aria-pressed="${!PE.f.h}">${esc(L2('All hotels', 'Todos'))}</button>${hs.map(h =>
     `<button type="button" class="iv-chip" data-peh="${esc(h)}" aria-pressed="${PE.f.h === h}" style="--hc:${peHot(h)}"><i></i>${esc(hotelShort(h))}</button>`).join('')}</div>` : '';
@@ -15329,7 +15426,7 @@ function peRender(){
     return `<div class="pe-row${PE.sel === p.id ? ' sel' : ''}" role="button" tabindex="0" data-pesel="${esc(p.id)}"><div class="pe-who">${pfAv(p.id, p.name, ['laundry', 'other'].includes(p.role) ? 'hk' : p.role)}<div class="pe-id"><b>${esc(p.name)}</b><small>${esc(L2(p.pos_en || p.pos, p.pos_es || p.pos))} · ${esc(hotelShort(p.hotel))}${p.notes ? ' · ' + esc(L2(`${p.notes} note${p.notes > 1 ? 's' : ''}`, `${p.notes} nota${p.notes > 1 ? 's' : ''}`)) : ''}</small></div></div>
       <div class="pe-main">${main}${cmp}</div>${peSpark(p)}<span class="pe-use u-${s.use}">${esc(L2(...peUse[s.use]))}</span><span class="pe-lv">${esc(L2('Lv ', 'Nv ') + p.level)}${p.att ? `<small>${esc(peN(p.att) + L2(' pts', ' pts'))}</small>` : ''}</span></div>`; }).join('');
   const lst = `<div class="card pe-list"><div class="pe-lh"><span>${esc(L2('Employee', 'Empleado'))}</span><span>${esc(L2('Main number', 'Métrica principal'))}</span><span>${esc(L2('Trend', 'Tendencia'))}</span><span>App</span><span>XP</span></div>${rows || `<p class="pe-na pe-pad">${esc(L2('No one with these filters.', 'Nadie con esos filtros.'))}</p>`}</div>`;
-  box.innerHTML = head + strip + tools + (PE.err ? `<p class="err">${esc(PE.err)}</p>` : '') + `<div class="pe-grid">${lst}<div class="card pe-det" id="peDet">${peDetHtml(list.find(p => p.id === PE.sel), team)}</div></div>`;
+  box.innerHTML = head + vsw + strip + tools + (PE.err ? `<p class="err">${esc(PE.err)}</p>` : '') + `<div class="pe-grid">${lst}<div class="card pe-det" id="peDet">${peDetHtml(list.find(p => p.id === PE.sel), team)}</div></div>`;
   if (PE.sel && PE.detId !== PE.sel) peLoadPerson(PE.sel);
 }
 const PE_K = {
@@ -15398,6 +15495,9 @@ function peHotelOf(p){ const hs = (PE.d && PE.d.hotels) || []; return hs.include
 async function pePrepTeam(h){ if (!PF.team || PF.team.hotel !== h) PF.team = await call('sc_xp_team', {p_hotel: h}); PF.teamH = h; }
 async function peClick(e){
   const at = sel => e.target.closest(sel); let b;
+  if ((b = at('[data-peview]'))) { PM.view = b.dataset.peview; try { ls.set('sc.peView', PM.view); } catch {} peRender(); if (PM.view === 'mgmt') pmLoad(); else peLoad(); return; }
+  if ((b = at('[data-pmsel]'))) { PM.sel = b.dataset.pmsel; PM.wk = 0; peRender(); if (!window.matchMedia('(min-width:900px)').matches) setTimeout(() => { const d = $('#pmDet'); if (d) d.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 30); return; }
+  if ((b = at('[data-pmwk]'))) { PM.wk = +b.dataset.pmwk; peRender(); return; }
   if ((b = at('[data-per]'))) { PE.f.r = +b.dataset.per; peSave(); PE.d = null; PE.detId = null; PE.day = null; peRender(); peLoad(true); return; }
   if ((b = at('[data-peh]'))) { PE.f.h = b.dataset.peh; peSave(); PE.d = null; PE.detId = null; PE.day = null; peRender(); peLoad(true); return; }
   if ((b = at('[data-ped]'))) { PE.f.dept = b.dataset.ped; peSave(); peRender(); return; }

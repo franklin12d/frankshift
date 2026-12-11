@@ -4764,3 +4764,28 @@ header.top .rdbk-top span{position:absolute;width:1px;height:1px;overflow:hidden
 
 .pt-mict{padding:0 0 12px}.pt-mbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:2px 0 6px}.pt-mbar i{display:block;height:100%;width:0;background:var(--pt-ok,#635BFF);transition:width .08s}
 .pt-mict small{color:var(--muted,#64748B)}
+/* 2.8.0 sub manager weekly evaluation (Profile + Performance → Gerencia) */
+.mw-card{border-top:4px solid var(--accent)}
+.mw-head{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+.mw-head b{font-size:15px}
+.mw-score{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:800;color:var(--c);border:5px solid var(--c);background:var(--surface)}
+.mw-crit{display:flex;flex-direction:column;gap:10px;margin:6px 0 4px}
+.mw-row{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:14px}
+.mw-row small{font-weight:600;color:var(--ink-3);margin-left:4px}
+.mw-v{font-weight:800;font-variant-numeric:tabular-nums}
+.mw-na{font-size:12px;font-weight:600;color:var(--ink-3)}
+.mw-meter{height:8px;border-radius:6px;background:var(--surface-2);overflow:hidden;margin:4px 0 3px;border:1px solid var(--line)}
+.mw-meter span{display:block;height:100%;border-radius:6px}
+.mw-last{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:13.5px;color:var(--ink-2)}
+.mw-tip{margin:10px 0 6px;padding:10px 12px;border-radius:10px;background:var(--accent-soft);font-size:14px;line-height:1.45}
+.pe-view{margin:0 0 12px}
+.pm-lead{margin:0 0 12px}
+.pm-lh,.pm-row{grid-template-columns:minmax(0,1fr) 92px 112px 104px 70px}
+.pm-sc{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.pm-sc b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.pm-sc small{font-size:11.5px;color:var(--ink-3)}
+.pm-bars{display:flex;align-items:flex-end;gap:3px;height:30px}
+.pm-bars i{display:block;width:12px;border-radius:3px 3px 0 0}
+.pm-wks{margin:10px 0 12px}
+@media (max-width:1100px){.pm-lh,.pm-row{grid-template-columns:minmax(0,1fr) 92px 112px 70px}.pm-lh span:nth-child(4),.pm-row .pm-bars{display:none}}
+@media (max-width:560px){.pm-row{grid-template-columns:minmax(0,1fr) auto auto}.pm-row .pm-sc{grid-row:1}.pm-row .pe-lv{display:none}}
