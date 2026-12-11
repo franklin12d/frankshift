@@ -2483,6 +2483,7 @@ function menuSet(d){
   { const hh = $('#hhTab'); if (hh) hh.classList.toggle('menuoff', !hhAllowed()); if (S.tab === 'hkhist' && !hhAllowed()) setTab('chat'); } // 2.2.0 HK History: supervisors and managers
   { const kt = $('#kpTab'); if (kt) kt.classList.toggle('menuoff', !kpiAllowed()); } // KPI: Managers, the superuser and the people the superuser adds
   { const qt = $('#wqTab'); if (qt) qt.classList.toggle('menuoff', !wqAllowed()); if (S.tab === 'wqa' && !wqAllowed()) setTab('chat'); } // 2.10.0 Wyndham QA: Front desk, HK supervisors, Sub manager, Manager, superuser
+  { const gt = $('#gsTab'); if (gt) gt.classList.toggle('menuoff', !gsAllowed()); if (S.tab === 'gss' && !gsAllowed()) setTab('chat'); } // GSS: Manager, Sub manager, superuser (same as Invoice and P&L)
   { const lf = $('#lfTab'); if (lf) lf.classList.toggle('menuoff', hid.has('passon')); } // 2.0.0 Lost & found follows Pass-on
   try { if (typeof ptTick === 'function') ptTick(); } catch {} // 2.7.0 Radio: hidden in the Menu turns the floating button off
   if (S.tab && hid.has(S.tab === 'lost' ? 'passon' : S.tab)) setTab('chat');
@@ -3945,7 +3946,7 @@ function setTab(t){
   const inMain = t === 'chat' || t === 'orders', dash = desktop && t === 'orders';
   $('#main').hidden = !inMain || dash; $('#main').dataset.tab = t; $('#view-dash').hidden = !dash;
   if (dash) dashLoad();
-  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc','inv','linv','prof','perf','xpadm','pl','hkhist','radio','wqa'].forEach(v => $('#view-' + v).hidden = t !== v);
+  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc','inv','linv','prof','perf','xpadm','pl','hkhist','radio','wqa','gss'].forEach(v => $('#view-' + v).hidden = t !== v);
   if (t === 'kpi') setTimeout(kpiShow);
   if (t === 'raudit') setTimeout(raShow);
   if (t === 'livefc') setTimeout(lvShow);
@@ -3955,6 +3956,7 @@ function setTab(t){
   if (t === 'xpadm') setTimeout(xaShow);
   if (t === 'linv') setTimeout(liShow);
   if (t === 'wqa') setTimeout(wqShow); // 2.10.0 Wyndham QA
+  if (t === 'gss') setTimeout(gsShow); // GSS (Medallia)
   if (t === 'hkhist') setTimeout(hhShow);
   if (t === 'radio') setTimeout(ptShow);
   if (t === 'prof') setTimeout(pfShow);
@@ -4408,7 +4410,7 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.10.1';
+const APP_VERSION = '2.11.0';
 const CHANGES = [
   {v: '2.9.4', d: '2026-12-11', en: ['HK Game Plan is now called Check-Outs, in the Menu and on its screen.'],
     es: ['HK Game Plan ahora se llama Check-Outs, en el Menú y en su pantalla.']},
@@ -16856,7 +16858,7 @@ async function plExport(){
 // 1.75.0: six groups (Arian's idea): Workspace, Shift Log, Front Desk, Housekeeping, Me, Management
 // 2.0.0: eight groups with plain names: Today, Shift, Front Desk, Housekeeping, Revenue, Finance, Team, Me
 const MCATS = [['ops', 'Today', 'Hoy'], ['log', 'Shift', 'Turno'], ['res', 'Front Desk', 'Front Desk'], ['hk', 'Housekeeping', 'Housekeeping'], ['rev', 'Revenue', 'Revenue'], ['fin', 'Finance', 'Finanzas'], ['mgmt', 'Team', 'Equipo'], ['me', 'Me', 'Yo']];
-const CAT_TABS = {log: ['passon', 'lost', 'srep', 'radio'], res: ['guests', 'pkgs', 'resv', 'wqa'], hk: ['board', 'hkhist', 'hkplan', 'laundry', 'linv'], rev: ['kpi', 'raudit', 'livefc'], fin: ['inv', 'pl'], mgmt: ['perf', 'team'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm']};
+const CAT_TABS = {log: ['passon', 'lost', 'srep', 'radio'], res: ['guests', 'pkgs', 'resv', 'wqa'], hk: ['board', 'hkhist', 'hkplan', 'laundry', 'linv'], rev: ['kpi', 'raudit', 'livefc', 'gss'], fin: ['inv', 'pl'], mgmt: ['perf', 'team'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm']};
 const RES_TABS = CAT_TABS.res;
 const catOf = t => (Object.keys(CAT_TABS).find(k => CAT_TABS[k].includes(t)) || 'ops');
 const catOk = c => MCATS.some(m => m[0] === c) ? c : 'ops';
@@ -18240,4 +18242,305 @@ async function wqSet(key, status, note, rating){
 })();
 setInterval(() => { if (S.me && S.tab === 'wqa' && !document.hidden && $('#modal').hidden && !WQ.busy.size && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('#view-wqa textarea'))) wqLoad(true); }, 60e3);
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
+})();
+// FrankShift GSS: reads Medallia "Satisfaction Table" exports (YTD: Jan..Dec, Total, Benchmark, Variance).
+// parseText: the flattened text where the numbers run together. parseCells: rows of cells from the .xls (SheetJS or an HTML table).
+const GSSP = (function () {
+  const MONTHS = 12, NV = 15;
+  const NEG_OK = /^(NPS|How likely are you to recommend)/i;
+  const SECTIONS = {'Overall Metric': 'overall', 'KPIs': 'kpi', 'Amenities': 'amenity', 'Loyalty Program Drivers': 'loyalty', 'Review Sites': 'reviews'};
+  const num = v => { if (v == null) return null; const s = String(v).trim().replace(/[%,]/g, ''); if (s === '' || s === '-' || s === '–') return null; const x = Number(s); return isFinite(x) ? x : null; };
+  function splitRun(s, negOk){
+    const memo = new Map();
+    function go(i, k){
+      const key = i * 32 + k; if (memo.has(key)) return memo.get(key);
+      let out = null;
+      if (i === s.length) out = k === NV ? {v: [], amb: false} : null;
+      else if (k < NV) {
+        const last = k === NV - 1, rest = s.slice(i), tries = [];
+        if (rest[0] === '-') tries.push(['-', 1]);
+        const m = rest.match(last ? /^[+-]?\d+\.\d{2}/ : (negOk ? /^-?\d+\.\d{2}/ : /^\d+\.\d{2}/)); if (m) tries.push([m[0], m[0].length]);
+        let found = null, count = 0;
+        for (const [tok, len] of tries) { const r = go(i + len, k + 1); if (r) { count += r.amb ? 2 : 1; if (!found) found = [tok].concat(r.v); } }
+        if (found) out = {v: found, amb: count > 1};
+      }
+      memo.set(key, out); return out;
+    }
+    const r = go(0, 0); return r ? {vals: r.v, amb: r.amb} : null;
+  }
+  const blank = () => ({property_id: null, property: null, period: null, benchmark: null, rows: [], samples: [], warnings: []});
+  // one line of text (or of joined cells): header facts, section, site, sample size. Returns true when it used the line.
+  function meta(out, st, l){
+    let m;
+    if ((m = l.match(/Time Period:\s*(.*?)\s*[·|]\s*Property:\s*(\d+)\s*-\s*(.*)$/))) { out.period = m[1]; out.property_id = m[2]; out.property = m[3].trim(); return true; }
+    if ((m = l.match(/Property:\s*(\d+)\s*-\s*(.+)$/)) && !out.property_id) { out.property_id = m[1]; out.property = m[2].trim(); }
+    if ((m = l.match(/Time Period:\s*(.*?)(\s*[·|]|$)/)) && !out.period) out.period = m[1].trim();
+    if ((m = l.match(/Benchmark:\s*(.*?)\s*(·|\||$)/))) { out.benchmark = m[1]; return true; }
+    if (SECTIONS[l]) { st.section = SECTIONS[l]; st.site = null; return true; }
+    return /Property:|Time Period:/.test(l);
+  }
+  function addRow(out, st, label, vals){
+    out.rows.push({label: label.trim(), section: st.section || 'overall', site: st.section === 'reviews' ? st.site : null,
+      months: vals.slice(0, MONTHS).map(num), total: num(vals[12]), bench: num(vals[13]), variance: num(vals[14])});
+  }
+  function parseText(text){
+    const out = blank(), st = {section: null, site: null};
+    String(text).replace(/&middot;/g, '·').split(/\r?\n/).map(l => l.trim()).filter(Boolean).forEach(l => {
+      if (meta(out, st, l)) return;
+      let m;
+      if (st.section === 'reviews' && /^[A-Za-z][A-Za-z .&'-]*$/.test(l) && !/scale$/i.test(l)) { st.site = l; return; }
+      if ((m = l.match(/^Sample size.*?((?:\s+\d+){14})\s*$/i))) {
+        const v = m[1].trim().split(/\s+/).map(Number);
+        out.samples.push({section: st.section || 'survey', site: st.section === 'reviews' ? st.site : null, months: v.slice(0, 12), total: v[12], bench: v[13]}); return; }
+      if ((m = l.match(/^(.*?[A-Za-z%®)?\]])\s*((?:[+-]?\d+\.\d{2}|-)+)$/))) {
+        const r = splitRun(m[2], NEG_OK.test(m[1]));
+        if (!r) { out.warnings.push(m[1]); return; }
+        if (r.amb) out.warnings.push(m[1]);
+        addRow(out, st, m[1], r.vals);
+      }
+    });
+    return out;
+  }
+  // rows of cells: [label, Jan..Dec, Total, Benchmark, Variance], with blanks for empty months
+  function parseCells(rows){
+    const out = blank(), st = {section: null, site: null};
+    rows.forEach(r => {
+      const c = (r || []).map(x => x == null ? '' : String(x).replace(/\s+/g, ' ').trim());
+      while (c.length && c[c.length - 1] === '') c.pop();
+      if (!c.length) return;
+      const first = c.findIndex(x => x !== ''), label = c[first], rest = c.slice(first + 1);
+      const isNum = x => x === '' || x === '-' || x === '–' || /^[+-]?\d+(\.\d+)?%?$/.test(x.replace(/,/g, ''));
+      if (!rest.length || !rest.every(isNum) || !rest.some(x => x !== '' && x !== '-')) {
+        const line = c.filter(Boolean).join(' · ');
+        if (meta(out, st, line) || meta(out, st, label)) return;
+        if (st.section === 'reviews' && c.filter(Boolean).length === 1 && /^[A-Za-z][A-Za-z .&'-]*$/.test(label) && !/scale$/i.test(label)) st.site = label;
+        return;
+      }
+      if (/^sample size/i.test(label)) {
+        const v = rest.slice(-14).map(x => num(x) || 0); while (v.length < 14) v.unshift(0);
+        out.samples.push({section: st.section || 'survey', site: st.section === 'reviews' ? st.site : null, months: v.slice(0, 12), total: v[12], bench: v[13]}); return; }
+      if (rest.length < NV) {
+        // a row that ends before the variance column: pad on the right
+        if (rest.length < NV - 1) { out.warnings.push(label); return; }
+        while (rest.length < NV) rest.push('');
+      }
+      addRow(out, st, label, rest.slice(-NV));
+    });
+    return out;
+  }
+  // an HTML table (Medallia's .xls is often HTML) to rows of cells
+  function htmlRows(html){
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    return [...doc.querySelectorAll('tr')].map(tr => { const out = []; tr.querySelectorAll('th,td').forEach(td => { out.push(td.textContent); const n = +td.getAttribute('colspan') || 1; for (let i = 1; i < n; i++) out.push(''); }); return out; });
+  }
+  // what the app keeps: compact rows and samples, the year and the last day covered
+  function pack(p, file){
+    let through = null, year = null; const m = String(p.period || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})\s*\)?\s*$/) || String(p.period || '').match(/-\s*(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+    if (m) { year = +m[3] < 100 ? 2000 + +m[3] : +m[3]; through = `${year}-${String(m[1]).padStart(2, '0')}-${String(m[2]).padStart(2, '0')}`; }
+    return {pid: p.property_id, property: p.property, period: p.period, benchmark: p.benchmark, year, through, file: file || '',
+      rows: p.rows.filter(x => x.months.some(v => v != null) || x.total != null || x.bench != null).map(x => [x.section, x.site, x.label, x.months, x.total, x.bench, x.variance]),
+      samples: p.samples.map(s => [s.section, s.site, s.months, s.total, s.bench]), warnings: p.warnings};
+  }
+  return {parseText, parseCells, htmlRows, pack, splitRun};
+})();
+/* ---- GSS: guest satisfaction from the Medallia Satisfaction Table, per hotel (managers: mgr, sub, superuser) ---- */
+// The table is read on the device (SheetJS for .xls/.xlsx, HTML tables, or the flattened text) and saved as JSON with sc_gss_save.
+const GS = {d: null, at: 0, loading: false, missing: false, err: '', sel: 'ALL', mon: -1, met: 'Overall Satisfaction', hm: '', year: null, pend: null, busy: false};
+try { GS.sel = ls.get('sc.gsSel', 'ALL') || 'ALL'; } catch {}
+const gsAllowed = () => !!(S.me && (S.owner || S.me.owner || ['mgr', 'sub'].includes(S.me.role)));
+const GS_PID = {'58439': 'HWY', '45365': 'FDT', '37370': 'MGT'};
+const GS_BRAND = {HWY: 'Howard Johnson', FDT: 'Travelodge', MGT: 'Baymont'};
+const GS_MES = {es: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'], en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']};
+const GS_LBL = {es: {'Overall Satisfaction': 'Satisfacción general', 'Problem Incidence %': 'Problemas reportados %', 'Service': 'Servicio', 'Property Appearance': 'Apariencia del hotel', 'Guestroom': 'Habitación', 'Cleanliness': 'Limpieza', 'Breakfast': 'Desayuno',
+  'Value for the Money': 'Valor por el dinero', 'Mini Mart/Sundries Shop': 'Mini market', 'Parking': 'Parqueo', 'Fitness Center': 'Gimnasio', 'Pool': 'Piscina', 'Offered Enrollment in Rewards Program at Check-in': 'Ofrecieron inscribirse en Rewards',
+  'How Valued Felt as Rewards Member': 'Se sintió valorado como miembro', 'Acknowledged as Rewards Member at Check-in (Service Excellence Program Incentive Eligible)': 'Reconocido como miembro al llegar', 'Preferred Room Choice': 'Cuarto preferido',
+  'How likely are you to recommend Wyndham Rewards® to a friend, family member, or colleague?': 'NPS de Wyndham Rewards', 'Overall Score': 'Puntaje general', 'Sleep Quality': 'Calidad del sueño', 'Value': 'Valor', 'Rooms': 'Habitaciones', 'Location': 'Ubicación'},
+  en: {'Offered Enrollment in Rewards Program at Check-in': 'Offered Rewards enrollment', 'How Valued Felt as Rewards Member': 'Felt valued as a member', 'Acknowledged as Rewards Member at Check-in (Service Excellence Program Incentive Eligible)': 'Acknowledged as member at check-in',
+  'How likely are you to recommend Wyndham Rewards® to a friend, family member, or colleague?': 'Wyndham Rewards NPS', 'Problem Incidence %': 'Problem incidence %', 'Value for the Money': 'Value for the money', 'Mini Mart/Sundries Shop': 'Mini mart'}};
+const GS_ERR = {MANAGER_ONLY: ['GSS is for managers and sub managers.', 'GSS es para gerentes y sub gerentes.'], BAD_HOTEL: ["That hotel isn't one of yours.", 'Ese hotel no es tuyo.'],
+  BAD_DATA: ['That table came out empty.', 'Esa tabla salió vacía.'], TOO_BIG: ['That table is too big.', 'Esa tabla es demasiado grande.']};
+const gsE = e => { const k = Object.keys(GS_ERR).find(x => String(e && e.message || e).includes(x)); return k ? L2(...GS_ERR[k]) : String(e && e.message || e); };
+const gsMes = () => GS_MES[LANG === 'es' ? 'es' : 'en'];
+const gsLb = s => (GS_LBL[LANG === 'es' ? 'es' : 'en'] || {})[s] || s;
+const gsF = (v, d = 2) => v == null ? '–' : Number(v).toFixed(d);
+const gsSg = v => v == null ? '' : (v >= 0 ? '+' : '') + Number(v).toFixed(2);
+const gsTone = (v, b) => v == null || b == null ? 'var(--ink-3)' : v - b >= 0 ? 'var(--ok)' : v - b >= -.3 ? 'var(--high)' : 'var(--urgent)';
+const gsRep = h => GS.d && GS.d.reports && GS.d.reports[h] && GS.d.reports[h].data;
+const gsHas = () => ((GS.d && GS.d.hotels) || []).filter(h => gsRep(h));
+const gsVis = () => { const has = gsHas(); return GS.sel === 'ALL' || !has.includes(GS.sel) ? has : [GS.sel]; };
+const gsRows = (h, sec) => (gsRep(h).rows || []).filter(r => r[0] === sec);
+const gsGet = (h, label, site) => (gsRep(h).rows || []).find(r => r[2] === label && (site === undefined || r[1] === site));
+const gsSurv = h => (gsRep(h).samples || [])[0] || ['survey', null, Array(12).fill(0), 0, null];
+const gsVal = (r, m) => r ? (m < 0 ? r[4] : r[3][m]) : null;
+const gsDate = d => d ? new Date(d + 'T12:00:00').toLocaleDateString(LOC(), {month: 'short', day: 'numeric', year: 'numeric'}) : '';
+const gsLast = () => { const t = gsHas().map(h => GS.d.reports[h].through).filter(Boolean).sort().pop(); return t ? +t.slice(5, 7) - 1 : 11; };
+const GS_ICO = '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 18v-6M9 15l3-3 3 3"/></svg>';
+
+async function gsLoad(force){
+  if (GS.loading || GS.missing || !S.token || !S.me) return;
+  if (!force && GS.d && Date.now() - GS.at < 60e3) return;
+  GS.loading = true;
+  try { GS.d = await call('sc_gss', {p_year: GS.year}); GS.year = GS.d.year; GS.err = ''; }
+  catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) GS.missing = true; else GS.err = gsE(e); }
+  GS.loading = false; GS.at = Date.now(); if (S.tab === 'gss') gsRender();
+}
+function gsShow(){ if (!gsAllowed()) { setTab('chat'); return; } gsRender(); gsLoad(true); }
+
+function gsRing(v){
+  const r = 48, c = 2 * Math.PI * r, p = v == null ? 0 : Math.max(0, Math.min(1, v / 10));
+  return `<div class="gs-ring"><svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="${r}" fill="none" stroke="var(--surface-2)" stroke-width="10"/><circle cx="56" cy="56" r="${r}" fill="none" stroke="var(--hc)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(c * p).toFixed(1)} ${c.toFixed(1)}"/></svg><div class="gs-rv"><div><b>${gsF(v)}</b><span>${esc(L2('overall satisfaction', 'satisfacción general'))}</span></div></div></div>`;
+}
+function gsCard(h){
+  const os = gsGet(h, 'Overall Satisfaction'), m = GS.mon, v = gsVal(os, m), b = os ? os[5] : null, d = v == null || b == null ? null : v - b;
+  const np = gsGet(h, 'NPS'), pi = gsGet(h, 'Problem Incidence %'), s = gsSurv(h), n = m < 0 ? s[3] : s[2][m];
+  const per = m < 0 ? L2('Year to date', 'Año a la fecha') : gsMes()[m] + ' ' + GS.year;
+  const vm = gsGet(h, 'Value for the Money'), rv = gsGet(h, 'Overall Score', 'All Review Sites');
+  return `<article class="gs-card" style="--hc:${liHot(h)}"><div class="gs-band"></div><div class="gs-ch"><div><h2>${esc(hotelShort(h))}</h2><small>${esc(GS_BRAND[h] || '')} · ${esc(per)}</small></div>${d == null ? '' : `<span class="gs-pill ${d >= 0 ? 'ok' : 'bad'}">${gsSg(d)} ${esc(L2('vs benchmark', 'vs benchmark'))}</span>`}</div>
+  ${v == null ? `<p class="gs-none">${esc(L2('No surveys this month', 'Sin encuestas este mes'))}</p>` : ''}
+  <div class="gs-hero">${gsRing(v)}<div class="gs-mini"><div><em>${esc(L2('Brand benchmark', 'Benchmark de la marca'))}</em><span>${gsF(b)}</span></div>
+    <div><em>NPS</em><span>${gsF(gsVal(np, m), 1)} <span class="gs-na">/ ${gsF(np && np[5], 1)}</span></span></div>
+    <div><em>${esc(L2('Problem incidence', 'Problemas reportados'))}</em><span>${gsF(gsVal(pi, m), 1)}% <span class="gs-na">/ ${gsF(pi && pi[5], 1)}%</span></span></div></div></div>
+  <div class="gs-kpis">${gsRows(h, 'kpi').map(r => { const x = gsVal(r, m), dd = x == null || r[5] == null ? null : x - r[5];
+    return `<div class="gs-k" style="--kc:${gsTone(x, r[5])}"><span class="n">${esc(gsLb(r[2]))}</span><span class="s">${gsF(x)}</span><span class="d ${dd == null ? 'gs-na' : dd >= 0 ? 'gs-up' : 'gs-dn'}">${dd == null ? '' : gsSg(dd)}</span><div class="t"><i style="width:${x == null ? 0 : Math.min(100, x * 10)}%"></i>${r[5] == null ? '' : `<u style="left:${Math.min(100, r[5] * 10)}%"></u>`}</div></div>`; }).join('')}</div>
+  <div class="gs-foot"><div><b class="${n < 75 ? 'low' : ''}">${n == null ? '–' : n}</b>${esc(L2('Surveys', 'Encuestas'))}${n < 75 ? ' · ' + esc(L2('under 75', 'menos de 75')) : ''}</div>
+    <div><b>${gsF(gsVal(vm, m))}</b>${esc(gsLb('Value for the Money'))}</div><div><b>${gsF(gsVal(rv, m))}</b>${esc(L2('Reviews (of 5)', 'Reseñas (de 5)'))}</div></div></article>`;
+}
+function gsDraw(){
+  const s = $('#gsTrend'); if (!s || !GS.d) return; const W = s.clientWidth, H = s.clientHeight; if (!W) return;
+  const all = gsVis().map(h => ({h, r: gsGet(h, GS.met), n: gsSurv(h)[2]})), vs = all.flatMap(a => a.r ? a.r[3].filter(v => v != null) : []);
+  if (!vs.length) { s.innerHTML = ''; return; }
+  let lo = Math.floor(Math.min(...vs)), hi = Math.ceil(Math.max(...vs)); if (hi === lo) hi = lo + 1;
+  const pl = W < 520 ? 30 : 38, pr = 12, pt = 12, pb = 26, x = i => pl + (W - pl - pr) * i / 11, y = v => pt + (H - pt - pb) * (1 - (v - lo) / (hi - lo));
+  const step = (hi - lo) > 20 ? Math.ceil((hi - lo) / 4 / 10) * 10 : (hi - lo) > 4 ? Math.ceil((hi - lo) / 4) : 1; let g = '';
+  for (let v = lo; v <= hi + 1e-9; v += step) g += `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--ink-3)">${v}</text>`;
+  gsMes().forEach((m, i) => { if (W >= 520 || i % 2 === 0) g += `<text x="${x(i)}" y="${H - 7}" text-anchor="middle" font-size="11" fill="var(--ink-3)">${m}</text>`; });
+  for (const a of all) { if (!a.r) continue; let d = '', on = false; const c = liHot(a.h);
+    a.r[3].forEach((v, i) => { if (v == null) { on = false; return; } d += (on ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(v).toFixed(1); on = true; });
+    g += `<path d="${d}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+    a.r[3].forEach((v, i) => { if (v != null) g += `<circle cx="${x(i)}" cy="${y(v)}" r="${i === GS.mon ? 5.5 : 3.6}" fill="${(a.n[i] || 0) < 10 ? 'var(--surface)' : c}" stroke="${c}" stroke-width="2"/>`; }); }
+  s.innerHTML = g; s.setAttribute('aria-label', L2('Monthly trend', 'Tendencia por mes') + ' · ' + gsLb(GS.met));
+}
+let gsRO = null;
+function gsHeat(){
+  const h = GS.hm, n = gsSurv(h)[2], secs = [['overall', L2('Overall', 'General')], ['kpi', L2('Service KPIs', 'KPI de servicio')], ['amenity', L2('Amenities', 'Amenidades')]];
+  let o = `<thead><tr><th></th>${gsMes().map(m => `<th class="num">${m}</th>`).join('')}<th class="num">${esc(L2('Year', 'Año'))}</th><th class="num">${esc(L2('Brand', 'Marca'))}</th></tr></thead><tbody>`;
+  o += `<tr><td class="lab">${esc(L2('Surveys', 'Encuestas'))}</td>${n.map(v => `<td class="c" style="color:${v < 10 ? 'var(--urgent)' : 'var(--ink-2)'}">${v}</td>`).join('')}<td class="c">${gsSurv(h)[3]}</td><td class="c gs-na">–</td></tr>`;
+  for (const [sec, name] of secs) { const rs = gsRows(h, sec).filter(r => r[3].some(v => v != null)); if (!rs.length) continue;
+    o += `<tr class="sec"><td class="lab" colspan="15">${esc(name)}</td></tr>`;
+    for (const r of rs) { const inv = /Problem/.test(r[2]), dg = /NPS|Problem/.test(r[2]) ? 1 : 2;
+      o += `<tr><td class="lab">${esc(gsLb(r[2]))}</td>${r[3].map(v => { if (v == null) return `<td class="c" style="background:var(--surface-2);color:var(--ink-3)">–</td>`; if (r[5] == null) return `<td class="c">${gsF(v, dg)}</td>`;
+        const dd = (inv ? -1 : 1) * (v - r[5]), sc = /NPS/.test(r[2]) ? 15 : inv ? 10 : .8, a = Math.min(1, Math.abs(dd) / sc);
+        return `<td class="c" style="background:color-mix(in srgb,${dd >= 0 ? 'var(--ok)' : 'var(--urgent)'} ${Math.round(8 + a * 30)}%,var(--surface))">${gsF(v, dg)}</td>`; }).join('')}<td class="c"><b>${gsF(r[4], dg)}</b></td><td class="c" style="color:var(--ink-3)">${gsF(r[5], dg)}</td></tr>`; } }
+  return o + '</tbody>';
+}
+const gsMinis = (sec, pct) => gsVis().map(h => `<div class="gs-mcard" style="--hc:${liHot(h)}"><h4><i></i>${esc(hotelShort(h))}</h4>${gsRows(h, sec).map(r => { const v = r[4], d = r[6];
+  return `<div class="gs-mr"><span>${esc(gsLb(r[2]))}</span><span><b>${gsF(v, pct ? 0 : 2)}${pct && !/recommend/.test(r[2]) && v != null ? '%' : ''}</b> <span class="${d == null ? 'gs-na' : d >= 0 ? 'gs-up' : 'gs-dn'}">${d == null ? '' : (d >= 0 ? '+' : '') + d.toFixed(pct ? 0 : 2)}</span></span></div>`; }).join('') || `<p class="gs-na">–</p>`}</div>`).join('');
+function gsReviews(){
+  const hd = [L2('Hotel', 'Hotel'), L2('Site', 'Sitio'), L2('Score', 'Puntaje'), L2('Brand', 'Marca'), L2('Difference', 'Diferencia'), L2('Reviews', 'Reseñas')];
+  let o = `<thead><tr>${hd.map((x, i) => `<th${i > 1 ? ' class="num"' : ''}>${esc(x)}</th>`).join('')}</tr></thead><tbody>`;
+  for (const h of gsVis()) { const rs = gsRows(h, 'reviews').filter(r => r[2] === 'Overall Score'), sm = (gsRep(h).samples || []).filter(s => s[0] === 'reviews');
+    rs.forEach((r, i) => { const n = (sm.find(s => s[1] === r[1]) || [])[3], site = r[1] === 'All Review Sites' ? L2('All sites', 'Todos los sitios') : r[1];
+      o += `<tr><td><span class="gs-dot" style="--hc:${liHot(h)}"></span>${i ? '' : esc(hotelShort(h))}</td><td${i ? '' : ' style="font-weight:700"'}>${esc(site)}</td><td class="num"><b>${gsF(r[4])}</b></td><td class="num">${gsF(r[5])}</td><td class="num ${r[6] == null ? '' : r[6] >= 0 ? 'gs-up' : 'gs-dn'}">${gsSg(r[6])}</td><td class="num">${n ?? '–'}</td></tr>`; }); }
+  return o + '</tbody>';
+}
+function gsCheck(){
+  const p = GS.pend; if (!p) return '';
+  const ok = p.filter(x => !x.err);
+  return `<div class="gs-check" id="gsCheck"><h3>${esc(L2('Check what I read before saving', 'Revisa lo que leí antes de guardar'))}</h3><p class="gs-sub">${esc(L2('Saving replaces the table already stored for that hotel and year.', 'Al guardar, reemplaza la tabla que ya estaba de ese hotel y año.'))}</p>
+  ${p.map(x => x.err ? `<div class="gs-okl bad"><i style="--hc:var(--urgent)"></i><b>${esc(x.file)}</b><span class="grow">${esc(x.err)}</span></div>`
+    : `<div class="gs-okl" style="--hc:${liHot(x.h)}"><i></i><b>${esc(hotelShort(x.h))}</b><span class="grow">${esc(x.k.pid || '')} · ${esc(x.k.period || '')}${x.older ? ` · <em class="gs-dn">${esc(L2(`older than the saved table (through ${gsDate(x.older)})`, `más vieja que la guardada (hasta ${gsDate(x.older)})`))}</em>` : ''}${x.k.warnings.length ? ` · <em class="gs-dn">${esc(L2(`${x.k.warnings.length} rows to check`, `${x.k.warnings.length} filas por revisar`))}</em>` : ''}</span><span>${x.k.rows.length} ${esc(L2('rows', 'filas'))} · ${(x.k.samples[0] || [])[3] ?? '–'} ${esc(L2('surveys', 'encuestas'))}</span></div>`).join('')}
+  <div class="gs-btnrow"><button type="button" class="btn" data-gsck="no">${esc(L2('Cancel', 'Cancelar'))}</button>${ok.length ? `<button type="button" class="btn pri" data-gsck="ok" ${GS.busy ? 'disabled' : ''}>${esc(GS.busy ? L2('Saving…', 'Guardando…') : ok.length > 1 ? L2(`Save all ${ok.length}`, `Guardar las ${ok.length}`) : L2('Save', 'Guardar'))}</button>` : ''}</div></div>`;
+}
+function gsRender(){
+  const box = $('#gsBody'); if (!box) return;
+  const head = `<div class="li-head"><div><h1 class="li-h1">${esc(L2('Guest Satisfaction (GSS)', 'Satisfacción del huésped (GSS)'))}</h1><p class="li-lead">${esc(L2('Upload each hotel’s Medallia Satisfaction Table and see overall satisfaction, NPS and every KPI against the brand benchmark, month by month.', 'Sube la Satisfaction Table de Medallia de cada hotel y ve la satisfacción general, el NPS y cada KPI contra el benchmark de la marca, mes por mes.'))}</p></div></div>`;
+  if (GS.missing) { box.innerHTML = head + `<div class="card li-empty">${esc(L2('GSS turns on with the database update.', 'GSS se activa con la actualización de la base de datos.'))}</div>`; return; }
+  const d = GS.d;
+  if (!d) { box.innerHTML = head + `<div class="card li-empty">${GS.err ? esc(GS.err) : esc(L2('Loading…', 'Cargando…'))}</div>`; return; }
+  const drop = `<label class="gs-drop" data-gsdrop><input type="file" accept=".xls,.xlsx,.htm,.html,.txt,.csv" multiple hidden data-gsin>${GS_ICO}<span><b>${esc(L2('Drop the Medallia Satisfaction Tables here', 'Suelta aquí las Satisfaction Table de Medallia'))}</b><span>${esc(L2('One per hotel or all together, or click to choose. I recognize the hotel by its property number and show you what I read before saving.', 'Una por hotel o todas juntas, o haz clic para elegir. Reconozco el hotel por el número de propiedad y te enseño qué leí antes de guardar.'))}</span></span></label>`;
+  const has = gsHas();
+  if (!has.length) { box.innerHTML = head + drop + gsCheck() + `<div class="card li-empty">${esc(L2('No table yet. Drop the Satisfaction Table of each hotel above.', 'Todavía no hay tablas. Suelta arriba la Satisfaction Table de cada hotel.'))}</div>` + (GS.err ? `<p class="err">${esc(GS.err)}</p>` : ''); return; }
+  if (!has.includes(GS.hm)) GS.hm = GS.sel !== 'ALL' && has.includes(GS.sel) ? GS.sel : has[0];
+  const last = gsLast(); if (GS.mon > last) GS.mon = -1;
+  const years = (d.years || []).slice().sort((a, b) => b - a);
+  const yrs = years.length > 1 ? `<div class="gs-bar" role="group" aria-label="${esc(L2('Year', 'Año'))}">${years.map(y => `<button type="button" class="li-chip" data-gsy="${y}" aria-pressed="${y === GS.year}">${y}</button>`).join('')}</div>` : '';
+  const chips = has.length > 1 ? `<div class="li-hch" role="group" aria-label="Hotel"><button type="button" class="li-chip" data-gsh="ALL" aria-pressed="${GS.sel === 'ALL' || !has.includes(GS.sel)}"><i></i>${esc(L2(`All ${has.length} hotels`, `Los ${has.length} hoteles`))}</button>${has.map(h => `<button type="button" class="li-chip" data-gsh="${esc(h)}" aria-pressed="${GS.sel === h}" style="--hc:${liHot(h)}"><i></i>${esc(hotelShort(h))}</button>`).join('')}</div>` : '';
+  const months = `<div class="gs-months" role="group" aria-label="${esc(L2('Month', 'Mes'))}"><button type="button" class="gs-mc" data-gsm="-1" aria-pressed="${GS.mon < 0}">${esc(L2('Year to date', 'Año a la fecha'))}</button>${gsMes().slice(0, last + 1).map((m, i) => `<button type="button" class="gs-mc" data-gsm="${i}" aria-pressed="${GS.mon === i}">${m}</button>`).join('')}</div>`;
+  const opts = ['Overall Satisfaction', 'NPS', 'Problem Incidence %'].concat([...new Set(has.flatMap(h => gsRows(h, 'kpi').map(r => r[2])))]);
+  if (!opts.includes(GS.met)) GS.met = 'Overall Satisfaction';
+  const missingH = (d.hotels || []).filter(h => !gsRep(h));
+  const saved = `<p class="gs-saved">${has.map(h => { const r = d.reports[h]; return `<span>${esc(hotelShort(h))}: ${esc(L2('through', 'hasta'))} ${esc(gsDate(r.through) || r.period || '')}${r.by_name ? ' · ' + esc(r.by_name) : ''} <button type="button" class="gs-x" data-gsdel="${esc(h)}" aria-label="${esc(L2('Remove the table of ', 'Quitar la tabla de ') + hotelShort(h))}">${esc(L2('Remove', 'Quitar'))}</button></span>`; }).join('')}${missingH.length ? `<span class="gs-na">${esc(L2('No table yet: ', 'Sin tabla todavía: '))}${missingH.map(h => esc(hotelShort(h))).join(', ')}</span>` : ''}</p>`;
+  box.innerHTML = head + drop + gsCheck() + yrs + chips + months + `<div class="gs-cards">${gsVis().map(gsCard).join('')}</div>` +
+    `<section class="gs-panel"><div class="gs-ph"><div><h3>${esc(L2('Monthly trend', 'Tendencia por mes'))}</h3><p class="gs-sub">${esc(L2('Each hotel, January to December. A hollow dot is a month with fewer than 10 surveys.', 'Cada hotel, enero a diciembre. Un punto vacío es un mes con menos de 10 encuestas.'))}</p></div>
+      <select id="gsMet" aria-label="${esc(L2('Metric', 'Métrica'))}">${opts.map(o => `<option value="${esc(o)}"${o === GS.met ? ' selected' : ''}>${esc(gsLb(o))}</option>`).join('')}</select></div>
+      <div class="gs-fig"><svg id="gsTrend" role="img"></svg></div><div class="gs-leg">${gsVis().map(h => `<span style="--hc:${liHot(h)}"><i></i>${esc(hotelShort(h))}</span>`).join('')}</div></section>` +
+    `<section class="gs-panel"><div class="gs-ph"><div><h3>${esc(L2('Month by month', 'Mes a mes'))}</h3><p class="gs-sub">${esc(L2('Green above the year’s benchmark, red below. Grey means no surveys.', 'Verde arriba del benchmark del año, rojo abajo. Gris sin encuestas.'))}</p></div>
+      ${has.length > 1 ? `<div class="gs-seg" role="group" aria-label="Hotel">${has.map(h => `<button type="button" data-gshm="${esc(h)}" aria-pressed="${GS.hm === h}">${esc(hotelShort(h))}</button>`).join('')}</div>` : ''}</div>
+      <div class="gs-scroll"><table class="gs-tbl gs-heat">${gsHeat()}</table></div></section>` +
+    `<div class="gs-two"><section class="gs-panel"><h3>${esc(L2('Amenities', 'Amenidades'))}</h3><p class="gs-sub">${esc(L2('Year average out of 10, and the difference against the brand.', 'Promedio del año sobre 10, y la diferencia contra la marca.'))}</p><div class="gs-three">${gsMinis('amenity', false)}</div></section>
+      <section class="gs-panel"><h3>Wyndham Rewards</h3><p class="gs-sub">${esc(L2('Year percentage, and the difference against the brand.', 'Porcentaje del año, y la diferencia contra la marca.'))}</p><div class="gs-three">${gsMinis('loyalty', true)}</div></section></div>` +
+    `<section class="gs-panel"><h3>${esc(L2('Review sites', 'Sitios de reseñas'))}</h3><p class="gs-sub">${esc(L2('5 point scale. Year to date.', 'Escala de 5. Año a la fecha.'))}</p><div class="gs-scroll"><table class="gs-tbl">${gsReviews()}</table></div></section>` + saved + (GS.err ? `<p class="err">${esc(GS.err)}</p>` : '');
+  if (!gsRO && window.ResizeObserver) gsRO = new ResizeObserver(() => gsDraw());
+  if (gsRO) { gsRO.disconnect(); gsRO.observe($('#gsTrend')); }
+  gsDraw();
+}
+
+// ---- reading the files ----
+async function gsReadFile(f){
+  const buf = await f.arrayBuffer(), head = new TextDecoder().decode(buf.slice(0, 4096)), name = f.name.toLowerCase();
+  if (/<table|<html/i.test(head) || /\.html?$/.test(name)) return GSSP.parseCells(GSSP.htmlRows(new TextDecoder().decode(buf)));
+  if (/\.txt$/.test(name) && !/\t/.test(head)) return GSSP.parseText(new TextDecoder().decode(buf));
+  await rvLoadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js', () => !!window.XLSX);
+  const wb = window.XLSX.read(new Uint8Array(buf), {type: 'array'});
+  for (const sn of wb.SheetNames) { const p = GSSP.parseCells(window.XLSX.utils.sheet_to_json(wb.Sheets[sn], {header: 1, raw: false, defval: ''})); if (p.rows.length) return p; }
+  return GSSP.parseText(new TextDecoder().decode(buf));
+}
+const gsHotelOf = k => GS_PID[k.pid] || (/howard johnson|highway/i.test(k.property || '') ? 'HWY' : /travelodge|fundamental/i.test(k.property || '') ? 'FDT' : /baymont|maingate/i.test(k.property || '') ? 'MGT' : '');
+async function gsDrop(files){
+  files = [...files].filter(Boolean); if (!files.length) return;
+  const mine = (GS.d && GS.d.hotels) || [], out = [];
+  for (const f of files) {
+    try { const k = GSSP.pack(await gsReadFile(f), f.name), h = gsHotelOf(k);
+      if (!k.rows.length) { out.push({file: f.name, err: L2("I couldn't find the Satisfaction Table in this file.", 'No encontré la Satisfaction Table en este archivo.')}); continue; }
+      if (!h) { out.push({file: f.name, err: L2(`I don't know property ${k.pid || '?'}.`, `No conozco la propiedad ${k.pid || '?'}.`)}); continue; }
+      if (!mine.includes(h)) { out.push({file: f.name, err: L2(`${hotelShort(h)} isn't one of your hotels.`, `${hotelShort(h)} no es uno de tus hoteles.`)}); continue; }
+      if (!k.year) k.year = GS.year || new Date().getFullYear();
+      const cur = k.year === GS.year && GS.d.reports && GS.d.reports[h], older = cur && cur.through && k.through && k.through < cur.through ? cur.through : '';
+      const i = out.findIndex(x => x.h === h && !x.err); if (i >= 0) out.splice(i, 1);
+      out.push({file: f.name, h, k, older}); }
+    catch (e) { out.push({file: f.name, err: L2("I couldn't read this file.", 'No pude leer este archivo.')}); }
+  }
+  GS.pend = out; gsRender(); const c = $('#gsCheck'); if (c) c.scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+async function gsSave(){
+  if (GS.busy || !GS.pend) return; GS.busy = true; gsRender();
+  const left = [], done = [];
+  for (const x of GS.pend) { if (x.err) continue;
+    const {pid, property, period, benchmark, year, through, rows, samples} = x.k;
+    try { await call('sc_gss_save', {p_hotel: x.h, p_year: year, p_through: through, p_period: period, p_pid: pid, p_file: x.file, p_data: {pid, property, period, benchmark, rows, samples}}); done.push(x); GS.year = year; }
+    catch (e) { left.push(Object.assign({}, x, {err: hotelShort(x.h) + ': ' + gsE(e)})); } }
+  GS.busy = false; GS.pend = left.length ? left : null;
+  if (done.length) toast(esc(L2(`Saved: ${done.map(x => hotelShort(x.h)).join(', ')}`, `Guardado: ${done.map(x => hotelShort(x.h)).join(', ')}`)));
+  await gsLoad(true); gsRender();
+}
+(function gsWire(){
+  const v = $('#view-gss'); if (!v) return;
+  v.addEventListener('click', async e => {
+    const t = e.target.closest('[data-gsh],[data-gsm],[data-gshm],[data-gsy],[data-gsck],[data-gsdel]'); if (!t) return;
+    if (t.dataset.gsh) { GS.sel = t.dataset.gsh; if (GS.sel !== 'ALL') GS.hm = GS.sel; try { ls.set('sc.gsSel', GS.sel); } catch {} gsRender(); }
+    else if (t.dataset.gsm != null) { GS.mon = +t.dataset.gsm; gsRender(); }
+    else if (t.dataset.gshm) { GS.hm = t.dataset.gshm; gsRender(); }
+    else if (t.dataset.gsy) { GS.year = +t.dataset.gsy; GS.mon = -1; GS.d = null; gsRender(); gsLoad(true); }
+    else if (t.dataset.gsck === 'no') { GS.pend = null; gsRender(); }
+    else if (t.dataset.gsck === 'ok') gsSave();
+    else if (t.dataset.gsdel) { const h = t.dataset.gsdel; if (!confirm(L2(`Remove the ${GS.year} table of ${hotelShort(h)}?`, `¿Quitar la tabla ${GS.year} de ${hotelShort(h)}?`))) return;
+      try { await call('sc_gss_del', {p_hotel: h, p_year: GS.year}); await gsLoad(true); } catch (er) { toast(esc(gsE(er))); } }
+  });
+  v.addEventListener('change', e => {
+    if (e.target.id === 'gsMet') { GS.met = e.target.value; gsDraw(); }
+    else if (e.target.matches('[data-gsin]')) { gsDrop(e.target.files); e.target.value = ''; }
+  });
+  v.addEventListener('dragover', e => { const z = e.target.closest('[data-gsdrop]'); if (z) { e.preventDefault(); z.classList.add('over'); } });
+  v.addEventListener('dragleave', e => { const z = e.target.closest('[data-gsdrop]'); if (z) z.classList.remove('over'); });
+  v.addEventListener('drop', e => { const z = e.target.closest('[data-gsdrop]'); if (!z) return; e.preventDefault(); z.classList.remove('over'); gsDrop(e.dataTransfer.files); });
 })();
