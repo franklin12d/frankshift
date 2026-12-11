@@ -4410,8 +4410,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.11.1';
+const APP_VERSION = '2.11.2';
 const CHANGES = [
+  {v: '2.11.2', d: '2026-12-11', en: ['Houseman tasks on a phone: each task shows its full name on top, with its status and buttons on the line below.'],
+    es: ['Tareas del houseman en el teléfono: cada tarea se ve con su nombre completo arriba, y su estado y botones en la línea de abajo.']},
   {v: '2.9.4', d: '2026-12-11', en: ['HK Game Plan is now called Check-Outs, in the Menu and on its screen.'],
     es: ['HK Game Plan ahora se llama Check-Outs, en el Menú y en su pantalla.']},
   {v: '2.9.3', d: '2026-12-11', en: ["Board: the estimated out time now adds the 30-minute break, and the detail says so. Board: a housekeeper's room note can become an order. While she writes it, the app suggests who gets it from her words (Maintenance, Houseman, or only the supervisor) and she can pick another; Maintenance and Houseman create the order with the room and her note. The HK supervisor can also turn any note into an order with Make it an order."],

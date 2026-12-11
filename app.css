@@ -2944,6 +2944,9 @@ html[data-theme="dark"] .lv-day.today{background:color-mix(in srgb,var(--accent)
 .hxi:hover,.hxi:focus-visible{background:var(--soft,rgba(124,77,255,.12))}
 .hxi:disabled{opacity:.3;cursor:default}
 .hxdesk{max-width:860px}
+/* 2.11.2 houseman tasks: the title never gets squeezed to one letter per line; on a phone it takes the whole row and its status and buttons go below */
+.hxar>.hxt{flex:1 1 200px}
+@media (max-width:640px){.hxar{row-gap:6px;padding:10px 12px}.hxar>.hxt{flex-basis:100%}.hxar .hxtools{flex-wrap:wrap;justify-content:flex-end}}
 .bdb.bdbns{background:#111827;border-color:#111827;color:#fff}
 .bwt.ns{background:#111827;color:#fff}
 .bdflag.on{color:#7C3AED}
