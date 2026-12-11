@@ -2465,7 +2465,7 @@ function staffCtl(s){
 }
 /* Menu permissions: managers choose which sections each role, or each person, sees. Chat and Manager always show; the superuser always sees everything */
 const MENU_SECS = [['passon', 'Pass-on', 'Entregas'], ['srep', 'Shift Report', 'Shift Report'], ['orders', 'To-Do: Housekeeping and Front desk', 'To-Do: Housekeeping y Recepción'], ['eng', 'To-Do: Maintenance', 'To-Do: Mantenimiento'], ['map', 'Hotel map', 'Mapa del hotel'],
-  ['laundry', 'Laundry', 'Laundry'], ['punch', 'Missing Punch', 'Missing Punch'], ['dayoff', 'Day off request', 'Day off request'], ['sched', 'Schedules', 'Horarios'], ['hkplan', 'HK Game Plan', 'HK Game Plan'], ['board', 'Board', 'Board'], ['radio', 'Radio (push-to-talk)', 'Radio (push-to-talk)']];
+  ['laundry', 'Laundry', 'Laundry'], ['punch', 'Missing Punch', 'Missing Punch'], ['dayoff', 'Day off request', 'Day off request'], ['sched', 'Schedules', 'Horarios'], ['hkplan', 'Check-Outs', 'Check-Outs'], ['board', 'Board', 'Board'], ['radio', 'Radio (push-to-talk)', 'Radio (push-to-talk)']];
 const MR = {role: 'hk', rules: null};
 function menuSet(d){
   if (!d) return; S.menuHid = d.hidden || []; S.owner = !!d.owner;
@@ -4406,8 +4406,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.9.3';
+const APP_VERSION = '2.9.4';
 const CHANGES = [
+  {v: '2.9.4', d: '2026-12-11', en: ['HK Game Plan is now called Check-Outs, in the Menu and on its screen.'],
+    es: ['HK Game Plan ahora se llama Check-Outs, en el Menú y en su pantalla.']},
   {v: '2.9.3', d: '2026-12-11', en: ["Board: the estimated out time now adds the 30-minute break, and the detail says so. Board: a housekeeper's room note can become an order. While she writes it, the app suggests who gets it from her words (Maintenance, Houseman, or only the supervisor) and she can pick another; Maintenance and Houseman create the order with the room and her note. The HK supervisor can also turn any note into an order with Make it an order."],
     es: ["Board: la hora de salida aproximada ahora suma los 30 minutos de break, y el detalle lo dice. Board: la nota de la housekeeper en un cuarto puede volverse orden. Mientras la escribe, la app sugiere a quién le llega según lo que dice (Mantenimiento, Houseman o solo la supervisora) y ella puede elegir otro; Mantenimiento y Houseman crean la orden con el cuarto y su nota. La supervisora de HK también puede convertir cualquier nota en orden con Crear orden."]},
   {v: '2.9.2', d: '2026-12-11', en: ['Invoice: "Attribute to" picks the day an invoice or receipt counts for, and that day decides its month, not the invoice or order date. It is a column in the list of receipts read from a PDF, and a field in New entry and in the debit card charge, also when you edit one already saved'],
@@ -8281,7 +8283,7 @@ function hkRender(){
   const box = $('#hkBody'); if (!box) return;
   if (GP.mode === 'out') return gpPaint(box);
   const today = hkToday();
-  const head = gpSeg() + `<div class="enghead"><div class="grow"><h2>HK Game Plan</h2>
+  const head = gpSeg() + `<div class="enghead"><div class="grow"><h2>Check-Outs</h2>
       <div class="sub">${L2('Check-outs 27 min, stayovers 15 min. The clock-out adds the 30-minute break.', 'Check-outs 27 min, stayovers 15 min. La salida suma el break de 30 minutos.')}</div></div></div>
     <div class="hkdate"><button type="button" class="btn" data-hkday="-1" aria-label="${esc(L2('Previous day', 'Día anterior'))}">‹</button>
       <label class="hkdl"><input type="date" id="hkDate" value="${HKDate}" min="${hkShift(today, -60)}" max="${hkShift(today, 7)}"><span>${esc(hkDay(HKDate))}${HKDate === today ? ' · ' + L2('today', 'hoy') : ''}</span></label>
@@ -8340,7 +8342,7 @@ async function hkSave(){
   HKSaving = true; hkRefreshCalc();
   try {
     const d = await call('sc_hkplan_save', {p_date: HKDate, p_head: head, p_rows: rows, p_seen: HKD.plan ? HKD.plan.updated_at : null});
-    HKSaving = false; hkSet(d); toast(L2('HK Game Plan saved', 'HK Game Plan guardado'), 'new');
+    HKSaving = false; hkSet(d); toast(L2('Check-Outs saved', 'Check-Outs guardado'), 'new');
   } catch (e) {
     HKSaving = false; hkRefreshCalc();
     if (/CHANGED/.test(e.message)) {
@@ -8575,7 +8577,7 @@ function gpSideHtml(){
 }
 function gpSeg(){
   const n = gpRooms().filter(GP_F[0][3]).length;
-  return `<div class="gpseg" role="tablist" aria-label="HK Game Plan"><button type="button" role="tab" data-gpm="out" aria-selected="${GP.mode === 'out'}">${esc(L2('Today’s check-outs', 'Salidas de hoy'))}${GP.d ? `<i>${n}</i>` : ''}</button><button type="button" role="tab" data-gpm="plan" aria-selected="${GP.mode === 'plan'}">${esc(L2('Room attendants', 'Plan de camareras'))}</button></div>`;
+  return `<div class="gpseg" role="tablist" aria-label="Check-Outs"><button type="button" role="tab" data-gpm="out" aria-selected="${GP.mode === 'out'}">${esc(L2('Today’s check-outs', 'Salidas de hoy'))}${GP.d ? `<i>${n}</i>` : ''}</button><button type="button" role="tab" data-gpm="plan" aria-selected="${GP.mode === 'plan'}">${esc(L2('Room attendants', 'Plan de camareras'))}</button></div>`;
 }
 function gpNowTxt(){
   const d = new Date(gpNow()), s = d.toLocaleDateString(LANG === 'es' ? 'es-US' : 'en-US', {weekday: 'long', day: 'numeric', month: 'short', timeZone: TZ}).replace('.', '').replace(',', '');
@@ -17285,7 +17287,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
   document.addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (!a || !a.matches || !a.matches('input,textarea,select,[contenteditable]')) app.classList.remove('rdkb'); }, 60));
 })();
 const RD_SHORT = {home: ['Home', 'Inicio'], chat: ['Chat', 'Chat'], todo: ['To-Do', 'To-Do'], board: ['Board', 'Board'], kpi: ['KPI', 'KPI'], guests: ['Guests', 'Huéspedes'],
-  sched: ['Schedule', 'Horario'], passon: ['Pass-on', 'Entregas'], prof: ['Me', 'Yo'], hkplan: ['Game Plan', 'Game Plan'], laundry: ['Laundry', 'Laundry']};
+  sched: ['Schedule', 'Horario'], passon: ['Pass-on', 'Entregas'], prof: ['Me', 'Yo'], hkplan: ['Check-Outs', 'Check-Outs'], laundry: ['Laundry', 'Laundry']};
 function rdNavTabs(){
   if (!S.me) return [];
   const r = S.me.role, own = S.owner || S.me.owner;
