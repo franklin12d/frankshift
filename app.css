@@ -4805,3 +4805,32 @@ header.top .rdbk-top span{position:absolute;width:1px;height:1px;overflow:hidden
 .nfrow[aria-disabled="true"]{cursor:default;background:var(--surface-2)}
 .nfrow[aria-disabled="true"] .dytrack{opacity:.55}
 .nfrow:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* estimated out time per housekeeper */
+.bweta{display:inline-flex;align-items:center;gap:4px;font:700 12px var(--f-body);font-style:normal;color:#1D4ED8;background:#DBEAFE;border-radius:999px;padding:2px 9px;margin-top:2px;width:fit-content}
+.bwlh .bweta{display:flex;margin-top:4px}
+:root[data-theme="dark"] .bweta{color:#BFDBFE;background:#1E3A8A}
+.bwphr{display:flex;align-items:flex-end;gap:7mm}
+.bwpeta{text-align:right;border:1.5px solid #111;border-radius:2mm;padding:1.2mm 3mm}
+.bwpeta small{display:block;font-size:8pt;color:#555;text-transform:uppercase;letter-spacing:.06em}
+.bwpeta b{display:block;font:800 16pt var(--f-body);font-variant-numeric:tabular-nums;line-height:1.1}
+.bwpeta span{display:block;font-size:7.5pt;color:#555}
+
+/* 2.9.1 printed sheet: arrival + linen change */
+.bwpc-a{width:17mm}.bwpc-l{width:16mm}
+.bwpt.so td:nth-child(5){border-left:1px solid #888}
+.bwpt.so td:nth-child(7){border-left:1.5px solid #111}
+.bwpar{text-align:center;line-height:1.05}
+.bwpar b{display:block;font-size:10pt}.bwpar small{display:block;font-size:7pt;color:#555}
+.bwpln{text-align:center}
+.bwpln i{display:inline-block;vertical-align:middle;width:4.5mm;height:4.5mm;border:1.5px solid #111;border-radius:1mm}
+.bwpln.due{background:#FEF08A;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bwpln.due b{display:block;font:800 7.5pt var(--f-body);letter-spacing:.06em;margin-top:.4mm}
+/* 2.9.1 finish window */
+.rcfadd{align-items:center;margin:2px 0 8px}
+.rcfwarn{background:#FEF3C7;color:#92400E;border:1px solid #F59E0B;border-radius:12px;padding:10px 12px;margin:6px 0 10px}
+.rcfwarn .field{margin:8px 0 0}.rcfwarn label{color:#92400E}
+:root[data-theme="dark"] .rcfwarn{background:#422006;color:#FDE68A;border-color:#B45309}
+:root[data-theme="dark"] .rcfwarn label{color:#FDE68A}
+.bdnoph{color:#B45309}
+:root[data-theme="dark"] .bdnoph{color:#FBBF24}

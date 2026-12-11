@@ -4406,8 +4406,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.9.0';
+const APP_VERSION = '2.9.1';
 const CHANGES = [
+  {v: '2.9.1', d: '2026-12-11', en: ["Board: each housekeeper's estimated out time, from her start time on the schedule (or 9:00 AM) plus 27 minutes per check-out and 15 per stayover. It shows under the credits in Assignment, under each name on the Live board, and next to the name on the printed sheet.", "Printed sheet: in the stayovers table, the date the guest arrived and how many nights, plus a Linens box. Every 3 nights it is marked DUE, and the housekeeper ticks it when she changes the sheets.", "Finishing a room: you can add several photos (camera or gallery, up to 10). Photos are not required; with none, the app warns you and asks why, and your supervisor sees that note."],
+    es: ["Board: la hora de salida aproximada de cada housekeeper, desde su hora de entrada en el horario (o 9:00 AM) más 27 minutos por salida y 15 por servicio. Sale debajo de los créditos en Asignación, debajo de cada nombre en el Live board y al lado del nombre en la hoja impresa.", "Hoja impresa: en la tabla de servicios, la fecha en que llegó el huésped y cuántas noches lleva, y una casilla de Sábanas. Cada 3 noches sale marcada TOCA, y la housekeeper la marca cuando cambia las sábanas.", "Terminar un cuarto: puedes subir varias fotos (cámara o galería, hasta 10). La foto no es obligatoria; si no subes ninguna, la app te avisa y te pide por qué, y la supervisora ve esa nota."]},
   {v: '2.9.0', d: '2026-12-11', en: ['Alerts are now Notifications: in Settings and in your profile, Choose notifications opens a panel with an on/off switch for each type (new orders, guest waiting, updates on your requests, mentions, Pass-on alarms, schedule and more). Each person only sees the types for their position', 'What you turn off stops reaching your phones, on every phone where you sign in, and its pop-up and sound inside the app stop too. Lists still show everything', 'Urgent orders and urgent mentions always ring'], es: ['Avisos ahora se llama Notificaciones: en Ajustes y en tu perfil, Elegir notificaciones abre un panel con un interruptor por cada tipo (órdenes nuevas, huésped esperando, avances de tus pedidos, menciones, alarmas de Entregas, horario y más). Cada persona solo ve los tipos de su puesto', 'Lo que apagues deja de llegar a tus teléfonos, en todos los teléfonos donde entras, y también se apaga su aviso y su sonido dentro de la app. Las listas siguen mostrando todo', 'Las órdenes urgentes y las menciones urgentes siempre suenan']},
   {v: '2.8.1', d: '2026-12-11', en: ['When the connection is slow or drops, the app stops waiting after 15 seconds and says so plainly, in English or Spanish. Screens that only read try once more by themselves; anything you save is never sent twice', 'More words now show in Spanish, like Schedules on Home', 'The bottom bar now marks where you are: To-Do for maintenance, and Menu when you open a section from the Menu'],
     es: ['Cuando la conexión está lenta o se cae, la app deja de esperar a los 15 segundos y lo dice claro, en inglés o español. Las pantallas que solo leen vuelven a intentar solas; lo que guardas nunca se envía dos veces', 'Más textos ahora salen en español, como Horarios en Inicio', 'La barra de abajo ahora marca dónde estás: To-Do para mantenimiento, y Menú cuando abres una sección desde el Menú']},
@@ -6873,26 +6875,52 @@ async function rcStart(id, data){
   catch (e) { RC.busy = false; return toast(esc(bdErr(e))); }
   RC.busy = false; bdAct(id, 'start');
 }
+// 2.9.1: finish window. Photos are optional (camera or gallery, up to 10); with none, it warns and asks why, and that note goes to the supervisor.
+let RCF = {id: null, pics: [], sent: 0, why: ''};
+const RCF_MAX = 10;
 function rcFinish(id, data){
   const r = (BD.rooms || []).find(x => x.id === id); if (!r) return;
-  let saved = false;
+  if (RCF.id !== id) RCF = {id, pics: [], sent: 0, why: ''};
+  if (data && RCF.pics.length < RCF_MAX) RCF.pics.push(data);
+  const n = RCF.pics.length, full = n >= RCF_MAX;
   openModal(`<div data-noi18n><h2>${esc(L2('Finish room ' + r.room + '?', '¿Terminar el cuarto ' + r.room + '?'))}</h2>
-    <div class="rcthumb"><img src="${data}" alt="${esc(L2('After photo', 'Foto del después'))}"></div>
-    <p class="hint">${esc(L2('This photo goes to your supervisor and the room goes to inspection.', 'Esta foto le llega a la supervisora y el cuarto pasa a inspección.'))}</p>
+    <p class="hint">${esc(L2('Photos of how you left the room go to your supervisor, and the room goes to inspection.', 'Las fotos de cómo dejaste el cuarto le llegan a la supervisora y el cuarto pasa a inspección.'))}</p>
+    <div class="li-pfs rcfpics">${RCF.pics.map((p, i) => `<div class="li-pf"><img src="${p}" alt="${esc(L2('Photo ', 'Foto ') + (i + 1))}">${i >= RCF.sent ? `<button type="button" data-rcfdel="${i}" aria-label="${esc(L2('Remove', 'Quitar'))}">×</button>` : ''}</div>`).join('')}</div>
+    <div class="btnrow rcfadd"><button class="btn pri" type="button" id="rcfCam"${full ? ' disabled' : ''}>📷 ${esc(n ? L2('Another photo', 'Otra foto') : L2('Take photo', 'Tomar foto'))}</button>
+      <button class="btn" type="button" id="rcfGal"${full ? ' disabled' : ''}>🖼 ${esc(L2('From gallery', 'De la galería'))}</button>${n ? `<span class="small">${n}/${RCF_MAX}</span>` : ''}</div>
+    ${n ? '' : `<div class="rcfwarn"><b>⚠ ${esc(L2('You are not uploading a photo.', 'No estás subiendo foto.'))}</b>
+      <div class="field"><label for="rcfWhy">${esc(L2('Write why (your supervisor will see it)', 'Escribe por qué (la supervisora lo verá)'))}</label><textarea id="rcfWhy" rows="2" maxlength="300" placeholder="${esc(L2('My phone camera is not working', 'La cámara de mi teléfono no sirve'))}">${esc(RCF.why)}</textarea></div></div>`}
     <div class="err" id="rcfErr"></div>
-    <div class="btnrow rcbtns"><button class="btn bdready rcbig" type="button" id="rcfGo">✓ ${esc(L2('Yes, I finished', 'Sí, terminé'))}</button>
-      <button class="btn" type="button" id="rcfAgain">📷 ${esc(L2('Take it again', 'Tomarla otra vez'))}</button><button class="btn" type="button" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
-  $('#rcfAgain').onclick = () => { closeModal(); rcCam(id, 'after'); };
+    <div class="btnrow rcbtns"><button class="btn bdready rcbig" type="button" id="rcfGo">✓ ${esc(n ? L2('Yes, I finished', 'Sí, terminé') : L2('Finish without photo', 'Terminar sin foto'))}</button>
+      <button class="btn" type="button" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
+  const why = $('#rcfWhy'); if (why) why.oninput = () => { RCF.why = why.value; };
+  $('#rcfCam').onclick = () => { closeModal(); rcCam(id, 'after'); };
+  $('#rcfGal').onclick = () => {
+    let g = $('#rcGal');
+    if (!g) { g = document.createElement('input'); g.type = 'file'; g.accept = 'image/*'; g.multiple = true; g.id = 'rcGal'; g.hidden = true; document.body.appendChild(g);
+      g.addEventListener('change', async e => { const fs = [...(e.target.files || [])]; e.target.value = ''; const rid = RCF.id; if (!fs.length || !rid) return;
+        const room = RCF.pics.length + fs.length > RCF_MAX; let bad = 0;
+        for (const f of fs.slice(0, RCF_MAX - RCF.pics.length)) { try { RCF.pics.push(await shrink(f, 1100, .7)); } catch { bad++; } }
+        rcFinish(rid); if (bad) toast(esc(bdErr({message: 'BAD_PHOTO'})));
+        else if (room) toast(esc(L2(`Up to ${RCF_MAX} photos per room.`, `Hasta ${RCF_MAX} fotos por cuarto.`))); }); }
+    g.value = ''; g.click();
+  };
+  $('#modalBody').querySelectorAll('[data-rcfdel]').forEach(b => b.onclick = () => { const i = +b.dataset.rcfdel; if (i >= RCF.sent) { RCF.pics.splice(i, 1); rcFinish(id); } });
   $('#rcfGo').onclick = async () => {
-    const b = $('#rcfGo'); b.disabled = true; $('#rcfErr').textContent = '';
+    const b = $('#rcfGo'), err = $('#rcfErr'); err.textContent = '';
+    const w = (RCF.why || '').trim();
+    if (!RCF.pics.length && w.length < 3) { err.textContent = L2('Write why you are not uploading a photo.', 'Escribe por qué no subes foto.'); if (why) why.focus(); return; }
+    b.disabled = true; $('#modalBody').querySelectorAll('[data-rcfdel],#rcfCam,#rcfGal').forEach(x => { x.disabled = true; });
     try {
-      if (!saved) { await call('sc_board_hk_photo_add', {p_id: id, p_data: data}); saved = true; $('#rcfAgain').hidden = true; }
-      bdSet(await call('sc_board_checkout', {p_id: id, p_note: r.hk_note || null}), true);
-    } catch (e) { b.disabled = false; $('#rcfErr').textContent = bdErr(e); return; }
+      while (RCF.sent < RCF.pics.length) { b.textContent = L2(`Sending photo ${RCF.sent + 1} of ${RCF.pics.length}…`, `Enviando foto ${RCF.sent + 1} de ${RCF.pics.length}…`);
+        await call('sc_board_hk_photo_add', {p_id: id, p_data: RCF.pics[RCF.sent]}); RCF.sent++; }
+      bdSet(await call('sc_board_checkout', {p_id: id, p_note: r.hk_note || null, p_nophoto: RCF.pics.length ? null : w}), true);
+    } catch (e) { const m = bdErr(e); rcFinish(id); const x = $('#rcfErr'); if (x) x.textContent = m; return; }
+    RCF = {id: null, pics: [], sent: 0, why: ''};
     closeModal(); fx('done'); BDRoom = null;
     fetch(API + '/functions/v1/notify', {method:'POST', headers:{'Content-Type':'application/json', apikey: KEY}, body: JSON.stringify({token: S.token, board_insp: id})}).catch(() => {});
-    const n = (BD.rooms || []).find(x => x.id === id);
-    toast(esc(L2('Room ', 'Cuarto ') + r.room + L2(' sent to inspection', ' enviado a inspección') + (n && n.mpr != null ? ` · ${n.mpr} min` : '')), 'new');
+    const nn = (BD.rooms || []).find(x => x.id === id);
+    toast(esc(L2('Room ', 'Cuarto ') + r.room + L2(' sent to inspection', ' enviado a inspección') + (nn && nn.mpr != null ? ` · ${nn.mpr} min` : '')), 'new');
     bdRender(); try { window.scrollTo({top: 0}); } catch {}
   };
 }
@@ -6931,7 +6959,7 @@ $('#view-board').addEventListener('click', e => {
   if (e.target.closest('[data-rcback]')) { BDRoom = null; bdRender(); return; }
   const s = e.target.closest('[data-rcstart]'); if (s) { const r = (BD.rooms || []).find(x => x.id === s.dataset.rcstart); if (!r) return;
     return +r.before_photos > 0 ? bdAct(r.id, 'start', null, s) : rcCam(r.id, 'before'); }
-  const d = e.target.closest('[data-rcdone]'); if (d) return rcCam(d.dataset.rcdone, 'after');
+  const d = e.target.closest('[data-rcdone]'); if (d) return rcFinish(d.dataset.rcdone);
   const n = e.target.closest('[data-rcnosvc]'); if (n) return rcNoSvc(n.dataset.rcnosvc);
   const nt = e.target.closest('[data-rcnote]'); if (nt) return rcNote(nt.dataset.rcnote);
   const sp = e.target.closest('[data-rcstrip]'); if (sp) return bdAct(sp.dataset.rcstrip, 'hkstrip', sp.getAttribute('aria-checked') === 'true' ? 'off' : 'on', sp);
@@ -7292,15 +7320,15 @@ function bdBefore(id){
 // on the supervisor's row: the detail and how many before / after photos
 function bdHkLine(r){
   const nb = +r.before_photos || 0, n = r.hk_photos || 0, nn = +r.nosvc_photos || 0;
-  if (!(r.hk_note || n || nb || nn) || ['dirty', 'ready'].includes(r.status)) return '';
+  if (!(r.hk_note || n || nb || nn || r.nophoto) || ['dirty', 'ready'].includes(r.status)) return '';
   const id = esc(r.id), ph = [nn ? L2('No service ', 'No quiere servicio ') + nn : '', nb ? L2('Before ', 'Antes ') + nb : '', n ? L2('After ', 'Después ') + n : ''].filter(Boolean).join(' · ');
-  return `<div class="bdhkn">${r.hk_note ? `<b>⚠ ${esc(r.hk_note)}</b>` : ''}${r.hk_note && ph ? ' · ' : ''}${ph ? `<button class="linkbtn" type="button" data-bdpics="${id}">📷 ${esc(ph)}</button>` : ''}</div>`;
+  return `<div class="bdhkn">${r.nophoto ? `<b class="bdnoph">📷✕ ${esc(L2('No photo: ', 'Sin foto: ') + r.nophoto)}</b>${r.hk_note || ph ? ' · ' : ''}` : ''}${r.hk_note ? `<b>⚠ ${esc(r.hk_note)}</b>` : ''}${r.hk_note && ph ? ' · ' : ''}${ph ? `<button class="linkbtn" type="button" data-bdpics="${id}">📷 ${esc(ph)}</button>` : ''}</div>`;
 }
 function bdHkBox(r){
   const nb = +r.before_photos || 0;
-  if (!(r.hk_note || r.hk_photos || nb)) return '';
+  if (!(r.hk_note || r.hk_photos || nb || r.nophoto)) return '';
   const load = `<span class="small">${esc(L2('Loading photos…', 'Cargando fotos…'))}</span>`;
-  return `<div class="bdhkbox">${r.hk_note ? `<div><b>⚠ ${esc(L2('Detail from ', 'Detalle de ') + (r.hk_note_by || r.to_name || L2('the housekeeper', 'la housekeeper')))}:</b> ${esc(r.hk_note)}</div>` : r.hk_photos || r.status === 'insp' ? `<div><b>✓ ${esc(L2('Housekeeper: everything OK', 'Housekeeper: todo bien'))}</b></div>` : ''}
+  return `<div class="bdhkbox">${r.nophoto ? `<div class="bdnoph"><b>📷✕ ${esc(L2('Finished without a photo', 'Terminó sin foto'))}:</b> ${esc(r.nophoto)}</div>` : ''}${r.hk_note ? `<div><b>⚠ ${esc(L2('Detail from ', 'Detalle de ') + (r.hk_note_by || r.to_name || L2('the housekeeper', 'la housekeeper')))}:</b> ${esc(r.hk_note)}</div>` : r.hk_photos || r.status === 'insp' ? `<div><b>✓ ${esc(L2('Housekeeper: everything OK', 'Housekeeper: todo bien'))}</b></div>` : ''}
     ${nb || r.hk_photos ? `<div class="bfba">${nb ? `<div><small>${esc(L2('Before', 'Antes'))} · ${nb}</small><div class="bdrpics" id="bdkBf">${load}</div></div>` : ''}${r.hk_photos ? `<div><small>${esc(L2('After', 'Después'))} · ${r.hk_photos}</small><div class="bdrpics" id="bdkHk">${load}</div></div>` : ''}</div>` : ''}</div>`;
 }
 async function bdHkLoad(r){
@@ -7671,7 +7699,7 @@ function bwAsgHtml(){
   const colsH = cols.length ? cols.map(c => { const mine = rooms.filter(r => r.to === c.id).sort(bwNum);
       const nc = mine.filter(r => r.kind === 'co').length, ns = mine.length - nc, done = bdDone(mine);
       return `<section class="bwcol" data-bwdrop="${esc(c.id)}" aria-label="${esc(c.name)}"><div class="bwch"><span class="bwav" style="--av:${bwAv(c.id)}">${esc(initials(c.name).slice(0, 1))}</span><div><b>${esc(c.name)}</b><small>${esc(L2(`Total ${mine.length} rooms`, `Total ${mine.length} habitaciones`))}</small></div></div>
-        <div class="bwcnt"><i class="bwt co">C/O ${nc}</i><i class="bwt so">SO ${ns}</i>${mine.length ? `<span>${esc(bdCrTxt(bdCrSum(mine)))}${done ? ' · ' + esc(L2(`${done} done`, done > 1 ? `${done} listas` : '1 lista')) : ''}</span>` : ''}</div>
+        <div class="bwcnt"><i class="bwt co">C/O ${nc}</i><i class="bwt so">SO ${ns}</i>${mine.length ? `<span>${esc(bdCrTxt(bdCrSum(mine)))}${done ? ' · ' + esc(L2(`${done} done`, done > 1 ? `${done} listas` : '1 lista')) : ''}</span>${bwEtaChip(c.id, mine)}` : ''}</div>
         <div class="bwlist">${mine.map(bwChip).join('')}<div class="bwdrophere">${esc(L2('Drop here', 'Suelta aquí'))}</div></div></section>`; }).join('')
     : `<div class="bwnocol">${esc(L2('Tap who works today above. Each housekeeper gets a column to drop rooms in.', 'Toca arriba quién trabaja hoy. Cada housekeeper tiene una columna para soltar habitaciones.'))}</div>`;
   return stepH + sum + whoH + `<div class="bwboard">${freeH}<div class="bwcols" id="bwCols">${colsH}</div></div>` + bwBarHtml(cols);
@@ -7817,7 +7845,7 @@ function bwlSheetHtml(){
   const block = (list, max) => Array.from({length: max}, (_, i) => bwlCell(list[i], i + 1)).join('');
   const colH = per.map(p => { const d = bdDone(p.all), now = p.all.find(r => r.status === 'cleaning');
     return `<section class="bwlcol" data-bwdrop="${esc(p.c.id)}" aria-label="${esc(p.c.name)}"><div class="bwlh"><span class="bwav" style="--av:${bwAv(p.c.id)}">${esc(initials(p.c.name).slice(0, 1))}</span><div><b>${esc(p.c.name)}</b>`
-      + `<small>${esc(`C/O ${p.co.length} · S/O ${p.so.length} · ` + L2(`${d} of ${p.all.length} done`, `${d} de ${p.all.length} listas`))}</small>${now ? `<small class="bwlnow">${esc(L2('Cleaning ', 'Limpiando ') + now.room)}</small>` : ''}</div><button type="button" class="bwpi" data-bwp="${esc(p.c.id)}" title="${esc(L2('Print ', 'Imprimir la hoja de ') + p.c.name)}" aria-label="${esc(L2('Print ', 'Imprimir la hoja de ') + p.c.name)}">🖨</button></div>`
+      + `<small>${esc(`C/O ${p.co.length} · S/O ${p.so.length} · ` + L2(`${d} of ${p.all.length} done`, `${d} de ${p.all.length} listas`))}</small>${bwEtaChip(p.c.id, p.all)}${now ? `<small class="bwlnow">${esc(L2('Cleaning ', 'Limpiando ') + now.room)}</small>` : ''}</div><button type="button" class="bwpi" data-bwp="${esc(p.c.id)}" title="${esc(L2('Print ', 'Imprimir la hoja de ') + p.c.name)}" aria-label="${esc(L2('Print ', 'Imprimir la hoja de ') + p.c.name)}">🖨</button></div>`
       + `<div class="bwlsec">${esc(L2('Check-outs', 'Salidas'))}</div>${block(p.co, nCo)}<div class="bwlsec so">Stayovers</div>${block(p.so, nSo)}</section>`; }).join('');
   const tot = [['co', co, 'Total check out', 'Total check out'], ['so', so, 'Total stayover', 'Total stayover'], ['vr', n(r => r.status === 'insp'), 'To inspect (V/R)', 'Por inspeccionar (V/R)'],
     ['vci', n(r => r.status === 'vacant'), 'Inspected (VCI)', 'Inspeccionadas (VCI)'], ['dnd', n(r => r.status === 'refused' || r.status === 'dnd'), 'DND', 'DND'], ['free', free.length, 'Not assigned', 'Sin asignar']];
@@ -7844,13 +7872,35 @@ function bwpNote(r){
   if (r.asg_note) n.push(r.asg_note);
   return n.join(' · ');
 }
+// estimated out time: when the housekeeper starts (schedule, or 9:00 AM) plus BW_MIN_CO minutes per check-out and BW_MIN_SO per stayover
+const BW_MIN_CO = 27, BW_MIN_SO = 15, BW_START0 = 9 * 60, bwMinS = m => bwMin(m).replace(/(AM|PM)$/, ' $1');
+function bwEta(id, list){
+  if (!list.length) return null;
+  const sc = bwSc(), x = sc && sc.by && sc.by[id], st = x && !x.off && x.start != null ? +x.start : null, start = st == null ? BW_START0 : st;
+  const co = list.filter(r => r.kind === 'co').length, so = list.length - co, end = Math.round((start + co * BW_MIN_CO + so * BW_MIN_SO) / 5) * 5;
+  return {end, txt: bwMinS(end), why: L2(`Starts ${bwMinS(start)}${st == null ? ' (no schedule)' : ''} + ${co} C/O × ${BW_MIN_CO} min + ${so} SO × ${BW_MIN_SO} min`, `Entra ${bwMinS(start)}${st == null ? ' (sin horario)' : ''} + ${co} salidas × ${BW_MIN_CO} min + ${so} servicios × ${BW_MIN_SO} min`)};
+}
+const bwEtaChip = (id, list) => { const e = bwEta(id, list); return e ? `<em class="bweta" title="${esc(e.why)}">🕒 ${esc(L2('Out ~', 'Sale ~') + e.txt)}</em>` : ''; };
+// 2.9.1: when the guest arrived and whether today is a linen change (every 3 nights)
+function bwpArr(r){
+  if (!r || !r.arr || !BD || !BD.date) return null;
+  const a = new Date(String(r.arr).slice(0, 10) + 'T12:00:00'), t = new Date(BD.date + 'T12:00:00'), n = Math.round((t - a) / 864e5);
+  if (!isFinite(n) || n < 0) return null;
+  return {md: (a.getMonth() + 1) + '/' + a.getDate(), n, due: n > 0 && n % 3 === 0};
+}
 function bwpTable(title, list, cls){
-  const row = (r, i) => { if (!r) return `<tr class="bwpblank"><td>${i}</td><td></td><td></td><td></td><td></td><td></td><td class="bwpok"><i></i></td></tr>`;
+  const so = cls === 'so', ex = so ? '<td></td><td class="bwpln"><i></i></td>' : '';
+  const arr = r => { const a = bwpArr(r); if (!a) return `<td class="bwpar">—</td><td class="bwpln"><i></i></td>`;
+    return `<td class="bwpar"><b>${esc(a.md)}</b><small>${esc(L2(a.n === 1 ? '1 night' : a.n + ' nights', a.n === 1 ? '1 noche' : a.n + ' noches'))}</small></td>`
+      + `<td class="bwpln${a.due ? ' due' : ''}"><i></i>${a.due ? `<b>${esc(L2('DUE', 'TOCA'))}</b>` : ''}</td>`; };
+  const row = (r, i) => { if (!r) return `<tr class="bwpblank"><td>${i}</td><td></td><td></td><td></td>${ex}<td></td><td></td><td class="bwpok"><i></i></td></tr>`;
     const [c, k] = bwlCode(r);
-    return `<tr><td>${i}</td><td class="bwprm">${esc(r.room)}</td><td><span class="bwlc" data-k="${k}">${esc(c)}</span></td><td class="bwpnt">${esc(bwpNote(r))}</td><td></td><td></td><td class="bwpok"><i></i></td></tr>`; };
+    return `<tr><td>${i}</td><td class="bwprm">${esc(r.room)}</td><td><span class="bwlc" data-k="${k}">${esc(c)}</span></td><td class="bwpnt">${esc(bwpNote(r))}</td>${so ? arr(r) : ''}<td></td><td></td><td class="bwpok"><i></i></td></tr>`; };
   const rows = list.map((r, i) => row(r, i + 1)).join('') + row(null, list.length + 1) + row(null, list.length + 2);
-  return `<table class="bwpt ${cls}"><colgroup><col class="bwpc-n"><col class="bwpc-r"><col class="bwpc-c"><col><col class="bwpc-t"><col class="bwpc-t"><col class="bwpc-i"></colgroup>`
-    + `<caption>${esc(title)} · ${list.length}</caption><thead><tr><th>#</th><th>${esc(L2('Room', 'Hab.'))}</th><th>${esc(L2('Code', 'Código'))}</th><th>${esc(L2('Note', 'Nota'))}</th><th>${esc(L2('In', 'Entrada'))}</th><th>${esc(L2('Out', 'Salida'))}</th><th>${esc(L2('Insp.', 'Insp.'))}</th></tr></thead><tbody>${rows}</tbody></table>`;
+  return `<table class="bwpt ${cls}"><colgroup><col class="bwpc-n"><col class="bwpc-r"><col class="bwpc-c"><col>${so ? '<col class="bwpc-a"><col class="bwpc-l">' : ''}<col class="bwpc-t"><col class="bwpc-t"><col class="bwpc-i"></colgroup>`
+    + `<caption>${esc(title)} · ${list.length}</caption><thead><tr><th>#</th><th>${esc(L2('Room', 'Hab.'))}</th><th>${esc(L2('Code', 'Código'))}</th><th>${esc(L2('Note', 'Nota'))}</th>`
+    + (so ? `<th>${esc(L2('Arrived', 'Llegó'))}</th><th>${esc(L2('Linens', 'Sábanas'))}</th>` : '')
+    + `<th>${esc(L2('In', 'Entrada'))}</th><th>${esc(L2('Out', 'Salida'))}</th><th>${esc(L2('Insp.', 'Insp.'))}</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 // 1.83.0: portrait, one letter page per housekeeper. The rows grow to fill the page (6 to 13 mm each), so a short list
 // still uses the paper and a long one still fits; with very many rooms it goes on to a second page.
@@ -7862,8 +7912,8 @@ function bwpSheet(c){
   const rh = Math.min(13, Math.max(6, 150 / (all.length + 4))).toFixed(1);
   const box = (l, v) => `<span><small>${esc(l)}</small><b>${esc(v)}</b></span>`;
   return `<section class="bwps" style="--bwprh:${rh}mm"><header class="bwph"><div><b>Daily Room Distribution Board</b><span>${esc(((S.hotel && S.hotel.name) || '') + ' · ' + day)}</span></div>
-      <div class="bwpwho"><small>Housekeeper</small><b>${esc(c.name)}</b></div></header>
-    <div class="bwpsum">${box(L2('Check-outs', 'Salidas'), co.length)}${box(L2('Stayovers', 'Servicios'), so.length)}${box(L2('Rooms', 'Cuartos'), all.length)}${box(L2('Credits', 'Créditos'), bdCrSum(all))}${box(L2('Printed', 'Impresa'), fmtTime(Date.now()))}</div>
+      <div class="bwphr">${(e => e ? `<div class="bwpeta"><small>${esc(L2('Estimated out', 'Salida aprox.'))}</small><b>${esc(e.txt)}</b><span>${esc(e.why)}</span></div>` : '')(bwEta(c.id, all))}<div class="bwpwho"><small>Housekeeper</small><b>${esc(c.name)}</b></div></div></header>
+    <div class="bwpsum">${box(L2('Check-outs', 'Salidas'), co.length)}${box(L2('Stayovers', 'Servicios'), so.length)}${box(L2('Rooms', 'Cuartos'), all.length)}${box(L2('Credits', 'Créditos'), bdCrSum(all))}${(n => n ? box(L2('Linen changes', 'Cambio de sábanas'), n) : '')(so.filter(r => (bwpArr(r) || {}).due).length)}${box(L2('Printed', 'Impresa'), fmtTime(Date.now()))}</div>
     ${bwpTable(L2('Check-outs', 'Salidas (check-outs)'), co, 'co')}${bwpTable(L2('Stayovers', 'Servicios (stayovers)'), so, 'so')}
     <footer class="bwpfoot">${leg ? `<div class="bwpleg">${leg}</div>` : ''}
     <div class="bwpsig"><span>${esc(L2('Housekeeper signature', 'Firma housekeeper'))}</span><span>${esc(L2('Supervisor signature', 'Firma supervisora'))}</span></div></footer></section>`;
