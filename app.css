@@ -4928,3 +4928,26 @@ header.top .rdbk-top span{position:absolute;width:1px;height:1px;overflow:hidden
   .wq-ed{padding-left:0}.wq-row.sub .wq-ed{padding-left:0}
   .wq-bar.sm{width:48px}
 }
+/* 2.10.1 Wyndham QA: Waive and the 1-5 condition rating */
+.s-waived{--sc:#0E9F9A}
+.wq-row.s-waived .wq-chk[aria-pressed="true"]{background:#0E9F9A;border-color:#0E9F9A}
+.wq-row.s-waived .wq-l1 b{color:var(--ink-2)}
+.r-1{--rc:#E5484D}.r-2{--rc:#F2994A}.r-3{--rc:#D4A72C}.r-4{--rc:#3FA66B}.r-5{--rc:#1F8A50}
+.wq-rt{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:color-mix(in srgb,var(--rc) 75%,var(--ink));background:color-mix(in srgb,var(--rc) 13%,transparent);border-radius:6px;padding:1px 6px}
+.wq-rate{display:flex;flex-direction:column;gap:6px}
+.wq-rh{font:700 12px var(--f-body);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.wq-rs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.wq-rs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:6px 4px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font:inherit}
+.wq-rs button b{font:700 17px var(--f-display);color:var(--rc)}
+.wq-rs button span{font:600 11px/1.2 var(--f-body);color:var(--ink-2);text-align:center}
+.wq-rs button[aria-pressed="true"]{background:var(--rc);border-color:var(--rc)}
+.wq-rs button[aria-pressed="true"] b,.wq-rs button[aria-pressed="true"] span{color:#fff}
+@media (max-width:600px){.wq-rs button span{font-size:10px}}
+.wq-cms{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.wq-cms li{border-left:3px solid var(--accent);background:var(--surface);border-radius:0 10px 10px 0;padding:7px 11px}
+.wq-row.ex .wq-cms li{background:var(--surface)}
+.wq-cmh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:12px;color:var(--ink-3)}
+.wq-cmh b{font:600 13px var(--f-body);color:var(--ink)}
+.wq-cms p{margin:2px 0 0;font-size:14px;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.wq-gen .wq-cms{margin-top:10px}
+.wq-gen .wq-cms li{background:var(--surface-2)}

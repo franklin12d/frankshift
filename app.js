@@ -4408,7 +4408,7 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.10.0';
+const APP_VERSION = '2.10.1';
 const CHANGES = [
   {v: '2.9.4', d: '2026-12-11', en: ['HK Game Plan is now called Check-Outs, in the Menu and on its screen.'],
     es: ['HK Game Plan ahora se llama Check-Outs, en el Menú y en su pantalla.']},
@@ -18095,17 +18095,20 @@ const WQ_ROWS = [[0,"100.02.03","Preventative Maintenance",0,7],[0,"100.02.05","
 const WQ_LIST = {"MGT":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268,269,270,271,272,273,274,275,276,277,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,301,302,303,304,305,306,307,308,309,310,311,312,313,314,315,316,317,318,319,320,321,322,323,324,325,326,327,328,329,330,331,332,333,334,335,336,337,338,339,340,341,342,343,344,345,346,347,348,349,350,351,352,353,354,355,356,357,358,359],"HWY":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,360,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,167,168,174,175,361,362,363,364,365,366,176,177,178,179,180,181,182,183,184,187,188,189,190,191,192,193,194,195,196,367,197,198,199,200,203,204,205,206,207,208,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,368,369,370,371,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,267,372,269,270,271,373,272,273,274,277,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,301,302,303,304,305,306,307,308,309,310,311,312,313,317,321,322,374,323,324,325,326,327,328,329,330,331,332,333,334,335,336,337,340,341,342,343,375,376,377,344,345,346,347,349,350,351,354,355,356,357,378,358,359],"FDT":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,360,57,58,59,60,61,62,63,64,65,66,379,67,68,69,70,380,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,167,168,174,175,361,362,363,364,365,366,176,177,178,179,180,181,182,183,184,187,188,189,190,191,192,193,194,195,196,367,197,198,381,200,203,204,205,206,207,208,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,368,369,382,370,371,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,267,372,268,269,270,271,373,272,273,274,277,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,301,302,303,304,305,306,307,308,309,310,311,312,313,317,321,322,374,323,324,325,326,327,328,329,330,331,332,333,334,335,336,337,340,341,342,343,344,345,346,347,349,350,351,354,355,356,357,378,358,359]};
 /* 2.10.0 Wyndham QA (Front Desk): every line of the hotel's Wyndham self evaluation, with a status, a note and a % ready bar.
    Baymont = Maingate (MGT), Howard Johnson = Highway (HWY), Travelodge = Fundamental (FDT). The visit can come any day, so it is always on.
-   % ready = Completed lines / (all lines - N/A). Screen: Front desk, HK supervisors, Sub manager, Manager and the superuser (the server checks the same). */
+   % ready = (Completed + Waive lines) / (all lines - N/A). 2.10.1: Waive status, and a 1-5 condition rating on every line the self evaluation checks for Condition.
+    Screen: Front desk, HK supervisors, Sub manager, Manager and the superuser (the server checks the same). */
 const WQ = {h: '', d: null, at: 0, loading: false, missing: false, err: '', f: 'all', q: '', open: new Set(), exp: '', hist: {}, draft: {}, busy: new Set()};
 try { WQ.h = ls.get('sc.wqHotel', '') || ''; WQ.open = new Set(ls.get('sc.wqOpen', []) || []); } catch {}
 const wqAllowed = () => !!(S.me && (S.owner || S.me.owner || ['fd', 'sup', 'sub', 'mgr'].includes(S.me.role)));
 const WQ_BRAND = {MGT: 'Baymont by Wyndham', HWY: 'Howard Johnson by Wyndham', FDT: 'Travelodge by Wyndham'};
-const WQ_ST = {todo: ['Pending', 'Pendiente'], work: ['In progress', 'En proceso'], fail: ['Needs fixing', 'Falla'], done: ['Completed', 'Completado'], na: ['N/A', 'No aplica']};
-const WQ_ORDER = ['todo', 'fail', 'work', 'done', 'na'];
+const WQ_ST = {todo: ['Pending', 'Pendiente'], work: ['In progress', 'En proceso'], fail: ['Needs fixing', 'Falla'], done: ['Completed', 'Completado'], waived: ['Waive', 'Waive'], na: ['N/A', 'No aplica']};
+const WQ_ORDER = ['todo', 'fail', 'work', 'done', 'waived', 'na'];
+const WQ_RATE = [[1, 'Poor', 'Mala'], [2, 'Needs to be fixed', 'Hay que arreglar'], [3, 'Pass inspection', 'Pasa la inspección'], [4, 'Good', 'Buena'], [5, 'Excellent', 'Excelente']];
+const wqRt = n => { const r = WQ_RATE[n - 1]; return r ? n + ' · ' + L2(r[1], r[2]) : ''; };
 const WQ_CHK = [[1, 'Compliance', 'Cumplimiento'], [2, 'Condition', 'Condición'], [4, 'Cleanliness', 'Limpieza']];
 const WQ_ERR = {QA_ONLY: ['Wyndham QA is for Front desk, supervisors and managers.', 'Wyndham QA es para Front desk, supervisoras y gerentes.'],
   BAD_HOTEL: ["That hotel isn't one of yours.", 'Ese hotel no es tuyo.'], BAD_ITEM: ['That line is not on the list. Refresh.', 'Esa línea no está en la lista. Actualiza.'],
-  BAD_STATUS: ['Pick a status.', 'Elige un estado.']};
+  BAD_STATUS: ['Pick a status.', 'Elige un estado.'], BAD_RATING: ['Pick a rating from 1 to 5.', 'Elige una calificación del 1 al 5.']};
 const wqE = e => { const k = Object.keys(WQ_ERR).find(x => String(e && e.message || e).includes(x)); return k ? L2(...WQ_ERR[k]) : String(e && e.message || e); };
 const wqSt = s => L2(...(WQ_ST[s] || WQ_ST.todo));
 const wqTs = t => t ? new Date(t).toLocaleString(LOC(), {timeZone: TZ, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) : '';
@@ -18124,11 +18127,15 @@ function wqLines(h){
 const wqMarks = () => { const m = {}; ((WQ.d && WQ.d.marks) || []).forEach(x => { m[x.item] = x; }); return m; };
 const wqStOf = (m, k) => (m[k] && m[k].status) || 'todo';
 function wqStats(lines, m){
-  const c = {todo: 0, work: 0, fail: 0, done: 0, na: 0}; lines.forEach(l => { c[wqStOf(m, l.key)]++; });
-  const base = lines.length - c.na; return {c, n: lines.length, base, pct: base ? Math.round(c.done / base * 100) : 0};
+  const c = {todo: 0, work: 0, fail: 0, done: 0, waived: 0, na: 0}; lines.forEach(l => { const s = wqStOf(m, l.key); c[s in c ? s : 'todo']++; });
+  const base = lines.length - c.na, ok = c.done + c.waived; return {c, n: lines.length, base, ok, pct: base ? Math.round(ok / base * 100) : 0};
 }
 const wqDirty = () => Object.keys(WQ.draft).length > 0;
-const wqNoteVal = (k, x) => WQ.draft[k] != null ? WQ.draft[k] : (x && x.note) || '';
+const wqNoteVal = k => WQ.draft[k] != null ? WQ.draft[k] : '';
+// 2.10.1: every saved comment of a line, newest first, with the full name and mm/dd/yyyy hh:mm
+const wqTsF = t => { if (!t) return ''; const p = {}; new Intl.DateTimeFormat('en-US', {timeZone: TZ, month: '2-digit', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true}).formatToParts(new Date(t)).forEach(x => { p[x.type] = x.value; }); return `${p.month}/${p.day}/${p.year} ${p.hour}:${p.minute} ${p.dayPeriod || ''}`.trim(); };
+function wqCms(k){ const d = WQ.d || {}; if (d.notes) return d.notes.filter(n => n.item === k); const x = (d.marks || []).find(y => y.item === k); return x && x.note ? [{item: k, note: x.note, by: x.by, at: x.at}] : []; }
+const wqCmHtml = k => { const c = wqCms(k); return c.length ? `<ul class="wq-cms" aria-label="${esc(L2('Comments', 'Comentarios'))}">${c.map(n => `<li><div class="wq-cmh"><b>${esc(String(n.by || '').trim() || '—')}</b><span>${esc(wqTsF(n.at))}</span></div><p>${esc(n.note)}</p></li>`).join('')}</ul>` : ''; };
 const wqTone = p => p >= 100 ? 'ok' : p >= 80 ? 'good' : p >= 50 ? 'mid' : 'low';
 async function wqLoad(force){
   if (WQ.loading || WQ.missing || !S.token || !S.me) return;
@@ -18158,7 +18165,7 @@ function wqPaint(){
   $('#wqTop').innerHTML = `<div class="li-band" style="--hc:${liHot(d.hotel)}"><b>${esc(hotelShort(d.hotel))}</b><span>${esc(WQ_BRAND[d.hotel] || '')}</span></div>
     <div class="wq-sum t-${wqTone(st.pct)}"><div class="wq-pct"><b>${st.pct}%</b><span>${esc(L2('ready', 'listo'))}</span></div>
     <div class="wq-barw"><div class="wq-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${st.pct}" aria-label="${esc(L2('Ready for QA', 'Listos para el QA'))}"><i style="width:${st.pct}%"></i></div>
-    <p class="wq-sub">${esc(L2(`${st.c.done} of ${st.base} lines completed`, `${st.c.done} de ${st.base} líneas completadas`) + (st.c.na ? L2(` · ${st.c.na} N/A don't count`, ` · ${st.c.na} no aplica no cuentan`) : ''))}</p>
+    <p class="wq-sub">${esc(L2(`${st.ok} of ${st.base} lines completed`, `${st.ok} de ${st.base} líneas completadas`) + (st.c.waived ? L2(` · ${st.c.waived} Waive count as completed`, ` · ${st.c.waived} con Waive cuentan como completas`) : '') + (st.c.na ? L2(` · ${st.c.na} N/A don't count`, ` · ${st.c.na} no aplica no cuentan`) : ''))}</p>
     ${last ? `<p class="wq-last">${esc(L2('Last change: ', 'Último cambio: ') + wqWho(last.by) + ' · ' + wqTs(last.at))}</p>` : ''}</div></div>`;
   const fl = [['all', L2('All', 'Todas'), st.n]].concat(WQ_ORDER.map(s => [s, wqSt(s), st.c[s]]));
   $('#wqFilt').innerHTML = `<div class="wq-filt" role="group" aria-label="${esc(L2('Show', 'Mostrar'))}">${fl.map(([k, l, n]) => `<button type="button" class="wq-f s-${k}" data-wqf="${k}" aria-pressed="${WQ.f === k}"><i></i>${esc(l)} <b>${n}</b></button>`).join('')}</div>`;
@@ -18171,39 +18178,42 @@ function wqPaint(){
     let body = '';
     if (open) { let sub = -1; show.forEach(l => { if (l.sub !== sub) { sub = l.sub; body += `<h4 class="wq-h4">${esc(L2(WQ_SUBS[sub][1], WQ_SUBS[sub][2]))}</h4>`; } body += wqRow(l, m); }); }
     return `<div class="card wq-sec${open ? ' open' : ''}"><button type="button" class="wq-sh" data-wqsec="${si}" aria-expanded="${open}">
-      <span class="wq-st"><b>${esc(L2(en, es))}</b><span>${esc(L2(`${ss.c.done} of ${ss.base} completed`, `${ss.c.done} de ${ss.base} completadas`) + (ss.c.fail ? L2(` · ${ss.c.fail} need fixing`, ` · ${ss.c.fail} con falla`) : ''))}</span></span>
+      <span class="wq-st"><b>${esc(L2(en, es))}</b><span>${esc(L2(`${ss.ok} of ${ss.base} completed`, `${ss.ok} de ${ss.base} completadas`) + (ss.c.fail ? L2(` · ${ss.c.fail} need fixing`, ` · ${ss.c.fail} con falla`) : ''))}</span></span>
       <span class="wq-sp t-${wqTone(ss.pct)}"><b>${ss.pct}%</b><span class="wq-bar sm"><i style="width:${ss.pct}%"></i></span></span><span class="wq-arr">${WQ_ICO.arr}</span></button>${open ? `<div class="wq-sb">${body}</div>` : ''}</div>`;
   }).join('');
   $('#wqList').innerHTML = html || `<div class="card li-empty">${esc(L2('No line matches.', 'Ninguna línea coincide.'))}</div>`;
   { const g = m.general || {};
     $('#wqGen').innerHTML = `<div class="card wq-gen"><h3>${esc(L2('Overall notes', 'Notas generales'))}</h3><p class="small">${esc(L2('Anything seen on the walk-through that is not on a line.', 'Lo que se vea en el recorrido y no esté en una línea.'))}</p>
-      <textarea id="wqGenTx" rows="3" maxlength="2000" data-wqnote="general" placeholder="${esc(L2('Write a note', 'Escribe una nota'))}">${esc(wqNoteVal('general', g))}</textarea>
-      <div class="wq-edf"><span class="wq-meta">${g.at && g.note ? esc(wqWho(g.by) + ' · ' + wqTs(g.at)) : ''}</span><button type="button" class="btn sm pri" data-wqsave="general">${esc(L2('Save note', 'Guardar nota'))}</button></div></div>`; }
+      <textarea id="wqGenTx" rows="3" maxlength="2000" data-wqnote="general" placeholder="${esc(L2('Write a comment', 'Escribe un comentario'))}">${esc(wqNoteVal('general'))}</textarea>
+      <div class="wq-edf"><span class="wq-meta"></span><button type="button" class="btn sm pri" data-wqsave="general">${esc(L2('Save comment', 'Guardar comentario'))}</button></div>${wqCmHtml('general')}</div>`; }
   try { catCounts(); } catch {}
 }
 function wqRow(l, m){
-  const x = m[l.key] || {}, s = x.status || 'todo', ex = WQ.exp === l.key;
+  const x = m[l.key] || {}, s = x.status || 'todo', ex = WQ.exp === l.key, cnd = !!(l.mask & 2), rt = cnd ? +x.rating || 0 : 0, okd = s === 'done' || s === 'waived';
   const tags = WQ_CHK.filter(c => l.mask & c[0]).map(c => L2(c[1], c[2])).join(' · ');
   const ed = ex ? `<div class="wq-ed"><div class="wq-seg" role="group" aria-label="${esc(L2('Status', 'Estado'))}">${WQ_ORDER.map(k => `<button type="button" class="s-${k}" data-wqset="${k}" aria-pressed="${s === k}">${esc(wqSt(k))}</button>`).join('')}</div>
-    <textarea rows="2" maxlength="2000" data-wqnote="${esc(l.key)}" placeholder="${esc(L2('Note: what is missing, who is on it, by when', 'Nota: qué falta, quién lo hace, para cuándo'))}">${esc(wqNoteVal(l.key, x))}</textarea>
-    <div class="wq-edf"><span class="wq-meta">${x.at ? esc(L2('Last change ', 'Último cambio ') + wqWho(x.by) + ' · ' + wqTs(x.at)) : ''}</span><button type="button" class="btn sm" data-wqhist>${esc(L2('History', 'Historial'))}</button><button type="button" class="btn sm pri" data-wqsave="${esc(l.key)}">${esc(L2('Save note', 'Guardar nota'))}</button></div>
+    ${cnd ? `<div class="wq-rate"><span class="wq-rh">${esc(L2('Condition, 1 to 5', 'Condición, del 1 al 5'))}</span><div class="wq-rs" role="group" aria-label="${esc(L2('Condition, 1 to 5', 'Condición, del 1 al 5'))}">${WQ_RATE.map(([n, en, es]) => `<button type="button" class="r-${n}" data-wqrate="${n}" aria-pressed="${rt === n}" aria-label="${esc(n + ' ' + L2(en, es))}"><b>${n}</b><span>${esc(L2(en, es))}</span></button>`).join('')}</div></div>` : ''}
+    <textarea rows="2" maxlength="2000" data-wqnote="${esc(l.key)}" placeholder="${esc(L2('Comment: what is missing, who is on it, by when', 'Comentario: qué falta, quién lo hace, para cuándo'))}">${esc(wqNoteVal(l.key))}</textarea>
+    <div class="wq-edf"><span class="wq-meta">${x.at ? esc(L2('Last change ', 'Último cambio ') + wqWho(x.by) + ' · ' + wqTs(x.at)) : ''}</span><button type="button" class="btn sm" data-wqhist>${esc(L2('History', 'Historial'))}</button><button type="button" class="btn sm pri" data-wqsave="${esc(l.key)}">${esc(L2('Save comment', 'Guardar comentario'))}</button></div>
+    ${wqCmHtml(l.key)}
     ${WQ.hist[l.key] ? wqHistHtml(WQ.hist[l.key]) : ''}</div>` : '';
   return `<div class="wq-row s-${s}${l.lvl ? ' sub' : ''}${ex ? ' ex' : ''}" data-wqk="${esc(l.key)}">
-    <button type="button" class="wq-chk" data-wqdone aria-pressed="${s === 'done'}" aria-label="${esc((s === 'done' ? L2('Completed: ', 'Completado: ') : L2('Mark completed: ', 'Marcar completado: ')) + l.name)}">${WQ_ICO.chk}</button>
+    <button type="button" class="wq-chk" data-wqdone aria-pressed="${okd}" aria-label="${esc((okd ? wqSt(s) + ': ' : L2('Mark completed: ', 'Marcar completado: ')) + l.name)}">${WQ_ICO.chk}</button>
     <button type="button" class="wq-mn" data-wqexp aria-expanded="${ex}"><span class="wq-l1">${l.lvl ? '' : `<span class="wq-code">${esc(l.code)}</span>`}<b>${esc(l.name)}</b></span>
-      <span class="wq-l2"><span class="wq-tags">${esc(tags)}</span>${x.note ? `<span class="wq-nt">${WQ_ICO.note}${esc(x.note.length > 90 ? x.note.slice(0, 90) + '…' : x.note)}</span>` : ''}</span></button>
+      <span class="wq-l2"><span class="wq-tags">${esc(tags)}</span>${rt ? `<span class="wq-rt r-${rt}">${esc(L2('Condition ', 'Condición ') + wqRt(rt))}</span>` : ''}${x.note ? `<span class="wq-nt">${WQ_ICO.note}${esc(x.note.length > 90 ? x.note.slice(0, 90) + '…' : x.note)}</span>` : ''}</span></button>
     <span class="wq-pill s-${s}">${esc(wqSt(s))}</span>${ed}</div>`;
 }
-const wqHistHtml = h => `<div class="wq-hist">${h.length ? h.map(r => `<div><b>${esc(wqWho(r.by))}</b> · ${esc(wqTs(r.at))}: ${esc(r.status ? wqSt(r.status) : r.note ? L2('Note: ', 'Nota: ') + r.note : L2('Note cleared', 'Nota borrada'))}</div>`).join('') : esc(L2('No changes yet.', 'Sin cambios todavía.'))}</div>`;
-async function wqSet(key, status, note){
+const wqHistHtml = h => `<div class="wq-hist">${h.length ? h.map(r => `<div><b>${esc(wqWho(r.by))}</b> · ${esc(wqTs(r.at))}: ${esc(r.status ? wqSt(r.status) : r.rating != null ? (+r.rating ? L2('Condition ', 'Condición ') + wqRt(+r.rating) : L2('Condition cleared', 'Condición borrada')) : r.note ? L2('Comment: ', 'Comentario: ') + r.note : L2('Note cleared', 'Nota borrada'))}</div>`).join('') : esc(L2('No changes yet.', 'Sin cambios todavía.'))}</div>`;
+async function wqSet(key, status, note, rating){
   const d = WQ.d; if (!d || WQ.busy.has(key)) return; const h = d.hotel;
   const marks = d.marks || (d.marks = []); let x = marks.find(y => y.item === key); const before = x ? {...x} : null;
   if (!x) { x = {item: key, status: 'todo', note: null}; marks.push(x); }
-  if (status) x.status = status; if (note != null) x.note = note.trim() || null; x.by = S.me.first_name ? S.me.first_name + ' ' + (S.me.last_name || '') : (S.me.name || ''); x.at = new Date().toISOString();
+  if (status) x.status = status; if (note != null) x.note = note.trim() || null; if (rating != null) x.rating = rating || null; x.by = S.me.first_name ? S.me.first_name + ' ' + (S.me.last_name || '') : (S.me.name || ''); x.at = new Date().toISOString();
   WQ.busy.add(key); wqPaint();
-  try { const r = await call('sc_wqa_set', {p_hotel: h, p_item: key, p_status: status || null, p_note: note == null ? null : note});
+  try { const a = {p_hotel: h, p_item: key, p_status: status || null, p_note: note == null ? null : note}; if (rating != null) a.p_rating = rating;
+    const r = await call('sc_wqa_set', a);
     if (WQ.d && WQ.d.hotel === h) { Object.assign(x, r); WQ.d.recent = [{item: key, status: status || null, by: r.by, at: r.at}].concat(WQ.d.recent || []).slice(0, 15); }
-    delete WQ.hist[key]; if (note != null) { delete WQ.draft[key]; toast(esc(L2('Note saved', 'Nota guardada')), 'new'); } }
+    delete WQ.hist[key]; if (note != null) { delete WQ.draft[key]; if (WQ.d && WQ.d.hotel === h && r.note) (WQ.d.notes || (WQ.d.notes = [])).unshift({item: key, note: r.note, by: r.by, at: r.at}); toast(esc(L2('Comment saved', 'Comentario guardado')), 'new'); } }
   catch (e) { if (before) Object.assign(x, before); else marks.splice(marks.indexOf(x), 1); toast(esc(wqE(e))); }
   WQ.busy.delete(key); if (S.tab === 'wqa') wqPaint();
 }
@@ -18211,14 +18221,15 @@ async function wqSet(key, status, note){
   const v = $('#view-wqa'); if (!v) return;
   v.addEventListener('click', async e => {
     const t = e.target.closest('button'); if (!t || !WQ.d) return;
-    if (t.dataset.wqh) { WQ.h = t.dataset.wqh; if (wqDirty() && !confirm(L2('Leave without saving the note?', '¿Salir sin guardar la nota?'))) return; WQ.exp = ''; WQ.hist = {}; WQ.draft = {}; WQ.d = {...WQ.d, hotel: WQ.h, marks: [], recent: []}; wqRender(); WQ.at = 0; await wqLoad(true); return; }
+    if (t.dataset.wqh) { WQ.h = t.dataset.wqh; if (wqDirty() && !confirm(L2('Leave without saving the comment?', '¿Salir sin guardar el comentario?'))) return; WQ.exp = ''; WQ.hist = {}; WQ.draft = {}; WQ.d = {...WQ.d, hotel: WQ.h, marks: [], recent: [], notes: []}; wqRender(); WQ.at = 0; await wqLoad(true); return; }
     if (t.dataset.wqf) { WQ.f = t.dataset.wqf; wqPaint(); return; }
     if (t.dataset.wqsec != null) { const i = +t.dataset.wqsec; if (WQ.f !== 'all' || WQ.q.trim()) return; WQ.open.has(i) ? WQ.open.delete(i) : WQ.open.add(i); try { ls.set('sc.wqOpen', [...WQ.open]); } catch {} wqPaint(); return; }
-    if (t.dataset.wqsave) { const k = t.dataset.wqsave, tx = v.querySelector(`textarea[data-wqnote="${k}"]`); if (!tx) return; await wqSet(k, null, tx.value); return; }
+    if (t.dataset.wqsave) { const k = t.dataset.wqsave, tx = v.querySelector(`textarea[data-wqnote="${k}"]`); if (!tx || !tx.value.trim()) return; await wqSet(k, null, tx.value); return; }
     const row = t.closest('[data-wqk]'); if (!row) return; const k = row.dataset.wqk, cur = wqStOf(wqMarks(), k);
-    if (t.hasAttribute('data-wqdone')) { await wqSet(k, cur === 'done' ? 'todo' : 'done'); return; }
+    if (t.hasAttribute('data-wqdone')) { await wqSet(k, cur === 'done' || cur === 'waived' ? 'todo' : 'done'); return; }
+    if (t.dataset.wqrate) { const n = +t.dataset.wqrate, was = +((wqMarks()[k] || {}).rating) || 0; await wqSet(k, null, null, was === n ? 0 : n); return; }
     if (t.dataset.wqset) { if (t.dataset.wqset !== cur) await wqSet(k, t.dataset.wqset); return; }
-    if (t.hasAttribute('data-wqexp')) { if (WQ.exp && WQ.draft[WQ.exp] != null && !confirm(L2('Leave without saving the note?', '¿Salir sin guardar la nota?'))) return; if (WQ.exp) delete WQ.draft[WQ.exp]; WQ.exp = WQ.exp === k ? '' : k; wqPaint();
+    if (t.hasAttribute('data-wqexp')) { if (WQ.exp && WQ.draft[WQ.exp] != null && !confirm(L2('Leave without saving the comment?', '¿Salir sin guardar el comentario?'))) return; if (WQ.exp) delete WQ.draft[WQ.exp]; WQ.exp = WQ.exp === k ? '' : k; wqPaint();
       if (WQ.exp) { const tx = v.querySelector(`textarea[data-wqnote="${k}"]`); if (tx && !(S.me && window.matchMedia('(pointer:coarse)').matches)) tx.focus(); } return; }
     if (t.hasAttribute('data-wqhist')) { try { WQ.hist[k] = await call('sc_wqa_hist', {p_hotel: WQ.d.hotel, p_item: k}); } catch (er) { toast(esc(wqE(er))); } wqPaint(); }
   });
