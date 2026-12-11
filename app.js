@@ -4406,8 +4406,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.9.1';
+const APP_VERSION = '2.9.2';
 const CHANGES = [
+  {v: '2.9.2', d: '2026-12-11', en: ['Invoice: "Attribute to" picks the day an invoice or receipt counts for, and that day decides its month, not the invoice or order date. It is a column in the list of receipts read from a PDF, and a field in New entry and in the debit card charge, also when you edit one already saved'],
+    es: ['Invoice: "Atribuir a" elige el día al que cuenta un invoice o recibo, y ese día decide su mes, no la fecha del invoice o de la orden. Es una columna en la lista de recibos leídos de un PDF, y una casilla en New entry y en el cargo de debit card, también al editar uno ya guardado']},
   {v: '2.9.1', d: '2026-12-11', en: ["Board: each housekeeper's estimated out time, from her start time on the schedule (or 9:00 AM) plus 27 minutes per check-out and 15 per stayover. It shows under the credits in Assignment, under each name on the Live board, and next to the name on the printed sheet.", "Printed sheet: in the stayovers table, the date the guest arrived and how many nights, plus a Linens box. Every 3 nights it is marked DUE, and the housekeeper ticks it when she changes the sheets.", "Finishing a room: you can add several photos (camera or gallery, up to 10). Photos are not required; with none, the app warns you and asks why, and your supervisor sees that note."],
     es: ["Board: la hora de salida aproximada de cada housekeeper, desde su hora de entrada en el horario (o 9:00 AM) más 27 minutos por salida y 15 por servicio. Sale debajo de los créditos en Asignación, debajo de cada nombre en el Live board y al lado del nombre en la hoja impresa.", "Hoja impresa: en la tabla de servicios, la fecha en que llegó el huésped y cuántas noches lleva, y una casilla de Sábanas. Cada 3 noches sale marcada TOCA, y la housekeeper la marca cuando cambia las sábanas.", "Terminar un cuarto: puedes subir varias fotos (cámara o galería, hasta 10). La foto no es obligatoria; si no subes ninguna, la app te avisa y te pide por qué, y la supervisora ve esa nota."]},
   {v: '2.9.0', d: '2026-12-11', en: ['Alerts are now Notifications: in Settings and in your profile, Choose notifications opens a panel with an on/off switch for each type (new orders, guest waiting, updates on your requests, mentions, Pass-on alarms, schedule and more). Each person only sees the types for their position', 'What you turn off stops reaching your phones, on every phone where you sign in, and its pop-up and sound inside the app stop too. Lists still show everything', 'Urgent orders and urgent mentions always ring'], es: ['Avisos ahora se llama Notificaciones: en Ajustes y en tu perfil, Elegir notificaciones abre un panel con un interruptor por cada tipo (órdenes nuevas, huésped esperando, avances de tus pedidos, menciones, alarmas de Entregas, horario y más). Cada persona solo ve los tipos de su puesto', 'Lo que apagues deja de llegar a tus teléfonos, en todos los teléfonos donde entras, y también se apaga su aviso y su sonido dentro de la app. Las listas siguen mostrando todo', 'Las órdenes urgentes y las menciones urgentes siempre suenan']},
@@ -12418,7 +12420,7 @@ function ivRowsHtml(){
       <td class="ck"><input type="checkbox" data-ivsel="${r.id}" ${IV.sel.has(r.id) ? 'checked' : ''} aria-label="${esc(L2('Select', 'Seleccionar'))}"></td>
       ${multi ? `<td data-l="Hotel"><span class="iv-hc">${esc(hotelShort(r.hotel))}</span></td>` : ''}
       <td data-l="PO #" class="mono iv-po">${esc(r.po || '—')}${r.photo ? `<button type="button" class="iv-clip" data-ivclip="${r.id}" title="${esc(L2('See the invoice', 'Ver el invoice'))}" aria-label="${esc(L2('See the invoice', 'Ver el invoice'))}">${IV_CLIP_ICON}</button>` : ''}</td>
-      <td data-l="${esc(L2('Date', 'Fecha'))}" class="nw">${esc(ivD(r.order_date))}</td>
+      <td data-l="${esc(L2('Date', 'Fecha'))}" class="nw">${esc(ivD(r.order_date))}${r.attr_date ? `<small class="iv-attr" title="${esc(L2('Attributed to this day; it decides the month', 'Atribuido a este día; decide el mes'))}">${esc(L2('Attr.', 'Atrib.'))} ${esc(ivD(r.attr_date))}</small>` : ''}</td>
       <td data-l="${esc(L2('Concept', 'Concepto'))}" class="cpt"><b>${esc(r.vendor || r.concept)}</b>${r.vendor && r.concept ? `<span>${esc(r.concept)}</span>` : ''}<em>${esc(L2(...IV_KIND[r.kind]))}${r.rec_id && r.rec_on !== false ? ' · ' + esc(L2('repeats monthly', 'se repite cada mes')) : ''}</em></td>
       <td data-l="${esc(L2('Dept', 'Depto'))}">${esc(r.dept || '—')}</td>
       <td data-l="GL" class="gl">${r.gl_code ? `<span class="mono">${esc(r.gl_code)}</span>` : ''}<span>${esc(r.gl_name || (r.gl_code ? '' : L2('No GL', 'Sin GL')))}</span></td>
@@ -12447,7 +12449,7 @@ function ivCardsHtml(){
         <div class="${nogl ? 'warn' : ''}"><small>${esc(L2('No GL', 'Sin GL'))}</small><b>${nogl}</b><span>${esc(nogl ? L2('to fix', 'por corregir') : L2('all set', 'todo listo'))}</span></div></div>
       ${cats ? `<div class="iv-cats">${cats}</div>` : ''}
       ${t.length ? `<div class="iv-wrap"><table class="iv-t iv-tx"><thead><tr><th>${esc(L2('Date', 'Fecha'))}</th><th>${esc(L2('Vendor', 'Proveedor'))}</th><th>Invoice #</th><th class="num">${esc(L2('Amount', 'Monto'))}</th><th>GL</th></tr></thead><tbody>${t.map(x =>
-        `<tr data-ivtx="${x.id}" class="${!x.gl_code && !x.gl_name ? 'nogl' : !x.gl_code ? 'nocode' : ''}"><td data-l="${esc(L2('Date', 'Fecha'))}" class="nw">${esc(ivD(x.date))}</td><td data-l="${esc(L2('Vendor', 'Proveedor'))}" class="cpt"><b>${esc(x.vendor || '—')}</b>${x.note ? `<span>${esc(x.note)}</span>` : ''}</td>
+        `<tr data-ivtx="${x.id}" class="${!x.gl_code && !x.gl_name ? 'nogl' : !x.gl_code ? 'nocode' : ''}"><td data-l="${esc(L2('Date', 'Fecha'))}" class="nw">${esc(ivD(x.date))}${x.attr_date ? `<small class="iv-attr" title="${esc(L2('Attributed to this day; it decides the month', 'Atribuido a este día; decide el mes'))}">${esc(L2('Attr.', 'Atrib.'))} ${esc(ivD(x.attr_date))}</small>` : ''}</td><td data-l="${esc(L2('Vendor', 'Proveedor'))}" class="cpt"><b>${esc(x.vendor || '—')}</b>${x.note ? `<span>${esc(x.note)}</span>` : ''}</td>
           <td data-l="Invoice #" class="mono iv-po">${esc(x.invoice || '—')}${x.photo ? `<button type="button" class="iv-clip" data-ivcliptx="${x.id}" title="${esc(L2('See the receipt', 'Ver el recibo'))}" aria-label="${esc(L2('See the receipt', 'Ver el recibo'))}">${IV_CLIP_ICON}</button>` : ''}</td><td data-l="${esc(L2('Amount', 'Monto'))}" class="num">${esc(ivM(x.amount))}</td>
           <td data-l="GL" class="gl">${x.gl_code ? `<span class="mono">${esc(x.gl_code)}</span>` : ''}<span>${x.gl_name ? esc(x.gl_name) : `<span class="iv-miss">${esc(L2('No GL', 'Sin GL'))}</span>`}</span>${x.gl_name && !x.gl_code ? `<span class="iv-nocode">${esc(L2('no code', 'sin código'))}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>`
         : `<p class="iv-hint">${esc(L2('No charges this month yet.', 'Todavía no hay cargos este mes.'))}</p>`}</section>`;
@@ -13539,7 +13541,8 @@ function ivMultiShow(rows, name){
       <td class="ck"><input type="checkbox" data-f="on"${r.on ? ' checked' : ''}${lock} aria-label="${esc(L2('Save this one', 'Guardar este'))}"></td>
       <td class="pg"><button type="button" class="btn sm" data-ivmsee="${i}"${r.copy ? '' : ' disabled'}>${esc(L2('p.', 'pág.'))} ${r.f.first_page}${r.f.last_page > r.f.first_page ? '–' + r.f.last_page : ''}</button></td>
       <td class="dest"><select data-f="dest" aria-label="${esc(L2('Where it goes', 'Adónde va'))}"${lock}>${optHtml(r.dest)}</select></td>
-      <td class="dt"><input type="date" data-f="date" value="${esc(r.date)}"${lock}></td>
+      <td class="dt"><span class="ivm-l">${esc(L2('Date', 'Fecha'))}</span><input type="date" data-f="date" value="${esc(r.date)}"${lock}></td>
+      <td class="at"><span class="ivm-l">${esc(L2('Attribute to', 'Atribuir a'))}</span><input type="date" data-f="attr" value="${esc(r.attr || r.date)}"${lock} aria-label="${esc(L2('Attribute to (decides the month)', 'Atribuir a (decide el mes)'))}"></td>
       <td class="ven"><input data-f="vendor" maxlength="80" value="${esc(r.vendor)}"${lock} aria-label="${esc(L2('Vendor', 'Proveedor'))}">${why(r)}</td>
       <td class="inv"><input data-f="invoice" maxlength="60" value="${esc(r.invoice)}"${lock} aria-label="Invoice #"></td>
       <td class="num"><input data-f="amount" inputmode="decimal" value="${esc(r.amount)}"${lock} aria-label="${esc(L2('Amount', 'Monto'))}"></td>
@@ -13553,7 +13556,7 @@ function ivMultiShow(rows, name){
   openModal(`<h2>${IV_CLIP_ICON} ${esc(L2(`Found ${rows.length} receipts`, `Encontré ${rows.length} recibos`))}</h2>
     <p class="lead">${esc(name)} · ${esc(L2('Check each one. Paid with a hotel debit card, it goes to that card; the rest to Orders and services. Each keeps its own pages.', 'Revisa cada uno. Si se pagó con una debit card del hotel, va a esa tarjeta; lo demás a Orders and services. Cada uno guarda sus páginas.'))}</p>
     <div class="ivm-sum" id="ivmSum"></div>
-    <div class="ivm-wrap"><table class="ivm-t"><thead><tr><th></th><th>${esc(L2('Pages', 'Págs.'))}</th><th>${esc(L2('Goes to', 'Va a'))}</th><th>${esc(L2('Date', 'Fecha'))}</th><th>${esc(L2('Vendor', 'Proveedor'))}</th><th>Invoice #</th><th class="num">${esc(L2('Amount', 'Monto'))}</th><th>GL</th></tr></thead><tbody id="ivmBody"></tbody></table></div>
+    <div class="ivm-wrap"><table class="ivm-t"><thead><tr><th></th><th>${esc(L2('Pages', 'Págs.'))}</th><th>${esc(L2('Goes to', 'Va a'))}</th><th>${esc(L2('Date', 'Fecha'))}</th><th title="${esc(L2('The day decides the month it goes to', 'El día decide en qué mes cae'))}">${esc(L2('Attribute to', 'Atribuir a'))}</th><th>${esc(L2('Vendor', 'Proveedor'))}</th><th>Invoice #</th><th class="num">${esc(L2('Amount', 'Monto'))}</th><th>GL</th></tr></thead><tbody id="ivmBody"></tbody></table></div>
     <div class="iv-dropst" id="ivmSt" role="status" aria-live="polite"></div>
     <div class="btnrow"><button class="btn pri" id="ivmSave"></button><button class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div>`);
   $('#modalBody').classList.add('ivmulti'); paint();
@@ -13562,7 +13565,9 @@ function ivMultiShow(rows, name){
   body.addEventListener('click', e => { const b = e.target.closest('[data-ivmsee]'); if (b) ivOpenCopy(rows[+b.dataset.ivmsee].copy); });
   const take = e => { const el = e.target.closest('[data-f]'), tr = e.target.closest('tr[data-i]'); if (!el || !tr) return; const r = rows[+tr.dataset.i];
     if (el.dataset.f === 'on') { r.on = el.checked; tr.classList.toggle('off', !r.on); }
-    else { r[el.dataset.f] = el.value; if (el.dataset.f === 'dest') tr.classList.toggle('card', r.dest.startsWith('c:')); }
+    else { r[el.dataset.f] = el.value; if (el.dataset.f === 'dest') tr.classList.toggle('card', r.dest.startsWith('c:'));
+      if (el.dataset.f === 'date' && !r.attrSet) { r.attr = el.value; const ai = tr.querySelector('[data-f=attr]'); if (ai) ai.value = el.value; }
+      if (el.dataset.f === 'attr') r.attrSet = true; }
     r.err = ''; sum(); };
   body.addEventListener('change', take); body.addEventListener('input', take);
   $('#ivmSave').onclick = async () => {
@@ -13572,10 +13577,10 @@ function ivMultiShow(rows, name){
       say(L2(`Saving ${k + 1} of ${todo.length}…`, `Guardando ${k + 1} de ${todo.length}…`));
       try {
         const amt = String(r.amount).replace(/[$,\s]/g, ''); if (!/^-?\d+(\.\d{1,2})?$/.test(amt)) throw new Error('BAD_AMOUNT');
-        const month = r.date || IV.m;
-        if (r.dest.startsWith('c:')) { const sv = await call('sc_iv_tx_save', {p_tx: {id: '', card: r.dest.slice(2), date: r.date, month, amount: amt, vendor: r.vendor, invoice: r.invoice, note: '',
+        const at = r.attr || r.date, month = at || IV.m, attr_date = at && at !== r.date ? at : ''; // only a day that differs from the receipt's is kept
+        if (r.dest.startsWith('c:')) { const sv = await call('sc_iv_tx_save', {p_tx: {id: '', card: r.dest.slice(2), date: r.date, month, attr_date, amount: amt, vendor: r.vendor, invoice: r.invoice, note: '',
           gl_code: r.gl_code, gl_name: r.gl_name, photo: r.copy || ''}}); if (sv && sv.id && r.copy) IV_PIC.set('t:' + sv.id, r.copy); }
-        else { const sv = await call('sc_iv_save', {p_row: {id: '', hotel: r.dest.slice(2), kind: r.kind, month, po: r.po, order_date: r.date, vendor: r.vendor, concept: r.concept || r.vendor,
+        else { const sv = await call('sc_iv_save', {p_row: {id: '', hotel: r.dest.slice(2), kind: r.kind, month, attr_date, po: r.po, order_date: r.date, vendor: r.vendor, concept: r.concept || r.vendor,
           dept: r.dept, gl_code: r.gl_code, gl_name: r.gl_name, amount: amt, invoice: r.invoice, invoice_date: r.date, note: '', photo: r.copy || '', recurring: false}}); if (sv && sv.id && r.copy) IV_PIC.set(sv.id, r.copy); }
         r.st = 'ok'; r.err = ''; ok++;
       } catch (e) { r.st = 'err'; r.err = ivE(e); }
@@ -13620,6 +13625,7 @@ function ivEdit(id, kind, pre){
       <div class="field"><label for="ivfA">${esc(L2('Amount', 'Monto'))}</label><input id="ivfA" inputmode="decimal" autocomplete="off" placeholder="0.00"></div></div>
     <div class="grid2"><div class="field"><label for="ivfI">Invoice #</label><input id="ivfI" maxlength="60" autocomplete="off" placeholder="${esc(L2('Empty until it arrives', 'Vacío hasta que llegue'))}"></div>
       <div class="field"><label for="ivfId">${esc(L2('Invoice date', 'Fecha del invoice'))}</label><input id="ivfId" type="date"></div></div>
+    <div class="field iv-at"><label for="ivfAt">${esc(L2('Attribute to (day)', 'Atribuir al día'))}</label><input id="ivfAt" type="date"><small>${esc(L2('Decides the month it goes to. Empty: the month of the invoice date (else the order date).', 'Decide en qué mes cae. Vacío: el mes de la fecha del invoice (o de la orden).'))}</small></div>
     <label class="iv-rep" id="ivfRepW"><input type="checkbox" id="ivfRep"> <span>${esc(r && r.rec_id ? L2('Repeats every month (it shows up with "No invoice" each month)', 'Se repite cada mes (aparece con "Falta invoice" cada mes)') : L2('Repeat every month (it shows up with "No invoice" each month until the invoice is in)', 'Repetir cada mes (aparece con "Falta invoice" cada mes hasta que pongas el invoice)'))}</span></label>
     <div class="field"><label for="ivfN">${esc(L2('Note', 'Nota'))}</label><textarea id="ivfN" maxlength="500" rows="2"></textarea></div>
     ${ivPhotoField('ivfPh', r && r.photo)}
@@ -13628,7 +13634,7 @@ function ivEdit(id, kind, pre){
     <div class="btnrow"><button class="btn pri" id="ivfSave">${esc(L2('Save', 'Guardar'))}</button><button class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button>${r ? `<div class="grow"></div><button class="btn iv-del" id="ivfDel">${esc(L2('Delete', 'Borrar'))}</button>` : ''}</div>`);
   const set = (s, v) => { const el = $(s); if (el) el.value = v == null ? '' : v; };
   set('#ivfPo', r && r.po); set('#ivfDt', r ? r.order_date : dflt); set('#ivfV', r && r.vendor); set('#ivfDp', r && r.dept); set('#ivfC', r && r.concept);
-  set('#ivfA', r && r.amount != null ? Number(r.amount).toFixed(2) : ''); set('#ivfI', r && r.invoice); set('#ivfId', r && r.invoice_date); set('#ivfN', r && r.note);
+  set('#ivfA', r && r.amount != null ? Number(r.amount).toFixed(2) : ''); set('#ivfI', r && r.invoice); set('#ivfId', r && r.invoice_date); set('#ivfN', r && r.note); set('#ivfAt', r ? r.attr_date : pre.attr);
   $('#ivfRep').checked = !!(r ? r.rec_id && r.rec_on !== false : false);
   if (!r) { if (pre.vendor) set('#ivfV', pre.vendor); if (pre.amount) set('#ivfA', pre.amount); if (pre.invoice) set('#ivfI', pre.invoice); if (pre.note) set('#ivfN', pre.note);
     if (pre.date) { set('#ivfDt', pre.date); set('#ivfId', pre.date); } }
@@ -13643,7 +13649,7 @@ function ivEdit(id, kind, pre){
   const ivToCard = async () => {
     let pic = ph.photo || null; if (ph.photo === null && r && r.photo) { try { const x = await call('sc_iv_photo', {p_id: r.id, p_kind: 'row'}); pic = (x && x.photo) || null; } catch (e) { pic = null; } }
     const h = segv('#ivfH') || h0, c = ivCards().find(x => x.hotel === h);
-    ivTxEdit(null, c && c.id, {vendor: $('#ivfV').value, amount: $('#ivfA').value.replace(/[$,\s]/g, ''), date: $('#ivfId').value || $('#ivfDt').value, invoice: $('#ivfI').value, note: $('#ivfN').value,
+    ivTxEdit(null, c && c.id, {vendor: $('#ivfV').value, amount: $('#ivfA').value.replace(/[$,\s]/g, ''), date: $('#ivfId').value || $('#ivfDt').value, attr: $('#ivfAt').value, invoice: $('#ivfI').value, note: $('#ivfN').value,
       ...ivGlGet('ivfG'), pic, row: r || null});
   };
   $('#ivfSave').onclick = async () => {
@@ -13651,10 +13657,10 @@ function ivEdit(id, kind, pre){
     if (a && !/^-?\d+(\.\d{1,2})?$/.test(a)) { $('#ivfErr').textContent = L2('Check the amount.', 'Revisa el monto.'); return; }
     b.disabled = true; $('#ivfErr').textContent = '';
     const p = {id: r ? r.id : '', hotel: segv('#ivfH') || h0, kind: segv('#ivfK') || k0, month: IV.m, po: $('#ivfPo').value, order_date: $('#ivfDt').value, vendor: $('#ivfV').value,
-      concept: $('#ivfC').value, dept: $('#ivfDp').value, ...ivGlGet('ivfG'), amount: a, invoice: $('#ivfI').value, invoice_date: $('#ivfId').value, note: $('#ivfN').value,
+      concept: $('#ivfC').value, dept: $('#ivfDp').value, ...ivGlGet('ivfG'), amount: a, invoice: $('#ivfI').value, invoice_date: $('#ivfId').value, attr_date: $('#ivfAt').value, note: $('#ivfN').value,
       recurring: !r && $('#ivfRep').checked};
     if (ph.photo !== null) p.photo = ph.photo;
-    const md = p.invoice_date || p.order_date; // the entry lives in the month the invoice was dated (else the order date)
+    const md = p.attr_date || p.invoice_date || p.order_date; // the month of the day it is attributed to, else of the invoice date (else the order date)
     if (md && md.slice(0, 7) !== IV.m.slice(0, 7)) p.month = md;
     try {
       const saved = await call('sc_iv_save', {p_row: p}); IV_PIC.delete(saved.id);
@@ -13682,11 +13688,12 @@ function ivTxEdit(id, cardId, pre){
     <div class="grid2"><div class="field"><label for="ivtD">${esc(L2('Date', 'Fecha'))}</label><input id="ivtD" type="date"></div><div class="field"><label for="ivtA">${esc(L2('Amount', 'Monto'))}</label><input id="ivtA" inputmode="decimal" placeholder="0.00" autocomplete="off"></div></div>
     <div class="grid2"><div class="field"><label for="ivtV">${esc(L2('Vendor', 'Proveedor'))}</label><input id="ivtV" maxlength="80" list="ivtVl" autocomplete="off"><datalist id="ivtVl">${vendors.map(v => `<option value="${esc(v)}">`).join('')}</datalist></div><div class="field"><label for="ivtI">Invoice #</label><input id="ivtI" maxlength="60" autocomplete="off"></div></div>
     <div class="field"><label for="ivtG">GL</label>${ivGlField('ivtG', x ? x.gl_code : pre.gl_code, x ? x.gl_name : pre.gl_name)}</div>
+    <div class="field iv-at"><label for="ivtAt">${esc(L2('Attribute to (day)', 'Atribuir al día'))}</label><input id="ivtAt" type="date"><small>${esc(L2('Decides the month it goes to. Empty: the month of the charge date.', 'Decide en qué mes cae. Vacío: el mes de la fecha del cargo.'))}</small></div>
     <div class="field"><label for="ivtN">${esc(L2('Note', 'Nota'))}</label><input id="ivtN" maxlength="500" autocomplete="off"></div>
     ${ivPhotoField('ivtPh', x && x.photo)}
     <div class="err" id="ivtErr"></div>
     <div class="btnrow"><button class="btn pri" id="ivtSave">${esc(L2('Save', 'Guardar'))}</button><button class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button>${x ? `<div class="grow"></div><button class="btn iv-del" id="ivtDel">${esc(L2('Delete', 'Borrar'))}</button>` : ''}</div>`);
-  $('#ivtD').value = x ? x.date || '' : dflt; $('#ivtA').value = x && x.amount != null ? Number(x.amount).toFixed(2) : ''; $('#ivtV').value = x ? x.vendor || '' : ''; $('#ivtI').value = x ? x.invoice || '' : ''; $('#ivtN').value = x ? x.note || '' : '';
+  $('#ivtD').value = x ? x.date || '' : dflt; $('#ivtA').value = x && x.amount != null ? Number(x.amount).toFixed(2) : ''; $('#ivtV').value = x ? x.vendor || '' : ''; $('#ivtI').value = x ? x.invoice || '' : ''; $('#ivtN').value = x ? x.note || '' : ''; $('#ivtAt').value = x ? x.attr_date || '' : pre.attr || '';
   const g = $('#ivtC'); g.onclick = e => { const b = e.target.closest('button[data-v]'); if (b) g.querySelectorAll('button').forEach(y => y.setAttribute('aria-pressed', y === b)); };
   ivGlWire('ivtG');
   const ph = ivPhotoWire('ivtPh', () => call('sc_iv_photo', {p_id: x.id, p_kind: 'tx'}));
@@ -13699,11 +13706,11 @@ function ivTxEdit(id, cardId, pre){
   const k = $('#ivtK'); if (k) k.onclick = e => { const b = e.target.closest('button[data-v]'); if (!b || b.dataset.v === 'card') return;
     if (pre.row) { ivEdit(pre.row.id); return; } // a saved entry stays where it was
     const c = ivCards().find(y => y.id === (g.querySelector('button[aria-pressed="true"]') || {}).dataset.v);
-    ivEdit(null, b.dataset.v, {hotel: c && c.hotel, vendor: $('#ivtV').value, amount: $('#ivtA').value.replace(/[$,\s]/g, ''), date: $('#ivtD').value, invoice: $('#ivtI').value, note: $('#ivtN').value,
+    ivEdit(null, b.dataset.v, {hotel: c && c.hotel, vendor: $('#ivtV').value, amount: $('#ivtA').value.replace(/[$,\s]/g, ''), date: $('#ivtD').value, attr: $('#ivtAt').value, invoice: $('#ivtI').value, note: $('#ivtN').value,
       ...ivGlGet('ivtG'), pic: ph.photo || null}); };
   $('#ivtSave').onclick = async () => {
     const a = $('#ivtA').value.replace(/[$,\s]/g, ''); if (!/^-?\d+(\.\d{1,2})?$/.test(a)) { $('#ivtErr').textContent = L2('Write the amount.', 'Escribe el monto.'); return; }
-    const p = {id: x ? x.id : '', card: (g.querySelector('button[aria-pressed="true"]') || {}).dataset.v, date: $('#ivtD').value, month: IV.m, amount: a, vendor: $('#ivtV').value, invoice: $('#ivtI').value, note: $('#ivtN').value, ...ivGlGet('ivtG')};
+    const p = {id: x ? x.id : '', card: (g.querySelector('button[aria-pressed="true"]') || {}).dataset.v, date: $('#ivtD').value, month: IV.m, attr_date: $('#ivtAt').value, amount: a, vendor: $('#ivtV').value, invoice: $('#ivtI').value, note: $('#ivtN').value, ...ivGlGet('ivtG')};
     if (ph.photo !== null) p.photo = ph.photo;
     $('#ivtSave').disabled = true;
     try { const sv = await call('sc_iv_tx_save', {p_tx: p}); IV_PIC.delete('t:' + ((sv && sv.id) || p.id));

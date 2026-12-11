@@ -4834,3 +4834,9 @@ header.top .rdbk-top span{position:absolute;width:1px;height:1px;overflow:hidden
 :root[data-theme="dark"] .rcfwarn label{color:#FDE68A}
 .bdnoph{color:#B45309}
 :root[data-theme="dark"] .bdnoph{color:#FBBF24}
+
+.ivm-t td.at{width:140px}.ivm-t td.at input{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.ivm-l{display:none}
+@media (max-width:899px){.ivm-t td.at{width:auto}.ivm-l{display:block;font-size:11px;font-weight:600;color:var(--ink-2);margin-bottom:2px}}
+.iv-at small{display:block;font-size:12px;color:var(--ink-2);margin-top:3px}
+.iv-attr{display:block;font-size:11px;font-weight:600;color:var(--accent);white-space:nowrap}
