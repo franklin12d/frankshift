@@ -1001,7 +1001,7 @@ function prioOf(o){
 /* 2.8.1 (audit, phase 1): a call that gets no answer stops after 15 s (90 s when it carries photos or files), and a read tries once more
    after a short wait (RPC_READ lists the functions that only read; checked against the database Dec 11). A call that writes is never sent twice, because the first one may have been saved. Errors say plainly what happened. */
 const RPC_WAIT = 15000, RPC_WAIT_BIG = 90000;
-const RPC_READ = new Set(['sc_sync', 'sc_sync_fp', 'sc_home', 'sc_hotels', 'sc_menu', 'sc_menu_rules', 'sc_board', 'sc_board_photos',
+const RPC_READ = new Set(['sc_sync', 'sc_sync_fp', 'sc_home', 'sc_hotels', 'sc_menu', 'sc_menu_rules', 'sc_sec_get', 'sc_board', 'sc_board_photos',
   'sc_hk_history', 'sc_hkplan', 'sc_guests', 'sc_pkgs', 'sc_pkg_get', 'sc_resv', 'sc_profile_get', 'sc_positions', 'sc_perf', 'sc_perf_person', 'sc_perf_mgmt',
   'sc_order_calendar', 'sc_ln_reps', 'sc_ln_photos', 'sc_kpi', 'sc_eng_list', 'sc_eng_top', 'sc_xp_me', 'sc_xp_team', 'sc_xp_wins', 'sc_xp_person',
   'sc_xpadm_get', 'sc_supply', 'sc_supply_requests', 'sc_staff_all', 'sc_staff_admin', 'sc_sched',
@@ -2455,6 +2455,7 @@ async function loadTeam(){
     if (pos) S.positions = pos;
     if (mine) menuSet(mine);
     if (S.owner) { try { S.kpiAcc = new Set((await call('sc_kpi_access', {})) || []); } catch { S.kpiAcc = null; } } else S.kpiAcc = null;
+    if (S.owner) { try { S.secCnt = (await call('sc_sec_get', {p_staff: null})) || {}; } catch { S.secCnt = null; } } else S.secCnt = null; // 2.19.0
     MR.rules = rules || {roles: {}, staff: {}};
     addFormRender();
     posRender();
@@ -2488,42 +2489,105 @@ function staffCtl(s){
   const own = MR.rules && MR.rules.staff && MR.rules.staff[s.id];
   const menuBtn = (!self && s.active ? `<button class="btn sm" data-menu data-noi18n>${esc(L2('Menu', 'Menú') + (own ? ' ✓' : ''))}</button>` : '')
     + (S.owner && S.kpiAcc && !self && s.active && s.role !== 'mgr' ? `<button class="btn sm${S.kpiAcc.has(s.id) ? ' on' : ''}" data-kpiacc data-noi18n aria-pressed="${S.kpiAcc.has(s.id)}" title="${esc(L2('Let this person see KPI', 'Que esta persona vea KPI'))}">KPI${S.kpiAcc.has(s.id) ? ' ✓' : ''}</button>` : '');
+  const secBtn = S.owner && !self && s.active && !s.owner ? `<button class="btn sm${S.secCnt && S.secCnt[s.id] ? ' on' : ''}" data-secs data-noi18n title="${esc(L2('Only you see this: which sections this person sees', 'Solo tú ves esto: qué secciones ve esta persona'))}">${esc(L2('Sections', 'Secciones') + (S.secCnt && S.secCnt[s.id] ? ' · ' + S.secCnt[s.id] : ''))}</button>` : '';
   const codeBtn = s.active && !s.pin_set ? (s.code_until ? `<button class="btn sm pri" data-code data-noi18n>${esc(L2('Resend code', 'Reenviar código'))}</button>` : '<button class="btn sm pri" data-code>Start code</button>') : s.active ? '<button class="btn sm pri" data-share>Share</button>' : '';
   const resetBtn = !self && (s.pin_set || s.locked || s.reset_requested) ? `<button class="btn sm ${s.reset_requested ? 'pri' : ''}" data-reset>Reset PIN</button>` : '';
   const depts = `<div class="depts"><span>Also alerts for:</span>${DEPTS.map(d => `<label><input type="checkbox" data-dept="${d.id}" ${(s.depts || []).includes(d.id) ? 'checked' : ''}>${d.label}</label>`).join('')}</div>`;
   if (self) return `<div class="btnrow" style="margin-top:6px"><button class="btn sm" data-save>Save</button>${codeBtn}<button class="btn sm" data-photo>Photo</button>${histBtn}</div>${depts}`;
-  if (s.can_change === false) return `<div class="btnrow" style="margin-top:6px">${resetBtn}${codeBtn}${menuBtn}${histBtn}</div>${accessHtml(s)}`;
+  if (s.can_change === false) return `<div class="btnrow" style="margin-top:6px">${resetBtn}${codeBtn}${menuBtn}${secBtn}${histBtn}</div>${accessHtml(s)}`;
   return `<div class="btnrow" style="margin-top:6px"><select class="btn sm" data-role data-noi18n aria-label="${esc(L2('Position', 'Puesto'))}">${posOptions(s.position || s.role, true)}</select>
         <button class="btn sm" data-save>Save</button>${resetBtn}
-        ${codeBtn}<button class="btn sm" data-active="${s.active ? 0 : 1}">${s.active ? 'Deactivate' : 'Reactivate'}</button><button class="btn sm" data-photo>Photo</button>${menuBtn}${histBtn}</div>
+        ${codeBtn}<button class="btn sm" data-active="${s.active ? 0 : 1}">${s.active ? 'Deactivate' : 'Reactivate'}</button><button class="btn sm" data-photo>Photo</button>${menuBtn}${secBtn}${histBtn}</div>
         ${depts}${accessHtml(s)}`;
 }
 /* Menu permissions: managers choose which sections each role, or each person, sees. Chat and Manager always show; the superuser always sees everything */
 const MENU_SECS = [['passon', 'Pass-on', 'Entregas'], ['srep', 'Shift Report', 'Shift Report'], ['orders', 'To-Do: Housekeeping and Front desk', 'To-Do: Housekeeping y Recepción'], ['eng', 'To-Do: Maintenance', 'To-Do: Mantenimiento'], ['map', 'Hotel map', 'Mapa del hotel'],
   ['laundry', 'Laundry', 'Laundry'], ['punch', 'Missing Punch', 'Missing Punch'], ['dayoff', 'Day off request', 'Day off request'], ['sched', 'Schedules', 'Horarios'], ['hkplan', 'Check-Outs', 'Check-Outs'], ['board', 'Board', 'Board'], ['radio', 'Radio (push-to-talk)', 'Radio (push-to-talk)']];
 const MR = {role: 'hk', rules: null};
+/* 2.19.0 Sections per person: only the superuser (staff.owner). Per person and per section: Auto (follows the position and the Menu), Yes (sees it), No (never sees it).
+   The server keeps the setting (table sec_override) and applies it to the Menu list and to the section locks; soOk is the same rule on the phone */
+function soOk(k, base){ if (S.owner || (S.me && S.me.owner)) return base; const m = S.secOv && S.secOv[k]; return m === 'on' ? true : m === 'off' ? false : base; }
+const SO_SECS = [['home', 'Home', 'Inicio', 'app'], ['orders', 'To-Do: Housekeeping and Front desk', 'To-Do: Housekeeping y Recepción', 'app'], ['eng', 'To-Do: Maintenance', 'To-Do: Mantenimiento', 'app'],
+  ['passon', 'Pass-on', 'Entregas', 'app'], ['lost', 'Lost & found', 'Objetos perdidos', 'app'], ['srep', 'Shift Report', 'Shift Report', 'app'], ['map', 'Hotel map', 'Mapa del hotel', 'app'],
+  ['radio', 'Radio', 'Radio', 'srv'], ['guests', 'Guest check-in', 'Guest check-in', 'srv'], ['pkgs', 'Package log', 'Package log', 'srv'], ['resv', 'Reservations', 'Reservaciones', 'srv'],
+  ['wqa', 'Wyndham QA', 'Wyndham QA', 'srv'], ['hkplan', 'Check-Outs', 'Check-Outs', 'app'], ['board', 'Board', 'Board', 'app'], ['hkhist', 'HK History', 'Historial HK', 'noon'],
+  ['laundry', 'Laundry', 'Laundry', 'app'], ['linv', 'HK Inventory', 'Inventario HK', 'srv'], ['prof', 'Profile', 'Perfil', 'app'], ['sched', 'Schedules', 'Horarios', 'srv'],
+  ['punch', 'Missing Punch', 'Missing Punch', 'app'], ['dayoff', 'Day off request', 'Day off request', 'srv'], ['smk', 'Schedule Maker', 'Schedule Maker', 'noon'],
+  ['kpi', 'KPI', 'KPI', 'kpi'], ['raudit', 'Rate Audit', 'Rate Audit', 'kpi'], ['livefc', 'Live Forecast', 'Live Forecast', 'kpi'],
+  ['inv', 'Invoice', 'Invoice', 'iv'], ['pl', 'P&L', 'P&L', 'iv'], ['gss', 'GSS', 'GSS', 'iv'], ['naudit', 'Night Audit', 'Night Audit', 'iv'], ['perf', 'Performance', 'Performance', 'srv']];
+// what Auto gives this person today (position, the Menu managers set, and the role locks). A guide for the superuser; the server decides
+function soBase(s, k){
+  const pid = s.position || s.role, p = posOf(pid), r = s.role, perms = p.perms || [], mg = ['mgr', 'sub'].includes(r);
+  const own = MR.rules && MR.rules.staff && MR.rules.staff[s.id];
+  const hid = new Set(own || (MR.rules && MR.rules.roles && MR.rules.roles[pid]) || p.menu_hidden || []);
+  hid.add('resv'); if (!perms.includes('guests')) hid.add('guests'); if (!perms.includes('pkgs')) hid.add('pkgs');
+  switch (k) {
+    case 'inv': case 'pl': case 'gss': case 'naudit': case 'perf': return mg;
+    case 'linv': case 'hkhist': return mg || r === 'sup';
+    case 'wqa': return ['fd', 'sup', 'sub', 'mgr'].includes(r);
+    case 'kpi': case 'raudit': case 'livefc': return perms.includes('kpi') || !!(S.kpiAcc && S.kpiAcc.has(s.id));
+    case 'smk': return mg || (p.level || 1) >= 2;
+    case 'lost': return !hid.has('passon');
+    case 'home': case 'prof': return true;
+    default: return !hid.has(k);
+  }
+}
+const SO_TAG = {app: ['only hidden in the app', 'solo se oculta en la app'], kpi: ['shares a lock with KPI, Rate Audit and Live Forecast', 'comparte candado con KPI, Rate Audit y Live Forecast'],
+  iv: ['shares a lock with Invoice, P&L, GSS and Night Audit', 'comparte candado con Invoice, P&L, GSS y Night Audit'], noon: ['only the position can give it', 'solo el puesto lo puede dar'], srv: null};
+function soRow(s, cur, x){
+  const [k, en, es, kind] = x, m = cur[k] || 'auto', base = soBase(s, k), sees = m === 'on' ? true : m === 'off' ? false : base, tag = SO_TAG[kind];
+  const b = (v, lab) => `<button type="button" class="so-b${m === v ? ' on' : ''}${v === 'off' ? ' no' : ''}" data-som="${v}" aria-pressed="${m === v}"${v === 'on' && kind === 'noon' ? ` disabled title="${esc(L2(tag[0], tag[1]))}"` : ''}>${esc(lab)}</button>`;
+  return `<div class="so-row${m !== 'auto' ? ' set' : ''}" data-sok="${k}"><div class="so-n"><b>${esc(L2(en, es))}</b><span class="so-h">${esc((sees ? L2('Sees it', 'La ve') : L2('Does not see it', 'No la ve')) + (m === 'auto' ? L2(' (position)', ' (puesto)') : L2(' (your choice)', ' (tu elección)')) + (tag ? ' · ' + L2(tag[0], tag[1]) : ''))}</span></div>
+    <div class="so-seg" role="group" aria-label="${esc(L2(en, es))}">${b('auto', 'Auto')}${b('on', L2('Yes', 'Sí'))}${b('off', 'No')}</div></div>`;
+}
+async function secPerson(s){
+  const name = s.first_name + ' ' + (s.last_name || '');
+  openModal(`<div data-noi18n class="so-wrap"><h2>${esc(L2('Sections for ', 'Secciones de ') + name)}</h2>
+    <p class="hint">${esc(L2('Only you see this. Auto follows the position. Yes or No wins over the position and over the Menu managers set. Their phone picks it up within a few minutes, or when they open the app.', 'Solo tú ves esto. Auto sigue el puesto. Sí o No mandan por encima del puesto y del Menú que pongan los gerentes. Su teléfono lo toma en unos minutos, o al abrir la app.'))}</p>
+    <div id="soList" class="so-list"><p class="small">${esc(L2('Loading…', 'Cargando…'))}</p></div>
+    <p class="small so-foot">${esc(L2('"Only hidden in the app": the section leaves the menu, but its data has no lock of its own on the server. Sections that share a lock: turning one off hides it; the server closes the data when all of them are off, and Yes on any of them opens it.', '"Solo se oculta en la app": la sección sale del menú, pero sus datos no tienen candado propio en el servidor. Secciones que comparten candado: apagar una la oculta; el servidor cierra los datos cuando todas están en No, y Sí en cualquiera los abre.'))}</p>
+    <div class="btnrow" style="margin-top:12px"><button class="btn" type="button" data-close>${esc(L2('Done', 'Listo'))}</button></div></div>`);
+  let cur;
+  try { cur = (await call('sc_sec_get', {p_staff: s.id})) || {}; }
+  catch (e) { const box = $('#soList'); if (box) box.innerHTML = `<p class="small">${esc(/Could not find the function|PGRST202/.test(e.message || '') ? L2('This still needs its database change. Ask Claude to apply it.', 'Falta aplicar el cambio de la base de datos. Pídele a Claude que lo aplique.') : e.message)}</p>`; return; }
+  const box = $('#soList'); if (!box) return;
+  box.innerHTML = SO_SECS.map(x => soRow(s, cur, x)).join('');
+  box.onclick = async e => {
+    const btn = e.target.closest('[data-som]'); if (!btn || btn.disabled) return;
+    const row = btn.closest('[data-sok]'), k = row.dataset.sok, v = btn.dataset.som; if ((cur[k] || 'auto') === v) return;
+    row.querySelectorAll('[data-som]').forEach(x => { x.disabled = true; });
+    try {
+      cur = (await call('sc_sec_save', {p_staff: s.id, p_sec: k, p_mode: v})) || {};
+      const x = SO_SECS.find(y => y[0] === k); row.outerHTML = soRow(s, cur, x);
+      const n = Object.keys(cur).length; S.secCnt = S.secCnt || {}; if (n) S.secCnt[s.id] = n; else delete S.secCnt[s.id];
+      const tb = document.querySelector(`[data-staff="${s.id}"] [data-secs]`);
+      if (tb) { tb.textContent = L2('Sections', 'Secciones') + (n ? ' · ' + n : ''); tb.classList.toggle('on', !!n); }
+    } catch (err) { row.querySelectorAll('[data-som]').forEach(x => { x.disabled = x.dataset.som === 'on' && SO_SECS.find(y => y[0] === k)[3] === 'noon'; }); toast(esc(err.message)); }
+  };
+}
 function menuSet(d){
-  if (!d) return; S.menuHid = d.hidden || []; S.owner = !!d.owner;
+  if (!d) return; S.menuHid = d.hidden || []; S.owner = !!d.owner; S.secOv = (d.sec && typeof d.sec === 'object') ? d.sec : {}; // 2.19.0 sections set per person by the superuser
+  if (!S.owner) { const ov = S.secOv; S.menuHid = S.menuHid.filter(k => ov[k] !== 'on').concat(Object.keys(ov).filter(k => ov[k] === 'off' && !S.menuHid.includes(k))); } // the server already does this; kept here so both agree
   const hid = new Set(S.menuHid);
   document.querySelectorAll('button[data-tab]').forEach(b => b.classList.toggle('menuoff', hid.has(b.dataset.tab)));
   { const td = $('#tdTab'); if (td) td.classList.toggle('menuoff', hid.has('orders') && hid.has('eng')); } // 1.75.0 To-Do: Housekeeping and Front desk, or Maintenance
-  { const gt = $('#gqTab'); if (gt && !perm('guests')) gt.classList.add('menuoff'); } // guest check-in: Front desk and the superuser only
-  { const pt = $('#pkTab'); if (pt && !perm('pkgs')) pt.classList.add('menuoff'); } // package log: Front desk, Managers and the superuser
-  { const rt = $('#raTab'); if (rt) rt.classList.toggle('menuoff', !kpiAllowed()); }
-  { const lt = $('#lvTab'); if (lt) lt.classList.toggle('menuoff', !kpiAllowed()); }
+  { const gt = $('#gqTab'); if (gt && !soOk('guests', perm('guests'))) gt.classList.add('menuoff'); } // guest check-in: Front desk and the superuser only
+  { const pt = $('#pkTab'); if (pt && !soOk('pkgs', perm('pkgs'))) pt.classList.add('menuoff'); } // package log: Front desk, Managers and the superuser
+  { const rt = $('#raTab'); if (rt) rt.classList.toggle('menuoff', !soOk('raudit', kpiAllowed())); }
+  { const lt = $('#lvTab'); if (lt) lt.classList.toggle('menuoff', !soOk('livefc', kpiAllowed())); }
   { const it = $('#ivTab'); if (it) it.classList.toggle('menuoff', !ivAllowed()); if (S.tab === 'inv' && !ivAllowed()) setTab('chat'); }
   { const lt2 = $('#plTab'); if (lt2) lt2.classList.toggle('menuoff', !plAllowed()); if (S.tab === 'pl' && !plAllowed()) setTab('chat'); }
   { const pt = $('#peTab'); if (pt) pt.classList.toggle('menuoff', !peAllowed()); if (S.tab === 'perf' && !peAllowed()) setTab('chat'); }
   { const li = $('#liTab'); if (li) li.classList.toggle('menuoff', !liAllowed()); if (S.tab === 'linv' && !liAllowed()) setTab('chat'); }
   { const hh = $('#hhTab'); if (hh) hh.classList.toggle('menuoff', !hhAllowed()); if (S.tab === 'hkhist' && !hhAllowed()) setTab('chat'); } // 2.2.0 HK History: supervisors and managers
-  { const kt = $('#kpTab'); if (kt) kt.classList.toggle('menuoff', !kpiAllowed()); } // KPI: Managers, the superuser and the people the superuser adds
+  { const kt = $('#kpTab'); if (kt) kt.classList.toggle('menuoff', !soOk('kpi', kpiAllowed())); } // KPI: Managers, the superuser and the people the superuser adds
   { const qt = $('#wqTab'); if (qt) qt.classList.toggle('menuoff', !wqAllowed()); if (S.tab === 'wqa' && !wqAllowed()) setTab('chat'); } // 2.10.0 Wyndham QA: Front desk, HK supervisors, Sub manager, Manager, superuser
   { const gt = $('#gsTab'); if (gt) gt.classList.toggle('menuoff', !gsAllowed()); if (S.tab === 'gss' && !gsAllowed()) setTab('chat'); }
   { const nt = $('#naTab'); if (nt) nt.classList.toggle('menuoff', !naAllowed()); if (S.tab === 'naudit' && !naAllowed()) setTab('chat'); } // 2.12.1 Night Audit: Manager, Sub manager, superuser
   { const sk = $('#smTab'); if (sk) sk.classList.toggle('menuoff', !smAllowed()); if (S.tab === 'smk' && !smAllowed()) setTab('chat'); try { smPendFetch(); } catch {} } // 2.12.0 Schedule Maker: supervisors (level 2+), Sub manager, Manager, superuser // GSS: Manager, Sub manager, superuser (same as Invoice and P&L)
-  { const lf = $('#lfTab'); if (lf) lf.classList.toggle('menuoff', hid.has('passon')); } // 2.0.0 Lost & found follows Pass-on
+  { const lf = $('#lfTab'); if (lf) lf.classList.toggle('menuoff', hid.has('passon') || hid.has('lost')); } // 2.0.0 Lost & found follows Pass-on
   try { if (typeof ptTick === 'function') ptTick(); } catch {} // 2.7.0 Radio: hidden in the Menu turns the floating button off
-  if (S.tab && hid.has(S.tab === 'lost' ? 'passon' : S.tab)) setTab('chat');
+  if (S.tab && (hid.has(S.tab) || (S.tab === 'lost' && hid.has('passon')))) setTab('chat');
   try { catPaint(); } catch {}
 }
 async function menuFetch(){ if (!S.token || !S.me) return; try { menuSet(await call('sc_menu', {})); } catch {} kpiOkFetch(); }
@@ -2531,11 +2595,11 @@ S.kpiOk = ls.get('sc.kpiOk', null);
 // KPI is for Managers and the superuser; the superuser can add anyone else. The server answers who sees it (an older server: by role)
 async function kpiOkFetch(){
   try { const ok = await call('sc_kpi_ok', {}); S.kpiOk = !!ok; ls.set('sc.kpiOk', S.kpiOk); } catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) S.kpiOk = null; else return; }
-  const kt = $('#kpTab'); if (kt) kt.classList.toggle('menuoff', !kpiAllowed());
-  { const rt = $('#raTab'); if (rt) rt.classList.toggle('menuoff', !kpiAllowed()); }
-  { const lt = $('#lvTab'); if (lt) lt.classList.toggle('menuoff', !kpiAllowed()); }
+  const kt = $('#kpTab'); if (kt) kt.classList.toggle('menuoff', !soOk('kpi', kpiAllowed()));
+  { const rt = $('#raTab'); if (rt) rt.classList.toggle('menuoff', !soOk('raudit', kpiAllowed())); }
+  { const lt = $('#lvTab'); if (lt) lt.classList.toggle('menuoff', !soOk('livefc', kpiAllowed())); }
   try { catPaint(); } catch {}
-  if ((S.tab === 'kpi' || S.tab === 'raudit' || S.tab === 'livefc') && !kpiAllowed()) setTab('chat');
+  if ((S.tab === 'kpi' || S.tab === 'raudit' || S.tab === 'livefc') && !soOk(S.tab, kpiAllowed())) setTab('chat');
 }
 const menuChecks = hidden => `<div class="mnchk">${MENU_SECS.map(([k, en, es]) => `<label><input type="checkbox" data-mn="${k}" ${hidden.includes(k) ? '' : 'checked'}><span>${esc(L2(en, es))}</span></label>`).join('')}</div>`;
 const menuPicked = box => MENU_SECS.map(x => x[0]).filter(k => { const c = box.querySelector(`[data-mn="${k}"]`); return c && !c.checked; });
@@ -2689,6 +2753,7 @@ async function shareInvite(s){
 const staffRowClick = async e => {
   const row = e.target.closest('[data-staff]'); if (!row) return; const s = (S.adminStaff || []).find(x => x.id === row.dataset.staff); if (!s) return;
   if (e.target.matches('[data-menu]')) return menuPerson(s);
+  if (e.target.matches('[data-secs]')) return secPerson(s);
   if (e.target.matches('[data-hist]')) return logModal(s);
   if (e.target.matches('[data-kpiacc]')) {
     const on = !(S.kpiAcc && S.kpiAcc.has(s.id)); e.target.disabled = true;
@@ -3978,7 +4043,7 @@ function mapFocus(){
   if (w.fsMapKey({type, key: e.key, shiftKey: e.shiftKey}) && type === 'keydown') { e.preventDefault(); try { w.focus(); } catch {} }
 }));
 function setTab(t){
-  if ((S.menuHid || []).includes(t === 'lost' ? 'passon' : t)) t = 'chat';
+  if ((S.menuHid || []).includes(t) || (t === 'lost' && (S.menuHid || []).includes('passon'))) t = 'chat';
   S.tab = t; try { const c = catOf(t); if (c !== S.cat) { S.cat = c; ls.set('sc.cat', c); catPaint(); } } catch {}
   document.querySelectorAll('#tabs button[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
   try { mnApply(); } catch {}
@@ -4453,8 +4518,9 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.18.0';
+const APP_VERSION = '2.19.0';
 const CHANGES = [
+  {v: '2.19.0', d: '2026-12-12', en: ['Team: the superuser can choose, person by person, which sections each one sees (Sections button). Auto follows the position; Yes or No wins over the position and the Menu'], es: ['Team: el superusuario puede elegir, persona por persona, qué secciones ve cada uno (botón Secciones). Auto sigue el puesto; Sí o No mandan por encima del puesto y del Menú']},
   {v: '2.18.0', d: '2026-12-12', en: ['Home shows "Yours today" near the top: what is waiting for you right now, with one big button to open it (for example, a housekeeper sees "Open my rooms")', 'The phone menu shows "Most used" at the top: the 4 sections you open most on this phone', 'The Team group in the menu is now called Management', 'Supervisors find Schedule Maker under Shift. What each person can open did not change'],
     es: ['Inicio muestra "Lo tuyo hoy" arriba: lo que te espera ahora, con un solo botón grande para abrirlo (por ejemplo, una housekeeper ve "Abrir mis cuartos")', 'El menú del teléfono muestra arriba "Lo que más usas": las 4 secciones que más abres en este teléfono', 'El grupo Equipo del menú ahora se llama Gerencia', 'Los supervisores encuentran el Schedule Maker en Turno. Lo que cada persona puede abrir no cambió']},
   {v: '2.14.0', d: '2026-12-12', en: ['Questions like "Delete this?" open in FrankShift\'s own panel at the bottom of the screen, with a clear button for each choice, instead of the browser box', 'Deleting a monthly service in Invoice asks once: delete and stop the service, or delete only this month', 'Typing a number (Comp F&B budget, weekly hours goal) opens the number keypad', 'When alerts are blocked on a phone, the notice is small and shows at most once a day'], es: ['Preguntas como "¿Borrar esto?" se abren en un panel propio de FrankShift abajo de la pantalla, con un botón claro para cada opción, en lugar de la ventana del navegador', 'Al borrar un servicio mensual en Invoice pregunta una sola vez: borrar y parar el servicio, o borrar solo este mes', 'Al escribir un número (presupuesto de Comp F&B, meta de horas por semana) se abre el teclado de números', 'Si las alertas están bloqueadas en un teléfono, el aviso es pequeño y sale como mucho una vez al día']},
@@ -9189,7 +9255,7 @@ const GQ_ERR = {NOT_ALLOWED: ['Only the front desk can see guest check-ins.', 'S
 const gqErr = e => { const m = (e && e.message) || ''; const x = GQ_ERR[m]; return x ? L2(x[0], x[1]) : m; };
 const gqToday = (off) => { const d = new Date(Date.now() - (off || 0) * 864e5); return d.toLocaleDateString('en-CA', {timeZone: TZ}); };
 const gqDayArg = () => GQ.day === 'today' ? gqToday(0) : GQ.day === 'yday' ? gqToday(1) : GQ.day === 'date' && GQ.date ? GQ.date : null;
-const gqAllowed = () => !!(S.me && !(S.menuHid || []).includes('guests') && perm('guests'));
+const gqAllowed = () => !!(S.me && !(S.menuHid || []).includes('guests') && soOk('guests', perm('guests')));
 const gqHotelName = id => ({FDT: 'Travelodge Fundamental', MGT: 'Baymont Maingate', HWY: 'Howard Johnson Highway'})[id] || hotelShort(id);
 const gqCopyTxt = g => [g.full_name, g.phone, g.email].filter(Boolean).join('\n');
 function gqRow(g){
@@ -9320,7 +9386,7 @@ const PK_ERR = {NOT_ALLOWED: ['Only the front desk and managers can see the pack
   BAD_NAME: ['Write the full name.', 'Escribe el nombre completo.'], BAD_TRACKING: ['That tracking number looks too short.', 'Ese número de tracking se ve muy corto.'],
   NO_SIGNATURE: ['A signature is needed.', 'Hace falta la firma.'], BAD_CHECK: ['The label check could not be saved. Scan it again.', 'No se pudo guardar la revisión de la etiqueta. Escanéala otra vez.'], BAD_PHOTO: ['That photo could not be saved.', 'Esa foto no se pudo guardar.']};
 const pkErr = e => { const m = (e && e.message) || ''; const x = PK_ERR[m]; return x ? L2(x[0], x[1]) : m; };
-const pkAllowed = () => !!(S.me && !(S.menuHid || []).includes('pkgs') && perm('pkgs'));
+const pkAllowed = () => !!(S.me && !(S.menuHid || []).includes('pkgs') && soOk('pkgs', perm('pkgs')));
 const pkCanUndo = () => !!(S.me && (S.owner || S.me.role === 'mgr'));
 const pkDay = iso => new Date(iso).toLocaleDateString('en-CA', {timeZone: TZ});
 const pkStLabel = s => s === 'delivered' ? L2('Delivered', 'Entregado') : s === 'notified' ? L2('Notified', 'Notificado') : L2('Received', 'Recibido');
@@ -11384,7 +11450,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 const RA = {d: null, loading: false, missing: false, err: '', at: 0, sel: new Set(), cur: null,
   f: {hotel: '', color: '', status: 'active', event: '', channel: '', code: '', q: '', bf: '', bt: '', sf: '', st: '', fit: '', grp: ''},
   by: (() => { try { const v = JSON.parse(localStorage.getItem('sc.raby') || '""'); return ['', 'in', 'out'].includes(v) ? v : ''; } catch { return ''; } })(), day: ''};
-const raAllowed = () => kpiAllowed();
+const raAllowed = () => soOk('raudit', kpiAllowed());
 const RA_ST = {open: ['Open', 'Abierta'], sent_to_revenue: ['Sent to revenue', 'Enviada a revenue'], fixed: ['Fixed', 'Corregida'], accepted: ['Accepted', 'Aceptada']};
 const RA_C = {red: ['Below reference', 'Bajo la referencia'], amber: ['Below Promo, above FIT', 'Bajo Promo, sobre FIT'], green: ['At reference', 'En la referencia'], gray: ['No reference', 'Sin referencia']};
 const RA_REF = {Event: ['Event Promo', 'Promo de evento'], BAR: ['BAR', 'BAR'], Promo: ['Promo', 'Promo'], FIT: ['FIT', 'FIT']};
@@ -11709,7 +11775,7 @@ window.__fsRa = {RA, raLoad, raRender, raMailText};
    Server: sc_live_fc(p_token, p_month) -> {today, now, month, end, hotels, fc, prev, act, runs}. */
 const LV = {d: null, m: null, at: 0, loading: false, err: '', missing: false, hotel: ''};
 const LV_ORD = ['MGT', 'FDT', 'HWY'];
-const lvAllowed = () => kpiAllowed();
+const lvAllowed = () => soOk('livefc', kpiAllowed());
 const lvPct = v => v == null || isNaN(v) ? '—' : (Math.round(+v * 10) / 10).toLocaleString(LOC(), {maximumFractionDigits: 1}) + '%';
 const lvInt = v => v == null || isNaN(v) ? '—' : Math.round(+v).toLocaleString(LOC());
 const lvMoney = v => v == null || isNaN(v) ? '—' : '$' + Number(v).toLocaleString(LOC(), {minimumFractionDigits: 2, maximumFractionDigits: 2});
@@ -12464,7 +12530,7 @@ $('#view-board').addEventListener('dblclick', e => {
 const IV = {m: null, d: null, loading: false, missing: false, err: '', at: 0, tab: 'rows', sel: new Set(),
   f: {hotel: '', kind: '', st: '', q: ''}};
 try { IV.tab = ['rows', 'cards', 'gl'].includes(ls.get('sc.ivTab', 'rows')) ? ls.get('sc.ivTab', 'rows') : 'rows'; IV.f.hotel = ls.get('sc.ivHotel', '') || ''; } catch {}
-const ivAllowed = () => !!(S.me && (S.owner || S.me.owner || ['mgr', 'sub'].includes(S.me.role)));
+const ivAllowed = () => soOk('inv', !!(S.me && (S.owner || S.me.owner || ['mgr', 'sub'].includes(S.me.role))));
 const IV_KIND = {order: ['Order', 'Orden'], service: ['Monthly service', 'Servicio mensual'], labor: ['Labor', 'Labor'], commission: ['Commission', 'Comisión']};
 const IV_KINDS = {order: ['Orders', 'Órdenes'], service: ['Monthly services', 'Servicios mensuales'], labor: ['Labor', 'Labor'], commission: ['Commissions', 'Comisiones']};
 const IV_DEPT = [['FO', 'Front Office', 'Front Office'], ['HK', 'Housekeeping', 'Housekeeping'], ['LDY', 'Laundry', 'Laundry'], ['ENG', 'Maintenance', 'Mantenimiento'],
@@ -13923,7 +13989,7 @@ setInterval(() => { if (S.me && S.tab === 'inv' && !document.hidden && $('#modal
    Screen: Manager, Sub manager, HK supervisor and the superuser. Item list (par, cost, units per box): Manager, Sub manager, superuser. */
 const LI = {h: '', d: null, at: 0, loading: false, missing: false, err: '', tab: 'stock', m: null, mv: null, mvBusy: false, df: null, dfAt: 0, dfMissing: false};
 try { LI.tab = ['stock', 'moves', 'disc'].includes(ls.get('sc.liTab', 'stock')) ? ls.get('sc.liTab', 'stock') : 'stock'; LI.h = ls.get('sc.liHotel', '') || ''; } catch {}
-const liAllowed = () => !!(S.me && (S.owner || S.me.owner || ['mgr', 'sub', 'sup'].includes(S.me.role)));
+const liAllowed = () => soOk('linv', !!(S.me && (S.owner || S.me.owner || ['mgr', 'sub', 'sup'].includes(S.me.role))));
 const LI_GRP = [['bed_Q', 'Queen', 'Queen'], ['bed_K', 'King', 'King'], ['bed_', 'Bedding', 'Cama'], ['towel', 'Towels', 'Toallas'], ['other', 'Other', 'Otros']];
 const LI_PLACES = [['rooms', 'In rooms', 'En cuartos'], ['stored', 'Linen room', 'Cuarto de linen'], ['laundry', 'Laundry', 'Laundry'], ['carts', 'Carts', 'Carros'],
   ['boxes', 'New in boxes', 'Nuevo en cajas'], ['other', 'Other place', 'Otro lugar']];
@@ -15587,7 +15653,7 @@ const PM = {view: 'emp', d: null, sel: null, wk: 0, loading: false, missing: fal
 const peMgmtCan = () => !!(S.me && (S.owner || S.me.owner || S.me.role === 'mgr'));
 try { const sv = JSON.parse(ls.get('sc.peF', '{}') || '{}'); if (sv && typeof sv === 'object') { if ([7, 14, 30].includes(sv.r)) PE.f.r = sv.r; if (typeof sv.h === 'string') PE.f.h = sv.h; if (typeof sv.dept === 'string') PE.f.dept = sv.dept; if (['name', 'best', 'use'].includes(sv.sort)) PE.f.sort = sv.sort; } } catch {}
 const peSave = () => { try { ls.set('sc.peF', JSON.stringify({r: PE.f.r, h: PE.f.h, dept: PE.f.dept, sort: PE.f.sort})); } catch {} };
-const peAllowed = () => !!(S.me && (S.owner || S.me.owner || ['mgr', 'sub'].includes(S.me.role)));
+const peAllowed = () => soOk('perf', !!(S.me && (S.owner || S.me.owner || ['mgr', 'sub'].includes(S.me.role))));
 const PE_ERR = {MANAGER_ONLY: ['Only managers can open Performance.', 'Solo los gerentes pueden abrir Performance.'], BAD_HOTEL: ["That hotel isn't one of yours.", 'Ese hotel no es tuyo.'],
   NOT_FOUND: ["That person isn't in Performance.", 'Esa persona no está en Performance.'], NEED_NOTE: ['Write the note.', 'Escribe la nota.'], NOT_ALLOWED: ['Only its author or a Manager can delete it.', 'Solo quien la escribió o un Gerente la puede borrar.']};
 const peE = e => { const k = Object.keys(PE_ERR).find(x => String(e && e.message || e).includes(x)); return k ? L2(...PE_ERR[k]) : String(e && e.message || e); };
@@ -16292,7 +16358,7 @@ PLP.link = (top, gl) => {
 const PL = {hotel: '', m: null, d: null, b: null, accs: {}, loading: false, missing: false, err: '', busy: '', open: new Set(['rev', 'cogs', 'opex']), sel: '',
   f: {out: false, sav: false, com: false}, tol: 2, q: '', qf: '', qs: 'all', qi: -1, hl: null, ix: null, pq: '', pp: 'ptd', pfl: {hrs: false, cl: false, zero: false}, po: new Set()};
 try { PL.tol = Number(ls.get('sc.plTol', 2)) || 2; PL.hotel = ls.get('sc.plHotel', '') || ''; PL.pp = ls.get('sc.plPp', 'ptd') === 'ytd' ? 'ytd' : 'ptd'; } catch {}
-const plAllowed = () => !!(S.me && (S.owner || S.me.owner || ['mgr', 'sub'].includes(S.me.role)));
+const plAllowed = () => soOk('pl', !!(S.me && (S.owner || S.me.owner || ['mgr', 'sub'].includes(S.me.role))));
 const PL_ERR = {MANAGER_ONLY: ['Only managers can use P&L.', 'Solo los gerentes pueden usar P&L.'], BAD_HOTEL: ["That hotel isn't one of yours.", 'Ese hotel no es tuyo.'],
   TOO_BIG: ['That file is too big to keep. Try the PDF or a smaller export.', 'Ese archivo es muy grande para guardarlo. Prueba con el PDF o un export más pequeño.'],
   NEED_TEXT: ['Write the comment.', 'Escribe el comentario.'], NOT_YOURS: ['Only the author can change it.', 'Solo quien lo escribió puede cambiarlo.'], NOT_FOUND: ['It was deleted. Refresh.', 'Se borró. Actualiza.']};
@@ -17440,7 +17506,7 @@ function hhSortBar(){
     <button type="button" class="hh-dir" id="hhDir" data-dir="${dir > 0 ? 'asc' : 'desc'}" title="${esc(word)}" aria-label="${esc(L2('Order: ', 'Orden: ') + word)}">${HH_SORT_IC}<span>${esc(word)}</span></button></div></div>`;
 }
 const hhThS = (key, en, es, cls) => { const k = hhSk(), on = HH.sort[k] === key; return `<th${cls ? ` class="${cls}"` : ''}><button type="button" class="hh-th" data-hhs="${key}"${on ? ` data-on="${HH.dir[k] > 0 ? 'asc' : 'desc'}"` : ''}>${esc(L2(en, es))}<i aria-hidden="true">${on ? (HH.dir[k] > 0 ? '↑' : '↓') : ''}</i></button></th>`; };
-function hhAllowed(){ return !!(S.me && (S.owner || S.me.owner || ['mgr', 'sub', 'sup'].includes(S.me.role))); } // a declaration: the menu may ask before this line runs
+function hhAllowed(){ return soOk('hkhist', !!(S.me && (S.owner || S.me.owner || ['mgr', 'sub', 'sup'].includes(S.me.role)))); } // a declaration: the menu may ask before this line runs
 const hhLoc = () => LANG === 'es' ? 'es-US' : 'en-US';
 const hhT = x => { if (!x) return ''; try { return new Date(x).toLocaleTimeString(hhLoc(), {timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit'}); } catch { return ''; } };
 const hhDay = (d, long) => { try { return new Date(d + 'T12:00:00').toLocaleDateString(hhLoc(), long ? {weekday: 'long', month: 'long', day: 'numeric'} : {weekday: 'short', month: 'short', day: 'numeric'}); } catch { return d; } };
@@ -18154,7 +18220,7 @@ const WQ_LIST = {"MGT":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,
     Screen: Front desk, HK supervisors, Sub manager, Manager and the superuser (the server checks the same). */
 const WQ = {h: '', d: null, at: 0, loading: false, missing: false, err: '', f: 'all', q: '', open: new Set(), exp: '', hist: {}, draft: {}, busy: new Set()};
 try { WQ.h = ls.get('sc.wqHotel', '') || ''; WQ.open = new Set(ls.get('sc.wqOpen', []) || []); } catch {}
-const wqAllowed = () => !!(S.me && (S.owner || S.me.owner || ['fd', 'sup', 'sub', 'mgr'].includes(S.me.role)));
+const wqAllowed = () => soOk('wqa', !!(S.me && (S.owner || S.me.owner || ['fd', 'sup', 'sub', 'mgr'].includes(S.me.role))));
 const WQ_BRAND = {MGT: 'Baymont by Wyndham', HWY: 'Howard Johnson by Wyndham', FDT: 'Travelodge by Wyndham'};
 const WQ_ST = {todo: ['Pending', 'Pendiente'], work: ['In progress', 'En proceso'], fail: ['Needs fixing', 'Falla'], done: ['Completed', 'Completado'], waived: ['Waive', 'Waive'], na: ['N/A', 'No aplica']};
 const WQ_ORDER = ['todo', 'fail', 'work', 'done', 'waived', 'na'];
@@ -18399,7 +18465,7 @@ const GSSP = (function () {
 // The table is read on the device (SheetJS for .xls/.xlsx, HTML tables, or the flattened text) and saved as JSON with sc_gss_save.
 const GS = {d: null, at: 0, loading: false, missing: false, err: '', sel: 'ALL', mon: -1, met: 'Overall Satisfaction', hm: '', year: null, pend: null, busy: false};
 try { GS.sel = ls.get('sc.gsSel', 'ALL') || 'ALL'; } catch {}
-const gsAllowed = () => !!(S.me && (S.owner || S.me.owner || ['mgr', 'sub'].includes(S.me.role)));
+const gsAllowed = () => soOk('gss', !!(S.me && (S.owner || S.me.owner || ['mgr', 'sub'].includes(S.me.role))));
 const GS_PID = {'58439': 'HWY', '45365': 'FDT', '37370': 'MGT'};
 const GS_BRAND = {HWY: 'Howard Johnson', FDT: 'Travelodge', MGT: 'Baymont'};
 const GS_MES = {es: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'], en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']};
@@ -18600,7 +18666,7 @@ async function gsSave(){
    Reservation List -> Housekeeping board, Statistics -> KPI, Forecast -> Live Forecast, Created Reservations (New Limited View: Yesterday) -> Rate Audit.
    Everything is read on the device; the server checks the person and the hotel, then calls the same loaders the morning routines use. */
 const NA = {log: null, at: 0, loading: false, missing: false, err: '', pend: null, busy: false, res: null};
-const naAllowed = () => !!(S.me && (S.owner || S.me.owner || ['mgr', 'sub'].includes(S.me.role)));
+const naAllowed = () => soOk('naudit', !!(S.me && (S.owner || S.me.owner || ['mgr', 'sub'].includes(S.me.role))));
 const NA_CODE = {'91791': 'HWY', '91805': 'FDT', '91790': 'MGT'};
 const NA_MON = 'JanFebMarAprMayJunJulAugSepOctNovDec';
 const naYmd = (d, m, y) => { const i = NA_MON.indexOf(String(m).slice(0, 3)); if (i < 0 || i % 3) return null; return y + '-' + String(i / 3 + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'); };
@@ -18890,7 +18956,7 @@ const SM = {d: null, at: 0, loading: false, missing: false, err: '', view: 'week
   cells: {}, brush: null, undo: [], queue: [], qt: 0, saving: false, pend: [], warnOpen: false, key: ''};
 try { const o = JSON.parse(ls.get('sc.smk', '{}') || '{}'); ['view', 'lay', 'hotel', 'dept', 'ptab'].forEach(k => { if (o[k]) SM[k] = o[k]; }); } catch {}
 const smSaveUi = () => { try { ls.set('sc.smk', JSON.stringify({view: SM.view, lay: SM.lay, hotel: SM.hotel, dept: SM.dept, ptab: SM.ptab})); } catch {} };
-const smAllowed = () => !!(S.me && (S.owner || S.me.owner || ['mgr', 'sub'].includes(S.me.role) || (S.me.level || 1) >= 2));
+const smAllowed = () => soOk('smk', !!(S.me && (S.owner || S.me.owner || ['mgr', 'sub'].includes(S.me.role) || (S.me.level || 1) >= 2)));
 const SM_H = ['HWY', 'FDT', 'MGT'];
 const SM_DEPT = {fd: ['Front Desk', 'Recepción'], hk: ['Housekeeping', 'Housekeeping'], eng: ['Maintenance', 'Mantenimiento'], mgmt: ['Management', 'Gerencia']};
 const SM_POS_ORDER = ['mgr', 'sub', 'fd_sup', 'fd', 'sup', 'hk', 'hm', 'p_laundry', 'eng_chief', 'eng', 'p_breakfast'];
