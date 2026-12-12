@@ -4453,7 +4453,7 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.16.0';
+const APP_VERSION = '2.17.0';
 const CHANGES = [
   {v: '2.14.0', d: '2026-12-12', en: ['Questions like "Delete this?" open in FrankShift\'s own panel at the bottom of the screen, with a clear button for each choice, instead of the browser box', 'Deleting a monthly service in Invoice asks once: delete and stop the service, or delete only this month', 'Typing a number (Comp F&B budget, weekly hours goal) opens the number keypad', 'When alerts are blocked on a phone, the notice is small and shows at most once a day'], es: ['Preguntas como "¿Borrar esto?" se abren en un panel propio de FrankShift abajo de la pantalla, con un botón claro para cada opción, en lugar de la ventana del navegador', 'Al borrar un servicio mensual en Invoice pregunta una sola vez: borrar y parar el servicio, o borrar solo este mes', 'Al escribir un número (presupuesto de Comp F&B, meta de horas por semana) se abre el teclado de números', 'Si las alertas están bloqueadas en un teléfono, el aviso es pequeño y sale como mucho una vez al día']},
   {v: '2.13.0', d: '2026-12-12', en: ['Easier to read: the purple is the same everywhere, and light gray text is darker so it reads well in the sun', 'On a phone, reading text and every box you type in are 16 px, nothing on screen is smaller than 12 px, and buttons are at least 44 px tall', 'Tap the FrankShift logo to go Home', 'On a long list, a Back to top button shows up at the bottom', 'One menu on the phone: the Menu button in the bottom bar replaces the three lines at the top', 'Error messages say what happened and what to do, instead of a code'],
@@ -18948,6 +18948,14 @@ const smAb = h => ({HWY: 'HWY', FDT: 'FND', MGT: 'MGT'})[h] || h;
 const smTpl = id => ((SM.d && SM.d.tpl) || []).find(t => t.id === id);
 const smStaff = id => ((SM.d && SM.d.staff) || []).find(p => p.id === id);
 const smMe = () => (SM.d && SM.d.me) || {depts: [], approver: false};
+// 2.17.0 letter left of the name, like the masters: A = UKG (direct hire), C = CBC (staffing). Managers, sub managers and the owner change it.
+const smEmpCan = () => !!(S.me && (S.owner || S.me.owner || ['mgr', 'sub'].includes(S.me.role)));
+const SM_EMP = {A: ['UKG (direct hire)', 'UKG (contratación directa)'], C: ['CBC (staffing)', 'CBC (agencia)']};
+function smEmpSet(pid, t){
+  const p = smStaff(pid); if (!p) return; const was = p.emp || null; t = t || null; if (was === t) return;
+  (SM.d.staff || []).filter(x => x.id === pid).forEach(x => { x.emp = t; }); smRender(true);
+  call('sc_smk_emp', {p_staff: pid, p_type: t}).catch(e => { (SM.d.staff || []).filter(x => x.id === pid).forEach(x => { x.emp = was; }); smRender(true); toast(esc(smE(e))); });
+}
 const smCanDept = dp => (smMe().depts || []).includes(dp);
 const smHotels = () => (SM.d && SM.d.hotels) || [];
 const smVisH = () => SM.hotel === 'ALL' || !smHotels().includes(SM.hotel) ? smHotels() : [SM.hotel];
@@ -19309,7 +19317,8 @@ function smGridPerson(){
       if (r.t === 'sec') { out += `<div class="sm-sec">${esc(r.name)}</div>`; return; }
       if (r.t === 'tot') { out += `<div class="sm-stot"><b>${smHrs(r.min)}</b></div>`; return; }
       const p = r.p, mins = smWeekMin(p.id, SM.wk), tg = p.target || 40, ok = smCanDept(p.dept);
-      out += `<div class="sm-nm sm-rn" data-smperson="${p.id}" title="${esc(L2('Hours goal, take off the schedule', 'Meta de horas, quitar del horario'))}"><span>${esc(p.name)}</span>${p.new ? `<small>${esc(L2('no user', 'sin usuario'))}</small>` : ''}</div>` + days.map(d => {
+      const em = p.emp || '', emt = em ? L2(...SM_EMP[em]) : L2('No letter', 'Sin letra');
+      out += `<div class="sm-nm sm-rn" data-smperson="${p.id}" title="${esc(L2('Hours goal, take off the schedule', 'Meta de horas, quitar del horario'))}"><b class="sm-let${em ? ' e' + em : ''}"${smEmpCan() ? ` data-smemp="${p.id}" title="${esc(emt + ' · ' + L2('tap to change', 'toca para cambiar'))}"` : ` title="${esc(emt)}"`}>${esc(em)}</b><span>${esc(p.name)}</span>${p.new ? `<small>${esc(L2('no user', 'sin usuario'))}</small>` : ''}</div>` + days.map(d => {
         const c = smCell(p.id, d), q = smOffReq(p.id, d), hol = smHoliday(d);
         const flag = q && (!c || c.k === 'shift') ? `<em class="sm-fl ${q.st === 'pending' ? 'w' : 'e'}" title="${esc(q.st === 'pending' ? L2('Day off requested', 'Día libre pedido') : L2('Day off approved', 'Día libre aprobado'))}">${q.pto ? 'PTO' : 'OFF'}?</em>` : '';
         const x = c ? smSX(c, h) : null;
@@ -19626,6 +19635,7 @@ function smPersonMenu(pid){
   const p = smStaff(pid); if (!p) return;
   const off = (p.added || []).filter(h => smHotels().includes(h)), ok = smCanDept(p.dept);
   openModal(`<div class="sm-mod"><h2>${esc(p.name)}</h2><p class="sm-hint">${esc(smPosName(p))} · ${esc((p.hotels || [p.hotel]).map(smHot).join(', '))}${p.new ? ' · ' + esc(L2('no FrankShift user yet', 'sin usuario en FrankShift')) : ''}</p>
+    ${smEmpCan() ? `<div class="sm-ph">${esc(L2('Hired through', 'Contratación'))}</div><div class="sm-opts">${[['A', 'A · UKG'], ['C', 'C · CBC'], ['', L2('No letter', 'Sin letra')]].map(([k, l]) => `<button class="sm-opt${(p.emp || '') === k ? ' on' : ''}" style="--c:var(--accent)" data-pemp="${k}">${esc(l)}</button>`).join('')}</div><p class="sm-hint">${esc(L2('A = UKG (direct hire), C = CBC (staffing). Saves right away.', 'A = UKG (contratación directa), C = CBC (agencia). Se guarda al tocar.'))}</p>` : ''}
     ${ok ? `<label class="sm-tn">${esc(L2('Weekly hours goal', 'Meta de horas por semana'))} <input type="number" min="0" max="80" data-pt value="${p.target || 40}"></label>` : ''}
     ${ok && off.length ? `<div class="sm-ph">${esc(L2('Take off the schedule', 'Quitar del horario'))}</div><div class="sm-opts">${off.map(h => `<button class="sm-opt" data-prm="${h}" style="--c:${liHot(h)}"><i></i>${esc(smHot(h))}</button>`).join('')}</div><p class="sm-hint">${esc(L2('Days already planned stay as they are.', 'Los días ya planificados se quedan como están.'))}</p>` : ''}
     ${!off.length && ok ? `<p class="sm-hint">${esc(L2('This person belongs to the hotel in FrankShift. Team manages that.', 'Esta persona es del hotel en FrankShift. Eso se maneja en Equipo.'))}</p>` : ''}
@@ -19634,6 +19644,7 @@ function smPersonMenu(pid){
   const sv = mb.querySelector('[data-psave]'); if (sv) sv.onclick = () => { const n = Math.round(Number(mb.querySelector('[data-pt]').value));
     if (!(n >= 0 && n <= 80)) { toast(esc(L2('Use a number from 0 to 80.', 'Usa un número del 0 al 80.'))); return; }
     closeModal(); if (n === (p.target || 40)) return; p.target = n; smRender(true); call('sc_smk_target', {p_staff: pid, p_hours: n}).catch(e => toast(esc(smE(e)))); };
+  mb.querySelectorAll('[data-pemp]').forEach(b => b.onclick = () => { mb.querySelectorAll('[data-pemp]').forEach(x => x.classList.toggle('on', x === b)); smEmpSet(pid, b.dataset.pemp); });
   mb.querySelectorAll('[data-prm]').forEach(b => b.onclick = async () => {
     if (!(await fsConfirm(L2(`Take ${p.name} off the ${smHot(b.dataset.prm)} schedule?`, `¿Quitar a ${p.name} del horario de ${smHot(b.dataset.prm)}?`), {yes: L2('Take off', 'Quitar')}))) return;
     b.disabled = true;
@@ -19660,7 +19671,7 @@ function smSheet(h){
     if (r.t === 'sp') rows += '<tr class="sp"><td colspan="9"></td></tr>';
     else if (r.t === 'sec') { secs++; rows += `<tr class="sec"><th colspan="9">${esc(r.name)}</th></tr>`; }
     else if (r.t === 'tot') rows += `<tr class="tot"><td colspan="8"></td><td class="h"><b>${smHrs(r.min)}</b></td></tr>`;
-    else { n++; rows += `<tr><th>${esc(r.p.name)}</th>${days.map(d => cell(r.p, d)).join('')}<td class="h">${smHrs(r.here)}</td></tr>`; }
+    else { n++; rows += `<tr><th><i class="e">${esc(r.p.emp || '')}</i>${esc(r.p.name)}</th>${days.map(d => cell(r.p, d)).join('')}<td class="h">${smHrs(r.here)}</td></tr>`; }
   });
   const groups = {length: secs};
   const hcol = (SM_BAND[h] || ['#38761D'])[0], hfc = (SM_BAND[h] || [0, '#93C47D'])[1];
@@ -19698,7 +19709,7 @@ function smPrint(){
   const v = $('#view-smk'); if (!v) return;
   let drag = null;
   v.addEventListener('click', e => {
-    const t = e.target.closest('[data-smnav],[data-smview],[data-smhotel],[data-smdept],[data-smlay],[data-smptab],[data-smact],[data-smweek],[data-smtgt],[data-smbrush],[data-smbrushoff],[data-smc],[data-smslot],[data-smwarn],[data-smposclr],[data-smgo],[data-smperson]'); if (!t) return;
+    const t = e.target.closest('[data-smnav],[data-smview],[data-smhotel],[data-smdept],[data-smlay],[data-smptab],[data-smact],[data-smweek],[data-smtgt],[data-smbrush],[data-smbrushoff],[data-smc],[data-smslot],[data-smwarn],[data-smposclr],[data-smgo],[data-smemp],[data-smperson]'); if (!t) return;
     const ds = t.dataset;
     if (ds.smnav != null) { const n = +ds.smnav;
       if (SM.view === 'week') SM.wk = n ? smAdd(SM.wk, 7 * n) : smMon(smI(new Date()));
@@ -19715,6 +19726,7 @@ function smPrint(){
     else if (ds.smwarn != null) { SM.warnOpen = !SM.warnOpen; smRender(true); }
     else if (ds.smposclr != null) { SM.pos = []; smRender(true); }
     else if (ds.smtgt) { e.stopPropagation(); smTarget(ds.smtgt); }
+    else if (ds.smemp) { const p = smStaff(ds.smemp); if (p) smEmpSet(ds.smemp, ({'': 'A', A: 'C', C: null})[p.emp || '']); }
     else if (ds.smperson) smPersonMenu(ds.smperson);
     else if (ds.smbrushoff != null) { SM.brush = null; smRender(true); }
     else if (ds.smbrush) { const b = JSON.parse(ds.smbrush); if (b.t === 'emp' && SM.lay !== 'shift') { SM.lay = 'shift'; smSaveUi(); } const same = SM.brush && JSON.stringify(SM.brush) === JSON.stringify(b); SM.brush = same ? null : b; smRender(true); }
