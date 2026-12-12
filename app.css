@@ -5225,6 +5225,9 @@ div.sm-mw{border:0;background:none;cursor:default}
 .sm-qr .bad{color:var(--urgent);font-weight:800}
 .sm-mod{display:flex;flex-direction:column;gap:10px;min-width:min(520px,86vw)}
 .sm-mod.wide{min-width:min(980px,92vw)}
+/* 2.19.0 Schedule Maker popups fit their rows on desktop (no sideways bar): the dialog grows to the popup's width */
+.dialog:has(>.sm-mod){width:min(600px,100%)}
+@media (min-width:900px){.dialog:has(>.sm-mod.wide){width:min(1200px,calc(100vw - 40px))}.sm-mod.wide{min-width:0}}
 .sm-mod h2{margin:0;font-size:19px}
 .sm-mod p{margin:0;font-size:13.5px;color:var(--ink-2)}
 .sm-mod textarea{border:1px solid var(--line);border-radius:11px;padding:9px 11px;font:inherit;font-size:13.5px;background:var(--surface-2);resize:vertical}
@@ -5281,6 +5284,7 @@ div.sm-mw{border:0;background:none;cursor:default}
   .smp thead .dt th:first-child{text-align:right;font-weight:800}
   .smp thead .dn th{background:#fff;font-weight:800;font-size:8pt}
   .smp tr.fch th{background:var(--smpfc);color:var(--smpfi);text-align:center;font-weight:800}
+  .smp tr.fch th small{font-weight:400;font-size:6.5pt;margin-left:2mm}
   .smp tr.fc td{font-weight:600}
   .smp tr.fc th{font-weight:800}
   .smp tr.sec th{background:#fff;border-left-color:#fff;border-right-color:#fff;color:#434343;font-weight:800;letter-spacing:.04em;text-align:left;padding-left:.5mm}

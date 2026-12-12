@@ -4518,7 +4518,7 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.19.0';
+const APP_VERSION = '2.20.0';
 const CHANGES = [
   {v: '2.19.0', d: '2026-12-12', en: ['Team: the superuser can choose, person by person, which sections each one sees (Sections button). Auto follows the position; Yes or No wins over the position and the Menu'], es: ['Team: el superusuario puede elegir, persona por persona, qué secciones ve cada uno (botón Secciones). Auto sigue el puesto; Sí o No mandan por encima del puesto y del Menú']},
   {v: '2.18.0', d: '2026-12-12', en: ['Home shows "Yours today" near the top: what is waiting for you right now, with one big button to open it (for example, a housekeeper sees "Open my rooms")', 'The phone menu shows "Most used" at the top: the 4 sections you open most on this phone', 'The Team group in the menu is now called Management', 'Supervisors find Schedule Maker under Shift. What each person can open did not change'],
@@ -19370,7 +19370,7 @@ function smGridPerson(){
   const md = d => `${smP(d).getMonth() + 1}/${smP(d).getDate()}`;
   return hs.map(h => {
     const ppl = smSheetPpl(h, all); if (!ppl.length) return '';
-    const fc = d => ((SM.d && SM.d.fc) || []).find(x => x.h === h && x.d === d), hasFc = days.some(fc);
+    const fc = d => ((SM.d && SM.d.fc) || []).find(x => x.h === h && x.d === d), hasFc = false; // 2.19.0: Forecast rows only on the printed sheet (his words: to save space)
     const bc = SM_BAND[h] || ['#38761D', '#93C47D'];
     let out = `<div class="sm-sheet" style="--band:${bc[0]};--fch:${bc[1]};--fci:${smInk(bc[1])}"><div class="sm-sb"><b>${esc((SM_BRAND[h] || [smHot(h).toUpperCase()])[0])} SCHEDULE</b><span>${esc(md(SM.wk))}/${smP(SM.wk).getFullYear()}</span></div>`;
     out += `<div class="sm-sh sm-sdl"><b>DATE:</b></div>` + days.map(d => { const hol = smHoliday(d), bl = smBlack(h, d);
@@ -19729,6 +19729,9 @@ function smSheet(h){
     .sort((a, b) => (SM_POS_ORDER.indexOf(a.pos) + 99) % 99 - (SM_POS_ORDER.indexOf(b.pos) + 99) % 99 || a.name.localeCompare(b.name));
   const fc = d => ((SM.d && SM.d.fc) || []).find(x => x.h === h && x.d === d);
   const hasFc = days.some(fc), md = d => `${smP(d).getMonth() + 1}/${smP(d).getDate()}`;
+  // newest Forecast run used this week (FrankShift's own loaded reports), printed so the sheet shows how fresh it is
+  const fcLast = days.map(fc).filter(x => x && x.at).map(x => x.at).sort().pop();
+  const fcAt = fcLast ? new Date(fcLast).toLocaleString(LOC(), {month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit'}) : '';
   const cell = (p, d) => {
     const c = smCell(p.id, d);
     if (!c) return '<td></td>';
@@ -19749,7 +19752,7 @@ function smSheet(h){
   return `<section class="smp" style="--smprh:${rh}mm;--smphc:${hcol};--smpfc:${hfc};--smpfi:${smInk(hfc)}"><header><b>${esc((SM_BRAND[h] || [smHot(h)])[0])} SCHEDULE</b><span>${esc(md(wk))}/${smP(wk).getFullYear()}</span></header>
     <table><thead><tr class="dt"><th>DATE:</th>${days.map(d => `<th>${esc(md(d))}${smHoliday(d) ? ' ★' : ''}</th>`).join('')}<th></th></tr>
       <tr class="dn"><th></th>${days.map(d => `<th>${esc(smP(d).toLocaleDateString('en-US', {weekday: 'long'}).toUpperCase())}</th>`).join('')}<th>H</th></tr></thead>
-    <tbody>${hasFc ? `<tr class="fch"><th colspan="9">Forecast</th></tr>
+    <tbody>${hasFc ? `<tr class="fch"><th colspan="9">Forecast${fcAt ? ` <small>${esc(L2('as of', 'al'))} ${esc(fcAt)}</small>` : ''}</th></tr>
       <tr class="fc"><th>Check-Ins</th>${days.map(d => `<td>${fc(d) && fc(d).arr != null ? fc(d).arr : ''}</td>`).join('')}<td></td></tr>
       <tr class="fc"><th>Check-Outs</th>${days.map(d => `<td>${fc(d) && fc(d).dep != null ? fc(d).dep : ''}</td>`).join('')}<td></td></tr>
       <tr class="fc"><th>Occupancy %</th>${days.map(d => `<td>${fc(d) && fc(d).occ != null ? Number(fc(d).occ).toFixed(2) + '%' : ''}</td>`).join('')}<td></td></tr>` : ''}
