@@ -4415,8 +4415,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.12.1';
+const APP_VERSION = '2.13.0';
 const CHANGES = [
+  {v: '2.13.0', d: '2026-12-12', en: ['Easier to read: the purple is the same everywhere, and light gray text is darker so it reads well in the sun', 'On a phone, reading text and every box you type in are 16 px, nothing on screen is smaller than 12 px, and buttons are at least 44 px tall', 'Tap the FrankShift logo to go Home', 'On a long list, a Back to top button shows up at the bottom', 'One menu on the phone: the Menu button in the bottom bar replaces the three lines at the top', 'Error messages say what happened and what to do, instead of a code'],
+    es: ['Más fácil de leer: el morado es el mismo en toda la app, y los textos grises claros ahora son más oscuros para leerse bien con sol', 'En el teléfono, el texto y las casillas donde escribes son de 16 px, nada en pantalla es menor de 12 px, y los botones miden al menos 44 px de alto', 'Toca el logo de FrankShift para ir a Inicio', 'En una lista larga aparece abajo el botón Volver arriba', 'Un solo menú en el teléfono: el botón Menú de la barra de abajo reemplaza las tres rayas de arriba', 'Los mensajes de error dicen qué pasó y qué hacer, en vez de un código']},
   {v: '2.11.2', d: '2026-12-11', en: ['Houseman tasks on a phone: each task shows its full name on top, with its status and buttons on the line below.'],
     es: ['Tareas del houseman en el teléfono: cada tarea se ve con su nombre completo arriba, y su estado y botones en la línea de abajo.']},
   {v: '2.9.4', d: '2026-12-11', en: ['HK Game Plan is now called Check-Outs, in the Menu and on its screen.'],
@@ -14667,7 +14669,7 @@ function pfLevelUp(lv){
     <button type="button" class="btn pri" data-pflvok>${esc(L2('Keep going', 'Seguir'))}</button></div>`;
   document.body.appendChild(el); pfSound('level');
   if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-    const cols = ['#635BFF', '#F5A524', '#3B82F6', '#10B981', '#EC4899'];
+    const cols = ['#6A4DF4', '#F5A524', '#3B82F6', '#10B981', '#EC4899'];
     for (let i = 0; i < 40; i++) { const c = document.createElement('i'); c.className = 'pf-cf'; c.style.left = Math.random() * 100 + '%'; c.style.background = cols[i % 5];
       c.style.animationDelay = (Math.random() * .7).toFixed(2) + 's'; el.appendChild(c); }
   }
@@ -15805,7 +15807,7 @@ setInterval(() => { if (S.me && S.tab === 'perf' && !document.hidden && $('#moda
    Letter pages built here from sc_perf (all hotels, the period on screen) and, only for private notes, sc_perf_person. Nothing is saved. */
 const PP = {r: 'gen', h: '', dept: 'hk', who: 'sel', priv: false, sig: true, busy: false};
 const PP_HC = {MGT: '#E5484D', FDT: '#12A150', HWY: '#2F6BFF'};
-const ppHot = h => `<span class="pp-chip" style="--c:${PP_HC[h] || '#635BFF'}"><i></i>${esc(hotelShort(h))}</span>`;
+const ppHot = h => `<span class="pp-chip" style="--c:${PP_HC[h] || '#6A4DF4'}"><i></i>${esc(hotelShort(h))}</span>`;
 const PP_DN = {hk: ['Housekeeping', 'Housekeeping'], sup: ['HK supervisors', 'Supervisoras HK'], eng: ['Maintenance', 'Mantenimiento'], hm: ['Houseman', 'Houseman'], fd: ['Front desk', 'Front desk'], ln: ['Laundry', 'Laundry'], bk: ['Breakfast', 'Desayuno'], other: ['Other', 'Otros']};
 const PP_ORD = ['hk', 'sup', 'eng', 'hm', 'fd', 'ln', 'bk', 'other'];
 const ppDn = d => L2(...(PP_DN[d] || PP_DN.other));
@@ -15917,7 +15919,7 @@ function ppDept(X, dp){
   const hb = hs.map(h => { const x = l.filter(p => p.hotel === h && (p._s.use === 'ok' || p._s.use === 'part') && p._s.avg != null); return [h, x.length ? x.reduce((s, p) => s + p._s.avg, 0) / x.length : null, l.filter(p => p.hotel === h).length]; });
   const mx = Math.max(1e-9, ...hb.map(x => x[1] || 0));
   const kt = (PP_K[dp] || []).slice(0, 4).map(([lb, , f], i) => ppTile(ppF(X.tk[dp][i], f), L2(...lb) + (i ? '' : ' · ' + L2('team', 'equipo')), !i)).join('');
-  const comp = m ? `<div class="pp-sec"><h2>${esc(L2('Hotels side by side', 'Comparación entre hoteles'))} · ${esc(L2(...m.u))} / ${esc(L2('day', 'día'))}</h2>${hb.map(([h, v, n]) => `<div class="pp-hb">${ppHot(h)}<div class="pp-hbar"><i style="width:${v == null ? 0 : Math.round(v / mx * 100)}%;background:${PP_HC[h] || '#635BFF'}"></i></div><span><b>${v == null ? '—' : peN(v)}</b> · ${n} ${esc(L2('ppl.', 'pers.'))}</span></div>`).join('')}</div>` : '';
+  const comp = m ? `<div class="pp-sec"><h2>${esc(L2('Hotels side by side', 'Comparación entre hoteles'))} · ${esc(L2(...m.u))} / ${esc(L2('day', 'día'))}</h2>${hb.map(([h, v, n]) => `<div class="pp-hb">${ppHot(h)}<div class="pp-hbar"><i style="width:${v == null ? 0 : Math.round(v / mx * 100)}%;background:${PP_HC[h] || '#6A4DF4'}"></i></div><span><b>${v == null ? '—' : peN(v)}</b> · ${n} ${esc(L2('ppl.', 'pers.'))}</span></div>`).join('')}</div>` : '';
   const rows = ppRank(X, l).map(p => ppTr(X, p, true)), pg = ppPaged(rows, 14, 26);
   const head = ppHead(X, esc(L2('Department report: ', 'Reporte de departamento: ') + ppDn(dp)), esc(L2(`${hs.length > 1 ? 'The ' + hs.length + ' hotels' : hotelShort(hs[0] || '')} · ${l.length} people`, `${hs.length > 1 ? 'Los ' + hs.length + ' hoteles' : hotelShort(hs[0] || '')} · ${l.length} personas`)));
   const first = (kt ? `<div class="pp-tiles">${kt}</div>` : '') + comp + `<div class="pp-box pp-sec"><h2>${esc(L2('To look at', 'Para atender'))}</h2><ul>${ppAttn(X, l, 5)}</ul></div>` + (pg[0] ? `<div class="pp-sec"><h2>${esc(L2('Ranking against the team', 'Ranking contra el equipo'))}</h2><table class="pp-tb">${ppTh(true)}<tbody>${pg[0].join('')}</tbody></table></div>` : '');
@@ -15930,7 +15932,7 @@ function ppBars(X, p){
   const W = 700, H = 104, mx = Math.max(1, (t || 0) * 1.3, ...v.map(x => x.x)), bw = W / v.length, step = Math.ceil(v.length / 16);
   const y = val => H - val / mx * H;
   return `<svg class="pp-bars" viewBox="0 0 ${W} ${H + 20}" role="img" aria-label="${esc(L2('Day by day', 'Día por día'))}">${v.map((x, i) => { const bh = x.w ? Math.max(3, x.x / mx * H) : 3, X0 = i * bw + bw * .14, w = bw * .72;
-    return `<rect x="${X0.toFixed(1)}" y="${(H - bh).toFixed(1)}" width="${w.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${x.w ? '#635BFF' : '#DDDCE5'}"/>${x.w && v.length <= 16 ? `<text x="${(X0 + w / 2).toFixed(1)}" y="${(H - bh - 3).toFixed(1)}" font-size="10" text-anchor="middle" font-weight="700" fill="#16131F">${esc(peN(x.x))}</text>` : ''}${i % step === 0 ? `<text x="${(X0 + w / 2).toFixed(1)}" y="${H + 14}" font-size="9.5" text-anchor="middle" fill="#6B6880">${esc(peDay(x.d, {day: 'numeric'}))}</text>` : ''}`; }).join('')}
+    return `<rect x="${X0.toFixed(1)}" y="${(H - bh).toFixed(1)}" width="${w.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${x.w ? '#6A4DF4' : '#DDDCE5'}"/>${x.w && v.length <= 16 ? `<text x="${(X0 + w / 2).toFixed(1)}" y="${(H - bh - 3).toFixed(1)}" font-size="10" text-anchor="middle" font-weight="700" fill="#16131F">${esc(peN(x.x))}</text>` : ''}${i % step === 0 ? `<text x="${(X0 + w / 2).toFixed(1)}" y="${H + 14}" font-size="9.5" text-anchor="middle" fill="#6B6880">${esc(peDay(x.d, {day: 'numeric'}))}</text>` : ''}`; }).join('')}
     ${t ? `<line x1="0" x2="${W}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}" stroke="#16131F" stroke-width="1.2" stroke-dasharray="5 4"/><text x="${W - 2}" y="${(y(t) - 4).toFixed(1)}" font-size="10" text-anchor="end" font-weight="700" fill="#16131F">${esc(L2('team ', 'equipo ') + peN(t))}</text>` : ''}</svg>`;
 }
 function ppEmp(X, p, notes){
@@ -19623,6 +19625,61 @@ function smPrint(){
     const src = drag; drag = null; v.classList.remove('sm-dragging'); smDropOn(src, z, e.altKey || e.ctrlKey || e.metaKey); });
   document.addEventListener('keydown', e => { if (S.tab !== 'smk' || !(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'z' || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '')) return; if (!$('#modal').hidden) return; e.preventDefault(); smUndo(); });
   window.addEventListener('beforeunload', e => { if (SM.queue.length || SM.saving) { e.preventDefault(); e.returnValue = ''; } });
+})();
+
+/* ===== 2.13.0 Phase 2, part 1: the logo takes you Home, Back to top on long lists, clear error messages ===== */
+(() => {
+  // the logo takes you Home (or to Chat for a position that has no Home)
+  const mk = document.querySelector('header.top .mark');
+  if (mk) {
+    mk.classList.add('fs-home'); mk.setAttribute('role', 'button'); mk.setAttribute('tabindex', '0'); mk.removeAttribute('aria-hidden');
+    mk.setAttribute('aria-label', L2('Go to Home', 'Ir a Inicio')); mk.setAttribute('data-noi18n', '');
+    const go = e => {
+      if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault(); e.stopPropagation();
+      const h = document.querySelector('#tabs button[data-tab="home"]');
+      setTab(h && !h.hidden && !(S.menuHid || []).includes('home') ? 'home' : 'chat');
+    };
+    mk.addEventListener('click', go); mk.addEventListener('keydown', go);
+  }
+  // Back to top: shows on a list scrolled far down, hides at the top and when you change sections
+  const app = $('#app'), btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'fs-top'; btn.hidden = true; btn.setAttribute('data-noi18n', '');
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>' + esc(L2('Back to top', 'Volver arriba'));
+  if (app) app.appendChild(btn);
+  const SKIP = '#feed, #tabs, .tabs, #modal, .hpk, .rdnav, [role="dialog"], [aria-modal="true"]';
+  let tgt = null, raf = 0;
+  const check = () => { raf = 0; btn.hidden = !(tgt && tgt.isConnected && !tgt.closest('[hidden]') && tgt.scrollTop > 900); };
+  document.addEventListener('scroll', e => {
+    const t = e.target === document ? document.scrollingElement : e.target;
+    if (!t || t.nodeType !== 1 || t.closest(SKIP) || t.scrollHeight < t.clientHeight * 2.5) return;
+    tgt = t; if (!raf) raf = (window.requestAnimationFrame || setTimeout)(check);
+  }, {capture: true, passive: true});
+  btn.addEventListener('click', () => {
+    if (!tgt) return;
+    const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    try { tgt.scrollTo({top: 0, behavior: calm ? 'auto' : 'smooth'}); } catch { tgt.scrollTop = 0; }
+    btn.hidden = true;
+  });
+  const tabs = $('#tabs'); if (tabs) new MutationObserver(() => { tgt = null; btn.hidden = true; }).observe(tabs, {subtree: true, attributes: true, attributeFilter: ['aria-selected']});
+  // clear error messages: a bare code or a technical message becomes what happened and what to do
+  const NET = /Failed to fetch|NetworkError|Load failed|network connection was lost/i;
+  const TECH = /does not exist|permission denied|violates|syntax error|null value in column|duplicate key|invalid input|out of range|Unexpected token|is not defined|Cannot read|undefined|statement timeout|canceling statement|JWT|PGRST|TypeError|SyntaxError/i;
+  const human = s => {
+    const t = String(s).trim();
+    if (/^[A-Z][A-Z0-9_]{3,}$/.test(t)) return L2(`That did not work (code ${t}). Try again. If it happens again, send a screenshot of this message to your manager.`,
+      `No se pudo hacer (código ${t}). Vuelve a intentar. Si vuelve a pasar, mándale una captura de este aviso a tu gerente.`);
+    if (NET.test(t)) return L2('No connection. Check the Wi-Fi or mobile data and try again.', 'Sin conexión. Revisa el Wi-Fi o los datos y vuelve a intentar.');
+    if (TECH.test(t)) return L2('That did not work because of an error in the app or the server. Check whether it was saved, then try again. If it happens again, send a screenshot of this message to your manager.',
+      'No se pudo por un error de la app o del servidor. Revisa si se guardó y vuelve a intentar. Si vuelve a pasar, mándale una captura de este aviso a tu gerente.');
+    return null;
+  };
+  window.fsHumanErr = human;
+  const toast0 = toast;
+  toast = (html, cls) => {
+    if (typeof html === 'string' && !html.includes('<')) { const h = human(html); if (h) html = esc(h); }
+    return toast0(html, cls);
+  };
 })();
 
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }

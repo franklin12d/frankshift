@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=2.12.1">
+<link rel="stylesheet" href="app.css?v=2.13.0">
 </head>
 <body>
 <div class="app" id="app" hidden>
@@ -24,7 +24,7 @@
   <div class="menuscrim" id="menuScrim" hidden></div>
   <header class="top">
     <button class="menubtn fbtn" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-controls="tabs" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h9"/></svg><span class="mcnt" id="menuCnt" data-noi18n></span></button>
-    <div class="brand"><button type="button" class="ctr fbtn" id="ctrBtn" aria-label="Where you are"></button><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="fsG1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#635BFF"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#fsG1)"/><g fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="3.4" stroke-linecap="round"><path d="M10.39 24.13A23 23 0 0 1 49.09 16.61"/><path d="M53.61 39.87A23 23 0 0 1 14.91 47.39"/></g><g fill="#fff" fill-opacity=".9"><path d="M51.17 19.94L46.10 18.92L51.65 14.08Z"/><path d="M12.83 44.06L17.90 45.08L12.35 49.92Z"/></g><path d="M24 19h16a5 5 0 0 1 5 5v11a5 5 0 0 1-5 5H30l-6 5v-5a5 5 0 0 1-5-5V24a5 5 0 0 1 5-5z" fill="#fff"/><g fill="#5B5CF6"><circle cx="32" cy="25.2" r="1.5"/><path d="M25 33.6a7 7 0 0 1 14 0z"/><rect x="23.3" y="34.3" width="17.4" height="2.3" rx="1.15"/></g></svg><div class="bt">FrankShift<span class="mcur" id="menuCur" data-noi18n>Chat</span><span class="mdot" aria-hidden="true"></span><small id="hotelName" data-noi18n>—</small><select id="hotelSel" aria-label="Switch hotel" hidden></select></div></div>
+    <div class="brand"><button type="button" class="ctr fbtn" id="ctrBtn" aria-label="Where you are"></button><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="fsG1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6A4DF4"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#fsG1)"/><g fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="3.4" stroke-linecap="round"><path d="M10.39 24.13A23 23 0 0 1 49.09 16.61"/><path d="M53.61 39.87A23 23 0 0 1 14.91 47.39"/></g><g fill="#fff" fill-opacity=".9"><path d="M51.17 19.94L46.10 18.92L51.65 14.08Z"/><path d="M12.83 44.06L17.90 45.08L12.35 49.92Z"/></g><path d="M24 19h16a5 5 0 0 1 5 5v11a5 5 0 0 1-5 5H30l-6 5v-5a5 5 0 0 1-5-5V24a5 5 0 0 1 5-5z" fill="#fff"/><g fill="#5B5CF6"><circle cx="32" cy="25.2" r="1.5"/><path d="M25 33.6a7 7 0 0 1 14 0z"/><rect x="23.3" y="34.3" width="17.4" height="2.3" rx="1.15"/></g></svg><div class="bt">FrankShift<span class="mcur" id="menuCur" data-noi18n>Chat</span><span class="mdot" aria-hidden="true"></span><small id="hotelName" data-noi18n>—</small><select id="hotelSel" aria-label="Switch hotel" hidden></select></div></div>
     <div class="spacer"></div>
     <button class="who" id="whoBtn" aria-label="Your account"><span class="av" id="whoAv"></span><span id="whoName"></span><span class="offtag" id="whoOff" hidden>Off shift</span></button>
     <button class="iconbtn" id="soundBtn" aria-label="Sound on" title="Sound for new orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path id="soundWave" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></button>
@@ -236,7 +236,7 @@
 
 <div class="loginwrap" id="login" hidden>
   <form class="dialog" id="loginForm" autocomplete="off">
-    <div class="loginlogo"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="fsG2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#635BFF"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#fsG2)"/><g fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="3.4" stroke-linecap="round"><path d="M10.39 24.13A23 23 0 0 1 49.09 16.61"/><path d="M53.61 39.87A23 23 0 0 1 14.91 47.39"/></g><g fill="#fff" fill-opacity=".9"><path d="M51.17 19.94L46.10 18.92L51.65 14.08Z"/><path d="M12.83 44.06L17.90 45.08L12.35 49.92Z"/></g><path d="M24 19h16a5 5 0 0 1 5 5v11a5 5 0 0 1-5 5H30l-6 5v-5a5 5 0 0 1-5-5V24a5 5 0 0 1 5-5z" fill="#fff"/><g fill="#5B5CF6"><circle cx="32" cy="25.2" r="1.5"/><path d="M25 33.6a7 7 0 0 1 14 0z"/><rect x="23.3" y="34.3" width="17.4" height="2.3" rx="1.15"/></g></svg><div><h2 style="margin:0">FrankShift</h2><div class="small">Front desk · Housekeeping · Engineering</div></div><div class="seg langsw" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="es">ES</button></div></div>
+    <div class="loginlogo"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="fsG2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6A4DF4"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#fsG2)"/><g fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="3.4" stroke-linecap="round"><path d="M10.39 24.13A23 23 0 0 1 49.09 16.61"/><path d="M53.61 39.87A23 23 0 0 1 14.91 47.39"/></g><g fill="#fff" fill-opacity=".9"><path d="M51.17 19.94L46.10 18.92L51.65 14.08Z"/><path d="M12.83 44.06L17.90 45.08L12.35 49.92Z"/></g><path d="M24 19h16a5 5 0 0 1 5 5v11a5 5 0 0 1-5 5H30l-6 5v-5a5 5 0 0 1-5-5V24a5 5 0 0 1 5-5z" fill="#fff"/><g fill="#5B5CF6"><circle cx="32" cy="25.2" r="1.5"/><path d="M25 33.6a7 7 0 0 1 14 0z"/><rect x="23.3" y="34.3" width="17.4" height="2.3" rx="1.15"/></g></svg><div><h2 style="margin:0">FrankShift</h2><div class="small">Front desk · Housekeeping · Engineering</div></div><div class="seg langsw" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="es">ES</button></div></div>
     <p class="lead">Sign in with your user and your PIN. Your user is the first 2 letters of your first name and of your last name, like FRAL for Franklin Alvarez.</p>
     <div class="field"><label for="fHotel">Hotel</label><select id="fHotel"></select></div>
     <div class="field"><label for="fUser">User</label><input id="fUser" autocomplete="username" autocapitalize="characters" spellcheck="false" maxlength="30" placeholder="FRAL" required></div>
@@ -264,7 +264,7 @@
 <input type="file" id="chatPhotoInput" accept="image/*" hidden>
 <style id="avStyles"></style>
 
-<script>window.FS_SHELL='2.12.1';</script>
-<script src="app.js?v=2.12.1"></script>
+<script>window.FS_SHELL='2.13.0';</script>
+<script src="app.js?v=2.13.0"></script>
 </body>
 </html>
