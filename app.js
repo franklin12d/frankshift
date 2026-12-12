@@ -4453,8 +4453,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.17.0';
+const APP_VERSION = '2.18.0';
 const CHANGES = [
+  {v: '2.18.0', d: '2026-12-12', en: ['Home shows "Yours today" near the top: what is waiting for you right now, with one big button to open it (for example, a housekeeper sees "Open my rooms")', 'The phone menu shows "Most used" at the top: the 4 sections you open most on this phone', 'The Team group in the menu is now called Management', 'Supervisors find Schedule Maker under Shift. What each person can open did not change'],
+    es: ['Inicio muestra "Lo tuyo hoy" arriba: lo que te espera ahora, con un solo botón grande para abrirlo (por ejemplo, una housekeeper ve "Abrir mis cuartos")', 'El menú del teléfono muestra arriba "Lo que más usas": las 4 secciones que más abres en este teléfono', 'El grupo Equipo del menú ahora se llama Gerencia', 'Los supervisores encuentran el Schedule Maker en Turno. Lo que cada persona puede abrir no cambió']},
   {v: '2.14.0', d: '2026-12-12', en: ['Questions like "Delete this?" open in FrankShift\'s own panel at the bottom of the screen, with a clear button for each choice, instead of the browser box', 'Deleting a monthly service in Invoice asks once: delete and stop the service, or delete only this month', 'Typing a number (Comp F&B budget, weekly hours goal) opens the number keypad', 'When alerts are blocked on a phone, the notice is small and shows at most once a day'], es: ['Preguntas como "¿Borrar esto?" se abren en un panel propio de FrankShift abajo de la pantalla, con un botón claro para cada opción, en lugar de la ventana del navegador', 'Al borrar un servicio mensual en Invoice pregunta una sola vez: borrar y parar el servicio, o borrar solo este mes', 'Al escribir un número (presupuesto de Comp F&B, meta de horas por semana) se abre el teclado de números', 'Si las alertas están bloqueadas en un teléfono, el aviso es pequeño y sale como mucho una vez al día']},
   {v: '2.13.0', d: '2026-12-12', en: ['Easier to read: the purple is the same everywhere, and light gray text is darker so it reads well in the sun', 'On a phone, reading text and every box you type in are 16 px, nothing on screen is smaller than 12 px, and buttons are at least 44 px tall', 'Tap the FrankShift logo to go Home', 'On a long list, a Back to top button shows up at the bottom', 'One menu on the phone: the Menu button in the bottom bar replaces the three lines at the top', 'Error messages say what happened and what to do, instead of a code'],
     es: ['Más fácil de leer: el morado es el mismo en toda la app, y los textos grises claros ahora son más oscuros para leerse bien con sol', 'En el teléfono, el texto y las casillas donde escribes son de 16 px, nada en pantalla es menor de 12 px, y los botones miden al menos 44 px de alto', 'Toca el logo de FrankShift para ir a Inicio', 'En una lista larga aparece abajo el botón Volver arriba', 'Un solo menú en el teléfono: el botón Menú de la barra de abajo reemplaza las tres rayas de arriba', 'Los mensajes de error dicen qué pasó y qué hacer, en vez de un código']},
@@ -16907,10 +16909,11 @@ async function plExport(){
 // 1.29.0: a 'Me' group with what each person asks for themselves
 // 1.75.0: six groups (Arian's idea): Workspace, Shift Log, Front Desk, Housekeeping, Me, Management
 // 2.0.0: eight groups with plain names: Today, Shift, Front Desk, Housekeeping, Revenue, Finance, Team, Me
-const MCATS = [['ops', 'Today', 'Hoy'], ['log', 'Shift', 'Turno'], ['res', 'Front Desk', 'Front Desk'], ['hk', 'Housekeeping', 'Housekeeping'], ['rev', 'Revenue', 'Revenue'], ['fin', 'Finance', 'Finanzas'], ['mgmt', 'Team', 'Equipo'], ['me', 'Me', 'Yo']];
+const MCATS = [['ops', 'Today', 'Hoy'], ['log', 'Shift', 'Turno'], ['res', 'Front Desk', 'Front Desk'], ['hk', 'Housekeeping', 'Housekeeping'], ['rev', 'Revenue', 'Revenue'], ['fin', 'Finance', 'Finanzas'], ['mgmt', 'Management', 'Gerencia'], ['me', 'Me', 'Yo']];
 const CAT_TABS = {log: ['passon', 'lost', 'srep', 'radio'], res: ['guests', 'pkgs', 'resv', 'wqa'], hk: ['board', 'hkhist', 'hkplan', 'laundry', 'linv'], rev: ['kpi', 'raudit', 'livefc', 'gss', 'naudit'], fin: ['inv', 'pl'], mgmt: ['smk', 'perf', 'team'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm']};
 const RES_TABS = CAT_TABS.res;
-const catOf = t => (Object.keys(CAT_TABS).find(k => CAT_TABS[k].includes(t)) || 'ops');
+// 2.17.0: Schedule Maker sits under Shift for anyone who is not a manager, so supervisors never see a Management group
+const catOf = t => t === 'smk' && S.me && !isAdmin() ? 'log' : (Object.keys(CAT_TABS).find(k => CAT_TABS[k].includes(t)) || 'ops');
 const catOk = c => MCATS.some(m => m[0] === c) ? c : 'ops';
 S.cat = catOk(ls.get('sc.cat', 'ops'));
 (function catBuild(){
@@ -19805,6 +19808,72 @@ function smPrint(){
     if (typeof html === 'string' && !html.includes('<')) { const h = human(html); if (h) html = esc(h); }
     return toast0(html, cls);
   };
+})();
+
+/* ===== 2.17.0 Phase 2, part 3: Home shows what is yours today with one main button, the menu shows what you use most,
+   the Team group is called Management / Gerencia, and supervisors find Schedule Maker under Shift (who can open what does not change) ===== */
+(function fsPart3(){
+  const own = () => !!(S.owner || (S.me && S.me.owner)), role = () => (S.me && S.me.role) || '';
+  const boss = () => own() || role() === 'mgr' || role() === 'sub';
+  const cnt = t => { const c = document.querySelector(`#tabs button[data-tab="${t}"] .cnt`); return c && !c.hidden ? parseInt(c.textContent, 10) || 0 : 0; };
+  const ok = t => t === 'chat' || catTabOk(t);
+  const nm = t => t === 'board' && role() === 'hk' ? L2('My rooms', 'Mis cuartos') : (rdTabName(t) || t);
+  // what each role looks at first, in order; the first one with something waiting becomes the main button
+  const plan = () => { const r = role();
+    if (boss()) return {list: ['dayoff', 'punch', 'smk', 'team', 'prof', 'todo', 'board'], def: ok('kpi') ? 'kpi' : 'todo'};
+    if (r === 'hk') return {list: ['board', 'todo', 'prof'], def: 'board'};
+    if (r === 'sup') return {list: ['board', 'todo', 'dayoff', 'punch', 'smk', 'prof'], def: 'board'};
+    if (r === 'fd') return {list: ['guests', 'pkgs', 'passon', 'todo', 'prof'], def: 'todo'};
+    return {list: ['todo', 'board', 'passon', 'prof'], def: 'todo'}; };
+  const line = (t, n) => t === 'board' && role() === 'hk' ? L2(n === 1 ? '1 room is waiting for you' : `${n} rooms are waiting for you`, n === 1 ? '1 cuarto te espera' : `${n} cuartos te esperan`)
+    : t === 'board' ? L2(n === 1 ? '1 room is waiting on the Board' : `${n} rooms are waiting on the Board`, n === 1 ? '1 cuarto espera en el Board' : `${n} cuartos esperan en el Board`)
+    : t === 'todo' ? L2(n === 1 ? '1 open request in To-Do' : `${n} open requests in To-Do`, n === 1 ? '1 pedido abierto en To-Do' : `${n} pedidos abiertos en To-Do`)
+    : L2(`${n} waiting in ${nm(t)}`, `${n} esperando en ${nm(t)}`);
+  const btnL = t => t === 'board' && role() === 'hk' ? L2('Open my rooms', 'Abrir mis cuartos') : L2(`Open ${nm(t)}`, `Abrir ${nm(t)}`);
+  function hmTodayPaint(){
+    const box = document.getElementById('hmToday'); if (!box || !S.me) return;
+    const p = plan(), list = p.list.filter(ok).map(t => [t, cnt(t)]), waiting = list.filter(x => x[1] > 0);
+    const main = waiting[0] ? waiting[0][0] : (ok(p.def) ? p.def : null), more = waiting.slice(1);
+    const sig = LANG + '|' + list.map(x => x.join(':')).join(',') + '|' + main;
+    if (box.dataset.sig === sig) return; box.dataset.sig = sig;
+    box.className = 'card hmcard hmyou' + (waiting.length ? ' on' : '');
+    box.innerHTML = `<h3 class="srh">${esc(L2('Yours today', 'Lo tuyo hoy'))}</h3>
+      <p class="hmtl1">${esc(waiting.length ? line(waiting[0][0], waiting[0][1]) : L2('Nothing is waiting for you right now.', 'Nada te espera por ahora.'))}</p>
+      ${main ? `<button type="button" class="btn pri hmtbtn" data-hmgo="${esc(main)}">${esc(btnL(main))}</button>` : ''}
+      ${more.length ? `<div class="hmtmore"><span>${esc(L2('Also:', 'También:'))}</span>${more.map(([t, n]) => `<button type="button" class="linkbtn" data-hmgo="${esc(t)}">${esc(nm(t))} · ${n}</button>`).join('')}</div>` : ''}`;
+  }
+  window.fsTodayPaint = hmTodayPaint;
+  // put the card right under the greeting each time Home draws
+  const hr0 = hmRender;
+  hmRender = function(){ hr0.apply(this, arguments); const box = $('#hmBody'), hero = box && box.querySelector('.hmhero');
+    if (hero && !$('#hmToday')) { const d = document.createElement('div'); d.id = 'hmToday'; hero.after(d); } hmTodayPaint(); };
+  // the card follows the red numbers as they change
+  const cc0 = catCounts;
+  catCounts = function(){ cc0.apply(this, arguments); if (S.tab === 'home') { try { hmTodayPaint(); } catch {} } };
+
+  // Most used: count the sections a person opens by tapping, on this device, and show the top 4 at the top of the phone menu
+  const useKey = () => 'sc.use.' + (S.me ? S.me.id : '');
+  document.addEventListener('click', e => {
+    if (!S.me || !e.target.closest) return;
+    const b = e.target.closest('#tabs button[data-tab], [data-rdgo], [data-hmgo]'); if (!b) return;
+    const t = b.dataset.tab || b.dataset.rdgo || b.dataset.hmgo; if (!t || t === 'menu' || t === 'home') return;
+    try { const u = ls.get(useKey(), {}) || {}; u[t] = (+u[t] || 0) + 1; ls.set(useKey(), u); } catch {}
+  }, true);
+  function freqPaint(){
+    const tabs = $('#tabs'); if (!tabs || !S.me) return;
+    let el = $('#mFreq');
+    if (!el) { el = document.createElement('div'); el.id = 'mFreq'; el.className = 'mfreq'; el.setAttribute('data-noi18n', ''); tabs.insertBefore(el, tabs.firstChild);
+      el.addEventListener('click', e => { const b = e.target.closest('[data-fq]'); if (!b) return; e.stopPropagation(); const tb = document.querySelector(`#tabs button[data-tab="${b.dataset.fq}"]`); if (tb) tb.click(); }); }
+    let u = {}; try { u = ls.get(useKey(), {}) || {}; } catch {}
+    const top = Object.keys(u).filter(t => +u[t] >= 3 && ok(t) && document.querySelector(`#tabs button[data-tab="${t}"]`)).sort((a, b) => u[b] - u[a]).slice(0, 4);
+    const sig = LANG + '|' + top.join(); if (el.dataset.sig === sig) return; el.dataset.sig = sig;
+    el.hidden = top.length < 2;
+    el.innerHTML = top.length < 2 ? '' : `<span class="mfql">${esc(L2('Most used', 'Lo que más usas'))}</span><div class="mfqr">${top.map(t => { const s = document.querySelector(`#tabs button[data-tab="${t}"] svg`);
+      return `<button type="button" data-fq="${esc(t)}">${s ? s.outerHTML.replace(/ id="[^"]*"/g, '') : ''}<span>${esc(nm(t))}</span></button>`; }).join('')}</div>`;
+  }
+  window.fsFreqPaint = freqPaint;
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#menuBtn, #ctrBtn, [data-rdgo="menu"]')) { try { freqPaint(); } catch {} } }, true);
+  try { freqPaint(); } catch {}
 })();
 
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }

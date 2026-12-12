@@ -5459,3 +5459,22 @@ header.top .mark.fs-home:focus-visible{outline:3px solid var(--accent);outline-o
 @media (prefers-reduced-motion:reduce){.fs-sheetwrap,.fs-sheet{animation:none}}
 .banner.fs-mini{padding:8px 12px;font-size:14px;gap:8px}
 .banner.fs-mini .bell{width:22px;height:22px}
+
+/* ===== 2.17.0 Phase 2, part 3: Home "Yours today" card with one main button; "Most used" row at the top of the phone menu ===== */
+.hmyou{border-left:4px solid var(--line)}
+.hmyou.on{border-left-color:var(--accent)}
+.hmyou .srh{margin:0 0 6px}
+.hmyou .hmtl1{margin:0 0 12px;font-size:16px;font-weight:600;color:var(--ink);line-height:1.4}
+.hmyou .hmtbtn{min-height:var(--tap,44px);font-size:16px;padding:0 20px}
+.hmyou .hmtmore{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:12px;font-size:14px;color:var(--ink-3)}
+.hmyou .hmtmore .linkbtn{color:var(--accent);font-weight:600;min-height:36px;padding:0}
+@media (max-width:899px){ .hmyou .hmtbtn{width:100%;justify-content:center} }
+.mfreq{display:none}
+@media (max-width:899px){
+  .app.menu-open .tabs .mfreq:not([hidden]){display:block;order:-1;padding:2px 4px 10px;margin:0 0 6px;border-bottom:1px solid var(--line)}
+  .app.menu-open .tabs .mfreq .mfql{display:block;padding:4px 8px 6px;font:600 13px var(--f-body);color:var(--ink-3)}
+  .app.menu-open .tabs .mfreq .mfqr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .app.menu-open .tabs .mfreq button{flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:4px!important;min-height:64px;padding:6px 4px!important;border-radius:14px;background:var(--surface-2,var(--bg));border:1px solid var(--line);font:600 12px var(--f-body);color:var(--ink);text-align:center;width:auto}
+  .app.menu-open .tabs .mfreq button svg{width:22px;height:22px;color:var(--accent)}
+  .app.menu-open .tabs .mfreq button span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+}
