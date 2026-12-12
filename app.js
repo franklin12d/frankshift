@@ -1867,6 +1867,41 @@ async function orderAction(id, act, assignee){
 }
 
 /* modal */
+/* 2.14.0: our own bottom sheet in place of the browser's confirm() and prompt() boxes */
+function fsSheet(o){
+  return new Promise(done => {
+    const back = document.activeElement, w = document.createElement('div');
+    w.className = 'fs-sheetwrap';
+    const btns = o.btns || [];
+    w.innerHTML = `<div class="fs-sheet" role="dialog" aria-modal="true" aria-labelledby="fsShT"${o.body ? ' aria-describedby="fsShB"' : ''}>
+      <h3 id="fsShT">${esc(o.title || '')}</h3>${o.body ? `<p id="fsShB">${esc(o.body)}</p>` : ''}
+      ${o.input ? `<input class="fs-shin" id="fsShIn" type="text" inputmode="${o.input.mode || 'text'}" autocomplete="off" value="${esc(o.input.value == null ? '' : String(o.input.value))}" aria-labelledby="fsShT">` : ''}
+      <div class="fs-shbtns">${btns.map((b, i) => `<button type="button" class="btn${b.kind === 'pri' ? ' pri' : b.kind === 'danger' ? ' danger' : ''}" data-fsb="${i}">${esc(b.l)}</button>`).join('')}</div></div>`;
+    let over = false;
+    const end = v => { if (over) return; over = true; document.removeEventListener('keydown', key, true); w.classList.add('out'); setTimeout(() => w.remove(), 160); try { if (back && back.focus && back.isConnected) back.focus({preventScroll: true}); } catch {} done(v); };
+    const cancelV = (btns.find(b => b.cancel) || {v: o.input ? null : false}).v;
+    const read = b => o.input && b.v === true ? w.querySelector('#fsShIn').value : b.v;
+    const key = e => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); end(cancelV); return; }
+      if (e.key === 'Enter' && o.input && e.target && e.target.id === 'fsShIn') { e.preventDefault(); e.stopImmediatePropagation(); end(w.querySelector('#fsShIn').value); return; }
+      if (e.key === 'Tab') { const f = [...w.querySelectorAll('button,input')]; if (!f.length) return; const a = f.indexOf(document.activeElement);
+        if (e.shiftKey && a <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && a === f.length - 1) { e.preventDefault(); f[0].focus(); } }
+    };
+    document.addEventListener('keydown', key, true);
+    w.addEventListener('click', e => { if (e.target === w) { end(cancelV); return; } const b = e.target.closest('[data-fsb]'); if (b) end(read(btns[+b.dataset.fsb])); });
+    document.body.appendChild(w);
+    const f = w.querySelector('#fsShIn') || w.querySelector('.btn.pri,.btn.danger') || w.querySelector('.btn');
+    try { f.focus({preventScroll: true}); if (f.select) f.select(); } catch {}
+  });
+}
+function fsConfirm(msg, o){
+  o = o || {};
+  return fsSheet({title: msg, body: o.body, btns: [{v: true, l: o.yes || L2('Yes', 'Sí'), kind: o.danger ? 'danger' : 'pri'}, {v: false, l: o.no || L2('Cancel', 'Cancelar'), cancel: true}]}).then(v => v === true);
+}
+function fsPrompt(label, value, o){
+  o = o || {};
+  return fsSheet({title: label, body: o.body, input: {value, mode: o.mode}, btns: [{v: true, l: o.yes || L2('Save', 'Guardar'), kind: 'pri'}, {v: null, l: L2('Cancel', 'Cancelar'), cancel: true}]});
+}
 function openModal(html){ $('#modalBody').classList.remove('odet', 'calm', 'ivmulti', 'plw'); $('#modalBody').innerHTML = html; $('#modal').hidden = false; }
 function closeModal(){ if (typeof onotesStop === 'function') onotesStop(); $('#modal').hidden = true; $('#modalBody').innerHTML = ''; $('#modalBody').classList.remove('odet', 'calm', 'ivmulti'); }
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) closeModal(); });
@@ -2913,7 +2948,7 @@ function posEdit(src, copy){
     catch (err) { $('#peErr').textContent = err.message; $('#peSave').disabled = false; }
   };
   if ($('#peDel')) $('#peDel').onclick = async () => {
-    if (!confirm(L2('Delete this position? Nobody can be in it.', '¿Borrar este puesto? No puede tener personas.'))) return;
+    if (!(await fsConfirm(L2('Delete this position? Nobody can be in it.', '¿Borrar este puesto? No puede tener personas.'), {yes: L2('Delete', 'Borrar'), danger: true}))) return;
     try { await call('sc_position_delete', {p_id: p.id}); closeModal(); toast(esc(L2('Position deleted', 'Puesto borrado'))); loadTeam(); }
     catch (err) { $('#peErr').textContent = err.message; }
   };
@@ -3013,15 +3048,18 @@ function pinUpgradeCheck(){
 /* push */
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+let pushBlkShown = false;
 function pushState(){
-  const b = $('#pushBanner');
+  const b = $('#pushBanner'); b.classList.remove('fs-mini');
   if (installState()) { b.hidden = true; return; }
   if (!('serviceWorker' in navigator)) { b.hidden = true; return; }
   if (Date.now() < ls.get('sc.pushLater', 0)) { b.hidden = true; return; }
   if (isIOS && !standalone) { b.hidden = false; $('#pushText').textContent = 'For alerts on iPhone, FrankShift needs to be on the Home Screen.'; $('#pushBtn').hidden = false; $('#pushBtn').textContent = 'Show me how'; return; }
   if (!('PushManager' in window) || !('Notification' in window)) { b.hidden = true; return; }
   if (Notification.permission === 'granted' && ls.get('sc.pushOk', false)) { b.hidden = true; return; }
-  if (Notification.permission === 'denied') { b.hidden = false; $('#pushText').textContent = 'Alerts are blocked for this site. Turn them on in your phone settings for this browser.'; $('#pushBtn').hidden = false; $('#pushBtn').textContent = 'Show me how'; return; }
+  if (Notification.permission === 'denied') { /* 2.14.0: small notice, at most once a day */ const day = new Date().toDateString();
+    if (!pushBlkShown) { if (ls.get('sc.pushBlkDay', '') === day) { b.hidden = true; return; } ls.set('sc.pushBlkDay', day); pushBlkShown = true; }
+    b.hidden = false; b.classList.add('fs-mini'); $('#pushText').textContent = L2('Alerts are blocked on this phone.', 'Las alertas están bloqueadas en este teléfono.'); $('#pushBtn').hidden = false; $('#pushBtn').textContent = L2('How to turn on', 'Cómo activarlas'); return; }
   b.hidden = false; $('#pushBtn').hidden = false; $('#pushBtn').textContent = 'Turn on'; $('#pushText').textContent = 'Turn on alerts so this phone rings when a new order comes in.';
 }
 function b64u(s){ const p = '='.repeat((4 - s.length % 4) % 4); const b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); }
@@ -4415,8 +4453,9 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.13.0';
+const APP_VERSION = '2.14.0';
 const CHANGES = [
+  {v: '2.14.0', d: '2026-12-12', en: ['Questions like "Delete this?" open in FrankShift\'s own panel at the bottom of the screen, with a clear button for each choice, instead of the browser box', 'Deleting a monthly service in Invoice asks once: delete and stop the service, or delete only this month', 'Typing a number (Comp F&B budget, weekly hours goal) opens the number keypad', 'When alerts are blocked on a phone, the notice is small and shows at most once a day'], es: ['Preguntas como "¿Borrar esto?" se abren en un panel propio de FrankShift abajo de la pantalla, con un botón claro para cada opción, en lugar de la ventana del navegador', 'Al borrar un servicio mensual en Invoice pregunta una sola vez: borrar y parar el servicio, o borrar solo este mes', 'Al escribir un número (presupuesto de Comp F&B, meta de horas por semana) se abre el teclado de números', 'Si las alertas están bloqueadas en un teléfono, el aviso es pequeño y sale como mucho una vez al día']},
   {v: '2.13.0', d: '2026-12-12', en: ['Easier to read: the purple is the same everywhere, and light gray text is darker so it reads well in the sun', 'On a phone, reading text and every box you type in are 16 px, nothing on screen is smaller than 12 px, and buttons are at least 44 px tall', 'Tap the FrankShift logo to go Home', 'On a long list, a Back to top button shows up at the bottom', 'One menu on the phone: the Menu button in the bottom bar replaces the three lines at the top', 'Error messages say what happened and what to do, instead of a code'],
     es: ['Más fácil de leer: el morado es el mismo en toda la app, y los textos grises claros ahora son más oscuros para leerse bien con sol', 'En el teléfono, el texto y las casillas donde escribes son de 16 px, nada en pantalla es menor de 12 px, y los botones miden al menos 44 px de alto', 'Toca el logo de FrankShift para ir a Inicio', 'En una lista larga aparece abajo el botón Volver arriba', 'Un solo menú en el teléfono: el botón Menú de la barra de abajo reemplaza las tres rayas de arriba', 'Los mensajes de error dicen qué pasó y qué hacer, en vez de un código']},
   {v: '2.11.2', d: '2026-12-11', en: ['Houseman tasks on a phone: each task shows its full name on top, with its status and buttons on the line below.'],
@@ -6065,7 +6104,7 @@ $('#view-srep').addEventListener('input', e => {
   srSave();
 });
 $('#view-srep').addEventListener('change', e => { if (e.target.id === 'srDate') { SR.date = e.target.value; $('#srDay').textContent = srDayL(SR.date); srSave(); } });
-$('#view-srep').addEventListener('click', e => {
+$('#view-srep').addEventListener('click', async e => {
   const s = e.target.closest('[data-srshift]');
   if (s) { SR.shift = s.dataset.srshift; srSave();
     document.querySelectorAll('#srBody [data-srshift]').forEach(x => x.setAttribute('aria-pressed', x.dataset.srshift === SR.shift));
@@ -6078,7 +6117,7 @@ $('#view-srep').addEventListener('click', e => {
   if (d) { SR.e[d.dataset.srdel].splice(+d.dataset.i, 1); srSave(); srRender(); return; }
   if (e.target.closest('#srSend')) return srSendModal();
   if (e.target.closest('#srClear')) {
-    if (!confirm(L2('Clear the whole report? This cannot be undone.', '¿Borrar todo el reporte? No se puede deshacer.'))) return;
+    if (!(await fsConfirm(L2('Clear the whole report? This cannot be undone.', '¿Borrar todo el reporte? No se puede deshacer.'), {yes: L2('Clear', 'Borrar'), danger: true}))) return;
     const agent = SR.agent; SR = {...srBlank(), agent}; srSave(); srRender(); toast(L2('Report cleared', 'Reporte borrado'), 'new');
   }
 });
@@ -13754,8 +13793,9 @@ function ivEdit(id, kind, pre){
     } catch (e) { b.disabled = false; $('#ivfErr').textContent = ivE(e); }
   };
   if (r) $('#ivfDel').onclick = async () => {
-    const stop = r.rec_id && r.rec_on !== false ? confirm(L2('Stop this monthly service for the months to come too? OK stops it; Cancel only deletes this month.', '¿Parar también este servicio para los próximos meses? Aceptar lo para; Cancelar solo borra este mes.')) : false;
-    if (!confirm(L2('Delete this entry from the month?', '¿Borrar esta partida del mes?'))) return;
+    let stop = false;
+    if (r.rec_id && r.rec_on !== false) { const v = await fsSheet({title: L2('Delete this entry from the month?', '¿Borrar esta partida del mes?'), body: L2('It is a monthly service. You can also stop it for the months to come.', 'Es un servicio mensual. También puedes pararlo para los próximos meses.'), btns: [{v: 'stop', l: L2('Delete and stop the service', 'Borrar y parar el servicio'), kind: 'danger'}, {v: 'month', l: L2('Delete only this month', 'Borrar solo este mes')}, {v: null, l: L2('Cancel', 'Cancelar')}]}); if (!v) return; stop = v === 'stop'; }
+    else if (!(await fsConfirm(L2('Delete this entry from the month?', '¿Borrar esta partida del mes?'), {yes: L2('Delete', 'Borrar'), danger: true}))) return;
     try { await call('sc_iv_del', {p_id: r.id, p_stop: stop}); closeModal(); ivLoad(true); } catch (e) { $('#ivfErr').textContent = ivE(e); }
   };
 }
@@ -13801,7 +13841,7 @@ function ivTxEdit(id, cardId, pre){
       let moved = false; if (pre.row) { try { await call('sc_iv_del', {p_id: pre.row.id, p_stop: false}); moved = true; } catch (e2) { moved = null; } }
       closeModal(); toast(esc(moved ? L2('Moved to the debit card', 'Pasado a la debit card') : moved === null ? L2("Charge saved, but I couldn't take the entry out of Orders. Delete it there.", 'Cargo guardado, pero no pude quitar la partida de Orders. Bórrala allí.') : L2('Charge saved', 'Cargo guardado'))); ivLoad(true); } catch (e) { $('#ivtSave').disabled = false; $('#ivtErr').textContent = ivE(e); }
   };
-  if (x) $('#ivtDel').onclick = async () => { if (!confirm(L2('Delete this charge?', '¿Borrar este cargo?'))) return; try { await call('sc_iv_tx_del', {p_id: x.id}); closeModal(); ivLoad(true); } catch (e) { $('#ivtErr').textContent = ivE(e); } };
+  if (x) $('#ivtDel').onclick = async () => { if (!(await fsConfirm(L2('Delete this charge?', '¿Borrar este cargo?'), {yes: L2('Delete', 'Borrar'), danger: true}))) return; try { await call('sc_iv_tx_del', {p_id: x.id}); closeModal(); ivLoad(true); } catch (e) { $('#ivtErr').textContent = ivE(e); } };
 }
 function ivGlList(){
   const gl = (IV.d && IV.d.gl) || [];
@@ -13840,7 +13880,7 @@ async function ivMark(ids, what){
   ['dragenter', 'dragover'].forEach(t => v.addEventListener(t, e => { const z = hz(e); if (z) { e.preventDefault(); z.classList.add('over'); } }));
   v.addEventListener('dragleave', e => { const z = hz(e); if (z && !z.contains(e.relatedTarget)) z.classList.remove('over'); });
   v.addEventListener('drop', e => { const z = hz(e); if (!z) return; e.preventDefault(); z.classList.remove('over'); ivHeadDrop(e.dataTransfer && [...e.dataTransfer.files]); });
-  v.addEventListener('click', e => {
+  v.addEventListener('click', async e => {
     const t = e.target, at = s => t.closest(s);
     let b;
     if ((b = at('[data-ivm]'))) { const n = Number(b.dataset.ivm); IV.m = n ? ivMonthAdd(IV.m, n) : ivMonth0(); IV.sel.clear(); ivRender(); ivLoad(true); return; }
@@ -13853,12 +13893,12 @@ async function ivMark(ids, what){
     if (at('[data-ivgllist]')) { ivGlList(); return; }
     if (at('[data-ivlook]')) { ivGlLook(); return; }
     if ((b = at('[data-ivtxnew]'))) { ivTxEdit(null, b.dataset.ivtxnew); return; }
-    if ((b = at('[data-ivbud]'))) { const c = IV.d.cards.find(x => x.id === b.dataset.ivbud), v2 = prompt(L2('Monthly Comp F&B budget for this card', 'Presupuesto mensual de Comp F&B para esta tarjeta'), c ? c.fb_budget : '11000');
+    if ((b = at('[data-ivbud]'))) { const c = IV.d.cards.find(x => x.id === b.dataset.ivbud), v2 = await fsPrompt(L2('Monthly Comp F&B budget for this card', 'Presupuesto mensual de Comp F&B para esta tarjeta'), c ? c.fb_budget : '11000', {mode: 'decimal'});
       if (v2 != null && /^\d+(\.\d{1,2})?$/.test(v2.replace(/[$,\s]/g, ''))) call('sc_iv_card_save', {p_card: c.id, p_budget: Number(v2.replace(/[$,\s]/g, ''))}).then(() => ivLoad(true)).catch(er => toast(esc(ivE(er)))); return; }
     if ((b = at('[data-ivbs]'))) { const r = IV.d.rows.find(x => x.id === b.dataset.ivbs); if (!r) return;
-      if (r.bs_at && !confirm(L2('Take the BS mark off?', '¿Quitar la marca de BS?'))) return; ivMark([r.id], r.bs_at ? 'bs_off' : 'bs_on'); return; }
+      if (r.bs_at && !(await fsConfirm(L2('Take the BS mark off?', '¿Quitar la marca de BS?'), {yes: L2('Take it off', 'Quitar')}))) return; ivMark([r.id], r.bs_at ? 'bs_off' : 'bs_on'); return; }
     if ((b = at('[data-ivm3]'))) { const r = IV.d.rows.find(x => x.id === b.dataset.ivm3); if (!r) return;
-      if (r.m3 === 'paid') { if (confirm(L2('Take Paid off and leave it as Pending in M3?', '¿Quitar Paid y dejarla Pendiente en M3?'))) ivMark([r.id], 'm3_none'); return; }
+      if (r.m3 === 'paid') { if ((await fsConfirm(L2('Take Paid off and leave it as Pending in M3?', '¿Quitar Paid y dejarla Pendiente en M3?'), {yes: L2('Take Paid off', 'Quitar Paid')}))) ivMark([r.id], 'm3_none'); return; }
       ivMark([r.id], r.m3 === 'posted' ? 'm3_paid' : 'm3_posted'); return; }
     if ((b = at('[data-ivbulk]'))) { const ids = [...IV.sel]; if (b.dataset.ivbulk === 'clear') { IV.sel.clear(); ivRender(); return; } ivMark(ids, b.dataset.ivbulk); return; }
     if (at('[data-ivsel],[data-ivselall],td.ck')) return;
@@ -14273,7 +14313,7 @@ function liCount(){
   $('#liCPrev').onclick = () => { dr.step = Math.max(0, dr.step - 1); save(); draw(); $('#modalBody').scrollTop = 0; };
   $('#liCNext').onclick = () => { dr.step = Math.min(LI_PLACES.length, dr.step + 1); save(); draw(); $('#modalBody').scrollTop = 0; };
   $('#liCLater').onclick = () => { save(); closeModal(); toast(`<b>${esc(L2('Count saved on this phone', 'Conteo guardado en este teléfono'))}</b> <span>${esc(L2('Open Count linen to go on.', 'Abre Contar linen para seguir.'))}</span>`); };
-  $('#liCDrop').onclick = () => { if (!confirm(L2('Clear everything entered in this count?', '¿Borrar todo lo escrito en este conteo?'))) return; try { ls.set(liCKey(), null); } catch {} closeModal(); liCount(); };
+  $('#liCDrop').onclick = async () => { if (!(await fsConfirm(L2('Clear everything entered in this count?', '¿Borrar todo lo escrito en este conteo?'), {yes: L2('Start over', 'Empezar de nuevo'), danger: true}))) return; try { ls.set(liCKey(), null); } catch {} closeModal(); liCount(); };
   $('#liCSave').onclick = async () => {
     const lines = items.filter(i => tot(i) != null).map(i => { const locs = {}; LI_PLACES.forEach(([p]) => { const v = p === 'boxes' && i.pack ? boxN(i) : val(i.id, p); if (v != null) locs[p] = v; }); return {item: i.id, locs}; });
     if (!lines.length) { $('#liErr').textContent = L2('Nothing counted yet.', 'Todavía no hay nada contado.'); return; }
@@ -14531,10 +14571,10 @@ function ftNew(){
       try { st[k].ph.push(await shrink(f, 1000, .62)); upd(); } catch (err) { $('#ftErr').textContent = err.message; }
     }
   });
-  $('#ftCancel').onclick = () => {
+  $('#ftCancel').onclick = async () => {
     if (sending) return;
     if (!total()) { closeModal(); return; }
-    if (confirm(L2('Leave without sending? The photos are lost.', '¿Salir sin enviar? Se pierden las fotos.'))) closeModal();
+    if ((await fsConfirm(L2('Leave without sending? The photos are lost.', '¿Salir sin enviar? Se pierden las fotos.'), {yes: L2('Leave', 'Salir'), danger: true, no: L2('Keep going', 'Seguir')}))) closeModal();
   };
   $('#ftGo').onclick = async () => {
     const n = total(); if (!n || sending) return;
@@ -16812,7 +16852,7 @@ function plWire(){
     if (ev === 'drop' && e.dataTransfer && e.dataTransfer.files.length) plDrop(e.dataTransfer.files, z.dataset.plzone); }));
 }
 async function plDel(kind){
-  if (!confirm(L2(`Remove this ${kind === 'pl' ? 'P&L' : 'GL'} from ${hotelShort(PL.hotel)} · ${plMonthName(PL.m)}? Comments stay.`, `¿Quitar este ${kind === 'pl' ? 'P&L' : 'GL'} de ${hotelShort(PL.hotel)} · ${plMonthName(PL.m)}? Los comentarios se quedan.`))) return;
+  if (!(await fsConfirm(L2(`Remove this ${kind === 'pl' ? 'P&L' : 'GL'} from ${hotelShort(PL.hotel)} · ${plMonthName(PL.m)}? Comments stay.`, `¿Quitar este ${kind === 'pl' ? 'P&L' : 'GL'} de ${hotelShort(PL.hotel)} · ${plMonthName(PL.m)}? Los comentarios se quedan.`), {yes: L2('Remove', 'Quitar'), danger: true}))) return;
   try { await call('sc_pl_doc_del', {p_hotel: PL.hotel, p_month: PL.m, p_kind: kind}); await plLoad(true); } catch (e) { toast(esc(plE(e))); }
 }
 function plRefOpen(k){
@@ -16840,7 +16880,7 @@ function plNoteOpen(k, edit){
       <div class="pl-ma">${ed ? `<button type="button" class="pl-btn ghost" id="plNc">${esc(L2('Cancel', 'Cancelar'))}</button>` : `<button type="button" class="pl-btn ghost" data-close>${esc(L2('Close', 'Cerrar'))}</button>`}<button type="submit" class="pl-btn">${esc(ed ? L2('Save', 'Guardar') : L2('Add', 'Agregar'))}</button></div></form></div>`); $('#modalBody').classList.add('plw');
   const mb = $('#modalBody');
   mb.querySelectorAll('[data-pled]').forEach(b => b.onclick = () => plNoteOpen(k, b.dataset.pled));
-  mb.querySelectorAll('[data-plrm]').forEach(b => b.onclick = async () => { if (!confirm(L2('Delete this comment?', '¿Borrar este comentario?'))) return;
+  mb.querySelectorAll('[data-plrm]').forEach(b => b.onclick = async () => { if (!(await fsConfirm(L2('Delete this comment?', '¿Borrar este comentario?'), {yes: L2('Delete', 'Borrar'), danger: true}))) return;
     try { await call('sc_pl_note_del', {p_id: b.dataset.plrm}); await plLoad(true); plNoteOpen(k); } catch (e) { toast(esc(plE(e))); } });
   const c = $('#plNc'); if (c) c.onclick = () => plNoteOpen(k);
   $('#plNf').onsubmit = async e => { e.preventDefault(); const body = $('#plNt').value.trim(); if (!body) { toast(esc(L2('Write the comment.', 'Escribe el comentario.'))); return; }
@@ -18233,7 +18273,7 @@ async function wqSet(key, status, note, rating){
   const v = $('#view-wqa'); if (!v) return;
   v.addEventListener('click', async e => {
     const t = e.target.closest('button'); if (!t || !WQ.d) return;
-    if (t.dataset.wqh) { WQ.h = t.dataset.wqh; if (wqDirty() && !confirm(L2('Leave without saving the comment?', '¿Salir sin guardar el comentario?'))) return; WQ.exp = ''; WQ.hist = {}; WQ.draft = {}; WQ.d = {...WQ.d, hotel: WQ.h, marks: [], recent: [], notes: []}; wqRender(); WQ.at = 0; await wqLoad(true); return; }
+    if (t.dataset.wqh) { WQ.h = t.dataset.wqh; if (wqDirty() && !(await fsConfirm(L2('Leave without saving the comment?', '¿Salir sin guardar el comentario?'), {yes: L2('Leave', 'Salir'), no: L2('Keep writing', 'Seguir escribiendo')}))) return; WQ.exp = ''; WQ.hist = {}; WQ.draft = {}; WQ.d = {...WQ.d, hotel: WQ.h, marks: [], recent: [], notes: []}; wqRender(); WQ.at = 0; await wqLoad(true); return; }
     if (t.dataset.wqf) { WQ.f = t.dataset.wqf; wqPaint(); return; }
     if (t.dataset.wqsec != null) { const i = +t.dataset.wqsec; if (WQ.f !== 'all' || WQ.q.trim()) return; WQ.open.has(i) ? WQ.open.delete(i) : WQ.open.add(i); try { ls.set('sc.wqOpen', [...WQ.open]); } catch {} wqPaint(); return; }
     if (t.dataset.wqsave) { const k = t.dataset.wqsave, tx = v.querySelector(`textarea[data-wqnote="${k}"]`); if (!tx || !tx.value.trim()) return; await wqSet(k, null, tx.value); return; }
@@ -18241,7 +18281,7 @@ async function wqSet(key, status, note, rating){
     if (t.hasAttribute('data-wqdone')) { await wqSet(k, cur === 'done' || cur === 'waived' ? 'todo' : 'done'); return; }
     if (t.dataset.wqrate) { const n = +t.dataset.wqrate, was = +((wqMarks()[k] || {}).rating) || 0; await wqSet(k, null, null, was === n ? 0 : n); return; }
     if (t.dataset.wqset) { if (t.dataset.wqset !== cur) await wqSet(k, t.dataset.wqset); return; }
-    if (t.hasAttribute('data-wqexp')) { if (WQ.exp && WQ.draft[WQ.exp] != null && !confirm(L2('Leave without saving the comment?', '¿Salir sin guardar el comentario?'))) return; if (WQ.exp) delete WQ.draft[WQ.exp]; WQ.exp = WQ.exp === k ? '' : k; wqPaint();
+    if (t.hasAttribute('data-wqexp')) { if (WQ.exp && WQ.draft[WQ.exp] != null && !(await fsConfirm(L2('Leave without saving the comment?', '¿Salir sin guardar el comentario?'), {yes: L2('Leave', 'Salir'), no: L2('Keep writing', 'Seguir escribiendo')}))) return; if (WQ.exp) delete WQ.draft[WQ.exp]; WQ.exp = WQ.exp === k ? '' : k; wqPaint();
       if (WQ.exp) { const tx = v.querySelector(`textarea[data-wqnote="${k}"]`); if (tx && !(S.me && window.matchMedia('(pointer:coarse)').matches)) tx.focus(); } return; }
     if (t.hasAttribute('data-wqhist')) { try { WQ.hist[k] = await call('sc_wqa_hist', {p_hotel: WQ.d.hotel, p_item: k}); } catch (er) { toast(esc(wqE(er))); } wqPaint(); }
   });
@@ -18542,7 +18582,7 @@ async function gsSave(){
     else if (t.dataset.gsy) { GS.year = +t.dataset.gsy; GS.mon = -1; GS.d = null; gsRender(); gsLoad(true); }
     else if (t.dataset.gsck === 'no') { GS.pend = null; gsRender(); }
     else if (t.dataset.gsck === 'ok') gsSave();
-    else if (t.dataset.gsdel) { const h = t.dataset.gsdel; if (!confirm(L2(`Remove the ${GS.year} table of ${hotelShort(h)}?`, `¿Quitar la tabla ${GS.year} de ${hotelShort(h)}?`))) return;
+    else if (t.dataset.gsdel) { const h = t.dataset.gsdel; if (!(await fsConfirm(L2(`Remove the ${GS.year} table of ${hotelShort(h)}?`, `¿Quitar la tabla ${GS.year} de ${hotelShort(h)}?`), {yes: L2('Remove', 'Quitar'), danger: true}))) return;
       try { await call('sc_gss_del', {p_hotel: h, p_year: GS.year}); await gsLoad(true); } catch (er) { toast(esc(gsE(er))); } }
   });
   v.addEventListener('change', e => {
@@ -19064,7 +19104,7 @@ function smItem(src, p, d){
   if (src.t === 'del') return {p, d, del: true};
   return null;
 }
-function smDropOn(src, el, copy){
+async function smDropOn(src, el, copy){
   if (el.dataset.smc) {
     const [p, d] = el.dataset.smc.split('|');
     if (src.t === 'cell') {
@@ -19081,7 +19121,7 @@ function smDropOn(src, el, copy){
     const its = [{p: pid, d, h: smTpl(tid).hotel, k: 'shift', tpl: tid, dept: smTpl(tid).dept}];
     if (src.t === 'cell' && src.d !== d && !copy) its.push({p: src.p, d: src.d, del: true});
     const old = smCell(pid, d);
-    if (old && old.k === 'shift' && old.tpl !== tid && src.t === 'emp' && !confirm(L2(`${smStaff(pid).name} already has ${old.l || smTT(old.s, old.e)} that day. Change it?`, `${smStaff(pid).name} ya tiene ${old.l || smTT(old.s, old.e)} ese día. ¿Cambiarlo?`))) return;
+    if (old && old.k === 'shift' && old.tpl !== tid && src.t === 'emp' && !(await fsConfirm(L2(`${smStaff(pid).name} already has ${old.l || smTT(old.s, old.e)} that day. Change it?`, `${smStaff(pid).name} ya tiene ${old.l || smTT(old.s, old.e)} ese día. ¿Cambiarlo?`), {yes: L2('Change', 'Cambiar')}))) return;
     smApply(its, 'slot');
   } else if (el.dataset.smtrash != null && src.t === 'cell') smApply([{p: src.p, d: src.d, del: true}], 'del');
 }
@@ -19354,10 +19394,10 @@ function smAuto(){
   $('#modalBody').querySelector('[data-smautogo]').onclick = () => { closeModal(); smApply([...its, ...offs], 'auto'); };
   $('#modalBody').querySelector('[data-smclose]').onclick = closeModal;
 }
-function smClear(){
+async function smClear(){
   const hs = smVisH(), its = Object.values(SM.cells).filter(c => smMon(c.d) === SM.wk && hs.includes(c.h) && smCanDept(c.dept || (smStaff(c.p) || {}).dept) && smPeople().some(p => p.id === c.p)).map(c => ({p: c.p, d: c.d, del: true}));
   if (!its.length) return;
-  if (!confirm(L2(`Empty ${its.length} days of this week (with these filters)? You can undo it.`, `¿Vaciar ${its.length} días de esta semana (con estos filtros)? Puedes deshacerlo.`))) return;
+  if (!(await fsConfirm(L2(`Empty ${its.length} days of this week (with these filters)? You can undo it.`, `¿Vaciar ${its.length} días de esta semana (con estos filtros)? Puedes deshacerlo.`), {yes: L2('Empty', 'Vaciar')}))) return;
   smApply(its, 'clear');
 }
 function smCellMenu(p, d){
@@ -19377,9 +19417,9 @@ function smCellMenu(p, d){
   mb.querySelector('[data-smcust]').onclick = () => { const tm = id => { const v = $('#' + id).value; if (!/^\d\d:\d\d$/.test(v)) return null; const [a, b2] = v.split(':').map(Number); return a * 60 + b2; };
     const s = tm('smCS'), e = tm('smCE'); if (s == null) return; closeModal(); smApply([{p, d, h: $('#smCH') ? $('#smCH').value : smOffH(ps), k: 'shift', s, e, l: smTT(s, e), dept: ps.dept}], 'set'); };
 }
-function smTarget(pid){
+async function smTarget(pid){
   const p = smStaff(pid); if (!p || !smCanDept(p.dept)) return;
-  const v = prompt(L2(`Weekly hours goal for ${p.name}`, `Meta de horas por semana de ${p.name}`), String(p.target || 40)); if (v == null) return;
+  const v = await fsPrompt(L2(`Weekly hours goal for ${p.name}`, `Meta de horas por semana de ${p.name}`), String(p.target || 40), {mode: 'numeric'}); if (v == null) return;
   const n = Math.round(Number(v)); if (!(n >= 0 && n <= 80)) { toast(esc(L2('Use a number from 0 to 80.', 'Usa un número del 0 al 80.'))); return; }
   p.target = n; smRender(true);
   call('sc_smk_target', {p_staff: pid, p_hours: n}).catch(e => toast(esc(smE(e))));
@@ -19520,7 +19560,7 @@ function smPersonMenu(pid){
     if (!(n >= 0 && n <= 80)) { toast(esc(L2('Use a number from 0 to 80.', 'Usa un número del 0 al 80.'))); return; }
     closeModal(); if (n === (p.target || 40)) return; p.target = n; smRender(true); call('sc_smk_target', {p_staff: pid, p_hours: n}).catch(e => toast(esc(smE(e)))); };
   mb.querySelectorAll('[data-prm]').forEach(b => b.onclick = async () => {
-    if (!confirm(L2(`Take ${p.name} off the ${smHot(b.dataset.prm)} schedule?`, `¿Quitar a ${p.name} del horario de ${smHot(b.dataset.prm)}?`))) return;
+    if (!(await fsConfirm(L2(`Take ${p.name} off the ${smHot(b.dataset.prm)} schedule?`, `¿Quitar a ${p.name} del horario de ${smHot(b.dataset.prm)}?`), {yes: L2('Take off', 'Quitar')}))) return;
     b.disabled = true;
     try { await call('sc_smk_person_remove', {p_hotel: b.dataset.prm, p_person: pid}); closeModal(); toast(esc(L2('Done.', 'Listo.'))); SM.at = 0; smLoad(true); }
     catch (e) { b.disabled = false; toast(esc(smE(e))); }

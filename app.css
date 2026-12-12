@@ -5372,3 +5372,25 @@ header.top .mark.fs-home:focus-visible{outline:3px solid var(--accent);outline-o
 .fs-top:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .app.rdnav-on .fs-top{bottom:calc(env(safe-area-inset-bottom,0px) + 76px)}
 @media print{.fs-top{display:none!important}}
+
+/* ===== 2.14.0 Phase 2, part 2: own bottom sheet for questions (replaces the browser's confirm/prompt), short alerts notice ===== */
+.fs-sheetwrap{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center;background:rgba(16,12,36,.5);animation:fsShFade .16s ease}
+.fs-sheet{width:100%;max-width:560px;background:var(--surface);color:var(--ink);border-radius:24px 24px 0 0;padding:20px 20px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgba(16,12,36,.28);animation:fsShUp .2s cubic-bezier(.2,.8,.2,1)}
+.fs-sheet h3{margin:0 0 6px;font-size:18px;line-height:1.35;font-weight:700}
+.fs-sheet p{margin:0 0 4px;font-size:16px;line-height:1.45;color:var(--ink-2)}
+.fs-shin{display:block;width:100%;box-sizing:border-box;margin:12px 0 0;min-height:var(--tap,44px);font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.fs-shin:focus{outline:2px solid var(--accent);outline-offset:1px}
+.fs-shbtns{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.fs-shbtns .btn{width:100%;min-height:var(--tap,44px);font-size:16px;justify-content:center}
+.fs-sheetwrap.out{opacity:0;transition:opacity .15s}
+@media (min-width:900px){
+  .fs-sheetwrap{align-items:center}
+  .fs-sheet{border-radius:24px;max-width:460px;padding:22px}
+  .fs-shbtns{flex-direction:row-reverse;flex-wrap:wrap}
+  .fs-shbtns .btn{width:auto;flex:1 1 auto}
+}
+@keyframes fsShFade{from{opacity:0}to{opacity:1}}
+@keyframes fsShUp{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.fs-sheetwrap,.fs-sheet{animation:none}}
+.banner.fs-mini{padding:8px 12px;font-size:14px;gap:8px}
+.banner.fs-mini .bell{width:22px;height:22px}
