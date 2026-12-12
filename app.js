@@ -4518,8 +4518,9 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.20.0';
+const APP_VERSION = '2.21.0';
 const CHANGES = [
+  {v: '2.21.0', d: '2026-12-12', en: ['Check-Outs: the DND column is now No show (key N). When a housekeeper starts a check-out room that was not marked vacant, it turns Vacant by itself in orange, so Front desk can take it out of the system; a Vacant marked by Front desk stays green'], es: ['Check-Outs: la columna DND ahora es No show (tecla N). Cuando una housekeeper empieza un check-out que no estaba marcado vacío, pasa a Vacía sola en naranja, para que Front desk la saque del sistema; la Vacía que marca Front desk sigue en verde']},
   {v: '2.19.0', d: '2026-12-12', en: ['Team: the superuser can choose, person by person, which sections each one sees (Sections button). Auto follows the position; Yes or No wins over the position and the Menu'], es: ['Team: el superusuario puede elegir, persona por persona, qué secciones ve cada uno (botón Secciones). Auto sigue el puesto; Sí o No mandan por encima del puesto y del Menú']},
   {v: '2.18.0', d: '2026-12-12', en: ['Home shows "Yours today" near the top: what is waiting for you right now, with one big button to open it (for example, a housekeeper sees "Open my rooms")', 'The phone menu shows "Most used" at the top: the 4 sections you open most on this phone', 'The Team group in the menu is now called Management', 'Supervisors find Schedule Maker under Shift. What each person can open did not change'],
     es: ['Inicio muestra "Lo tuyo hoy" arriba: lo que te espera ahora, con un solo botón grande para abrirlo (por ejemplo, una housekeeper ve "Abrir mis cuartos")', 'El menú del teléfono muestra arriba "Lo que más usas": las 4 secciones que más abres en este teléfono', 'El grupo Equipo del menú ahora se llama Gerencia', 'Los supervisores encuentran el Schedule Maker en Turno. Lo que cada persona puede abrir no cambió']},
@@ -8637,13 +8638,14 @@ const gpDay = (a, b) => { try { const f = d => new Date(d + 'T12:00:00'); const 
 function gpRow(r){
   const id = esc(r.id), co = r.kind === 'co', can = gpCan(), open = co && r.status === 'dirty', no = '<span class="gpno" aria-hidden="true">—</span>';
   const vac = r.occ === 'vacant', late = co && r.late_at, [k, label, sub] = gpClean(r), rm = esc(r.room);
-  const vCell = co ? `<button type="button" class="gptg" data-gpv="${id}" aria-pressed="${vac}" ${can && open ? '' : 'disabled'} aria-label="${esc(L2('Vacant: room ', 'Vacía: habitación ') + r.room)}">${GP_BOX}<span>${esc(vac ? L2('Vacant', 'Vacía') : L2('Occupied', 'Ocupada'))}</span></button>` : no;
+  const vhk = vac && !!r.vac_hk;
+  const vCell = co ? `<button type="button" class="gptg${vhk ? ' hk' : ''}" data-gpv="${id}" aria-pressed="${vac}" ${can && open ? '' : 'disabled'} ${vhk ? `title="${esc(L2('Marked vacant when ', 'Marcada vacía cuando ') + (gpFirst(r.vacated_by) || L2('the housekeeper', 'la housekeeper')) + L2(' started the room', ' empezó la habitación') + (r.vacated_at ? ' · ' + gpTm(r.vacated_at) : ''))}"` : ''} aria-label="${esc(L2('Vacant: room ', 'Vacía: habitación ') + r.room + (vhk ? L2(', marked by housekeeping', ', marcada por housekeeping') : ''))}">${GP_BOX}<span>${esc(vac ? L2('Vacant', 'Vacía') : L2('Occupied', 'Ocupada'))}</span></button>` : no;
   const desk = bdDesk();
   const pCell = co ? `<button type="button" class="gptg" data-gpp="${id}" aria-pressed="${!!r.pms_out}" ${can && desk ? '' : 'disabled'} aria-label="${esc(L2('Checked out of the system: room ', 'Sacada del sistema: habitación ') + r.room)}">${GP_BOX}<span>${esc(r.pms_out ? L2('Out', 'Sacada') : L2('Missing', 'Falta'))}</span></button>` : no;
   const lCell = co ? `<button type="button" class="gplate${late ? ' on' : ''}" data-gpl="${id}" aria-haspopup="menu" ${can && open && !vac ? '' : 'disabled'} aria-label="${esc('Late check out ' + r.room + ': ' + (late ? bdHM(r.late_at) : L2('none', 'ninguno')))}">${late ? GP_CLK + esc(bdHM(r.late_at)) : esc(L2('Give late', 'Dar late'))}</button>` : no;
   const eCell = `<button type="button" class="gpext" data-gpe="${id}" data-x="${esc(r.ext)}" aria-haspopup="menu" ${can && (desk || r.ext === 'none' || bdExtMine(r)) ? '' : 'disabled'} aria-label="${esc(L2('Extension ', 'Extensión ') + r.room + ': ' + gpExtTxt(r.ext))}">${esc(gpExtTxt(r.ext))}</button>`;
-  const dOn = gpDnd(r), dCan = can && (gpHasDnd() ? (r.dnd === true || !['vacant', 'insp', 'cleaning'].includes(r.status)) : !!(GP.d && GP.d.boss) && ['ready', 'dnd'].includes(r.status) && !r.started_at);
-  const dCell = `<button type="button" class="gpdnd" data-gpd="${id}" aria-pressed="${dOn}" ${dCan ? '' : 'disabled'} ${!gpHasDnd() && can && !dCan ? `title="${esc(L2('Front desk can put DND after the database update. Today the housekeeper or the supervisor marks it.', 'Front desk podrá poner DND con la actualización de la base de datos. Hoy lo marca la camarera o la supervisora.'))}"` : ''} aria-label="${esc('DND ' + r.room)}">${esc(dOn ? 'DND' : L2('Put DND', 'Poner DND'))}</button>`;
+  const nsOn = !!r.noshow, nsCan = can && 'noshow' in r && (bdDesk() || !!(GP.d && GP.d.boss));
+  const dCell = `<button type="button" class="gpdnd gpns" data-gpn="${id}" aria-pressed="${nsOn}" ${nsCan ? '' : 'disabled'} ${nsOn && r.noshow_by ? `title="${esc(L2('Marked by ', 'Marcado por ') + r.noshow_by + (r.noshow_at ? ' · ' + gpTm(r.noshow_at) : ''))}"` : ''} aria-label="${esc('No show ' + r.room)}">${esc(nsOn ? 'No show' : L2('Mark No show', 'Poner No show'))}</button>`;
   const hl = r.verify ? 'verify' : r.ext === 'pending' ? 'ext' : '';
   const g = gpHasGuest() ? `<div class="gc gcg">${r.guest ? `<b>${esc(r.guest)}</b>` : '<b class="gpmuted">—</b>'}${r.arr && r.dep ? `<small>${esc(gpDay(r.arr, r.dep))}</small>` : ''}</div>` : '';
   return `<div class="gpr" role="row" data-id="${id}" data-k="${esc(k)}" data-hl="${hl}" aria-selected="${GP.sel === r.id}">
@@ -8652,14 +8654,14 @@ function gpRow(r){
     <div class="gc gcp" data-l="${esc(L2('Out of the system?', '¿Sacada del sistema?'))}">${pCell}</div>
     <div class="gc gcl" data-l="Late check out">${lCell}</div>
     <div class="gc gce" data-l="${esc(L2('Extension', 'Extensión'))}">${eCell}</div>
-    <div class="gc gcd" data-l="DND">${dCell}</div>
+    <div class="gc gcd" data-l="No show">${dCell}</div>
     <div class="gc gcs"><span class="gpst" data-k="${esc(k)}">${esc(label)}</span><small>${esc(sub)}</small></div></div>`;
 }
 function gpListHtml(){
   const rooms = gpRooms(), q = GP.q.trim(), f = GP_F.find(x => x[0] === GP.f) || GP_F[0];
   const list = (q ? rooms.filter(r => r.room.startsWith(q)) : rooms.filter(f[3])).sort((a, b) => +a.room - +b.room);
   const guest = gpHasGuest();
-  const head = `<div class="gpr gph" role="row"><div class="gc" role="columnheader">${esc(L2('Room', 'Hab.'))}</div>${guest ? `<div class="gc" role="columnheader">${esc(L2('Guest', 'Huésped'))}</div>` : ''}<div class="gc" role="columnheader">${esc(L2('Vacant?', '¿Vacía?'))}</div><div class="gc" role="columnheader">${esc(L2('Out of the system?', '¿Sacada del sistema?'))}</div><div class="gc" role="columnheader">Late check out</div><div class="gc" role="columnheader">${esc(L2('Extension', 'Extensión'))}</div><div class="gc" role="columnheader">DND</div><div class="gc" role="columnheader">${esc(L2('Housekeeping', 'Limpieza'))}</div></div>`;
+  const head = `<div class="gpr gph" role="row"><div class="gc" role="columnheader">${esc(L2('Room', 'Hab.'))}</div>${guest ? `<div class="gc" role="columnheader">${esc(L2('Guest', 'Huésped'))}</div>` : ''}<div class="gc" role="columnheader">${esc(L2('Vacant?', '¿Vacía?'))}</div><div class="gc" role="columnheader">${esc(L2('Out of the system?', '¿Sacada del sistema?'))}</div><div class="gc" role="columnheader">Late check out</div><div class="gc" role="columnheader">${esc(L2('Extension', 'Extensión'))}</div><div class="gc" role="columnheader">No show</div><div class="gc" role="columnheader">${esc(L2('Housekeeping', 'Limpieza'))}</div></div>`;
   if (list.length) return head + list.map(gpRow).join('');
   if (!GP.d) return `<div class="gpnone">${esc(L2('Loading…', 'Cargando…'))}</div>`;
   if (q) return `<div class="gpnone">${esc(L2(`Room ${q} is not on today’s list.`, `La habitación ${q} no está en la lista de hoy.`))}</div>`;
@@ -8682,8 +8684,8 @@ function gpSideHtml(){
   else if (GP.d && today) clk = `<div class="gpclk past${v ? ' bad' : ''}" id="gpClk"><span>${esc(L2('Check-out time (11:00) has passed', 'Ya pasó la hora de salida (11:00)'))}</span>
       <b>${v}</b><p>${esc(v ? L2(`for ${sup} to check one by one: call or knock, then mark Vacant, Late or Extension.`, `para que ${sup} las revise una por una: llamar o tocar la puerta, y marcar Vacía, Late o Extensión.`) : L2('Nothing to check.', 'Nada que revisar.'))}</p></div>`;
   const take = rooms.filter(bdTakeOut).sort((a, b) => +a.room - +b.room), pend = rooms.filter(r => r.ext === 'pending').sort((a, b) => +a.room - +b.room);
-  const pad = `<div class="gpcard gppad"><h3>${esc(L2('Your notepad', 'Tu bloc de notas'))}</h3><p>${esc(L2('Vacant for the team, but not checked out of the reservation system yet. Tap one once you do it:', 'Vacías para el equipo, pero aún no sacadas del sistema de reservas. Toca la que ya sacaste:'))}</p>
-      ${take.length ? `<div class="gppadc">${take.map(r => `<button type="button" data-gpp="${esc(r.id)}" aria-pressed="false" ${gpCan() ? '' : 'disabled'} aria-label="${esc(L2('Checked out of the system: ', 'Sacada del sistema: ') + r.room)}">${esc(r.room)}</button>`).join('')}</div>` : `<div class="gpok">${esc(L2('Nothing pending.', 'Nada pendiente.'))}</div>`}</div>`;
+  const pad = `<div class="gpcard gppad"><h3>${esc(L2('Your notepad', 'Tu bloc de notas'))}</h3><p>${esc(L2('Vacant for the team, but not checked out of the reservation system yet. Tap one once you do it:', 'Vacías para el equipo, pero aún no sacadas del sistema de reservas. Toca la que ya sacaste:'))}</p>${take.some(r => r.vac_hk) ? `<p class="gphkk"><i></i>${esc(L2('Orange: the housekeeper marked it vacant when she went in.', 'Naranja: la marcó vacía la housekeeper al entrar.'))}</p>` : ''}
+      ${take.length ? `<div class="gppadc">${take.map(r => `<button type="button" data-gpp="${esc(r.id)}"${r.vac_hk ? ' class="hk"' : ''} aria-pressed="false" ${gpCan() ? '' : 'disabled'} aria-label="${esc(L2('Checked out of the system: ', 'Sacada del sistema: ') + r.room)}">${esc(r.room)}</button>`).join('')}</div>` : `<div class="gpok">${esc(L2('Nothing pending.', 'Nada pendiente.'))}</div>`}</div>`;
   const nums = pend.map(r => r.room);
   const ext = `<div class="gpcard gpextc${pend.length ? ' on' : ''}"><h3>${esc(L2('Extensions not confirmed', 'Extensiones sin confirmar'))} · ${pend.length}</h3>
       ${pend.length ? `<div class="gppadc">${pend.map(r => `<button type="button" data-gpgo="${esc(r.id)}">${esc(r.room)}</button>`).join('')}</div>
@@ -8691,7 +8693,7 @@ function gpSideHtml(){
         : L2(`${gpList(nums, 'and')} said they extend, but it is not confirmed. They are not cleaned while pending.`, `${gpList(nums, 'y')} dijeron que extienden, pero no está confirmado. No se limpian mientras estén pendientes.`))}</p>`
         : `<p>${esc(L2('None pending. Housekeeping can go in.', 'Ninguna pendiente. Housekeeping puede entrar.'))}</p>`}</div>`;
   const keys = `<div class="gpcard gpkeys"><h3>${esc(L2('Keyboard shortcuts', 'Atajos de teclado'))}</h3>
-      <p>${[['V', L2('Vacant', 'Vacía')], ['S', L2('Out of the system', 'Sacada del sistema')], ['L', 'Late check out'], ['E', L2('Extension', 'Extensión')], ['D', 'DND'], ['↑ ↓', L2('change room', 'cambiar habitación')], ['/', L2('search', 'buscar')]]
+      <p>${[['V', L2('Vacant', 'Vacía')], ['S', L2('Out of the system', 'Sacada del sistema')], ['L', 'Late check out'], ['E', L2('Extension', 'Extensión')], ['N', 'No show'], ['↑ ↓', L2('change room', 'cambiar habitación')], ['/', L2('search', 'buscar')]]
         .map(([k, t]) => `<span class="gpk">${k.split(' ').map(x => `<kbd>${esc(x)}</kbd>`).join(' ')} ${esc(t)}</span>`).join('')}</p></div>`;
   return clk + gpReadyCard() + pad + ext + keys;
 }
@@ -8782,7 +8784,7 @@ function gpDo(id, what){
   else if (what === 's') go('data-gpp', b => gpAct(id, 'pms', r.pms_out ? 'off' : 'on', b));
   else if (what === 'l') go('data-gpl', () => gpPopOpen('late', id));
   else if (what === 'e') go('data-gpe', () => gpPopOpen('ext', id));
-  else if (what === 'd') go('data-gpd', b => gpDndSet(r, b));
+  else if (what === 'n') go('data-gpn', b => gpAct(id, 'noshow', r.noshow ? 'off' : 'on', b));
 }
 function gpDndSet(r, b){
   const on = !gpDnd(r);
@@ -8801,7 +8803,7 @@ $('#view-hkplan').addEventListener('click', e => {
   const p = e.target.closest('[data-gpp]'); if (p) { const r = gpRooms().find(x => x.id === p.dataset.gpp); return r && gpAct(r.id, 'pms', r.pms_out ? 'off' : 'on', p); }
   const l = e.target.closest('[data-gpl]'); if (l) { gpPick(l.dataset.gpl); return gpPopOpen('late', l.dataset.gpl); }
   const x = e.target.closest('[data-gpe]'); if (x) { gpPick(x.dataset.gpe); return gpPopOpen('ext', x.dataset.gpe); }
-  const d = e.target.closest('[data-gpd]'); if (d) { const r = gpRooms().find(y => y.id === d.dataset.gpd); gpPick(d.dataset.gpd); return r && gpDndSet(r, d); }
+  const d = e.target.closest('[data-gpn]'); if (d) { const r = gpRooms().find(y => y.id === d.dataset.gpn); gpPick(d.dataset.gpn); return r && gpAct(r.id, 'noshow', r.noshow ? 'off' : 'on', d); }
   const g = e.target.closest('[data-gpgo]'); if (g) { GP.f = 'all'; GP.q = ''; const i = $('#gpQ'); if (i) i.value = ''; gpPaint(); return gpPick(g.dataset.gpgo, true); }
   const row = e.target.closest('#gpList .gpr[data-id]'); if (row) gpPick(row.dataset.id);
 });
@@ -8830,7 +8832,7 @@ document.addEventListener('keydown', e => {
   if (k === 'arrowup' || k === 'k') { e.preventDefault(); return gpPick(rows[Math.max(0, i - 1)] || rows[0], true); }
   if (k === '/') { e.preventDefault(); const q = $('#gpQ'); if (q) q.focus(); return; }
   if (k === 'escape') return gpPick(null);
-  if (!['v', 's', 'l', 'e', 'd'].includes(k)) return;
+  if (!['v', 's', 'l', 'e', 'n'].includes(k)) return;
   e.preventDefault();
   if (!gpCan()) return toast(esc(L2('Only Front desk, the HK supervisor or a manager change these boxes.', 'Solo Front desk, la supervisora de HK o un gerente cambian estas casillas.')));
   if (!GP.sel || !rows.includes(GP.sel)) return toast(esc(L2('Pick a room first: click its row or use the arrows.', 'Elige una habitación primero: toca su fila o usa las flechas.')));

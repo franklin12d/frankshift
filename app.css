@@ -5497,3 +5497,10 @@ header.top .mark.fs-home:focus-visible{outline:3px solid var(--accent);outline-o
 .so-b.no.on{background:#b42318;color:#fff}
 .so-b:disabled{opacity:.4;cursor:not-allowed}
 .so-foot{color:var(--ink-2);margin-top:6px}
+
+/* 2.21.0 Check-Outs: Vacant marked by the housekeeper (orange) and No show */
+.gptg.hk[aria-pressed="true"]{background:var(--gplate-bg);color:var(--gplate)}
+.gptg.hk[aria-pressed="true"] .gpbox{background:#EA580C;border-color:#EA580C}
+.gppadc button.hk{background:var(--gplate-bg);color:var(--gplate);box-shadow:inset 0 0 0 1.5px #EA580C}
+.gphkk{display:flex;align-items:center;gap:8px;margin:8px 0 0;font-size:13px}.gphkk i{width:12px;height:12px;border-radius:4px;background:#EA580C;flex:none}
+.gpns[aria-pressed="true"]{background:var(--gpred-bg);border-color:var(--gpred);color:var(--gpred)}
