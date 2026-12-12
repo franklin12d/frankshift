@@ -2413,8 +2413,8 @@ body.hmvopen{overflow:hidden}
 .gpchips button[aria-pressed="true"]{background:var(--gpdk);border-color:var(--gpdk);color:var(--gpdk-ink)}
 .gpchips button[aria-pressed="true"] i{background:rgba(255,255,255,.9);color:var(--gpdk)}
 .gptab{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.gp{--gpcols:66px minmax(96px,1fr) 112px 112px 100px 96px 98px minmax(124px,1.1fr)}
-.gp.noguest{--gpcols:80px 112px 112px 104px 100px 100px minmax(150px,1fr)}
+.gp{--gpcols:66px minmax(96px,1fr) 112px 112px 100px 96px 132px minmax(124px,1.1fr)}
+.gp.noguest{--gpcols:80px 112px 112px 104px 100px 132px minmax(150px,1fr)}
 .gpr{display:grid;grid-template-columns:var(--gpcols);align-items:center;min-height:64px;border-top:1px solid var(--line);cursor:default}
 .gpr .gc{padding:8px 6px;min-width:0}
 .gpr .gc:first-child{padding-left:14px}
@@ -5511,3 +5511,7 @@ header.top .mark.fs-home:focus-visible{outline:3px solid var(--accent);outline-o
 .app .tabs .mtools .tl,.app.menu-open .tabs .mtools .tl{display:none!important}
 .app .tabs .mtools .tic,.app.menu-open .tabs .mtools .tic{width:40px!important;height:40px!important}
 @media (min-width:900px){ .app.railmin .tabs .mtools{flex-direction:column!important;align-items:center!important} }
+
+/* 2.21.2 Check-Outs: the No show button stays inside its own column */
+.gpdnd{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.gcs{overflow:hidden}

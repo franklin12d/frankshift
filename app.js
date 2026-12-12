@@ -4518,8 +4518,9 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.21.1';
+const APP_VERSION = '2.21.2';
 const CHANGES = [
+  {v: '2.21.2', d: '2026-12-12', en: ['Check-Outs: the No show column is wider, so its button no longer runs into the Housekeeping column'], es: ['Check-Outs: la columna No show es más ancha, así su botón ya no se monta sobre la columna Limpieza']},
   {v: '2.21.1', d: '2026-12-12', en: ['At the bottom of the menu, Search a room, Sound for new orders and Reorder menu are now three icons side by side, without text, to save space. Hold the mouse over one to see its name'],
     es: ['Abajo del menú, Buscar habitación, Sonido de órdenes nuevas y Ordenar menú ahora son tres íconos en una fila, sin texto, para ahorrar espacio. Pasa el mouse por encima para ver el nombre']},
   {v: '2.21.0', d: '2026-12-12', en: ['Check-Outs: the DND column is now No show (key N). When a housekeeper starts a check-out room that was not marked vacant, it turns Vacant by itself in orange, so Front desk can take it out of the system; a Vacant marked by Front desk stays green'], es: ['Check-Outs: la columna DND ahora es No show (tecla N). Cuando una housekeeper empieza un check-out que no estaba marcado vacío, pasa a Vacía sola en naranja, para que Front desk la saque del sistema; la Vacía que marca Front desk sigue en verde']},
