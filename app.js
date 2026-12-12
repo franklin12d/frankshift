@@ -49,7 +49,7 @@ const ERR = {
   SUB_RESET_ONLY: 'Your position can only reset PINs, give start codes and add people.',
   DUPLICATE_NAME: 'Someone with that name is already on the team.',
   NOT_YOURSELF: 'You cannot remove your own manager access.',
-  MAX_PHOTOS: 'An order can have up to 3 photos.',
+  MAX_PHOTOS: 'An order can have up to 8 photos.',
   DETAILS_REQUIRED: 'Write what needs to be done.',
   ALL_MGR_ONLY: 'Only managers can use @todos.',
   BAD_PHOTO: 'That photo could not be saved. Try another one.',
@@ -493,7 +493,7 @@ const ES = {
 "Only managers can do that.": "Solo los gerentes pueden hacer eso.",
 "Someone with that name is already on the team.": "Ya hay alguien con ese nombre en el equipo.",
 "You cannot remove your own manager access.": "No puedes quitarte tu propio acceso de gerente.",
-"An order can have up to 3 photos.": "Una orden puede tener hasta 3 fotos.",
+"An order can have up to 8 photos.": "Una orden puede tener hasta 8 fotos.",
 "Write what needs to be done.": "Escribe qué hay que hacer.",
 "Only managers can use @todos.": "Solo los gerentes pueden usar @todos.",
 "That photo could not be saved. Try another one.": "No se pudo guardar esa foto. Prueba con otra.",
@@ -2032,10 +2032,12 @@ function orderDetail(id, fromCal){
       ${open ? (lt ? '' : row('Open for', durTxt(workMs(o)))) : o.done_at ? row('Total time', durTxt(workMs(o, o.done_at))) : ''}
     </dl>
     ${onotesBox(id)}
+    ${o.photos ? `<div class="li-pfs odphs" id="oPhs" data-noi18n data-id="${esc(o.id)}">${'<span class="li-pf odph"></span>'.repeat(Math.min(+o.photos || 0, 8))}</div>` : ''}
     <div class="btnrow" style="margin-bottom:10px">${open && o.status === 'open' && !lt ? '<button class="btn pri" data-oact="start">I\'m on it</button>' : isPaused(o) ? '<button class="btn pri" data-oact="resume">Resume</button>' : o.status === 'in_progress' ? '<button class="btn pausebtn" data-oact="pause">Pause Task</button>' : ''}${open ? '<button class="btn okb" data-oact="done">Done</button>' : ''}${o.photos ? `<button class="btn" data-photos="${o.id}">See photos</button>` : ''}</div>
     <div class="btnrow">${fromCal ? '<button class="btn" data-calback>‹ Calendar</button>' : ''}${open ? '<button class="btn" data-oact="edit">✏️ Edit</button><button class="btn" data-oact="more">More actions</button>' : ''}<button class="btn" data-close>Close</button></div>`);
   $('#modalBody').classList.add('odet');
   onotesWire(id);
+  if (o.photos) odPhotos(o.id);
   $('#modalBody').querySelectorAll('[data-oact]').forEach(b => b.onclick = () => { const a = b.dataset.oact; if (a === 'more') return moreMenu(id); if (a === 'edit') return editOrder(id); closeModal(); orderAction(id, a); });
   const cb = $('#modalBody [data-calback]'); if (cb) cb.onclick = () => calRender();
 }
@@ -2207,6 +2209,14 @@ function shrink(file, max, q){
     img.onerror = () => rej(new Error('Could not read that image'));
     img.src = url;
   });
+}
+// every photo of the order as thumbnails in its detail, so whoever takes it sees them all at once; a tap opens them big
+async function odPhotos(id){
+  try { const p = await withPhotos(await call('sc_photos', {p_order: id})); const box = $('#oPhs'); if (!box || box.dataset.id !== id) return;
+    const ok = (p || []).filter(x => isPhotoSrc(x.data));
+    box.innerHTML = ok.map((x, n) => `<button type="button" class="li-pf odph" data-photos="${esc(id)}" aria-label="${esc(L2('See photo ', 'Ver foto ') + (n + 1) + L2(' of ', ' de ') + ok.length)}"><img src="${esc(x.data)}" alt=""></button>`).join('');
+    box.hidden = !ok.length;
+  } catch { const box = $('#oPhs'); if (box && box.dataset.id === id) box.hidden = true; }
 }
 async function showPhotos(id){
   openModal('<h2>Photos</h2><p class="lead">Loading…</p>');
@@ -4518,8 +4528,9 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.21.2';
+const APP_VERSION = '2.21.3';
 const CHANGES = [
+  {v: '2.21.3', d: '2026-12-12', en: ['New maintenance order: each photo you take adds to the others (up to 6), shown as small pictures with × to take one off before you create the order', 'The order keeps every photo, and whoever opens it sees them all as small pictures in the order; a tap opens them big. An order holds up to 8 photos counting progress notes'], es: ['Nueva orden de mantenimiento: cada foto que tomas se suma a las anteriores (hasta 6), se ven en miniatura con × para quitar una antes de crear la orden', 'La orden guarda todas las fotos, y quien la abre las ve todas en miniatura dentro de la orden; al tocarlas se ven grandes. Una orden guarda hasta 8 fotos contando las notas de progreso']},
   {v: '2.21.2', d: '2026-12-12', en: ['Check-Outs: the No show column is wider, so its button no longer runs into the Housekeeping column'], es: ['Check-Outs: la columna No show es más ancha, así su botón ya no se monta sobre la columna Limpieza']},
   {v: '2.21.1', d: '2026-12-12', en: ['At the bottom of the menu, Search a room, Sound for new orders and Reorder menu are now three icons side by side, without text, to save space. Hold the mouse over one to see its name'],
     es: ['Abajo del menú, Buscar habitación, Sonido de órdenes nuevas y Ordenar menú ahora son tres íconos en una fila, sin texto, para ahorrar espacio. Pasa el mouse por encima para ver el nombre']},
@@ -5970,7 +5981,8 @@ $('#engList').addEventListener('click', e => {
   if (b.dataset.act) { b.disabled = true; orderAction(b.dataset.id, b.dataset.act); }
 });
 $('#engList').addEventListener('keydown', e => { const c = e.target.closest('.engrow'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); orderDetail(c.dataset.id); } });
-// a new maintenance order: room or area, the problem, urgent or not, who takes it, a photo
+// a new maintenance order: room or area, the problem, urgent or not, who takes it, photos (up to EN_MAXPH; the order holds 8 in all)
+const EN_MAXPH = 6;
 function engNew(pre){
   pre = pre || {};
   const eng = S.staff.filter(s => inGroup(s, 'eng')), rest = S.staff.filter(s => !inGroup(s, 'eng'));
@@ -5982,7 +5994,8 @@ function engNew(pre){
     <div class="field"><label>${esc(L2('Problem', 'Problema'))}</label><div class="filters encats" role="group">${ENG_CATS.map(c => `<button type="button" data-ec="${esc(c[0])}" aria-pressed="false">${esc(c[2] + ' ' + engCatName(c[0]))}</button>`).join('')}</div></div>
     <div class="field"><label for="enDet">${esc(L2('What is wrong (optional)', 'Qué pasa (opcional)'))}</label><textarea id="enDet" maxlength="500"></textarea></div>
     <div class="field"><label for="enAsg">${esc(L2('Assign to (optional)', 'Asignar a (opcional)'))}</label><select id="enAsg"><option value="">${esc(L2('Nobody yet: alert the team', 'Nadie todavía: avisar al equipo'))}</option>${eng.length ? `<optgroup label="${esc(L2('Maintenance', 'Mantenimiento'))}">${eng.map(opt).join('')}</optgroup>` : ''}${rest.length ? `<optgroup label="${esc(L2('Others', 'Otros'))}">${rest.map(opt).join('')}</optgroup>` : ''}</select></div>
-    <div class="enrow"><span class="enchks"><label class="enchk"><input type="checkbox" id="enUrg"> ${esc(L2('Urgent', 'Urgente'))}</label><label class="enchk gchk"><input type="checkbox" id="enGuest"> ${esc(L2('Requested By Guest', 'Pedido por huésped'))}</label></span><label class="btn sm enph">📷 <span id="enPhT">${esc(L2('Photo', 'Foto'))}</span><input type="file" id="enPhoto" accept="image/*" capture="environment" hidden></label></div>
+    <div class="enrow"><span class="enchks"><label class="enchk"><input type="checkbox" id="enUrg"> ${esc(L2('Urgent', 'Urgente'))}</label><label class="enchk gchk"><input type="checkbox" id="enGuest"> ${esc(L2('Requested By Guest', 'Pedido por huésped'))}</label></span><label class="btn sm enph" id="enPhL">📷 <span id="enPhT">${esc(L2('Photo', 'Foto'))}</span><input type="file" id="enPhoto" accept="image/*" capture="environment" hidden></label></div>
+    <div class="li-pfs enpfs" id="enPhs"></div>
     <div class="err" id="enErr"></div>
     <div class="btnrow"><button class="btn pri" id="enSave">${esc(L2('Create order', 'Crear orden'))}</button><button class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
   let where = 'room', cat = '';
@@ -5992,7 +6005,17 @@ function engNew(pre){
   document.querySelectorAll('.encats button').forEach(b => b.onclick = () => { cat = b.dataset.ec;
     document.querySelectorAll('.encats button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
   if (pre.room) { $('#enRoom').value = pre.room; $('#enRoom').readOnly = true; }
-  $('#enPhoto').onchange = () => { const f = $('#enPhoto').files[0]; $('#enPhT').textContent = f ? L2('Photo ✓', 'Foto ✓') : L2('Photo', 'Foto'); };
+  // photos pile up (up to EN_MAXPH): each one shows as a thumbnail with × to take it off before sending
+  const pics = [];
+  const phPaint = () => {
+    $('#enPhs').innerHTML = pics.map((d, n) => `<span class="li-pf"><img src="${esc(d)}" alt="${esc(L2('Photo ', 'Foto ') + (n + 1))}"><button type="button" data-enprm="${n}" aria-label="${esc(L2('Remove photo ', 'Quitar foto ') + (n + 1))}">×</button></span>`).join('');
+    $('#enPhL').hidden = pics.length >= EN_MAXPH;
+    $('#enPhT').textContent = pics.length ? L2(`Another photo (${pics.length}/${EN_MAXPH})`, `Otra foto (${pics.length}/${EN_MAXPH})`) : L2('Photo', 'Foto'); };
+  $('#enPhoto').onchange = async e => { const fs = [...((e.target.files) || [])]; e.target.value = '';
+    for (const f of fs) { if (pics.length >= EN_MAXPH) { $('#enErr').textContent = L2(`Up to ${EN_MAXPH} photos.`, `Hasta ${EN_MAXPH} fotos.`); break; }
+      try { pics.push(await shrink(f, 1100, .72)); $('#enErr').textContent = ''; } catch (err) { $('#enErr').textContent = tr(err.message); } }
+    phPaint(); };
+  $('#enPhs').onclick = e => { const x = e.target.closest('[data-enprm]'); if (!x) return; pics.splice(+x.dataset.enprm, 1); phPaint(); };
   $('#enSave').onclick = async () => {
     const room = $('#enRoom').value.trim(), area = $('#enArea').value.trim(), det = $('#enDet').value.trim(), err = $('#enErr');
     if (where === 'room' && !/^[A-Za-z0-9-]{1,6}$/.test(room)) { err.textContent = L2('Write the room number.', 'Escribe el número de habitación.'); return; }
@@ -6002,10 +6025,19 @@ function engNew(pre){
     const btn = $('#enSave'); btn.disabled = true; err.textContent = '';
     try {
       const r = await call('sc_eng_new', {p_room: where === 'room' ? room : null, p_place: where === 'area' ? area : null, p_cat: cat, p_details: det, p_urgent: $('#enUrg').checked, p_guest: $('#enGuest').checked, p_assignee: $('#enAsg').value || null});
-      const f = $('#enPhoto').files[0];
-      if (f) { try { await call('sc_photo_add', {p_order: r.order_id, p_data: await shrink(f, 1100, .72)}); } catch (e) { toast(esc(L2('Photo not saved: ', 'La foto no se guardó: ') + e.message)); } }
+      // every photo goes on the order, one after the other, before the alert, so whoever opens it sees them all
+      let ok = 0, bad = 0;
+      for (let n = 0; n < pics.length; n++) {
+        btn.textContent = L2(`Saving photo ${n + 1} of ${pics.length}…`, `Guardando foto ${n + 1} de ${pics.length}…`);
+        let done = false;
+        for (let t = 0; t < 3 && !done; t++) { try { await call('sc_photo_add', {p_order: r.order_id, p_data: pics[n]}); done = true; }
+          catch (e) { if (/BAD_IMAGE|MAX_PHOTOS|NOT_FOUND/.test(e.message)) break; await new Promise(z => setTimeout(z, 1200)); } }
+        done ? ok++ : bad++;
+      }
       S.known.set(r.order_id, 'open'); closeModal(); notify([r.order_id]);
-      toast(`<span data-noi18n><b>${esc(r.ticket)}</b> ${esc(L2('Order created. Maintenance gets the alert.', 'Orden creada. Mantenimiento recibe el aviso.'))}</span>`, 'new');
+      toast(`<span data-noi18n><b>${esc(r.ticket)}</b> ${esc(L2('Order created. Maintenance gets the alert.', 'Orden creada. Mantenimiento recibe el aviso.')
+        + (ok ? L2(` · ${ok} photo${ok > 1 ? 's' : ''}`, ` · ${ok} foto${ok > 1 ? 's' : ''}`) : '')
+        + (bad ? L2(` · ${bad} photo${bad > 1 ? 's were' : ' was'} not saved: add ${bad > 1 ? 'them' : 'it'} from the order`, ` · ${bad} foto${bad > 1 ? 's no se guardaron: agrégalas' : ' no se guardó: agrégala'} desde la orden`) : ''))}</span>`, bad ? '' : 'new');
       if (pre.room) { await refresh(); return; }
       ENG.f = 'all'; if (ENG.seg !== 'open') engGo('open'); await refresh();
     } catch (e) { btn.disabled = false; err.textContent = e.message; }

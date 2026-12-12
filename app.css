@@ -5515,3 +5515,9 @@ header.top .mark.fs-home:focus-visible{outline:3px solid var(--accent);outline-o
 /* 2.21.2 Check-Outs: the No show button stays inside its own column */
 .gpdnd{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .gcs{overflow:hidden}
+
+/* 2.21.3 several photos on a new maintenance order, and all of them in the order detail */
+.enpfs:not(:empty){margin:0 0 12px}
+.odphs:not(:empty){margin:0 0 12px}
+.odph{padding:0;background:var(--line);cursor:pointer}
+button.odph:focus-visible{outline:3px solid var(--brand,#6A4DF4);outline-offset:2px}
