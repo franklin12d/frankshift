@@ -2484,6 +2484,7 @@ function menuSet(d){
   { const kt = $('#kpTab'); if (kt) kt.classList.toggle('menuoff', !kpiAllowed()); } // KPI: Managers, the superuser and the people the superuser adds
   { const qt = $('#wqTab'); if (qt) qt.classList.toggle('menuoff', !wqAllowed()); if (S.tab === 'wqa' && !wqAllowed()) setTab('chat'); } // 2.10.0 Wyndham QA: Front desk, HK supervisors, Sub manager, Manager, superuser
   { const gt = $('#gsTab'); if (gt) gt.classList.toggle('menuoff', !gsAllowed()); if (S.tab === 'gss' && !gsAllowed()) setTab('chat'); }
+  { const nt = $('#naTab'); if (nt) nt.classList.toggle('menuoff', !naAllowed()); if (S.tab === 'naudit' && !naAllowed()) setTab('chat'); } // 2.12.1 Night Audit: Manager, Sub manager, superuser
   { const sk = $('#smTab'); if (sk) sk.classList.toggle('menuoff', !smAllowed()); if (S.tab === 'smk' && !smAllowed()) setTab('chat'); try { smPendFetch(); } catch {} } // 2.12.0 Schedule Maker: supervisors (level 2+), Sub manager, Manager, superuser // GSS: Manager, Sub manager, superuser (same as Invoice and P&L)
   { const lf = $('#lfTab'); if (lf) lf.classList.toggle('menuoff', hid.has('passon')); } // 2.0.0 Lost & found follows Pass-on
   try { if (typeof ptTick === 'function') ptTick(); } catch {} // 2.7.0 Radio: hidden in the Menu turns the floating button off
@@ -3947,7 +3948,7 @@ function setTab(t){
   const inMain = t === 'chat' || t === 'orders', dash = desktop && t === 'orders';
   $('#main').hidden = !inMain || dash; $('#main').dataset.tab = t; $('#view-dash').hidden = !dash;
   if (dash) dashLoad();
-  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc','inv','linv','prof','perf','xpadm','pl','hkhist','radio','wqa','gss','smk'].forEach(v => $('#view-' + v).hidden = t !== v);
+  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc','inv','linv','prof','perf','xpadm','pl','hkhist','radio','wqa','gss','smk','naudit'].forEach(v => $('#view-' + v).hidden = t !== v);
   if (t === 'kpi') setTimeout(kpiShow);
   if (t === 'raudit') setTimeout(raShow);
   if (t === 'livefc') setTimeout(lvShow);
@@ -3958,6 +3959,7 @@ function setTab(t){
   if (t === 'linv') setTimeout(liShow);
   if (t === 'wqa') setTimeout(wqShow); // 2.10.0 Wyndham QA
   if (t === 'gss') setTimeout(gsShow); // GSS (Medallia)
+  if (t === 'naudit') setTimeout(naShow); // 2.12.1 Night Audit
   if (t === 'smk') setTimeout(smShow); // 2.12.0 Schedule Maker
   if (t === 'hkhist') setTimeout(hhShow);
   if (t === 'radio') setTimeout(ptShow);
@@ -4094,7 +4096,8 @@ async function pdfLines(u8, inflate){
       if (!v) continue;
       if (!rows.has(y)) rows.set(y, []); rows.get(y).push({x, v});
     }
-    pages.push([...rows.entries()].sort((a, b) => b[0] - a[0]).map(([, c]) => c.sort((a, b) => a.x - b.x).map(c => c.v)));
+    // each line keeps its height (y), left edge (x) and cells: the Reservation List and Created Reservations read by position (2.12.1)
+    pages.push([...rows.entries()].sort((a, b) => b[0] - a[0]).map(([y, c]) => { c.sort((a, b) => a.x - b.x); const l = c.map(c => c.v); l.y = y; l.x = c[0].x; l.cells = c; return l; }));
   }
   return pages;
 }
@@ -4412,7 +4415,7 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.12.0';
+const APP_VERSION = '2.12.1';
 const CHANGES = [
   {v: '2.11.2', d: '2026-12-11', en: ['Houseman tasks on a phone: each task shows its full name on top, with its status and buttons on the line below.'],
     es: ['Tareas del houseman en el teléfono: cada tarea se ve con su nombre completo arriba, y su estado y botones en la línea de abajo.']},
@@ -10170,7 +10173,8 @@ function fcParse(pages){
     rows.push({d: `${d[3]}-${d[1]}-${d[2]}`, v});
   }
   if (!rows.length) throw new Error('layout');
-  return {kind: 'forecast', asof, code: hm[2], hotel: hm[1], rows};
+  const runAt = new Date(Date.UTC(+tm[3], mon, +tm[1], +tm[4], +tm[5])).toISOString().slice(0, 16) + 'Z';
+  return {kind: 'forecast', asof, runAt, code: hm[2], hotel: hm[1], rows};
 }
 // a forecast day's rooms on the books (group blocks included, as the report's own occupancy counts them)
 const fcBooked = v => v && v.rentable != null && v.left != null ? Math.max(0, v.rentable - v.left) : 0;
@@ -16862,7 +16866,7 @@ async function plExport(){
 // 1.75.0: six groups (Arian's idea): Workspace, Shift Log, Front Desk, Housekeeping, Me, Management
 // 2.0.0: eight groups with plain names: Today, Shift, Front Desk, Housekeeping, Revenue, Finance, Team, Me
 const MCATS = [['ops', 'Today', 'Hoy'], ['log', 'Shift', 'Turno'], ['res', 'Front Desk', 'Front Desk'], ['hk', 'Housekeeping', 'Housekeeping'], ['rev', 'Revenue', 'Revenue'], ['fin', 'Finance', 'Finanzas'], ['mgmt', 'Team', 'Equipo'], ['me', 'Me', 'Yo']];
-const CAT_TABS = {log: ['passon', 'lost', 'srep', 'radio'], res: ['guests', 'pkgs', 'resv', 'wqa'], hk: ['board', 'hkhist', 'hkplan', 'laundry', 'linv'], rev: ['kpi', 'raudit', 'livefc', 'gss'], fin: ['inv', 'pl'], mgmt: ['smk', 'perf', 'team'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm']};
+const CAT_TABS = {log: ['passon', 'lost', 'srep', 'radio'], res: ['guests', 'pkgs', 'resv', 'wqa'], hk: ['board', 'hkhist', 'hkplan', 'laundry', 'linv'], rev: ['kpi', 'raudit', 'livefc', 'gss', 'naudit'], fin: ['inv', 'pl'], mgmt: ['smk', 'perf', 'team'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm']};
 const RES_TABS = CAT_TABS.res;
 const catOf = t => (Object.keys(CAT_TABS).find(k => CAT_TABS[k].includes(t)) || 'ops');
 const catOk = c => MCATS.some(m => m[0] === c) ? c : 'ops';
@@ -18546,6 +18550,292 @@ async function gsSave(){
   v.addEventListener('dragover', e => { const z = e.target.closest('[data-gsdrop]'); if (z) { e.preventDefault(); z.classList.add('over'); } });
   v.addEventListener('dragleave', e => { const z = e.target.closest('[data-gsdrop]'); if (z) z.classList.remove('over'); });
   v.addEventListener('drop', e => { const z = e.target.closest('[data-gsdrop]'); if (!z) return; e.preventDefault(); z.classList.remove('over'); gsDrop(e.dataTransfer.files); });
+})();
+/* ---- 2.12.1 Night Audit: upload the SynXis reports by hand when the e-mails come without PDFs (managers: mgr, sub, superuser) ----
+   Reservation List -> Housekeeping board, Statistics -> KPI, Forecast -> Live Forecast, Created Reservations (New Limited View: Yesterday) -> Rate Audit.
+   Everything is read on the device; the server checks the person and the hotel, then calls the same loaders the morning routines use. */
+const NA = {log: null, at: 0, loading: false, missing: false, err: '', pend: null, busy: false, res: null};
+const naAllowed = () => !!(S.me && (S.owner || S.me.owner || ['mgr', 'sub'].includes(S.me.role)));
+const NA_CODE = {'91791': 'HWY', '91805': 'FDT', '91790': 'MGT'};
+const NA_MON = 'JanFebMarAprMayJunJulAugSepOctNovDec';
+const naYmd = (d, m, y) => { const i = NA_MON.indexOf(String(m).slice(0, 3)); if (i < 0 || i % 3) return null; return y + '-' + String(i / 3 + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'); };
+const naToday = () => new Date().toLocaleDateString('en-CA', {timeZone: 'America/New_York'});
+const naAddDay = (s, n) => { const d = new Date(s + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const naDay = d => d ? new Date(d + 'T12:00:00').toLocaleDateString(LOC(), {weekday: 'short', month: 'short', day: 'numeric'}) : '';
+const NA_KIND = {list: ['Reservation List', 'Reservation List'], stats: ['Statistics', 'Statistics'], forecast: ['Forecast', 'Forecast'], created: ['Created Reservations', 'Reservas creadas']};
+const naKind = k => L2(...(NA_KIND[k] || [k, k]));
+const NA_GOES = {list: ['Housekeeping board', 'Board de Housekeeping'], stats: ['KPI', 'KPI'], forecast: ['Live Forecast', 'Live Forecast'], created: ['Rate Audit', 'Rate Audit']};
+const NA_ERR = {MANAGER_ONLY: ['Night Audit is for managers and sub managers.', 'Night Audit es para gerentes y sub gerentes.'], WRONG_HOTEL: ["That hotel isn't one of yours.", 'Ese hotel no es tuyo.'],
+  UNKNOWN_HOTEL: ["I don't know that hotel.", 'No conozco ese hotel.'], BAD_DAY: ['The Reservation List can only load today or tomorrow.', 'El Reservation List solo se carga para hoy o mañana.'],
+  BAD_RUN: ['That Forecast is more than 30 days old.', 'Ese Forecast tiene más de 30 días.'], BAD_ROW: ['Something in the report did not read right.', 'Algo del reporte no se leyó bien.'], BAD_ROWS: ['Something in the report did not read right.', 'Algo del reporte no se leyó bien.']};
+const naE = e => { const k = Object.keys(NA_ERR).find(x => String(e && e.message || e).includes(x)); return k ? L2(...NA_ERR[k]) : String(e && e.message || e); };
+const NA_ICO = '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 18v-6M9 15l3-3 3 3"/></svg>';
+
+// Reservation List (same reader as the morning routine): one line per reservation; the board gets room, kind, late check out, dates and guest name.
+const naUsDate = s => { const m = /^(\w{3}) (\d{1,2}), (\d{4})$/.exec(s); return m ? naYmd(+m[2], m[1], m[3]) : null; };
+const naHm24 = s => { const m = /^(\d{1,2}):(\d{2}) ?(AM|PM)$/i.exec(s); if (!m) return null; let h = +m[1] % 12; if (/pm/i.test(m[3])) h += 12; return String(h).padStart(2, '0') + ':' + m[2]; };
+const naLate = t => { if (!t) return null; const [h, m] = t.split(':').map(Number); let v = h * 60 + m; if (v < 11 * 60 + 30) return null; v = Math.min(16 * 60, Math.ceil(v / 30) * 30);
+  return String(Math.floor(v / 60)).padStart(2, '0') + ':' + String(v % 60).padStart(2, '0'); };
+function naListParse(pages){
+  const lines = pages.flat(), all = lines.map(l => l.join(' ')).join('\n');
+  if (!/Reservation List Report/i.test(all)) throw new Error('kind');
+  const dm = /Reservation List Report[^\n]*\((\d{1,2}) (\w{3})\w* (\d{4})\)/.exec(all); if (!dm) throw new Error('date');
+  const day = naYmd(+dm[1], dm[2], dm[3]); if (!day) throw new Error('date');
+  const hm = /Hotel:\s*(.*?)\s*\((\d{3,8})\)/.exec(all); if (!hm) throw new Error('hotel');
+  const rows = [], seen = new Map(); let read = 0;
+  const isRes = x => x && x.some(c => /\b\d{5}[A-Z]{2}\d{6}\b/.test(c));
+  const nameCell = x => x && x.length === 1 && !isRes(x) && x.x < 120 && !/^(Guest Name|Arrival|Date|Departure)$/i.test(x[0]) ? x[0] : null;
+  const tidy = s => s.replace(/\s+/g, ' ').replace(/\s+,/g, ',').replace(/,\s*/g, ', ').replace(/[,\s]+$/, '').trim().slice(0, 60) || null;
+  for (let li = 0; li < lines.length; li++) {
+    const l0 = lines[li];
+    const l = l0.flatMap(c => c.split(/\s{2,}|(?<=\S) (?=\d{5}[A-Z]{2}\d{6}\b)/)).map(c => c.trim()).filter(Boolean);
+    const ci = l.findIndex(c => /^\d{5}[A-Z]{2}\d{6}$/.test(c)); if (ci < 0) continue;
+    read++;
+    const st = l[ci + 1] || '', rest = l.slice(ci + 2);
+    const di = rest.map((c, i) => naUsDate(c) ? i : -1).filter(i => i >= 0); if (di.length < 2) throw new Error('layout');
+    const arr = naUsDate(rest[di[0]]), dep = naUsDate(rest[di[1]]), depT = naHm24(rest[di[1] + 1] || '');
+    const after = rest.slice(di[1] + 1).filter(c => !naHm24(c));
+    if (!/^[A-Z0-9]{2,5}$/.test(after[0] || '')) throw new Error('layout');
+    const room = /^\d{3,4}$/.test(after[1] || '') ? after[1] : null;
+    let guest = ci > 0 ? tidy(l.slice(0, ci).join(' ')) : null;
+    if (!guest && typeof l0.y === 'number') {
+      const up = lines[li - 1], dn = lines[li + 1], uc = nameCell(up);
+      if (uc && uc.includes(',') && up.y - l0.y >= 1 && up.y - l0.y <= 3) {
+        let g = uc; const dc = nameCell(dn);
+        if (/,\s*$/.test(g) && dc && !dc.includes(',') && l0.y - dn.y > 0 && l0.y - dn.y <= 13) g += ' ' + dc;
+        guest = tidy(g);
+      }
+    }
+    if (!room) continue;
+    let kind = null, out = false;
+    if (/^(In House|Departure|Due Out)$/i.test(st)) kind = dep === day ? 'co' : dep > day && arr <= day ? 'so' : null;
+    else if (/^Checked Out$/i.test(st) && dep === day) { kind = 'co'; out = true; }
+    if (!kind) continue;
+    const row = {room, kind, arr, dep}; if (guest) row.guest = guest; const late = kind === 'co' && !out ? naLate(depT) : null; if (late) row.late = late; if (out) row.out = true;
+    const old = seen.get(room); if (old && (old.kind === 'co' || kind === 'so')) continue;
+    if (old) rows.splice(rows.indexOf(old), 1, row); else rows.push(row); seen.set(room, row);
+  }
+  if (!read) throw new Error('layout');
+  return {day, code: hm[2], rows, read};
+}
+
+// Created Reservations ("New Limited View: Yesterday"): one block per reservation, read by the column each value sits in.
+function naCreatedParse(pages){
+  const all = []; let code = null, day = null, isRep = false;
+  pages.forEach((p, pi) => p.forEach(l => {
+    const cells = l.cells || [], txt = cells.map(c => c.v).join(' ');
+    if (/New Limited View/.test(txt)) isRep = true;
+    const h = /^Hotel: .*\((\d{3,8})\)/.exec(txt); if (h && !code) code = h[1];
+    const d = /^(\d{1,2}) (\w{3}) (\d{4})$/.exec(txt); if (d && cells[0] && cells[0].x < 40 && !day) day = naYmd(d[1], d[2], d[3]);
+    all.push({pi, cells, txt});
+  }));
+  if (!isRep) throw new Error('kind');
+  if (!code) throw new Error('hotel');
+  const rng = (cs, a, b) => cs.filter(c => c.x >= a && c.x < b).map(c => c.v);
+  const starts = []; all.forEach((l, i) => { if (l.cells.some(c => c.v === 'Confirmation #:' && c.x > 380 && c.x < 420)) starts.push(i); });
+  const rows = [], bad = [];
+  starts.forEach((s, k) => {
+    const blk = all.slice(s, k + 1 < starts.length ? starts[k + 1] : all.length), f = blk[0].cells;
+    const dm = /(\d{1,2}) (\w{3}) (\d{4}) - (\d{1,2}) (\w{3}) (\d{4})/.exec(rng(f, 248, 395).join(' '));
+    const r = {arrival: dm ? naYmd(dm[1], dm[2], dm[3]) : null, departure: dm ? naYmd(dm[4], dm[5], dm[6]) : null};
+    const av = f.find(c => c.x > 770 && c.x < 820); r.avg_rate = av ? +av.v.replace(/,/g, '') : null;
+    r.guest = rng(f, 70, 250).join(' ').replace(/\s+/g, ' ').trim();
+    let status = '', nightsL = null, roomsL = null, rateL = null, legal = '', cc = '', ccNext = false, corp = '';
+    for (let j = 0; j < blk.length; j++) {
+      const cs = blk[j].cells;
+      if (j > 0 && /^Totals for/.test(blk[j].txt)) break;
+      const st = cs.find(c => c.x > 30 && c.x < 60 && /^[NMXC]+$/.test(c.v)); if (st && !status) status = st.v;
+      if (cs.some(c => c.v === 'Nights:' && c.x > 245 && c.x < 265)) nightsL = cs;
+      else if (cs.some(c => c.v === 'Rooms:' && c.x > 245 && c.x < 265)) roomsL = cs;
+      else if (!rateL && nightsL && /^(?!PNR)[A-Z][A-Z0-9]*:[A-Z0-9]+$/.test(rng(cs, 250, 395).join(''))) rateL = cs;
+      const lg = cs.find(c => c.x > 820 && /^Legal Name:/.test(c.v)); if (lg && !legal) legal = lg.v.replace(/^Legal Name:\s*/, '');
+      if (ccNext) { cc = rng(cs, 395, 560).join(''); ccNext = false; }
+      if (cs.some(c => c.x > 390 && c.x < 410 && /^Channel Connect Confirmation/.test(c.v))) ccNext = true;
+      if (!corp) { const m = /Corp Code:\s*(\d{5,})/.exec(rng(cs, 825, 980).join(' ')); if (m) corp = m[1]; }
+    }
+    if (nightsL) {
+      const n = nightsL.find(c => c.x > 270 && c.x < 300); r.nights = n ? +n.v : null;
+      r.confirmation = rng(nightsL, 395, 470).join('');
+      const t = nightsL.find(c => c.x > 770 && c.x < 820); r.total = t ? +t.v.replace(/,/g, '') : null;
+    }
+    if (roomsL) { const b = rng(roomsL, 395, 440); r.booked_on = b.length >= 3 ? naYmd(b[0], b[1], b[2]) : null; }
+    if (rateL) r.rate_code = (rng(rateL, 250, 395).join('').split(':')[1] || '').trim();
+    Object.assign(r, {status, legal, cc, corp});
+    if (!r.confirmation || !/^\d{5}[A-Z]{2}\d{6}$/.test(r.confirmation) || !r.arrival || !r.departure) { bad.push(r.confirmation || '?'); return; }
+    rows.push(r);
+  });
+  if (!starts.length && !/Totals for/.test(all.map(l => l.txt).join('\n'))) throw new Error('layout');
+  return {code, day, rows, bad};
+}
+function naChannel(r){
+  const L = (r.legal || '').toUpperCase(), rc = (r.rate_code || '').toUpperCase();
+  if (/^SRB/.test(rc)) return 'Wyndham Rewards points';
+  const known = [[/BOOKING\.COM/, 'Booking.com'], [/EXPEDIA/, 'Expedia'], [/PRICELINE/, 'Priceline'], [/AGODA/, 'Agoda'], [/TRIP\.COM|CTRIP/, 'Trip.com'], [/HOPPER/, 'Hopper'],
+    [/PRICETRAVEL/, 'PriceTravel (wholesale)'], [/CLC/, 'CLC Lodging'], [/DIGITAL PFP/, 'Digital PFP']].find(x => x[0].test(L));
+  if (known) return known[1];
+  if (/^HT-/.test(r.cc || '')) return 'Channel Connect (HT)';
+  if (r.corp) return 'Corp code ' + r.corp;
+  return r.legal ? r.legal.slice(0, 60) : 'Wyndham direct';
+}
+// Rate rules: the same ones the 6:15 Rate Audit routine uses (2027 events at the $194.65 promo, FIT floors, FIT stop sale, Christmas under 60).
+const NA_EV = [['New Year', '2027-01-01', '2027-01-02'], ['MLK', '2027-01-16', '2027-01-18'], ['Presidents Day', '2027-02-12', '2027-02-15'], ['Daytona 500', '2027-02-20', '2027-02-22'],
+  ['Spring Break', '2027-03-06', '2027-04-04'], ['NPE', '2027-05-03', '2027-05-07'], ['MegaCon', '2027-05-20', '2027-05-23'], ['Premiere Beauty', '2027-06-05', '2027-06-07'],
+  ['EDC/Warped Tour', '2027-11-05', '2027-11-09'], ['EDC/Warped Tour', '2027-11-12', '2027-11-14']];
+const NA_STOP = [['2026-01-16', '2026-01-17'], ['2026-02-06', '2026-02-07'], ['2026-02-13', '2026-02-14'], ['2026-02-20', '2026-02-21'], ['2026-03-06', '2026-03-07'], ['2026-03-13', '2026-03-14'],
+  ['2026-04-24', '2026-04-25'], ['2026-06-12', '2026-07-24'], ['2026-11-06', '2026-11-08'], ['2026-11-13', '2026-11-14']];
+const NA_FIT27 = [['2027-01-03', '2027-02-11', 49, 59], ['2027-02-12', '2027-04-10', 63, 99], ['2027-04-11', '2027-08-14', 49, 65], ['2027-08-15', '2027-12-23', 41, 55], ['2027-12-24', '2028-01-02', 99, 109]];
+function naFit(h, day){
+  const we = [5, 6].includes(new Date(day + 'T12:00:00Z').getUTCDay());
+  if (day >= '2027-01-03') { const t = NA_FIT27.find(t => day >= t[0] && day <= t[1]); return {ref: t ? (we ? t[3] : t[2]) : (we ? 109 : 99)}; }
+  return h === 'FDT' ? {ref: we ? 49 : 39, a: we ? 63 : 57} : {ref: we ? 63 : 57};
+}
+const naR2 = n => Math.round(n * 100) / 100;
+function naRate(r, h){
+  const nights = []; for (let d = r.arrival; d < r.departure && nights.length < 400; d = naAddDay(d, 1)) nights.push(d);
+  const nn = r.nights || nights.length || 1, avg = r.avg_rate != null ? r.avg_rate : (r.total != null ? naR2(r.total / nn) : 0);
+  const rc = (r.rate_code || '').toUpperCase(), pts = /^SRB/.test(rc) && !avg;
+  const evs = []; let evn = 0;
+  nights.forEach(d => { const e = NA_EV.find(e => d >= e[1] && d <= e[2]); if (e) { evn++; if (!evs.includes(e[0])) evs.push(e[0]); } });
+  const o = {hotel: h, confirmation: r.confirmation, booked_on: r.booked_on || null, guest: r.guest || null, arrival: r.arrival, departure: r.departure, nights: nn, rate_code: r.rate_code || null,
+    channel: naChannel(r), avg_rate: naR2(avg), total: r.total != null ? naR2(r.total) : naR2(avg * nn), event_nights: 0, event: null};
+  if (evs.length) {
+    const ev = evs.map(e => e + ' 2027').join(' + ');
+    Object.assign(o, {ref_type: 'Event', ref_rate: 194.65, event: ev, event_nights: evn, gap_night: naR2(194.65 - avg), color: avg < 194.65 ? 'red' : 'green',
+      reason: pts ? ev + ': points redemption, $0 cash' : avg < 194.65 ? ev + ': sold below event Promo $194.65' : ev + ': at or above event Promo $194.65'});
+    o.gap_total = naR2(o.gap_night * evn);
+  } else {
+    const f = naFit(h, r.arrival), fit = /^(LP01|FIT)/.test(rc), stop = fit && nights.some(d => NA_STOP.some(s => d >= s[0] && d <= s[1]));
+    Object.assign(o, {ref_type: 'FIT', ref_rate: f.ref, gap_night: naR2(f.ref - avg), gap_total: naR2((f.ref - avg) * nn)});
+    if (pts) Object.assign(o, {color: 'red', reason: 'Points redemption, $0 cash'});
+    else if (stop) Object.assign(o, {color: 'red', reason: 'Stop sale FIT'});
+    else if (avg < f.ref) Object.assign(o, {color: 'red', reason: fit ? 'Below contracted FIT' : 'Below FIT floor'});
+    else if (f.a && avg < f.a) Object.assign(o, {color: 'gray', reason: 'Fundamental FIT table not confirmed'});
+    else Object.assign(o, {color: 'green', reason: 'At or above FIT floor'});
+  }
+  if (o.color !== 'red' && avg < 60 && r.arrival >= '2026-12-22' && r.arrival <= '2027-01-03') Object.assign(o, {color: 'amber', reason: 'Christmas under 60'});
+  return o;
+}
+
+// ---- reading the files ----
+async function naRead(f){
+  const pages = await pdfLines(new Uint8Array(await f.arrayBuffer()), inflateRaw);
+  const all = pages.flat().map(l => l.join(' ')).join('\n'), x = {file: f.name};
+  if (/Statistics Report/i.test(all)) { const p = kpiParse(pages); Object.assign(x, {kind: 'stats', code: p.code, day: p.day, p}); }
+  else if (/Forecast Report/i.test(all)) { const p = fcParse(pages); Object.assign(x, {kind: 'forecast', code: p.code, day: p.asof, p}); }
+  else if (/Reservation List Report/i.test(all)) { const p = naListParse(pages); Object.assign(x, {kind: 'list', code: p.code, day: p.day, p}); }
+  else if (/New Limited View/i.test(all)) { const p = naCreatedParse(pages); Object.assign(x, {kind: 'created', code: p.code, day: p.day, p}); }
+  else throw new Error('kind');
+  x.h = NA_CODE[x.code] || '';
+  return x;
+}
+function naCheckOne(x){
+  const mine = (S.hotels || []).map(h => h.id);
+  if (!x.h) return L2(`Hotel ${x.code} is not one of our 3.`, `El hotel ${x.code} no es de los 3.`);
+  if (!(S.owner || (S.me && S.me.owner)) && !mine.includes(x.h)) return L2(`${hotelShort(x.h)} isn't one of your hotels.`, `${hotelShort(x.h)} no es uno de tus hoteles.`);
+  const t = naToday();
+  if (x.kind === 'list') {
+    if (x.day !== t && x.day !== naAddDay(t, 1)) return L2(`This list is for ${naDay(x.day)}. The board only takes today or tomorrow.`, `Esta lista es del ${naDay(x.day)}. El board solo acepta hoy o mañana.`);
+    if (!x.p.rows.length) return L2('No check-outs or stayovers with a room in this list.', 'Esta lista no tiene salidas ni stayovers con cuarto.');
+  }
+  if (x.kind === 'stats' && x.day > t) return L2('This Statistics is for a future day.', 'Este Statistics es de un día futuro.');
+  if (x.kind === 'forecast' && (Date.now() - Date.parse(x.p.runAt) > 30 * 864e5)) return L2('This Forecast is more than 30 days old.', 'Este Forecast tiene más de 30 días.');
+  if (x.kind === 'created') { x.rows = x.p.rows.filter(r => !/X/.test(r.status)).map(r => naRate(r, x.h)); if (!x.rows.length) return L2('No new reservations in this report.', 'Este reporte no tiene reservas nuevas.'); }
+  return '';
+}
+function naSum(x){
+  const p = x.p;
+  if (x.kind === 'list') { const co = p.rows.filter(r => r.kind === 'co').length;
+    return L2(`${co} check-outs, ${p.rows.length - co} stayovers (${p.read} reservations read)`, `${co} salidas, ${p.rows.length - co} stayovers (${p.read} reservas leídas)`); }
+  if (x.kind === 'stats') return L2(`Occupancy ${p.v.occ[0]}% · ADR $${p.v.adr[0]} · RevPAR $${p.v.revpar[0]} · ${p.v.occupied[0]} rooms`, `Ocupación ${p.v.occ[0]}% · ADR $${p.v.adr[0]} · RevPAR $${p.v.revpar[0]} · ${p.v.occupied[0]} cuartos`);
+  if (x.kind === 'forecast') { const run = new Date(p.runAt).toLocaleTimeString(LOC(), {hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York'});
+    return L2(`Run at ${run} · ${p.rows.length} days, ${naDay(p.rows[0].d)} to ${naDay(p.rows[p.rows.length - 1].d)}`, `Corrido a las ${run} · ${p.rows.length} días, ${naDay(p.rows[0].d)} a ${naDay(p.rows[p.rows.length - 1].d)}`); }
+  if (x.kind === 'created') { const red = x.rows.filter(r => r.color === 'red').length, cx = p.rows.length - x.rows.length;
+    return L2(`${x.rows.length} reservations · ${red} in red${cx ? ` · ${cx} cancelled left out` : ''}${p.bad.length ? ` · ${p.bad.length} not read` : ''}`,
+      `${x.rows.length} reservas · ${red} en rojo${cx ? ` · ${cx} canceladas fuera` : ''}${p.bad.length ? ` · ${p.bad.length} sin leer` : ''}`); }
+  return '';
+}
+async function naDrop(files){
+  files = [...files].filter(Boolean); if (!files.length) return;
+  const out = NA.pend ? NA.pend.slice() : [];
+  for (const f of files) {
+    let x; try { x = await naRead(f); }
+    catch (e) { out.push({file: f.name, err: e.message === 'kind' ? L2("This isn't a Reservation List, Statistics, Forecast or Created Reservations report.", 'Este no es un Reservation List, Statistics, Forecast ni Reservas creadas.')
+      : L2("I couldn't read this report.", 'No pude leer este reporte.')}); continue; }
+    x.err = naCheckOne(x);
+    const i = out.findIndex(y => !y.err && y.h === x.h && y.kind === x.kind && y.day === x.day); if (i >= 0 && !x.err) out.splice(i, 1);
+    out.push(x);
+  }
+  NA.pend = out; NA.res = null; naRender(); const c = $('#naCheck'); if (c) c.scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+async function naSave(){
+  if (NA.busy || !NA.pend) return; NA.busy = true; naRender();
+  const left = [], done = [];
+  for (const x of NA.pend) { if (x.err) continue;
+    try {
+      let r;
+      if (x.kind === 'list') { r = await call('sc_na_board', {p_code: x.code, p_date: x.day, p_rooms: x.p.rows, p_file: x.file});
+        x.out = L2(`${r.co} check-outs and ${r.so} stayovers added${r.already ? `, ${r.already} rooms were already on the board` : ''}`, `${r.co} salidas y ${r.so} stayovers agregados${r.already ? `, ${r.already} cuartos ya estaban en el board` : ''}`); }
+      else if (x.kind === 'stats') { r = await call('sc_na_kpi', {p_code: x.code, p_day: x.day, p_v: x.p.v, p_file: x.file}); x.out = L2('KPI of the day saved', 'KPI del día guardado'); }
+      else if (x.kind === 'forecast') { r = await call('sc_na_fc', {p_code: x.code, p_run: x.p.runAt, p_rows: x.p.rows, p_file: x.file});
+        x.out = r.kpi ? L2(`${r.days} days saved, it is now the day's Forecast`, `${r.days} días guardados, ahora es el Forecast del día`) : L2(`${r.days} days saved (a newer run of the same day stays as the day's Forecast)`, `${r.days} días guardados (queda como Forecast del día uno más nuevo)`); }
+      else { r = await call('sc_na_rate', {p_code: x.code, p_day: x.day, p_rows: x.rows, p_file: x.file});
+        x.out = L2(`${r.rows} reservations in Rate Audit, ${r.new} new, ${r.red} in red`, `${r.rows} reservas en Rate Audit, ${r.new} nuevas, ${r.red} en rojo`); }
+      done.push(x);
+    } catch (e) { left.push(Object.assign({}, x, {err: naE(e)})); }
+  }
+  NA.busy = false; NA.pend = left.length ? left : null; NA.res = done.length ? done : null;
+  if (done.length) toast(esc(L2(`Loaded ${done.length} report${done.length > 1 ? 's' : ''}`, `${done.length} reporte${done.length > 1 ? 's' : ''} cargado${done.length > 1 ? 's' : ''}`)));
+  await naLoad(true); naRender();
+}
+async function naLoad(force){
+  if (NA.loading || NA.missing || !S.token || !S.me) return;
+  if (!force && NA.log && Date.now() - NA.at < 60e3) return;
+  NA.loading = true;
+  try { NA.log = await call('sc_na_log', {}); NA.err = ''; }
+  catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) NA.missing = true; else NA.err = naE(e); }
+  NA.loading = false; NA.at = Date.now(); if (S.tab === 'naudit') naRender();
+}
+function naShow(){ if (!naAllowed()) { setTab('chat'); return; } naRender(); naLoad(true); }
+function naLine(x){
+  const what = `<b>${esc(x.h ? hotelShort(x.h) : x.file)}</b><span class="na-k">${esc(x.kind ? naKind(x.kind) : '')}${x.day ? ' · ' + esc(naDay(x.day)) : ''}</span>`;
+  if (x.err) return `<div class="gs-okl bad" style="--hc:var(--urgent)"><i></i>${what}<span class="grow">${esc(x.err)}</span><small class="na-f">${esc(x.file)}</small></div>`;
+  return `<div class="gs-okl" style="--hc:${liHot(x.h)}"><i></i>${what}<span class="grow">${esc(x.out || naSum(x))}</span><small class="na-f">→ ${esc(L2(...NA_GOES[x.kind]))}</small></div>`;
+}
+function naCheck(){
+  const p = NA.pend; if (!p) return '';
+  const ok = p.filter(x => !x.err);
+  return `<div class="gs-check" id="naCheck"><h3>${esc(L2('Check what I read before loading', 'Revisa lo que leí antes de cargar'))}</h3><p class="gs-sub">${esc(L2('Loading only adds or updates. It never deletes what is already on the board, KPI or Rate Audit.', 'Cargar solo agrega o actualiza. Nunca borra lo que ya está en el board, KPI o Rate Audit.'))}</p>
+  ${p.map(naLine).join('')}
+  <div class="gs-btnrow"><button type="button" class="btn" data-nack="no">${esc(L2('Cancel', 'Cancelar'))}</button>${ok.length ? `<button type="button" class="btn pri" data-nack="ok" ${NA.busy ? 'disabled' : ''}>${esc(NA.busy ? L2('Loading…', 'Cargando…') : ok.length > 1 ? L2(`Load all ${ok.length}`, `Cargar los ${ok.length}`) : L2('Load', 'Cargar'))}</button>` : ''}</div></div>`;
+}
+function naHist(){
+  const l = NA.log || []; if (!l.length) return `<p class="gs-sub">${esc(L2('Nothing uploaded here yet.', 'Todavía no se ha subido nada aquí.'))}</p>`;
+  const sum = e => { const s = e.summary || {};
+    return e.kind === 'list' ? L2(`${s.co ?? 0} check-outs, ${s.so ?? 0} stayovers`, `${s.co ?? 0} salidas, ${s.so ?? 0} stayovers`) : e.kind === 'forecast' ? L2(`${s.days ?? 0} days`, `${s.days ?? 0} días`)
+      : e.kind === 'created' ? L2(`${s.rows ?? 0} reservations, ${s.red ?? 0} red`, `${s.rows ?? 0} reservas, ${s.red ?? 0} en rojo`) : 'KPI'; };
+  return `<div class="gs-scroll"><table class="gs-tbl na-tbl"><thead><tr><th>${esc(L2('When', 'Cuándo'))}</th><th>Hotel</th><th>${esc(L2('Report', 'Reporte'))}</th><th>${esc(L2('Day', 'Día'))}</th><th>${esc(L2('Result', 'Resultado'))}</th><th>${esc(L2('By', 'Por'))}</th></tr></thead><tbody>${l.map(e => `<tr>
+    <td>${esc(new Date(e.at).toLocaleString(LOC(), {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}))}</td><td><span class="na-dot" style="--hc:${liHot(e.hotel)}"></span>${esc(hotelShort(e.hotel))}</td>
+    <td>${esc(naKind(e.kind))}</td><td>${esc(naDay(e.day))}</td><td>${esc(sum(e))}</td><td>${esc(e.by || '')}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function naRender(){
+  const box = $('#naBody'); if (!box) return;
+  const head = `<div class="li-head"><div><h1 class="li-h1">Night Audit</h1><p class="li-lead">${esc(L2('When the SynXis e-mails arrive without their PDFs, upload the reports here and the app loads them the same way the morning routine does.', 'Cuando los correos de SynXis llegan sin PDF, sube aquí los reportes y el app los carga igual que la rutina de la mañana.'))}</p></div></div>`;
+  if (NA.missing) { box.innerHTML = head + `<div class="card li-empty">${esc(L2('Night Audit turns on with the database update.', 'Night Audit se activa con la actualización de la base de datos.'))}</div>`; return; }
+  const drop = `<label class="gs-drop" data-nadrop><input type="file" accept=".pdf,application/pdf" multiple hidden data-nain>${NA_ICO}<span><b>${esc(L2('Drop the SynXis PDFs here', 'Suelta aquí los PDF de SynXis'))}</b><span>${esc(L2('Reservation List, Statistics, Forecast and Created Reservations, one hotel or all three together, or click to choose. I recognize the hotel and the day from each report and show you what I read before loading.', 'Reservation List, Statistics, Forecast y Reservas creadas, de un hotel o de los tres juntos, o haz clic para elegir. Reconozco el hotel y el día de cada reporte y te enseño qué leí antes de cargar.'))}</span></span></label>`;
+  const guide = `<div class="na-guide">${['list', 'stats', 'forecast', 'created'].map(k => `<div><b>${esc(naKind(k))}</b><span>→ ${esc(L2(...NA_GOES[k]))}</span></div>`).join('')}</div>`;
+  const res = NA.res ? `<div class="gs-panel na-done"><h3>${esc(L2('Loaded', 'Cargado'))}</h3>${NA.res.map(naLine).join('')}</div>` : '';
+  box.innerHTML = head + drop + guide + naCheck() + res + `<section class="gs-panel"><h3>${esc(L2('Recent uploads', 'Subidas recientes'))}</h3>${NA.log ? naHist() : `<p class="gs-sub">${esc(NA.err || L2('Loading…', 'Cargando…'))}</p>`}</section>` + (NA.err && NA.log ? `<p class="err">${esc(NA.err)}</p>` : '');
+}
+(function naWire(){
+  const v = $('#view-naudit'); if (!v) return;
+  v.addEventListener('click', e => {
+    const t = e.target.closest('[data-nack]'); if (!t) return;
+    if (t.dataset.nack === 'no') { NA.pend = null; naRender(); } else naSave();
+  });
+  v.addEventListener('change', e => { if (e.target.matches('[data-nain]')) { naDrop(e.target.files); e.target.value = ''; } });
+  v.addEventListener('dragover', e => { const d = e.target.closest('[data-nadrop]'); if (!d) return; e.preventDefault(); d.classList.add('over'); });
+  v.addEventListener('dragleave', e => { const d = e.target.closest('[data-nadrop]'); if (d) d.classList.remove('over'); });
+  v.addEventListener('drop', e => { const d = e.target.closest('[data-nadrop]'); if (!d) return; e.preventDefault(); d.classList.remove('over'); naDrop(e.dataTransfer.files); });
 })();
 /* ---- 2.12.0 Schedule Maker: supervisors and managers build the week (by person or by shift), see coverage, submit; Franklin approves and it publishes to Schedules ---- */
 // 2.12.0 also: times as 7:00 AM - 3:00 PM, colors by start time, add people (from FrankShift or new with no user), supervisors add shifts, printed sheet like the Google Sheets masters.

@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=2.12.0">
+<link rel="stylesheet" href="app.css?v=2.12.1">
 </head>
 <body>
 <div class="app" id="app" hidden>
@@ -60,6 +60,7 @@
     <button role="tab" data-tab="livefc" aria-selected="false" id="lvTab" class="menuoff"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="m7 17 3-3 2 2 5-5"/></svg></span><span class="tl" data-noi18n>Live Forecast</span></button>
     <button role="tab" data-tab="smk" aria-selected="false" id="smTab" class="menuoff"><span class="tic"><span class="cnt" id="smCnt" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/><rect x="7" y="13" width="4" height="3" rx="1"/><path d="M14 14.5h3"/></svg></span><span class="tl" data-noi18n>Schedule Maker</span></button>
     <button role="tab" data-tab="gss" aria-selected="false" id="gsTab" class="menuoff"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg></span><span class="tl" data-noi18n>GSS</span></button>
+    <button role="tab" data-tab="naudit" aria-selected="false" id="naTab" class="menuoff"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/><path d="M15 3v4M13 5h4"/></svg></span><span class="tl" data-noi18n>Night Audit</span></button>
     <button role="tab" data-tab="inv" aria-selected="false" id="ivTab" class="menuoff"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15l-2.5-1.5L15 22l-2.5-1.5L10 22l-2.5-1.5L5 22V3a1 1 0 0 1 1-1z"/><path d="M9 8h4M9 12h6M9 16h3"/><path d="M15 2v5h5"/></svg></span><span class="tl" data-noi18n>Invoice</span></button>
     <button role="tab" data-tab="pl" aria-selected="false" id="plTab" class="menuoff"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/><path d="M16 7h4v4"/></svg></span><span class="tl" data-noi18n>P&amp;L</span></button>
     <button role="tab" data-tab="perf" aria-selected="false" id="peTab" class="menuoff"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/><circle cx="19" cy="8" r="1.4" fill="currentColor" stroke="none"/></svg></span><span class="tl" data-noi18n>Performance</span></button>
@@ -144,6 +145,7 @@
   <section class="view" id="view-livefc" hidden data-noi18n aria-label="Live Forecast"><div class="inner" id="lvBody"></div></section>
   <section class="view" id="view-smk" hidden data-noi18n aria-label="Schedule Maker"><div class="inner" id="smBody"></div></section>
   <section class="view" id="view-gss" hidden data-noi18n aria-label="GSS"><div class="inner" id="gsBody"></div></section>
+  <section class="view" id="view-naudit" hidden data-noi18n aria-label="Night Audit"><div class="inner" id="naBody"></div></section>
   <section class="view" id="view-inv" hidden data-noi18n aria-label="Invoice"><div class="inner" id="ivBody"></div></section>
   <section class="view" id="view-pl" hidden data-noi18n aria-label="P&amp;L"><div class="inner" id="plBody"></div></section>
   <section class="view" id="view-perf" hidden data-noi18n aria-label="Performance"><div class="inner" id="peBody"></div></section>
@@ -262,7 +264,7 @@
 <input type="file" id="chatPhotoInput" accept="image/*" hidden>
 <style id="avStyles"></style>
 
-<script>window.FS_SHELL='2.12.0';</script>
-<script src="app.js?v=2.12.0"></script>
+<script>window.FS_SHELL='2.12.1';</script>
+<script src="app.js?v=2.12.1"></script>
 </body>
 </html>
