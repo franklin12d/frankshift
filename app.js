@@ -4453,7 +4453,7 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.14.0';
+const APP_VERSION = '2.16.0';
 const CHANGES = [
   {v: '2.14.0', d: '2026-12-12', en: ['Questions like "Delete this?" open in FrankShift\'s own panel at the bottom of the screen, with a clear button for each choice, instead of the browser box', 'Deleting a monthly service in Invoice asks once: delete and stop the service, or delete only this month', 'Typing a number (Comp F&B budget, weekly hours goal) opens the number keypad', 'When alerts are blocked on a phone, the notice is small and shows at most once a day'], es: ['Preguntas como "¿Borrar esto?" se abren en un panel propio de FrankShift abajo de la pantalla, con un botón claro para cada opción, en lugar de la ventana del navegador', 'Al borrar un servicio mensual en Invoice pregunta una sola vez: borrar y parar el servicio, o borrar solo este mes', 'Al escribir un número (presupuesto de Comp F&B, meta de horas por semana) se abre el teclado de números', 'Si las alertas están bloqueadas en un teléfono, el aviso es pequeño y sale como mucho una vez al día']},
   {v: '2.13.0', d: '2026-12-12', en: ['Easier to read: the purple is the same everywhere, and light gray text is darker so it reads well in the sun', 'On a phone, reading text and every box you type in are 16 px, nothing on screen is smaller than 12 px, and buttons are at least 44 px tall', 'Tap the FrankShift logo to go Home', 'On a long list, a Back to top button shows up at the bottom', 'One menu on the phone: the Menu button in the bottom bar replaces the three lines at the top', 'Error messages say what happened and what to do, instead of a code'],
@@ -18880,6 +18880,7 @@ function naRender(){
   v.addEventListener('drop', e => { const d = e.target.closest('[data-nadrop]'); if (!d) return; e.preventDefault(); d.classList.remove('over'); naDrop(e.dataTransfer.files); });
 })();
 /* ---- 2.12.0 Schedule Maker: supervisors and managers build the week (by person or by shift), see coverage, submit; Franklin approves and it publishes to Schedules ---- */
+// 2.16.0: the week by person looks like the Google Sheets masters (green band, DATE row, Forecast, sections, sheet colors, H column)
 // 2.12.0 also: times as 7:00 AM - 3:00 PM, colors by start time, add people (from FrankShift or new with no user), supervisors add shifts, printed sheet like the Google Sheets masters.
 // Ideas taken from 7shifts (shift colors, hours per person, overtime warnings), Deputy (coverage rules, auto-fill, approval) and When I Work (drag and drop, time-off conflicts, copy last week).
 const SM = {d: null, at: 0, loading: false, missing: false, err: '', view: 'week', lay: 'person', wk: null, mon: null, hotel: 'ALL', dept: 'all', ptab: 'emp', pos: [], q: '',
@@ -18889,7 +18890,7 @@ const smSaveUi = () => { try { ls.set('sc.smk', JSON.stringify({view: SM.view, l
 const smAllowed = () => !!(S.me && (S.owner || S.me.owner || ['mgr', 'sub'].includes(S.me.role) || (S.me.level || 1) >= 2));
 const SM_H = ['HWY', 'FDT', 'MGT'];
 const SM_DEPT = {fd: ['Front Desk', 'Recepción'], hk: ['Housekeeping', 'Housekeeping'], eng: ['Maintenance', 'Mantenimiento'], mgmt: ['Management', 'Gerencia']};
-const SM_POS_ORDER = ['mgr', 'sub', 'fd_sup', 'fd', 'sup', 'hk', 'hm', 'p_breakfast', 'p_laundry', 'eng_chief', 'eng'];
+const SM_POS_ORDER = ['mgr', 'sub', 'fd_sup', 'fd', 'sup', 'hk', 'hm', 'p_laundry', 'eng_chief', 'eng', 'p_breakfast'];
 const SM_OFF = {off: ['OFF', 'OFF'], off_r: ['OFF (R)', 'OFF (R)'], pto: ['PTO', 'PTO']};
 const SM_OFFC = {off: '#E6E8EE', off_r: '#DCE3F5', pto: '#FFE4A8'};
 const SM_ERR = {NOT_ALLOWED: ['Schedule Maker is for supervisors and managers.', 'Schedule Maker es para supervisores y gerentes.'], NOT_YOUR_DEPT: ["That person isn't in a department you plan.", 'Esa persona no es de un departamento que tú planificas.'],
@@ -18911,10 +18912,33 @@ const smTT = (s, e) => s == null ? '' : smT(s) + (e == null ? '' : ' - ' + smT(e
 // a shift's own name without its hours ("Breakfast 6:45 AM - 12:00 PM" -> "Breakfast")
 const smTName = l => String(l || '').replace(/\s*\d{1,2}(:\d\d)?\s*(AM|PM)?\s*[–-]\s*\d{1,2}(:\d\d)?\s*(AM|PM)?/i, '').trim();
 const smTL = t => t ? (t.s == null ? t.label : [smTName(t.label), smTT(t.s, t.e)].filter(Boolean).join(' ')) : '';
-// color from the start time: early morning dark blue, morning light blue, afternoon green, night orange; on call yellow, on duty gray
-const SM_BANDS = [['#3F7FE0', 'Early morning', 'Madrugada', '4:00 AM - 7:59 AM'], ['#7FB0F0', 'Morning', 'Mañana', '8:00 AM - 11:59 AM'], ['#5DBB63', 'Afternoon', 'Tarde', '12:00 PM - 6:59 PM'], ['#F2A65A', 'Night', 'Noche', '7:00 PM - 3:59 AM']];
-const smColor = (s, l) => s == null ? (/call/i.test(l || '') ? '#F5D547' : '#B8BDC9') : s >= 240 && s < 480 ? SM_BANDS[0][0] : s >= 480 && s < 720 ? SM_BANDS[1][0] : s >= 720 && s < 1140 ? SM_BANDS[2][0] : SM_BANDS[3][0];
-const smTC = t => smColor(t && t.s, t && t.label);
+// 2.16.0 colors copied from the three Google Sheets masters (Travelodge, Baymont, Howard Johnson)
+const SM_BANDS = [['#6D9EEB', 'Morning', 'Mañana', '4:00 AM - 11:59 AM'], ['#93C47D', 'Afternoon', 'Tarde', '12:00 PM - 6:59 PM'], ['#F9CB9C', 'Night', 'Noche', '7:00 PM - 3:59 AM'], ['#D9D2E9', 'Double', 'Doble', '7:00 AM - 11:00 PM'],
+  ['#F4CCCC', 'Training', 'Entrenamiento', ''], ['#351C75', 'HK supervisor', 'Supervisora HK', ''], ['#D9D2E9', 'Housekeeper', 'Housekeeper', ''], ['#674EA7', 'Houseman', 'Houseman', ''], ['#8E7CC3', 'Breakfast / Laundry', 'Desayuno / Lavandería', ''],
+  ['#85200C', 'Maintenance', 'Mantenimiento', ''], ['#D9D9D9', 'On duty', 'On duty', ''], ['#FFFF00', 'On call', 'On call', '']];
+const smColor = (s, l, dept, h, e) => { const L = String(l || '').toLowerCase();
+  if (s == null) return /emerg/.test(L) ? '#FFFFFF' : /call/.test(L) ? '#FFFF00' : /laundry|lavand/.test(L) ? '#8E7CC3' : /breakfast|desayuno|housekeep/.test(L) ? '#D9D2E9' : '#D9D9D9';
+  if (/training|entrena/.test(L)) return '#F4CCCC';
+  if (/supervis/.test(L) && dept !== 'fd') return h === 'MGT' ? '#674EA7' : '#351C75';
+  if (/houseman/.test(L)) return ({MGT: '#8E7CC3', HWY: '#B4A7D6'})[h] || '#674EA7';
+  if (/housekeep|camarist/.test(L)) return '#D9D2E9';
+  if (/breakfast|desayuno/.test(L)) return '#8E7CC3';
+  if (/laundry|lavand|public/.test(L)) return h === 'MGT' ? (s >= 240 && s < 720 ? '#EA9999' : s >= 720 && s < 1140 ? '#93C47D' : '#8E7CC3') : '#8E7CC3';
+  if (dept === 'eng' || /mainten|engineer/.test(L)) return '#85200C';
+  if (dept === 'hk') return '#D9D2E9';
+  if (e != null && smLen(s, e) > 600) return '#D9D2E9';
+  return s >= 240 && s < 720 ? '#6D9EEB' : s >= 720 && s < 1140 ? (h === 'FDT' ? '#6AA84F' : '#93C47D') : '#F9CB9C'; };
+const smTC = t => smColor(t && t.s, t && t.label, t && t.dept, t && t.hotel, t && t.e);
+// a day at another hotel, as the sheets write it: soft tone of the shift color with "Baymont", "Howard J.", "Travelodge";
+// maintenance in red with "HIGHWAY", "FUNDAMENTAL", "MAINGATE"; HK supervisor "HOWARD J. (SUP)"
+const SM_SOFT = {'#6D9EEB': '#C9DAF8', '#93C47D': '#D9EAD3', '#6AA84F': '#D9EAD3', '#F9CB9C': '#FCE5CD', '#351C75': '#D9D2E9', '#674EA7': '#D9D2E9', '#8E7CC3': '#D9D2E9', '#EA9999': '#F4CCCC'};
+const SM_ENGH = {MGT: 'MAINGATE', FDT: 'FUNDAMENTAL', HWY: 'HIGHWAY'};
+const smInk = hex => { const n = parseInt(String(hex).slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#111' : '#fff'; };
+const SM_BAND = {FDT: ['#38761D', '#93C47D'], HWY: ['#1155CC', '#6D9EEB'], MGT: ['#A30000', '#CC0000']};
+const SM_SECGRP = {mgr: 'm', sub: 'm', fd_sup: 'fs', fd: 'f', sup: 'h', hk: 'h', hm: 'hm', p_laundry: 'l', eng_chief: 'e', eng: 'e', p_breakfast: 'b'};
+// H subtotal per block, as each master has it: Front Desk (supervisors + front desk) everywhere; Howard Johnson also sums the HK supervisors under the housekeepers
+const SM_SUBT = {FDT: {fd: [['fd_sup', 'fd'], ['fd_sup', 'fd']]}, MGT: {fd: [['fd_sup', 'fd'], ['fd_sup', 'fd']]}, HWY: {fd: [['fd_sup', 'fd'], ['fd_sup', 'fd']], hk: [['sup', 'hk'], ['sup']]}};
+const smSecName = (p, h) => ({fd_sup: 'FRONT DESK SUPERVISOR', fd: 'FRONT DESK', sup: 'HOUSEKEEPING SUPERVISOR', hk: 'HOUSEKEEPING', hm: 'HOUSEMAN', p_laundry: h === 'HWY' ? 'LAUNDRY/PUBLICS AREAS' : 'LAUNDRY', eng_chief: h === 'HWY' ? 'LEAD ENGINEER' : 'CHIEF ENGINEER', eng: 'MAINTENANCE', p_breakfast: 'BREAKFAST'})[p.pos] || String((p.pos_name && p.pos_name.en) || p.pos).toUpperCase();
 const SM_BRAND = {FDT: ['TRAVELODGE', 'Travelodge'], HWY: ['HOWARD JOHNSON', 'Howard J.'], MGT: ['BAYMONT', 'Baymont']};
 const smLen = (s, e) => s == null || e == null ? 0 : (((e - s) + 1440) % 1440) || 1440;
 const smHrs = m => { const h = m / 60; return Number.isInteger(h) ? String(h) : h.toFixed(1); };
@@ -19127,13 +19151,48 @@ async function smDropOn(src, el, copy){
 }
 
 /* ---- drawing ---- */
+function smSX(c, h){
+  if (c.k !== 'shift') return {t: {off: 'OFF', off_r: 'OFF (R)', pto: 'PTO'}[c.k], bg: '#FFFFFF', k: 'off'};
+  const tp = c.tpl ? smTpl(c.tpl) : null, lb = tp ? tp.label : (c.l || ''), st = smStaff(c.p) || {}, dp = c.dept || (tp && tp.dept) || st.dept, L = lb.toLowerCase();
+  const tr = /training/i.test(st.name || '');
+  const bg = tr && c.s != null ? '#F4CCCC' : smColor(c.s, lb, dp, c.h, c.e);
+  if (h && c.h !== h) { const b = (SM_BRAND[c.h] || [c.h, c.h])[1];
+    if (dp === 'eng') return {t: SM_ENGH[c.h] || smHot(c.h).toUpperCase(), bg: '#CC0000', k: 'away'};
+    const soft = tr ? '#F4CCCC' : SM_SOFT[bg] || '#EFEFEF';
+    if (/supervis/.test(L)) return {t: b.toUpperCase() + ' (SUP)', bg: soft, k: 'away'};
+    return {t: /breakfast|desayuno/.test(L) || st.pos === 'p_breakfast' ? b.toUpperCase() : b, bg: soft, k: 'away'}; }
+  if (c.s == null) return {t: /breakfast|desayuno/i.test(lb) && dp === 'hk' && st.pos === 'sup' ? 'Breakfast' : (lb || L2('Shift', 'Turno')).toUpperCase(), bg, k: 'u'};
+  if (dp === 'hk' && /supervis/.test(L)) return {t: smT(c.s) + ' (S)', bg};
+  if (dp === 'hk' && /housekeep|houseman|camarist/.test(L)) return {t: smT(c.s), bg};
+  return {t: smTT(c.s, c.e), bg};
+}
+// rows of one hotel's sheet, in the masters' order: spacer between departments, section title per position, people, H subtotal
+function smSheetRows(h, ppl){
+  const out = [], sub = SM_SUBT[h] || {}; let last = null, grp = null, tot = null;
+  const close = () => { if (tot && tot.n) out.push({t: 'tot', min: tot.min}); tot = null; };
+  ppl.forEach(p => {
+    if (!last || last.pos !== p.pos) {
+      const g = SM_SECGRP[p.pos] || p.pos;
+      const k = Object.keys(sub).find(x => sub[x][0].includes(p.pos));
+      if (tot && tot.k !== k) close();
+      if (g !== grp) { out.push({t: 'sp'}); grp = g; }
+      if (k && !tot) tot = {k, min: 0, n: 0};
+      out.push({t: 'sec', name: smSecName(p, h)}); last = p;
+    }
+    const here = smWeekMin(p.id, SM.wk, h); if (tot && sub[tot.k][1].includes(p.pos)) { tot.min += here; tot.n++; }
+    out.push({t: 'p', p, here});
+  });
+  close(); return out;
+}
+// who shows on a hotel's sheet: everyone who works there, plus anyone with a day there this week (like the masters)
+const smSheetPpl = (h, list) => list.filter(p => (!p.gone && ((p.hotels || []).includes(h) || p.hotel === h)) || smDays(SM.wk).some(d => { const c = smCell(p.id, d); return c && c.h === h; }));
 function smChip(c, h){
   if (!c) return '';
   if (c.k !== 'shift') return `<span class="sm-chip off" style="--c:${SM_OFFC[c.k]}">${esc(L2(...SM_OFF[c.k]))}</span>`;
   const tp = c.tpl ? smTpl(c.tpl) : null, away = h && c.h !== h;
   const t = c.s == null ? (c.l || L2('Shift', 'Turno')) : smTT(c.s, c.e);
   const sub = c.s != null ? smTName(tp ? tp.label : c.l) : '';
-  return `<span class="sm-chip${away ? ' away' : ''}" style="--c:${away ? liHot(c.h) : smColor(c.s, tp ? tp.label : c.l)}"${away ? ` title="${esc(smHot(c.h))}"` : ''}>${away ? `<b>${esc(smAb(c.h))}</b>` : ''}<span>${esc(t)}</span>${sub && !away ? `<i>${esc(sub)}</i>` : ''}</span>`;
+  return `<span class="sm-chip${away ? ' away' : ''}" style="--c:${away ? liHot(c.h) : smColor(c.s, tp ? tp.label : c.l, c.dept || (tp && tp.dept))}"${away ? ` title="${esc(smHot(c.h))}"` : ''}>${away ? `<b>${esc(smAb(c.h))}</b>` : ''}<span>${esc(t)}</span>${sub && !away ? `<i>${esc(sub)}</i>` : ''}</span>`;
 }
 function smHead(){
   const me = smMe(), hs = smHotels(), st = SM.d ? smStats(SM.wk) : null;
@@ -19229,24 +19288,40 @@ function smPanel(){
     <div class="sm-trash" data-smtrash>${esc(L2('Drag here to remove', 'Arrastra aquí para quitar'))}</div></aside>`;
 }
 function smGridPerson(){
-  const days = smDays(SM.wk), ppl = smPeople(), hs = smVisH(), h1 = hs.length === 1 ? hs[0] : null, today = smToday();
-  let lastPos = '';
-  const head = `<div class="sm-gh sm-nm">${esc(L2('Employee', 'Empleado'))}</div>` + days.map(d => { const hol = smHoliday(d), bl = hs.map(h => smBlack(h, d)).find(Boolean);
-    return `<div class="sm-gh${d === today ? ' now' : ''}${hol ? ' hol' : ''}"${hol || bl ? ` title="${esc([hol, bl && bl.reason].filter(Boolean).join(' · '))}"` : ''}><b>${esc(smWd(d))}</b><span>${esc(smFmt(d))}</span>${hol ? '<em>★</em>' : bl ? '<em>⛔</em>' : ''}</div>`; }).join('') + `<div class="sm-gh sm-hc">${esc(L2('Hours', 'Horas'))}</div>`;
-  const rows = ppl.map(p => {
-    const hdr = p.pos !== lastPos ? `<div class="sm-gp">${esc(smPosName(p) || p.pos)}</div>` : ''; lastPos = p.pos;
-    const mins = smWeekMin(p.id, SM.wk), here = h1 ? smWeekMin(p.id, SM.wk, h1) : mins, tg = p.target || 40, ok = smCanDept(p.dept);
-    return hdr + `<div class="sm-nm sm-rn" data-smperson="${p.id}" title="${esc(L2('Hours goal, take off the schedule', 'Meta de horas, quitar del horario'))}"><span class="sm-av" style="--hc:${liHot(p.hotel)}">${esc((p.first || p.name).slice(0, 1))}</span><span><b>${esc(p.name)}</b><small>${esc(smAb(p.hotel))}${p.new ? ' · ' + esc(L2('no user', 'sin usuario')) : ''}</small></span></div>` + days.map(d => {
-      const c = smCell(p.id, d), q = smOffReq(p.id, d), hol = smHoliday(d);
-      const flag = q && (!c || c.k === 'shift') ? `<em class="sm-fl ${q.st === 'pending' ? 'w' : 'e'}" title="${esc(q.st === 'pending' ? L2('Day off requested', 'Día libre pedido') : L2('Day off approved', 'Día libre aprobado'))}">${q.pto ? 'PTO' : 'OFF'}?</em>` : '';
-      return `<div class="sm-c${ok ? '' : ' ro'}${hol ? ' hol' : ''}${d === today ? ' now' : ''}" data-smc="${p.id}|${d}" ${ok ? 'data-smdrop' : ''}>${c ? `<div class="sm-cd" draggable="${ok}" data-smdrag='${esc(JSON.stringify({t: 'cell', p: p.id, d}))}'>${smChip(c, h1)}</div>` : `<span class="sm-plus">+</span>`}${flag}</div>`;
-    }).join('') + `<div class="sm-hc sm-hv${mins > tg * 60 ? ' ot' : ''}"><b>${smHrs(here)}</b>${h1 && here !== mins ? `<small>${smHrs(mins)} ${esc(L2('all', 'total'))}</small>` : `<small>/ ${tg}</small>`}</div>`;
+  const days = smDays(SM.wk), all = smPeople(), hs = smVisH(), today = smToday();
+  if (!all.length) return `<div class="sm-empty big">${esc(L2('Nobody to plan with these filters.', 'No hay a quién planificar con estos filtros.'))}</div>`;
+  const md = d => `${smP(d).getMonth() + 1}/${smP(d).getDate()}`;
+  return hs.map(h => {
+    const ppl = smSheetPpl(h, all); if (!ppl.length) return '';
+    const fc = d => ((SM.d && SM.d.fc) || []).find(x => x.h === h && x.d === d), hasFc = days.some(fc);
+    const bc = SM_BAND[h] || ['#38761D', '#93C47D'];
+    let out = `<div class="sm-sheet" style="--band:${bc[0]};--fch:${bc[1]};--fci:${smInk(bc[1])}"><div class="sm-sb"><b>${esc((SM_BRAND[h] || [smHot(h).toUpperCase()])[0])} SCHEDULE</b><span>${esc(md(SM.wk))}/${smP(SM.wk).getFullYear()}</span></div>`;
+    out += `<div class="sm-sh sm-sdl"><b>DATE:</b></div>` + days.map(d => { const hol = smHoliday(d), bl = smBlack(h, d);
+      return `<div class="sm-sh${d === today ? ' now' : ''}${hol ? ' hol' : ''}"${hol || bl ? ` title="${esc([hol, bl && bl.reason].filter(Boolean).join(' · '))}"` : ''}><span>${esc(md(d))}${hol ? ' ★' : bl ? ' ⛔' : ''}</span><b>${esc(smP(d).toLocaleDateString('en-US', {weekday: 'long'}).toUpperCase())}</b></div>`; }).join('') + `<div class="sm-sh sm-shh"><b>H</b></div>`;
+    if (hasFc) {
+      out += `<div class="sm-sfh sm-sfl">Forecast</div>` + days.map(() => '<div class="sm-sfh"></div>').join('') + '<div class="sm-sfv e"></div>';
+      [['arr', 'Check-Ins'], ['dep', 'Check-Outs'], ['occ', 'Occupancy %']].forEach(([k, l]) => {
+        out += `<div class="sm-sfv sm-sfl">${l}</div>` + days.map(d => { const x = fc(d), v = x && x[k] != null ? (k === 'occ' ? Number(x[k]).toFixed(2) + '%' : x[k]) : '';
+          return `<div class="sm-sfv">${v}</div>`; }).join('') + '<div class="sm-sfv e"></div>'; });
+    }
+    smSheetRows(h, ppl).forEach(r => {
+      if (r.t === 'sp') { out += '<div class="sm-ssp"></div>'; return; }
+      if (r.t === 'sec') { out += `<div class="sm-sec">${esc(r.name)}</div>`; return; }
+      if (r.t === 'tot') { out += `<div class="sm-stot"><b>${smHrs(r.min)}</b></div>`; return; }
+      const p = r.p, mins = smWeekMin(p.id, SM.wk), tg = p.target || 40, ok = smCanDept(p.dept);
+      out += `<div class="sm-nm sm-rn" data-smperson="${p.id}" title="${esc(L2('Hours goal, take off the schedule', 'Meta de horas, quitar del horario'))}"><span>${esc(p.name)}</span>${p.new ? `<small>${esc(L2('no user', 'sin usuario'))}</small>` : ''}</div>` + days.map(d => {
+        const c = smCell(p.id, d), q = smOffReq(p.id, d), hol = smHoliday(d);
+        const flag = q && (!c || c.k === 'shift') ? `<em class="sm-fl ${q.st === 'pending' ? 'w' : 'e'}" title="${esc(q.st === 'pending' ? L2('Day off requested', 'Día libre pedido') : L2('Day off approved', 'Día libre aprobado'))}">${q.pto ? 'PTO' : 'OFF'}?</em>` : '';
+        const x = c ? smSX(c, h) : null;
+        return `<div class="sm-c${ok ? '' : ' ro'}${hol ? ' hol' : ''}${d === today ? ' now' : ''}" data-smc="${p.id}|${d}" ${ok ? 'data-smdrop' : ''}${x ? ` style="background:${x.bg};color:${smInk(x.bg)}"` : ''}>${c ? `<div class="sm-cd" draggable="${ok}" data-smdrag='${esc(JSON.stringify({t: 'cell', p: p.id, d}))}'><span class="sm-chip sm-sx${x.k ? ' ' + x.k : ''}"${c.h !== h ? ` title="${esc(smHot(c.h))}"` : ''}>${esc(x.t)}</span></div>` : `<span class="sm-plus">+</span>`}${flag}</div>`;
+      }).join('') + `<div class="sm-hc sm-hv${mins > tg * 60 ? ' ot' : ''}" title="${esc(L2(`Here ${smHrs(r.here)} · all hotels ${smHrs(mins)} of ${tg} hrs`, `Aquí ${smHrs(r.here)} · todos los hoteles ${smHrs(mins)} de ${tg} hrs`))}">${smHrs(r.here)}</div>`;
+    });
+    // coverage per day, kept under the sheet: how many required shifts are covered
+    out += `<div class="sm-nm sm-ft">${esc(L2('Coverage', 'Cobertura'))}</div>` + days.map(d => { const cv = smCov(h, d), need = cv.reduce((a, x) => a + x.need, 0), have = cv.reduce((a, x) => a + Math.min(x.need, x.have.length), 0);
+      const mins = Object.values(SM.cells).filter(c => c.d === d && c.h === h && (SM.dept === 'all' || c.dept === SM.dept)).reduce((a, c) => a + smCellMin(c), 0);
+      return `<div class="sm-ftc ${need && have < need ? 'bad' : need ? 'ok' : ''}">${need ? `<b>${have}/${need}</b>` : ''}<small>${smHrs(mins)} h</small></div>`; }).join('') + `<div class="sm-ftc sm-hc"><b>${smHrs(Object.values(SM.cells).filter(c => c.h === h && smMon(c.d) === SM.wk && (SM.dept === 'all' || c.dept === SM.dept)).reduce((a, c) => a + smCellMin(c), 0))}</b></div>`;
+    return out + '</div>';
   }).join('');
-  // per hotel and day: hours and coverage totals, like the 168 at the foot of the Front Desk sheet
-  const foot = hs.map(h => `<div class="sm-nm sm-ft"><i style="background:${liHot(h)}"></i>${esc(smHot(h))}</div>` + days.map(d => { const cv = smCov(h, d), need = cv.reduce((a, x) => a + x.need, 0), have = cv.reduce((a, x) => a + Math.min(x.need, x.have.length), 0);
-    const mins = Object.values(SM.cells).filter(c => c.d === d && c.h === h && (SM.dept === 'all' || c.dept === SM.dept)).reduce((a, c) => a + smCellMin(c), 0);
-    return `<div class="sm-ftc ${need && have < need ? 'bad' : need ? 'ok' : ''}">${need ? `<b>${have}/${need}</b>` : ''}<small>${smHrs(mins)} h</small></div>`; }).join('') + `<div class="sm-ftc sm-hc"><b>${smHrs(Object.values(SM.cells).filter(c => c.h === h && smMon(c.d) === SM.wk && (SM.dept === 'all' || c.dept === SM.dept)).reduce((a, c) => a + smCellMin(c), 0))}</b></div>`).join('');
-  return ppl.length ? `<div class="sm-grid" style="--n:7">${head}${rows}${foot}</div>` : `<div class="sm-empty big">${esc(L2('Nobody to plan with these filters.', 'No hay a quién planificar con estos filtros.'))}</div>`;
 }
 function smGridShift(){
   const days = smDays(SM.wk), hs = smVisH(), today = smToday();
@@ -19487,7 +19562,7 @@ function smTplEdit(addNew){
     const blank = () => ({id: '', label: '', dept: SM.dept !== 'all' && smCanDept(SM.dept) ? SM.dept : deps[0], s: 540, e: 1020, counts: true});
     openModal(`<div class="sm-mod wide"><h2>${esc(boss ? L2('Shifts and coverage', 'Turnos y cobertura') : L2('Shifts', 'Turnos'))}</h2>
       <p class="sm-hint">${esc(boss ? L2('Each shift is a block you drag onto the calendar. Its color comes from the start time. "Needed" is how many people each day must have it; 0 means optional.', 'Cada turno es un bloque que arrastras al calendario. El color sale de la hora de entrada. "Necesarios" es cuántas personas debe tener cada día; 0 es opcional.') : L2('Add or change the shifts of your department. Its color comes from the start time. Managers set how many each day needs.', 'Agrega o cambia los turnos de tu departamento. El color sale de la hora de entrada. Los gerentes deciden cuántos necesita cada día.'))}</p>
-      <div class="sm-leg">${SM_BANDS.map(b => `<span><i style="background:${b[0]}"></i>${esc(L2(b[1], b[2]))} <small>${esc(b[3])}</small></span>`).join('')}</div>
+      <div class="sm-leg">${SM_BANDS.map(b => `<span><i style="background:${b[0]}"></i>${esc(L2(b[1], b[2]))} ${b[3] ? `<small>${esc(b[3])}</small>` : ''}</span>`).join('')}</div>
       <div class="sm-pills">${hs.map(x => `<button data-th="${x}" aria-pressed="${x === h}" style="--hc:${liHot(x)}"><i></i>${esc(smHot(x))}</button>`).join('')}</div>
       <div class="sm-tes">${tps.map(row).join('')}${add ? row(blank(), tps.length) : ''}</div><button class="sm-b" data-add>+ ${esc(L2('New shift', 'Turno nuevo'))}</button>
       <div class="sm-mb"><button class="sm-b" data-smclose>${esc(L2('Cancel', 'Cancelar'))}</button><button class="sm-b pri" data-save>${esc(L2('Save', 'Guardar'))}</button></div></div>`);
@@ -19498,7 +19573,7 @@ function smTplEdit(addNew){
     box.addEventListener('click', e => { const x = e.target.closest('[data-del]'); if (x) x.closest('.sm-te').classList.toggle('gone'); });
     box.addEventListener('input', e => { const r = e.target.closest('.sm-te'); if (!r || !/^[se]$/.test(e.target.dataset.f || '') && e.target.dataset.f !== 'name') return;
       const s = tm(r.querySelector('[data-f="s"]').value), en = tm(r.querySelector('[data-f="e"]').value), nm = r.querySelector('[data-f="name"]').value;
-      r.querySelector('.sm-sw').style.setProperty('--c', smColor(s, nm)); r.querySelector('.sm-tl2').textContent = s == null ? '' : smTT(s, en) + (en == null ? '' : ' · ' + smHrs(smLen(s, en)) + ' hrs'); });
+      r.querySelector('.sm-sw').style.setProperty('--c', smColor(s, nm, r.querySelector('[data-f="dept"]').value)); r.querySelector('.sm-tl2').textContent = s == null ? '' : smTT(s, en) + (en == null ? '' : ' · ' + smHrs(smLen(s, en)) + ' hrs'); });
     if (add) { const r = box.lastElementChild; if (r) { r.scrollIntoView({block: 'nearest'}); r.querySelector('[data-f="name"]').focus(); } }
     mb.querySelector('[data-save]').onclick = async ev => {
       const tpl = [], req = [];
@@ -19568,32 +19643,30 @@ function smPersonMenu(pid){
 }
 
 /* ---- printed sheet, laid out like the Google Sheets masters: one landscape page per hotel ---- */
-const smInk = hex => { const n = parseInt(String(hex).slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#111' : '#fff'; };
 function smSheet(h){
   const wk = SM.wk, days = smDays(wk), dep = SM.dept;
-  const ppl = ((SM.d && SM.d.staff) || []).filter(p => (dep === 'all' || p.dept === dep) && (((p.hotels || []).includes(h) && !p.gone) || days.some(d => { const c = smCell(p.id, d); return c && c.h === h; })))
+  const ppl = smSheetPpl(h, ((SM.d && SM.d.staff) || []).filter(p => dep === 'all' || p.dept === dep))
     .sort((a, b) => (SM_POS_ORDER.indexOf(a.pos) + 99) % 99 - (SM_POS_ORDER.indexOf(b.pos) + 99) % 99 || a.name.localeCompare(b.name));
   const fc = d => ((SM.d && SM.d.fc) || []).find(x => x.h === h && x.d === d);
   const hasFc = days.some(fc), md = d => `${smP(d).getMonth() + 1}/${smP(d).getDate()}`;
   const cell = (p, d) => {
     const c = smCell(p.id, d);
     if (!c) return '<td></td>';
-    if (c.k !== 'shift') return `<td class="off">${c.k === 'pto' ? 'OFF PTO' : c.k === 'off_r' ? 'OFF (R)' : 'OFF'}</td>`;
-    if (c.h !== h) { const col = getComputedStyle(document.documentElement).getPropertyValue('--h-' + c.h).trim() || '#999'; return `<td style="background:${col};color:${smInk(col)}">${esc((SM_BRAND[c.h] || [c.h, c.h])[1].toUpperCase())}</td>`; }
-    const tp = c.tpl ? smTpl(c.tpl) : null, lb = tp ? tp.label : c.l, col = smColor(c.s, lb), nm = c.s != null ? smTName(lb) : '';
-    return `<td style="background:${col};color:${smInk(col)}">${esc(c.s == null ? String(lb || '').toUpperCase() : smTT(c.s, c.e))}${nm && !/^(housekeeper|front desk)$/i.test(nm) ? `<small>${esc(nm.toUpperCase())}</small>` : ''}</td>`;
+    const x = smSX(c, h);
+    return x.k === 'off' ? `<td class="off">${esc(x.t)}</td>` : `<td style="background:${x.bg};color:${smInk(x.bg)}">${esc(x.t)}</td>`;
   };
-  let rows = '', last = null, n = 0;
-  const groups = []; ppl.forEach(p => { if (!last || last.pos !== p.pos) { last = {pos: p.pos, name: (p.pos_name && p.pos_name.en) || p.pos, ppl: []}; groups.push(last); } last.ppl.push(p); });
-  groups.forEach(g => {
-    const tot = g.ppl.reduce((a, p) => a + smWeekMin(p.id, wk, h), 0);
-    rows += `<tr class="sec"><th colspan="8">${esc(String(g.name).toUpperCase())}</th><th>${tot ? smHrs(tot) : ''}</th></tr>`;
-    g.ppl.forEach(p => { n++; rows += `<tr><th>${esc(p.name)}</th>${days.map(d => cell(p, d)).join('')}<td class="h">${smHrs(smWeekMin(p.id, wk, h))}</td></tr>`; });
+  let rows = '', n = 0, secs = 0;
+  smSheetRows(h, ppl).forEach(r => {
+    if (r.t === 'sp') rows += '<tr class="sp"><td colspan="9"></td></tr>';
+    else if (r.t === 'sec') { secs++; rows += `<tr class="sec"><th colspan="9">${esc(r.name)}</th></tr>`; }
+    else if (r.t === 'tot') rows += `<tr class="tot"><td colspan="8"></td><td class="h"><b>${smHrs(r.min)}</b></td></tr>`;
+    else { n++; rows += `<tr><th>${esc(r.p.name)}</th>${days.map(d => cell(r.p, d)).join('')}<td class="h">${smHrs(r.here)}</td></tr>`; }
   });
-  const hcol = getComputedStyle(document.documentElement).getPropertyValue('--h-' + h).trim() || '#3B7A2E';
+  const groups = {length: secs};
+  const hcol = (SM_BAND[h] || ['#38761D'])[0], hfc = (SM_BAND[h] || [0, '#93C47D'])[1];
   const pl = smPlan(h, wk), st = {approved: L2('Approved', 'Aprobado'), submitted: L2('Waiting for approval', 'Esperando aprobación'), draft: L2('Draft', 'Borrador'), rejected: L2('Sent back', 'Devuelto'), none: L2('Draft', 'Borrador')}[pl.status];
-  const rh = Math.min(7, Math.max(4.2, 150 / (n + groups.length + (hasFc ? 6 : 3)))).toFixed(2);
-  return `<section class="smp" style="--smprh:${rh}mm;--smphc:${hcol}"><header><b>${esc((SM_BRAND[h] || [smHot(h)])[0])} SCHEDULE</b><span>${esc(md(wk))}/${smP(wk).getFullYear()}</span></header>
+  const rh = Math.min(7, Math.max(3.6, 150 / (n + 2 * groups.length + (hasFc ? 6 : 3)))).toFixed(2);
+  return `<section class="smp" style="--smprh:${rh}mm;--smphc:${hcol};--smpfc:${hfc};--smpfi:${smInk(hfc)}"><header><b>${esc((SM_BRAND[h] || [smHot(h)])[0])} SCHEDULE</b><span>${esc(md(wk))}/${smP(wk).getFullYear()}</span></header>
     <table><thead><tr class="dt"><th>DATE:</th>${days.map(d => `<th>${esc(md(d))}${smHoliday(d) ? ' ★' : ''}</th>`).join('')}<th></th></tr>
       <tr class="dn"><th></th>${days.map(d => `<th>${esc(smP(d).toLocaleDateString('en-US', {weekday: 'long'}).toUpperCase())}</th>`).join('')}<th>H</th></tr></thead>
     <tbody>${hasFc ? `<tr class="fch"><th colspan="9">Forecast</th></tr>
