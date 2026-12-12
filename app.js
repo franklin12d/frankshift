@@ -1598,7 +1598,7 @@ function fx(kind){
   if (kind === 'start') { [[1047, 0], [1568, .08]].forEach(([f, d], i) => note(c, t + d, f, i ? .32 : .16, .14)); if (navigator.vibrate) navigator.vibrate(40); }
   else { [[1319, 0], [1568, .07], [2093, .14]].forEach(([f, d], i) => note(c, t + d, f, i === 2 ? .7 : .22, .15, 'triangle')); if (navigator.vibrate) navigator.vibrate([30, 40, 60]); }
 }
-function setSoundIcon(){ $('#soundWave').style.display = S.sound ? '' : 'none'; $('#soundBtn').setAttribute('aria-label', S.sound ? 'Sound on' : 'Sound off'); }
+function setSoundIcon(){ $('#soundWave').style.display = S.sound ? '' : 'none'; const sl = S.sound ? L2('Sound for new orders: on', 'Sonido de órdenes nuevas: activado') : L2('Sound for new orders: off', 'Sonido de órdenes nuevas: apagado'); $('#soundBtn').setAttribute('aria-label', sl); $('#soundBtn').title = sl; }
 
 /* ===== hotel switch: only for people who can work in more than one hotel ===== */
 function reloadPage(){ if (typeof window.__fsReload === "function") return window.__fsReload(); location.reload(); }
@@ -4518,8 +4518,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.21.0';
+const APP_VERSION = '2.21.1';
 const CHANGES = [
+  {v: '2.21.1', d: '2026-12-12', en: ['At the bottom of the menu, Search a room, Sound for new orders and Reorder menu are now three icons side by side, without text, to save space. Hold the mouse over one to see its name'],
+    es: ['Abajo del menú, Buscar habitación, Sonido de órdenes nuevas y Ordenar menú ahora son tres íconos en una fila, sin texto, para ahorrar espacio. Pasa el mouse por encima para ver el nombre']},
   {v: '2.21.0', d: '2026-12-12', en: ['Check-Outs: the DND column is now No show (key N). When a housekeeper starts a check-out room that was not marked vacant, it turns Vacant by itself in orange, so Front desk can take it out of the system; a Vacant marked by Front desk stays green'], es: ['Check-Outs: la columna DND ahora es No show (tecla N). Cuando una housekeeper empieza un check-out que no estaba marcado vacío, pasa a Vacía sola en naranja, para que Front desk la saque del sistema; la Vacía que marca Front desk sigue en verde']},
   {v: '2.19.0', d: '2026-12-12', en: ['Team: the superuser can choose, person by person, which sections each one sees (Sections button). Auto follows the position; Yes or No wins over the position and the Menu'], es: ['Team: el superusuario puede elegir, persona por persona, qué secciones ve cada uno (botón Secciones). Auto sigue el puesto; Sí o No mandan por encima del puesto y del Menú']},
   {v: '2.18.0', d: '2026-12-12', en: ['Home shows "Yours today" near the top: what is waiting for you right now, with one big button to open it (for example, a housekeeper sees "Open my rooms")', 'The phone menu shows "Most used" at the top: the 4 sections you open most on this phone', 'The Team group in the menu is now called Management', 'Supervisors find Schedule Maker under Shift. What each person can open did not change'],
@@ -4898,7 +4900,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
     const b = $('#' + id); if (!b) return;
     const ic = document.createElement('span'); ic.className = 'tic'; while (b.firstChild) ic.appendChild(b.firstChild);
     const tl = document.createElement('span'); tl.className = 'tl'; tl.setAttribute('data-noi18n', ''); tl.textContent = L2(en, es);
-    b.append(ic, tl); b.removeAttribute('title'); box.appendChild(b);
+    b.append(ic, tl); b.title = L2(en, es); if (id === 'roomsBtn') b.setAttribute('aria-label', L2(en, es)); box.appendChild(b);
   });
   $('#tabs').appendChild(box);
   $('#roomsBtn').addEventListener('click', () => menuOpen(false));
@@ -17097,7 +17099,7 @@ function mnStop(save){
     <div class="mnbtns"><button type="button" data-mned="def">${L2('Default order', 'Orden original')}</button><button type="button" data-mned="x">${L2('Cancel', 'Cancelar')}</button><button type="button" class="pri" data-mned="save">✓ ${L2('Save', 'Guardar')}</button></div>`;
   const ref = tabs.querySelector('#mCats'); tabs.insertBefore(ed, ref ? ref.nextSibling : tabs.firstChild);
   const box = tabs.querySelector('.mtools');
-  if (box) { const b = document.createElement('button'); b.type = 'button'; b.className = 'iconbtn'; b.id = 'mnEdBtn';
+  if (box) { const b = document.createElement('button'); b.type = 'button'; b.className = 'iconbtn'; b.id = 'mnEdBtn'; b.title = L2('Reorder menu', 'Ordenar menú'); b.setAttribute('aria-label', b.title);
     b.innerHTML = `<span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></svg></span><span class="tl" data-noi18n>${L2('Reorder menu', 'Ordenar menú')}</span>`;
     box.appendChild(b); }
 })();

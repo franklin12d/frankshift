@@ -5504,3 +5504,10 @@ header.top .mark.fs-home:focus-visible{outline:3px solid var(--accent);outline-o
 .gppadc button.hk{background:var(--gplate-bg);color:var(--gplate);box-shadow:inset 0 0 0 1.5px #EA580C}
 .gphkk{display:flex;align-items:center;gap:8px;margin:8px 0 0;font-size:13px}.gphkk i{width:12px;height:12px;border-radius:4px;background:#EA580C;flex:none}
 .gpns[aria-pressed="true"]{background:var(--gpred-bg);border-color:var(--gpred);color:var(--gpred)}
+
+/* ===== 2.18.1 Bottom of the menu: Search a room, Sound and Reorder menu as icons only, side by side (the name shows on hover and is read aloud) ===== */
+.app .tabs .mtools,.app.menu-open .tabs .mtools{flex-direction:row!important;flex-wrap:wrap;align-items:center!important;justify-content:flex-start!important;gap:8px!important;padding:8px 4px 4px!important}
+.app .tabs .mtools button.iconbtn,.app.menu-open .tabs .mtools button.iconbtn{width:44px!important;height:44px!important;min-height:44px!important;flex:none!important;padding:0!important;justify-content:center!important;gap:0!important;border-radius:12px}
+.app .tabs .mtools .tl,.app.menu-open .tabs .mtools .tl{display:none!important}
+.app .tabs .mtools .tic,.app.menu-open .tabs .mtools .tic{width:40px!important;height:40px!important}
+@media (min-width:900px){ .app.railmin .tabs .mtools{flex-direction:column!important;align-items:center!important} }
