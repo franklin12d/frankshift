@@ -1902,8 +1902,8 @@ function fsPrompt(label, value, o){
   o = o || {};
   return fsSheet({title: label, body: o.body, input: {value, mode: o.mode}, btns: [{v: true, l: o.yes || L2('Save', 'Guardar'), kind: 'pri'}, {v: null, l: L2('Cancel', 'Cancelar'), cancel: true}]});
 }
-function openModal(html){ $('#modalBody').classList.remove('odet', 'calm', 'ivmulti', 'plw'); $('#modalBody').innerHTML = html; $('#modal').hidden = false; }
-function closeModal(){ if (typeof onotesStop === 'function') onotesStop(); $('#modal').hidden = true; $('#modalBody').innerHTML = ''; $('#modalBody').classList.remove('odet', 'calm', 'ivmulti'); }
+function openModal(html){ $('#modalBody').classList.remove('odet', 'calm', 'ivmulti', 'plw', 'plv'); $('#modalBody').innerHTML = html; $('#modal').hidden = false; }
+function closeModal(){ if (typeof onotesStop === 'function') onotesStop(); $('#modal').hidden = true; $('#modalBody').innerHTML = ''; $('#modalBody').classList.remove('odet', 'calm', 'ivmulti', 'plw', 'plv'); if (typeof PL !== 'undefined') PL.pv = null; }
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) closeModal(); });
 
 function moreMenu(id){
@@ -4528,8 +4528,9 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.21.4';
+const APP_VERSION = '2.21.5';
 const CHANGES = [
+  {v: '2.21.5', d: '2026-12-14', en: ['P&L: from a line\'s GL detail, "See it in the original GL" opens the GL PDF on its page with the entries that make up that amount shaded yellow; tap an entry to jump to it. The P&L line can open the original P&L the same way. PDFs dropped from now on are kept for this.'], es: ['P&L: desde el detalle del GL de una línea, "Ver en el GL original" abre el PDF del GL en su página con los movimientos que forman ese monto sombreados en amarillo; toca un movimiento para ir a él. La línea del P&L también puede abrir el P&L original. Los PDF que se suban desde ahora se guardan para esto.']},
   {v: '2.21.3', d: '2026-12-12', en: ['New maintenance order: each photo you take adds to the others (up to 6), shown as small pictures with × to take one off before you create the order', 'The order keeps every photo, and whoever opens it sees them all as small pictures in the order; a tap opens them big. An order holds up to 8 photos counting progress notes'], es: ['Nueva orden de mantenimiento: cada foto que tomas se suma a las anteriores (hasta 6), se ven en miniatura con × para quitar una antes de crear la orden', 'La orden guarda todas las fotos, y quien la abre las ve todas en miniatura dentro de la orden; al tocarlas se ven grandes. Una orden guarda hasta 8 fotos contando las notas de progreso']},
   {v: '2.21.2', d: '2026-12-12', en: ['Check-Outs: the No show column is wider, so its button no longer runs into the Housekeeping column'], es: ['Check-Outs: la columna No show es más ancha, así su botón ya no se monta sobre la columna Limpieza']},
   {v: '2.21.1', d: '2026-12-12', en: ['At the bottom of the menu, Search a room, Sound for new orders and Reorder menu are now three icons side by side, without text, to save space. Hold the mouse over one to see its name'],
@@ -16201,7 +16202,7 @@ PLP.parsePL = pages => {
       const p = PLP.side(L, PL_COLS.ptd), y = PLP.side(R, YC);
       if (p.act == null && y.act == null) { if (lab === lab.toUpperCase() && /[A-Z]{3}/.test(lab)) { if (/STATISTICS/.test(lab) && out.lines.length > 40) { stop = true; return; } dept = lab; group = ''; } else { group = lab; if (/^Operating Revenue$/i.test(lab)) stats = false; } return; }
       if (stop) return;
-      out.lines.push({i: n++, page: pi + 1, dept, group, name: lab, stat: stats || undefined, total: /\bTotal\b|Profit \(Loss\)|^EBITDA$|^Net Income$|^Adjusted Net Income$|^Income Before|Gross Operating Profit/i.test(lab),
+      out.lines.push({i: n++, page: pi + 1, y: Math.round(r.y * 10) / 10, dept, group, name: lab, stat: stats || undefined, total: /\bTotal\b|Profit \(Loss\)|^EBITDA$|^Net Income$|^Adjusted Net Income$|^Income Before|Gross Operating Profit/i.test(lab),
         act: p.act ?? 0, bud: p.bud ?? 0, var: p.var ?? null, ly: p.ly ?? null, ytd: y.act ?? null, ytd_bud: y.bud ?? null});
     });
   });
@@ -16217,15 +16218,16 @@ PLP.parseGL = pages => {
     if (/General Ledger Activity Detail|^Account #|^Post Date|Show accounts with no|^Run on|Developer Inn|Page \d+ of \d+/.test(t) && !/^\d{8}\.\d{3}/.test(t)) {
       if (/^Run on|Page \d+ of/.test(t) || /Developer Inn|General Ledger|Account #|Post Date|Show accounts/.test(t)) return; }
     const m = t.match(/^(\d{8}\.\d{3})\s+(.+)$/);
-    if (m && r.it[0].x < 90) { if (acc && acc.code === m[1].replace(/\.000$/, '')) return; close(); acc = {code: m[1].replace(/\.000$/, ''), name: m[2].trim(), page: pi + 1, tx: [], debit: 0, credit: 0, beg: null, end: null, net: null}; out.accounts.push(acc); wantTot = false; return; }
+    if (m && r.it[0].x < 90) { if (acc && acc.code === m[1].replace(/\.000$/, '')) return; close(); acc = {code: m[1].replace(/\.000$/, ''), name: m[2].trim(), page: pi + 1, y: Math.round(r.y * 10) / 10, tx: [], debit: 0, credit: 0, beg: null, end: null, net: null}; out.accounts.push(acc); wantTot = false; return; }
     if (!acc) return;
-    if (/^Total for Account/.test(t)) { close(); wantTot = true; const nums = r.it.filter(i => i.x > 400).flatMap(i => PLP.toks(i.s)).map(PLP.num); if (nums.length >= 2) { acc.debit = nums[0]; acc.credit = nums[1]; wantTot = false; } return; }
+    if (/^Total for Account/.test(t)) { close(); wantTot = true; acc.tp = pi + 1; acc.ty = Math.round(r.y * 10) / 10; const nums = r.it.filter(i => i.x > 400).flatMap(i => PLP.toks(i.s)).map(PLP.num); if (nums.length >= 2) { acc.debit = nums[0]; acc.credit = nums[1]; wantTot = false; } return; }
     if (/Beginning Balance/.test(t)) { const g = k => { const x = t.match(new RegExp(k + '\\s+(-?[\\d,]+\\.\\d+|\\(?[\\d,]+\\.\\d+\\)?)')); return x ? PLP.num(x[1]) : null; };
       acc.beg = g('Beginning Balance'); acc.end = g('Ending Balance'); acc.net = g('Net Change'); return; }
     if (wantTot) { const nums = r.it.flatMap(i => PLP.toks(i.s)).map(PLP.num); if (nums.length >= 2) { acc.debit = nums[0]; acc.credit = nums[1]; wantTot = false; return; } }
     const first = r.it[0];
-    if (first.x < 140 && /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(String(first.s).trim())) { close(); e = {post: '', inv: '', ref: '', desc: '', debit: 0, credit: 0, je: '', no: '', src: '', page: pi + 1}; }
+    if (first.x < 140 && /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(String(first.s).trim())) { close(); e = {post: '', inv: '', ref: '', desc: '', debit: 0, credit: 0, je: '', no: '', src: '', page: pi + 1, y0: Math.round(r.y * 10) / 10, y1: Math.round(r.y * 10) / 10}; }
     if (!e) return;
+    if (e.page === pi + 1 && r.y < e.y1) e.y1 = Math.round(r.y * 10) / 10;
     r.it.forEach(i => { const s = String(i.s).trim(); let c = col(i.x);
       if ((c === 'debit' || c === 'credit') ) { PLP.toks(s.replace(/\b\d{4}-\d{2}-\d{4}\b/g, '')).forEach(tk => { e[c] = PLP.num(tk); }); const j = s.match(/\b\d{4}-\d{2}-\d{4}\b/); if (j) e.je = j[0]; return; }
       if (c === 'post' || c === 'inv') { if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(s) && !e[c]) e[c] = s; else e.ref += ' ' + s; return; }
@@ -16473,7 +16475,12 @@ async function plDrop(files, want){
       if (h && h !== PL.hotel && plHotels().includes(h)) { PL.hotel = h; ls.set('sc.plHotel', h); }
       if (month !== PL.m) { PL.m = month; }
       const js = JSON.stringify(data); if (js.length > 4e6) throw new Error('TOO_BIG');
+      // 2.21.5 keep the original PDF so the source lines can be shown in it (best effort: the figures load either way)
+      const isPdf = /\.pdf$/i.test(f.name) || f.type === 'application/pdf', mo = String(PL.m).slice(0, 7);
+      const pdf = isPdf ? await plPdfUp(f, kind).catch(er => { console.warn('pl pdf', er); return null; }) : null; if (pdf) data.pdf = pdf;
       await call('sc_pl_doc_save', {p_hotel: PL.hotel, p_month: PL.m, p_kind: kind, p_file: f.name, p_data: data});
+      plFiles(pdf ? {op: 'clean', hotel: PL.hotel, month: mo, kind, keep: pdf.path} : {op: 'del', hotel: PL.hotel, month: mo, kind}).catch(() => {});
+      if (isPdf && !pdf) toast(esc(L2("The figures loaded, but I couldn't keep the original PDF. Drop it again to see it marked in yellow.", 'Los datos se cargaron, pero no pude guardar el PDF original. Vuelve a subirlo para verlo marcado en amarillo.')));
       const where = `${hotelShort(PL.hotel)} · ${plMonthName(PL.m)}`;
       toast(esc(kind === 'pl' ? L2(`P&L read: ${data.lines.filter(l => !l.stat).length} lines · ${where}`, `P&L leído: ${data.lines.filter(l => !l.stat).length} líneas · ${where}`)
         : L2(`GL read: ${data.accounts.length} accounts, ${data.accounts.reduce((s, a) => s + a.tx.length, 0)} entries · ${where}`, `GL leído: ${data.accounts.length} cuentas, ${data.accounts.reduce((s, a) => s + a.tx.length, 0)} movimientos · ${where}`)));
@@ -16958,19 +16965,120 @@ function plWire(){
 }
 async function plDel(kind){
   if (!(await fsConfirm(L2(`Remove this ${kind === 'pl' ? 'P&L' : 'GL'} from ${hotelShort(PL.hotel)} · ${plMonthName(PL.m)}? Comments stay.`, `¿Quitar este ${kind === 'pl' ? 'P&L' : 'GL'} de ${hotelShort(PL.hotel)} · ${plMonthName(PL.m)}? Los comentarios se quedan.`), {yes: L2('Remove', 'Quitar'), danger: true}))) return;
-  try { await call('sc_pl_doc_del', {p_hotel: PL.hotel, p_month: PL.m, p_kind: kind}); await plLoad(true); } catch (e) { toast(esc(plE(e))); }
+  try { await call('sc_pl_doc_del', {p_hotel: PL.hotel, p_month: PL.m, p_kind: kind}); plFiles({op: 'del', hotel: PL.hotel, month: String(PL.m).slice(0, 7), kind}).catch(() => {}); await plLoad(true); } catch (e) { toast(esc(plE(e))); }
+}
+/* 2.21.5 the original PDF (P&L or GL) in a window, open on the right page, with the lines this amount comes from
+   shaded yellow. The PDF is kept in the private bucket "pl-files" (edge function pl-files); the readers keep the
+   page and the height of every line, so the marks need no second read. */
+const PL_PV = {gl: {x0: 44, xr: 26, up: 8.5, dn: 2.8}, pl: {x0: 52, xr: 22, up: 6.2, dn: 2.2}};
+const plTxV = (a, t) => { const v = (t.debit || 0) - (t.credit || 0); return String(a.code).slice(2, 4) === '14' ? -v : v; };
+async function plFiles(body){
+  const r = await fetch(API + '/functions/v1/pl-files', {method: 'POST', headers: {'Content-Type': 'application/json', apikey: KEY}, body: JSON.stringify({token: S.token, ...body})});
+  const j = await r.json().catch(() => ({})); if (!r.ok || !j || j.error) throw new Error((j && j.error) || 'HTTP ' + r.status); return j;
+}
+async function plPdfUp(f, kind){
+  const s = await plFiles({op: 'up', hotel: PL.hotel, month: String(PL.m).slice(0, 7), kind});
+  const u = await fetch(s.url, {method: 'PUT', headers: {'Content-Type': 'application/pdf', 'x-upsert': 'true'}, body: f});
+  if (!u.ok) throw new Error('UPLOAD_' + u.status); return {path: s.path, size: f.size};
+}
+async function plPdfLib(){
+  await rvLoadScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js', () => !!window.pdfjsLib);
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+}
+async function plPdfBytes(path){ const {url} = await plFiles({op: 'get', path}); const r = await fetch(url); if (!r.ok) throw new Error('PDF_' + r.status); return r.arrayBuffer(); }
+function plPdfDoc(path){
+  PL.pdfc = PL.pdfc || {};
+  if (!PL.pdfc[path]) { const p = (async () => { await plPdfLib(); return window.pdfjsLib.getDocument({data: new Uint8Array(await plPdfBytes(path))}).promise; })();
+    PL.pdfc[path] = p; p.catch(() => { if (PL.pdfc[path] === p) delete PL.pdfc[path]; }); }
+  return PL.pdfc[path];
+}
+async function plPdfOpen(o){
+  const V = PL.pv = {...o, zoom: 1, n: 0, doc: null, g: PL_PV[o.kind] || PL_PV.gl};
+  openModal(`<div class="pl-pv"><div class="pl-drh"><div><h2>${esc(o.title)}</h2><p class="pl-sub">${esc(o.sub || '')}</p></div><button type="button" class="pl-ib" data-close aria-label="${esc(L2('Close', 'Cerrar'))}">${PL_IC.x}</button></div>
+    <div class="pl-pvbar">${o.back ? `<button type="button" class="pl-btn ghost sm" id="plPvBack">‹ ${esc(L2('Back', 'Volver'))}</button>` : ''}
+      <div class="pl-pvnav"><button type="button" class="pl-ib" id="plPvPrev" aria-label="${esc(L2('Previous page', 'Página anterior'))}">‹</button><span id="plPvPg" aria-live="polite">…</span><button type="button" class="pl-ib" id="plPvNext" aria-label="${esc(L2('Next page', 'Página siguiente'))}">›</button></div>
+      <div class="pl-pvnav"><button type="button" class="pl-ib" id="plPvOut" aria-label="${esc(L2('Zoom out', 'Alejar'))}">−</button><button type="button" class="pl-ib" id="plPvIn" aria-label="${esc(L2('Zoom in', 'Acercar'))}">+</button></div>
+      <span class="pl-pvleg"><i></i>${esc(L2('Where this amount comes from', 'De dónde sale este monto'))}</span></div>
+    <div class="pl-pvgrid${o.side ? '' : ' one'}"><div class="pl-pvdoc" id="plPvDoc"><p class="pl-pvload">${esc(L2('Opening the original…', 'Abriendo el original…'))}</p></div>
+      ${o.side ? `<aside class="pl-pvside" id="plPvSide">${o.side}</aside>` : ''}</div></div>`);
+  $('#modalBody').classList.add('plv');
+  const b = $('#plPvBack'); if (b) b.onclick = () => { PL.pv = null; o.back(); };
+  $('#plPvPrev').onclick = () => V.doc && plPvPage(V, V.page - 1);
+  $('#plPvNext').onclick = () => V.doc && plPvPage(V, V.page + 1);
+  $('#plPvIn').onclick = () => { if (!V.doc || V.zoom >= 3) return; V.zoom = Math.min(3, V.zoom * 1.25); plPvPage(V, V.page); };
+  $('#plPvOut').onclick = () => { if (!V.doc || V.zoom <= .6) return; V.zoom = Math.max(.6, V.zoom / 1.25); plPvPage(V, V.page); };
+  $('#modalBody').querySelectorAll('[data-pvm]').forEach(x => x.onclick = () => plPvGo(V, x.dataset.pvm));
+  try { V.doc = await plPdfDoc(o.path); }
+  catch (e) { if (PL.pv !== V) return; const d = $('#plPvDoc'); if (d) d.innerHTML = `<p class="pl-pvload">${esc(L2("I couldn't open the original. Try again in a moment, or drop the PDF again.", 'No pude abrir el original. Intenta otra vez en un momento, o vuelve a subir el PDF.'))}</p>`; return; }
+  if (PL.pv !== V) return; V.n = V.doc.numPages; await plPvPage(V, o.page || 1);
+}
+function plPvGo(V, id){
+  const m = V.marks.find(x => x.id === id); if (!m || !V.doc) return; V.focus = id;
+  if (m.page !== V.page) { plPvPage(V, m.page); return; }
+  const box = $('#plPvDoc'); if (!box) return; box.querySelectorAll('.pl-pvmk').forEach(x => x.classList.toggle('on', x.dataset.id === id)); plPvSide(V); plPvScroll(V);
+}
+function plPvScroll(V){
+  const box = $('#plPvDoc'); if (!box) return; const t = box.querySelector('.pl-pvmk.on') || box.querySelector('.pl-pvmk:not(.soft)') || box.querySelector('.pl-pvmk');
+  box.scrollTop = t ? Math.max(0, t.offsetTop - box.clientHeight / 3) : 0;
+}
+function plPvSide(V){
+  const s = $('#plPvSide'); if (!s) return; const on = new Set(V.marks.filter(m => m.page === V.page).map(m => m.id));
+  s.querySelectorAll('[data-pvm]').forEach(x => { x.classList.toggle('here', on.has(x.dataset.pvm)); x.classList.toggle('on', x.dataset.pvm === V.focus); });
+  const f = s.querySelector('[data-pvm].on'); if (f && f.scrollIntoView) { const r = f.getBoundingClientRect(), q = s.getBoundingClientRect(); if (r.top < q.top || r.bottom > q.bottom) f.scrollIntoView({block: 'nearest'}); }
+}
+async function plPvPage(V, p){
+  p = Math.max(1, Math.min(V.n, p)); V.page = p; const box = $('#plPvDoc'); if (!box || PL.pv !== V) return;
+  if (V.focus) { const f = V.marks.find(m => m.id === V.focus); if (!f || f.page !== p) V.focus = (V.marks.find(m => m.page === p && !m.soft) || V.marks.find(m => m.page === p) || {}).id || ''; }
+  else V.focus = (V.marks.find(m => m.page === p && !m.soft) || {}).id || '';
+  const pg = await V.doc.getPage(p); if (PL.pv !== V || V.page !== p) return;
+  const w0 = pg.getViewport({scale: 1}), fit = Math.max(280, box.clientWidth - 22) / w0.width, vp = pg.getViewport({scale: fit * V.zoom}), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const cv = document.createElement('canvas'); cv.width = Math.floor(vp.width * dpr); cv.height = Math.floor(vp.height * dpr); cv.style.width = vp.width + 'px'; cv.style.height = vp.height + 'px';
+  const sheet = document.createElement('div'); sheet.className = 'pl-pvpage'; sheet.style.width = vp.width + 'px'; sheet.style.height = vp.height + 'px'; sheet.appendChild(cv);
+  const ms = V.marks.filter(m => m.page === p && m.y0 != null), g = V.g;
+  ms.forEach(m => { const r = vp.convertToViewportRectangle([g.x0, (m.y1 ?? m.y0) - g.dn, w0.width - g.xr, m.y0 + g.up]), d = document.createElement('div');
+    d.className = 'pl-pvmk' + (m.soft ? ' soft' : '') + (m.id === V.focus ? ' on' : ''); d.dataset.id = m.id;
+    Object.assign(d.style, {left: Math.min(r[0], r[2]) + 'px', top: Math.min(r[1], r[3]) + 'px', width: Math.abs(r[2] - r[0]) + 'px', height: Math.abs(r[3] - r[1]) + 'px'}); sheet.appendChild(d); });
+  try { await pg.render({canvasContext: cv.getContext('2d'), viewport: vp, transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null}).promise; } catch { /* a page that fails to draw still shows its marks */ }
+  if (PL.pv !== V || V.page !== p) return; box.replaceChildren(sheet);
+  const k = ms.filter(m => !m.soft).length, lab = $('#plPvPg');
+  if (lab) lab.textContent = `${L2('Page', 'Página')} ${p} ${L2('of', 'de')} ${V.n}` + (k ? ` · ${k} ${L2(k === 1 ? 'line' : 'lines', k === 1 ? 'línea' : 'líneas')}` : '');
+  $('#plPvPrev').disabled = p <= 1; $('#plPvNext').disabled = p >= V.n; plPvSide(V); plPvScroll(V);
+}
+function plGlView(k, focus){
+  const n = plFind(k), gl = PL.d && PL.d.docs && PL.d.docs.gl, pdf = gl && gl.data && gl.data.pdf; if (!n || !pdf) return;
+  const accs = n.gl.map(c => PL.accs[c]).filter(Boolean), marks = [];
+  accs.forEach(a => { if (a.y != null) marks.push({id: a.code + ':h', page: a.page, y0: a.y, y1: a.y, soft: 1});
+    a.tx.forEach((t, i) => marks.push({id: a.code + ':' + i, page: t.page || a.page, y0: t.y0, y1: t.y1}));
+    if (a.ty != null) marks.push({id: a.code + ':t', page: a.tp, y0: a.ty, y1: a.ty, soft: 1}); });
+  const f = (focus && marks.find(m => m.id === focus)) || marks.find(m => !m.soft) || marks[0], ntx = accs.reduce((s, a) => s + a.tx.length, 0);
+  const side = accs.map(a => `<section class="pl-pvacc"><button type="button" class="pl-pvh" data-pvm="${esc(a.code)}:h"><span class="code">#${esc(a.code)}</span><span class="nm">${esc(a.name)}</span><b>${esc(plM(PLP.glAmt(a), {c: 1}))}</b></button>
+    ${a.tx.map((t, i) => { const sv = plTxV(a, t); return `<button type="button" class="pl-pvtx" data-pvm="${esc(a.code)}:${i}"><span class="dt">${esc(t.post)}</span><span class="who">${esc(t.ref || t.desc)}${t.desc && t.desc !== t.ref ? `<small>${esc(t.desc)}</small>` : ''}</span><b class="${sv < 0 ? 'neg' : ''}">${esc(plM(sv, {c: 1}))}</b><small class="pg">${esc([t.no, L2('p.', 'pág.') + ' ' + (t.page || a.page)].filter(Boolean).join(' · '))}</small></button>`; }).join('')}</section>`).join('');
+  plPdfOpen({kind: 'gl', path: pdf.path, title: plName(n), marks, page: f ? f.page : 1, focus: f ? f.id : '', side, back: () => plRefOpen(k),
+    sub: [gl.file_name, `${hotelShort(PL.hotel)} · ${plMonthName(PL.m)}`, `${ntx} ${L2(ntx === 1 ? 'entry' : 'entries', ntx === 1 ? 'movimiento' : 'movimientos')} · ${plM(n.glsum, {c: 1})}`].join(' · ')});
+}
+function plPlView(k){
+  const n = plFind(k), pl = PL.d && PL.d.docs && PL.d.docs.pl, pdf = pl && pl.data && pl.data.pdf, l = n && n.line; if (!n || !pdf || !l || l.y == null) return;
+  const side = `<dl class="pl-dl one"><div><dt>${esc(L2('Actual', 'Real'))}</dt><dd>${esc(plM(n.act))}</dd></div><div><dt>${esc(L2('Budget', 'Presupuesto'))}</dt><dd>${esc(plM(n.bud))}</dd></div>
+    <div><dt>${esc(L2('Section', 'Sección'))}</dt><dd>${esc([l.dept, l.group].filter(Boolean).join(' · ') || '—')}</dd></div></dl>`;
+  plPdfOpen({kind: 'pl', path: pdf.path, title: plName(n), sub: [pl.file_name, `${hotelShort(PL.hotel)} · ${plMonthName(PL.m)}`].join(' · '),
+    marks: [{id: 'l', page: l.page, y0: l.y, y1: l.y}], page: l.page, focus: 'l', side, back: () => plRefOpen(k)});
 }
 function plRefOpen(k){
   const n = plFind(k); if (!n) return; const docs = PL.d.docs || {}, ref = plRef(n), accs = n.gl.map(c => PL.accs[c]).filter(Boolean);
+  const gp = !!(docs.gl && docs.gl.data && docs.gl.data.pdf) && accs.length > 0, pp = !!(docs.pl && docs.pl.data && docs.pl.data.pdf && n.line && n.line.y != null);
   openModal(`<div class="pl-drw"><div class="pl-drh"><h2>${esc(plName(n))}</h2><button type="button" class="pl-ib" data-close aria-label="${esc(L2('Close', 'Cerrar'))}">${PL_IC.x}</button></div>
     <dl class="pl-dl"><div><dt>${esc(L2('P&L file', 'Archivo P&L'))}</dt><dd>${esc(docs.pl ? docs.pl.file_name : '—')}</dd></div>
-      <div><dt>${esc(L2('Page / section', 'Página / sección'))}</dt><dd>${esc(ref.a || '—')}${n.sec && n.sec.includes(' · ') ? `<small>${esc(n.sec)}</small>` : ''}</dd></div>
+      <div><dt>${esc(L2('Page / section', 'Página / sección'))}</dt><dd>${esc(ref.a || '—')}${n.sec && n.sec.includes(' · ') ? `<small>${esc(n.sec)}</small>` : ''}${pp ? `<button type="button" class="pl-lk" id="plRefPl">${esc(L2('See it in the original P&L', 'Ver en el P&L original'))}</button>` : ''}</dd></div>
       <div><dt>${esc(L2('GL file', 'Archivo GL'))}</dt><dd>${esc(docs.gl ? docs.gl.file_name : L2('Not uploaded', 'No subido'))}</dd></div>
       <div><dt>${esc(L2('Actual / GL', 'Real / GL'))}</dt><dd>${esc(plM(n.act))} / ${esc(n.gl.length ? plM(n.glsum, {c: 1}) : '—')}</dd></div></dl>
     ${accs.length ? `<h3>${esc(L2('GL lines that add up to this amount', 'Líneas del GL que suman este monto'))}</h3><div class="pl-accs">${accs.map(a => `<details class="pl-acc" open><summary><span class="code">#${esc(a.code)}</span><span class="nm">${esc(a.name)}</span><span class="n">${a.tx.length}</span><b>${esc(plM(PLP.glAmt(a), {c: 1}))}</b></summary>
-      <div class="pl-txs">${a.tx.map(t => { const v = (t.debit || 0) - (t.credit || 0), sv = String(a.code).slice(2, 4) === '14' ? -v : v; return `<div class="pl-tx"><span class="dt">${esc(t.post)}</span><span class="who">${esc(t.ref || t.desc)}${t.desc && t.desc !== t.ref ? `<small>${esc(t.desc)}</small>` : ''}</span><span class="no">${esc(t.no || '')}<small>${esc([t.je, t.src, t.page ? L2('p.', 'pág.') + ' ' + t.page : ''].filter(Boolean).join(' · '))}</small></span><b class="${sv < 0 ? 'neg' : ''}">${esc(plM(sv, {c: 1}))}</b></div>`; }).join('') || `<p class="pl-more">${esc(L2('No entries this month.', 'Sin movimientos este mes.'))}</p>`}</div></details>`).join('')}</div>`
+      <div class="pl-txs">${a.tx.map((t, i) => { const sv = plTxV(a, t); return `<div class="pl-tx${gp ? ' go' : ''}"${gp ? ` role="button" tabindex="0" data-plgo="${esc(a.code)}:${i}" title="${esc(L2('See it in the original GL', 'Ver en el GL original'))}"` : ''}><span class="dt">${esc(t.post)}</span><span class="who">${esc(t.ref || t.desc)}${t.desc && t.desc !== t.ref ? `<small>${esc(t.desc)}</small>` : ''}</span><span class="no">${esc(t.no || '')}<small>${esc([t.je, t.src].filter(Boolean).join(' · '))}${t.page ? `${t.je || t.src ? ' · ' : ''}<span class="${gp ? 'pgb' : ''}">${esc(L2('p.', 'pág.') + ' ' + t.page)}</span>` : ''}</small></span><b class="${sv < 0 ? 'neg' : ''}">${esc(plM(sv, {c: 1}))}</b></div>`; }).join('') || `<p class="pl-more">${esc(L2('No entries this month.', 'Sin movimientos este mes.'))}</p>`}</div></details>`).join('')}</div>`
       : `<p class="pl-empty">${esc(docs.gl ? L2('No GL account matched this line.', 'Ninguna cuenta del GL coincide con esta línea.') : L2('Upload the GL to see the entries.', 'Sube el GL para ver los movimientos.'))}</p>`}
-    <div class="pl-ma"><button type="button" class="pl-btn ghost" data-close>${esc(L2('Close', 'Cerrar'))}</button><button type="button" class="pl-btn" id="plRefSel">${esc(L2('Show in traceability', 'Ver en trazabilidad'))}</button></div></div>`); $('#modalBody').classList.add('plw');
+    ${!gp && accs.length && docs.gl ? `<p class="pl-pvhint">${esc(L2('To open the original GL with these lines in yellow, drop this month\'s GL PDF again.', 'Para abrir el GL original con estas líneas en amarillo, vuelve a subir el PDF del GL de este mes.'))}</p>` : ''}
+    <div class="pl-ma">${gp ? `<button type="button" class="pl-btn ghost" id="plRefSel">${esc(L2('Show in traceability', 'Ver en trazabilidad'))}</button><button type="button" class="pl-btn" id="plRefGl">${PL_IC.book}${esc(L2('See it in the original GL', 'Ver en el GL original'))}</button>`
+      : `<button type="button" class="pl-btn ghost" data-close>${esc(L2('Close', 'Cerrar'))}</button><button type="button" class="pl-btn" id="plRefSel">${esc(L2('Show in traceability', 'Ver en trazabilidad'))}</button>`}</div></div>`); $('#modalBody').classList.add('plw');
+  const g = $('#plRefGl'); if (g) g.onclick = () => plGlView(k); const pq = $('#plRefPl'); if (pq) pq.onclick = () => plPlView(k);
+  $('#modalBody').querySelectorAll('[data-plgo]').forEach(x => { x.onclick = () => plGlView(k, x.dataset.plgo); x.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); plGlView(k, x.dataset.plgo); } }; });
   const b = $('#plRefSel'); if (b) b.onclick = () => { closeModal(); PL.sel = k; plRender(); const tr = $('#plBody .pl-trace'); if (tr) tr.scrollIntoView({block: 'start', behavior: 'smooth'}); };
 }
 function plNoteOpen(k, edit){
