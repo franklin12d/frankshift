@@ -4528,7 +4528,7 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.21.3';
+const APP_VERSION = '2.21.4';
 const CHANGES = [
   {v: '2.21.3', d: '2026-12-12', en: ['New maintenance order: each photo you take adds to the others (up to 6), shown as small pictures with × to take one off before you create the order', 'The order keeps every photo, and whoever opens it sees them all as small pictures in the order; a tap opens them big. An order holds up to 8 photos counting progress notes'], es: ['Nueva orden de mantenimiento: cada foto que tomas se suma a las anteriores (hasta 6), se ven en miniatura con × para quitar una antes de crear la orden', 'La orden guarda todas las fotos, y quien la abre las ve todas en miniatura dentro de la orden; al tocarlas se ven grandes. Una orden guarda hasta 8 fotos contando las notas de progreso']},
   {v: '2.21.2', d: '2026-12-12', en: ['Check-Outs: the No show column is wider, so its button no longer runs into the Housekeeping column'], es: ['Check-Outs: la columna No show es más ancha, así su botón ya no se monta sobre la columna Limpieza']},
@@ -18425,14 +18425,26 @@ const GSSP = (function () {
   }
   const blank = () => ({property_id: null, property: null, period: null, benchmark: null, rows: [], samples: [], warnings: []});
   // one line of text (or of joined cells): header facts, section, site, sample size. Returns true when it used the line.
+  // Medallia writes the separator as &middot; and may use any kind of dash
+  const clean = v => String(v == null ? '' : v).replace(/&middot;|&#183;|&#xb7;/gi, '·').replace(/&nbsp;|&#160;/gi, ' ').replace(/&amp;/gi, '&').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
   function meta(out, st, l){
     let m;
-    if ((m = l.match(/Time Period:\s*(.*?)\s*[·|]\s*Property:\s*(\d+)\s*-\s*(.*)$/))) { out.period = m[1]; out.property_id = m[2]; out.property = m[3].trim(); return true; }
-    if ((m = l.match(/Property:\s*(\d+)\s*-\s*(.+)$/)) && !out.property_id) { out.property_id = m[1]; out.property = m[2].trim(); }
-    if ((m = l.match(/Time Period:\s*(.*?)(\s*[·|]|$)/)) && !out.period) out.period = m[1].trim();
-    if ((m = l.match(/Benchmark:\s*(.*?)\s*(·|\||$)/))) { out.benchmark = m[1]; return true; }
+    if ((m = l.match(/Time Period:\s*(.*?)\s*[·|•]\s*Property:\s*(\d+)\s*[-–—]\s*(.*)$/))) { out.period = m[1]; out.property_id = m[2]; out.property = m[3].trim(); return true; }
+    if ((m = l.match(/Property:\s*(\d+)\s*[-–—]\s*(.+)$/)) && !out.property_id) { out.property_id = m[1]; out.property = m[2].trim(); }
+    if ((m = l.match(/Time Period:\s*(.*?)(\s*[·|•]|$)/)) && !out.period) out.period = m[1].trim();
+    if ((m = l.match(/Benchmark:\s*(.*?)\s*(·|\||•|$)/))) { out.benchmark = m[1]; return true; }
     if (SECTIONS[l]) { st.section = SECTIONS[l]; st.site = null; return true; }
     return /Property:|Time Period:/.test(l);
+  }
+  // the title and filters can sit above the table, outside its rows: read them from the whole file
+  function header(p, raw){
+    if (p.property_id && p.period) return p;
+    const t = String(raw || '').replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<br\s*\/?>|<\/(p|div|tr|td|th|h\d|li|table|title)>/gi, '\n').replace(/<[^>]+>/g, ' ');
+    const h = blank(), st = {};
+    t.split(/\r?\n/).map(clean).filter(Boolean).forEach(l => meta(h, st, l));
+    if (!h.property_id) { const m = clean(t).match(/Property:\s*(\d{4,6})\s*[-–—]\s*([A-Za-z0-9 &'.,()\/-]+)/); if (m) { h.property_id = m[1]; h.property = m[2].trim(); } }
+    ['property_id', 'property', 'period', 'benchmark'].forEach(k => { if (!p[k] && h[k]) p[k] = h[k]; });
+    return p;
   }
   function addRow(out, st, label, vals){
     out.rows.push({label: label.trim(), section: st.section || 'overall', site: st.section === 'reviews' ? st.site : null,
@@ -18440,7 +18452,7 @@ const GSSP = (function () {
   }
   function parseText(text){
     const out = blank(), st = {section: null, site: null};
-    String(text).replace(/&middot;/g, '·').split(/\r?\n/).map(l => l.trim()).filter(Boolean).forEach(l => {
+    String(text).replace(/&middot;|&#183;/gi, '·').split(/\r?\n/).map(l => l.trim()).filter(Boolean).forEach(l => {
       if (meta(out, st, l)) return;
       let m;
       if (st.section === 'reviews' && /^[A-Za-z][A-Za-z .&'-]*$/.test(l) && !/scale$/i.test(l)) { st.site = l; return; }
@@ -18460,7 +18472,7 @@ const GSSP = (function () {
   function parseCells(rows){
     const out = blank(), st = {section: null, site: null};
     rows.forEach(r => {
-      const c = (r || []).map(x => x == null ? '' : String(x).replace(/\s+/g, ' ').trim());
+      const c = (r || []).map(clean);
       while (c.length && c[c.length - 1] === '') c.pop();
       if (!c.length) return;
       const first = c.findIndex(x => x !== ''), label = c[first], rest = c.slice(first + 1);
@@ -18496,7 +18508,7 @@ const GSSP = (function () {
       rows: p.rows.filter(x => x.months.some(v => v != null) || x.total != null || x.bench != null).map(x => [x.section, x.site, x.label, x.months, x.total, x.bench, x.variance]),
       samples: p.samples.map(s => [s.section, s.site, s.months, s.total, s.bench]), warnings: p.warnings};
   }
-  return {parseText, parseCells, htmlRows, pack, splitRun};
+  return {parseText, parseCells, htmlRows, header, pack, splitRun};
 })();
 /* ---- GSS: guest satisfaction from the Medallia Satisfaction Table, per hotel (managers: mgr, sub, superuser) ---- */
 // The table is read on the device (SheetJS for .xls/.xlsx, HTML tables, or the flattened text) and saved as JSON with sc_gss_save.
@@ -18642,13 +18654,16 @@ function gsRender(){
 
 // ---- reading the files ----
 async function gsReadFile(f){
-  const buf = await f.arrayBuffer(), head = new TextDecoder().decode(buf.slice(0, 4096)), name = f.name.toLowerCase();
-  if (/<table|<html/i.test(head) || /\.html?$/.test(name)) return GSSP.parseCells(GSSP.htmlRows(new TextDecoder().decode(buf)));
-  if (/\.txt$/.test(name) && !/\t/.test(head)) return GSSP.parseText(new TextDecoder().decode(buf));
+  const buf = await f.arrayBuffer(), b = new Uint8Array(buf), name = f.name.toLowerCase();
+  const enc = b[0] === 0xFF && b[1] === 0xFE ? 'utf-16le' : b[0] === 0xFE && b[1] === 0xFF ? 'utf-16be' : 'utf-8';
+  const text = () => new TextDecoder(enc).decode(buf), head = new TextDecoder(enc).decode(buf.slice(0, 4096));
+  if (/<table|<html/i.test(head) || /\.html?$/.test(name)) { const t = text(); return GSSP.header(GSSP.parseCells(GSSP.htmlRows(t)), t); }
+  if (/\.txt$/.test(name) && !/\t/.test(head)) return GSSP.parseText(text());
   await rvLoadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js', () => !!window.XLSX);
-  const wb = window.XLSX.read(new Uint8Array(buf), {type: 'array'});
-  for (const sn of wb.SheetNames) { const p = GSSP.parseCells(window.XLSX.utils.sheet_to_json(wb.Sheets[sn], {header: 1, raw: false, defval: ''})); if (p.rows.length) return p; }
-  return GSSP.parseText(new TextDecoder().decode(buf));
+  const wb = window.XLSX.read(b, {type: 'array'});
+  const all = () => wb.SheetNames.map(sn => window.XLSX.utils.sheet_to_csv(wb.Sheets[sn], {FS: ' '})).join('\n') + '\n' + text();
+  for (const sn of wb.SheetNames) { const p = GSSP.parseCells(window.XLSX.utils.sheet_to_json(wb.Sheets[sn], {header: 1, raw: false, defval: ''})); if (p.rows.length) return GSSP.header(p, all()); }
+  return GSSP.parseText(text());
 }
 const gsHotelOf = k => GS_PID[k.pid] || (/howard johnson|highway/i.test(k.property || '') ? 'HWY' : /travelodge|fundamental/i.test(k.property || '') ? 'FDT' : /baymont|maingate/i.test(k.property || '') ? 'MGT' : '');
 async function gsDrop(files){
