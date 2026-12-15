@@ -5640,3 +5640,39 @@ button.odph:focus-visible{outline:3px solid var(--brand,#6A4DF4);outline-offset:
 .bwtab th:not(:first-child),.bwtab td:not(:first-child){width:15%;font-variant-numeric:tabular-nums}
 .bwtab th:first-child,.bwtab td:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bwtab th{font-size:13px;color:var(--ink-2)}
+
+/* 2.22.2 Master Board: every housekeeper on one landscape letter page */
+.bwpmod .bwpmb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-top:8px;text-align:left}
+.bwpmod .bwpmb small{font-size:12px;color:var(--ink-2);font-weight:500}
+.bwpm{font-family:var(--f-body);color:#111;background:#fff;box-sizing:border-box;width:279.4mm;max-width:100%;height:215mm;padding:7mm 8mm 6mm;display:flex;flex-direction:column;overflow:hidden}
+.bwpm .bwph{padding-bottom:1.5mm;border-bottom-width:2.5px}
+.bwpm .bwph b{font-size:16pt}
+.bwpm .bwph span{font-size:9pt}
+.bwpm .bwpwho b.bwpmline{display:block;width:55mm;height:6mm;border-bottom:1px solid #111}
+.bwpmtot{display:grid;grid-template-columns:repeat(7,1fr);border:1.5px solid #111;margin:2mm 0}
+.bwpmtot span{padding:.7mm 2mm;border-left:1px solid #999}.bwpmtot span:first-child{border-left:0}
+.bwpmtot small{display:block;font-size:6.5pt;color:#555;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bwpmtot b{font-size:12pt;font-variant-numeric:tabular-nums}
+.bwpmg{display:grid;grid-template-columns:repeat(var(--bwpmn,4),minmax(0,1fr));border:1.5px solid #111;font-size:var(--bwpmf,9pt)}
+.bwpmc{min-width:0;border-left:1.5px solid #111}.bwpmc:first-child{border-left:0}
+.bwpmh{padding:.8mm 1.5mm;border-bottom:1.5px solid #111;line-height:1.15}
+.bwpmh b{display:block;font-size:1.12em;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bwpmh small{display:block;font-size:.8em;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bwpms{font-weight:800;font-size:.74em;text-transform:uppercase;letter-spacing:.05em;color:#fff;background:var(--bwco,#C2410C);padding:.4mm 1.5mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bwpms.so{background:var(--bwso,#2563EB)}
+.bwpmr{display:grid;grid-template-columns:1.5em minmax(0,1fr) auto 1em;align-items:center;gap:.8mm;height:var(--bwpmh,6mm);padding:0 1.2mm;border-bottom:1px solid #bbb;box-sizing:border-box}
+.bwpmr i{font-style:normal;color:#777;font-size:.78em}
+.bwpmr b{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+.bwpmr u,u.bwpmk{display:inline-block;width:.85em;height:.85em;border:1px solid #111;border-radius:.6mm;box-sizing:border-box}
+.bwpmr .bwlc{font-size:.8em;min-width:0;padding:.2mm 1mm;border-radius:1mm;line-height:1.2}
+.bwpm .bwlc{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bwpmr em,em.bwpmk{font-style:normal;font-size:.68em;font-weight:800;margin-left:.6mm;padding:0 .4mm;border:1px solid currentColor;border-radius:.6mm;vertical-align:middle}
+.bwpmr em.ns,em.bwpmk.ns{color:#B91C1C}
+.bwpmr em.ln,em.bwpmk.ln{color:#854D0E;background:#FEF08A;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bwpmfoot{margin-top:auto;padding-top:1.8mm;display:flex;flex-direction:column;gap:1mm}
+.bwpm .bwpleg{font-size:7.5pt;gap:.6mm 3.5mm}
+.bwpm .bwpleg .bwlc{font-size:7pt;min-width:0;padding:.2mm 1mm}
+.bwpmfree{font-size:7.5pt;color:#333}
+@media print{
+  .bwpm{width:279.4mm;max-width:none;height:215mm;break-after:auto;page-break-after:auto}
+}

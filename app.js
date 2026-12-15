@@ -4529,8 +4529,9 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.22.1';
+const APP_VERSION = '2.22.2';
 const CHANGES = [
+  {v: '2.22.2', d: '2026-12-15', en: ['Board › Print: new Master Board choice. Every housekeeper’s table on one landscape sheet for the supervisor, like the Daily Room Distribution Board on screen: totals on top, one column per housekeeper with her check-outs and stayovers numbered, each room’s code, N/S, linen change due, her estimated out time and a box to tick when inspected. All and the sheets per housekeeper stay the same'], es: ['Board › Imprimir: nueva opción Master Board. Las tablas de todas las housekeepers en una sola hoja horizontal para la supervisora, como el Daily Room Distribution Board en pantalla: totales arriba, una columna por housekeeper con sus salidas y servicios numerados, el código de cada cuarto, N/S, cambio de sábanas, su hora aproximada de salida y una casilla para marcar al inspeccionar. Todas y las hojas por housekeeper quedan igual']},
   {v: '2.22.1', d: '2026-12-15', en: ['Windows keep their margins again: after using Go to (Ctrl+K), the next windows, like Today’s split in Board, opened with no inner margin. Today’s split also lines up its numbers'], es: ['Las ventanas vuelven a tener su margen: después de usar Ir a (Ctrl+K), las siguientes ventanas, como El reparto de hoy en Board, se abrían sin margen interno. El reparto de hoy además alinea sus números']},
   {v: '2.22.0', d: '2026-12-15', en: ['Menu in order. On a computer each group is a folder with its icon and an arrow, its sections indented under it; only one folder stays open, and the group of the page you open opens by itself (you can turn this off in Reorder menu). On a phone every group shows at once, none cut off at the edge. Ctrl+K, or "Go to" at the top of the side menu, jumps to any section by its name.'],
     es: ['Menú más ordenado. En la computadora cada grupo es una carpeta con su ícono y una flecha, con sus secciones debajo; queda abierta una sola carpeta, y el grupo de la página que abres se abre solo (se puede apagar en Ordenar menú). En el teléfono se ven todos los grupos a la vez, sin que se corten en la orilla. Ctrl+K, o "Ir a…" arriba del menú lateral, te lleva a cualquier sección por su nombre.']},
@@ -8153,13 +8154,42 @@ function bwpSheet(c){
     <footer class="bwpfoot">${leg ? `<div class="bwpleg">${leg}</div>` : ''}
     <div class="bwpsig"><span>${esc(L2('Housekeeper signature', 'Firma housekeeper'))}</span><span>${esc(L2('Supervisor signature', 'Firma supervisora'))}</span></div></footer></section>`;
 }
+// 2.22.2: Master Board, every housekeeper's table on one landscape letter page for the supervisor, like the on-screen board.
+// Rows and type shrink to fit the longest list and the number of columns, so it stays one sheet.
+function bwpMaster(){
+  const rooms = (BD && BD.rooms) || [], team = bwpTeam(), free = rooms.filter(r => !r.to).sort(bwNum), n = f => rooms.filter(f).length;
+  let day = BD.date; try { day = new Date(BD.date + 'T12:00:00').toLocaleDateString(LANG === 'es' ? 'es-US' : 'en-US', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}); } catch {}
+  const per = team.map(c => { const m = rooms.filter(r => r.to === c.id).sort(bwNum); return {c, all: m, co: m.filter(r => r.kind === 'co'), so: m.filter(r => r.kind !== 'co')}; });
+  const nCo = Math.max(1, ...per.map(p => p.co.length)) + 1, nSo = Math.max(1, ...per.map(p => p.so.length)) + 1, cols = Math.max(1, per.length);
+  const rh = Math.min(7.5, Math.max(3, 122 / (nCo + nSo))), fs = Math.min(10, Math.max(5.5, rh * 1.3), (263 / cols) * 0.34);
+  const used = new Set(rooms.filter(r => r.to).map(r => bwlCode(r)[1])), due = r => (bwpArr(r) || {}).due;
+  const cell = (r, i, so) => { if (!r) return `<div class="bwpmr e"><i>${i}</i><b></b><span></span><u></u></div>`;
+    const [cd, k] = bwlCode(r);
+    return `<div class="bwpmr"><i>${i}</i><b>${esc(r.room)}${r.noshow ? '<em class="ns">N/S</em>' : ''}${so && due(r) ? `<em class="ln">${esc(L2('L', 'S'))}</em>` : ''}</b><span class="bwlc" data-k="${k}">${esc(cd)}</span><u></u></div>`; };
+  const block = (list, max, so) => Array.from({length: max}, (_, i) => cell(list[i], i + 1, so)).join('');
+  const col = p => { const e = bwEta(p.c.id, p.all);
+    return `<section class="bwpmc"><header class="bwpmh"><b>${esc(p.c.name)}</b><small>${esc(`C/O ${p.co.length} · S/O ${p.so.length}` + (e ? ' · ' + L2('Out ~', 'Sale ~') + e.txt : ''))}</small></header>`
+      + `<div class="bwpms">${esc(L2('Check-outs', 'Salidas'))} · ${p.co.length}</div>${block(p.co, nCo)}<div class="bwpms so">Stayovers · ${p.so.length}</div>${block(p.so, nSo, true)}</section>`; };
+  const tot = [[L2('Total check out', 'Total check out'), n(r => r.kind === 'co')], [L2('Total stayover', 'Total stayover'), n(r => r.kind !== 'co')], [L2('To inspect (V/R)', 'Por inspeccionar (V/R)'), n(r => r.status === 'insp')],
+    [L2('Inspected (VCI)', 'Inspeccionadas (VCI)'), n(r => r.status === 'vacant')], ['DND', n(r => r.status === 'refused' || r.status === 'dnd')], [L2('Not assigned', 'Sin asignar'), free.length], [L2('Printed', 'Impresa'), fmtTime(Date.now())]];
+  const leg = BWL_LEGEND.filter(x => used.has(x[1])).map(([cd, k, en, es]) => `<span><b class="bwlc" data-k="${k}">${esc(cd)}</b>${esc(L2(en, es))}</span>`).join('')
+    + (rooms.some(r => r.noshow && r.to) ? `<span><em class="bwpmk ns">N/S</em>No show</span>` : '')
+    + (per.some(p => p.so.some(due)) ? `<span><em class="bwpmk ln">${esc(L2('L', 'S'))}</em>${esc(L2('Linen change due (every 3 nights)', 'Toca cambio de sábanas (cada 3 noches)'))}</span>` : '')
+    + `<span><u class="bwpmk"></u>${esc(L2('Inspected', 'Inspeccionada'))}</span>`;
+  return `<section class="bwpm" style="--bwpmh:${rh.toFixed(2)}mm;--bwpmf:${fs.toFixed(2)}pt;--bwpmn:${cols}"><header class="bwph"><div><b>Master Board</b><span>${esc('Daily Room Distribution Board · ' + ((S.hotel && S.hotel.name) || '') + ' · ' + day)}</span></div>
+      <div class="bwpwho"><small>${esc(L2('Supervisor', 'Supervisora'))}</small><b class="bwpmline"></b></div></header>
+    <div class="bwpmtot">${tot.map(([l, v]) => `<span><small>${esc(l)}</small><b>${esc(v)}</b></span>`).join('')}</div>
+    <div class="bwpmg">${per.map(col).join('')}</div>
+    <footer class="bwpmfoot"><div class="bwpleg">${leg}</div>${free.length ? `<div class="bwpmfree"><b>${esc(L2('Not assigned', 'Sin asignar'))} · ${free.length}:</b> ${esc(free.map(r => r.room).join(' · '))}</div>` : ''}</footer></section>`;
+}
 function bwpPrint(ids){
-  const team = bwpTeam().filter(c => !ids || ids.includes(c.id));
+  const team = bwpTeam().filter(c => !ids || ids === 'master' || ids.includes(c.id));
   if (!team.length) return toast(esc(L2('No housekeeper has rooms yet.', 'Ninguna housekeeper tiene cuartos todavía.')));
   let box = $('#bwpArea'); if (!box) { box = document.createElement('div'); box.id = 'bwpArea'; box.setAttribute('aria-hidden', 'true'); document.body.appendChild(box); }
-  box.innerHTML = team.map(bwpSheet).join('');
-  // 1.83.0: portrait letter with no browser margins (so no date and address lines), only while these sheets print
-  let pg = $('#bwpPage'); if (!pg) { pg = document.createElement('style'); pg.id = 'bwpPage'; document.head.appendChild(pg); } pg.textContent = '@page{size:letter portrait;margin:0}';
+  const mb = ids === 'master';
+  box.innerHTML = mb ? bwpMaster() : team.map(bwpSheet).join('');
+  // 1.83.0: portrait letter with no browser margins (so no date and address lines), only while these sheets print; 2.22.2 Master Board is landscape
+  let pg = $('#bwpPage'); if (!pg) { pg = document.createElement('style'); pg.id = 'bwpPage'; document.head.appendChild(pg); } pg.textContent = `@page{size:letter ${mb ? 'landscape' : 'portrait'};margin:0}`;
   document.body.classList.add('bwpon');
   const off = () => { document.body.classList.remove('bwpon'); box.innerHTML = ''; pg.textContent = ''; window.removeEventListener('afterprint', off); };
   window.addEventListener('afterprint', off); window.print(); setTimeout(off, 60000);
@@ -8171,9 +8201,10 @@ function bwpPick(){
   openModal(`<div data-noi18n class="bwpmod"><h2>🖨 ${esc(L2('Print the sheets', 'Imprimir las hojas'))}</h2>
     <p class="hint">${esc(L2('One page per housekeeper with her rooms of today, to hand on paper.', 'Una página por housekeeper con sus cuartos de hoy, para entregarla en papel.'))}</p>
     <button class="btn pri bdbig" type="button" data-bwpgo="all">${esc(L2(`All · ${team.length} sheets`, `Todas · ${team.length} hojas`))}</button>
+    <button class="btn bdbig bwpmb" type="button" data-bwpgo="master"><b>🗂 Master Board · ${esc(L2('1 sheet', '1 hoja'))}</b><small>${esc(L2(`All ${team.length} housekeepers on one page, for the supervisor`, `Las ${team.length} housekeepers en una sola hoja, para la supervisora`))}</small></button>
     <div class="bwpls">${team.map(c => { const a = rooms.filter(r => r.to === c.id); return `<button class="btn" type="button" data-bwpgo="${esc(c.id)}"><b>${esc(c.name)}</b><small>C/O ${a.filter(r => r.kind === 'co').length} · S/O ${a.filter(r => r.kind !== 'co').length}</small></button>`; }).join('')}</div>
     <div class="btnrow" style="margin-top:12px"><button class="btn" type="button" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
-  document.querySelectorAll('#modal [data-bwpgo]').forEach(b => b.onclick = () => { const v = b.dataset.bwpgo; closeModal(); setTimeout(() => bwpPrint(v === 'all' ? null : [v]), 80); });
+  document.querySelectorAll('#modal [data-bwpgo]').forEach(b => b.onclick = () => { const v = b.dataset.bwpgo; closeModal(); setTimeout(() => bwpPrint(v === 'all' ? null : v === 'master' ? 'master' : [v]), 80); });
 }
 $('#view-board').addEventListener('click', e => {
   const p = e.target.closest('[data-bwp]'); if (!p) return;
