@@ -4528,8 +4528,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.21.6';
+const APP_VERSION = '2.21.7';
 const CHANGES = [
+  {v: '2.21.7', d: '2026-12-15', en: ['Invoice → Debit cards: "Print receipts" prints every saved receipt of the month, one per page, for all cards or one card, after a list of the charges with totals per card. Charges without a receipt are marked on the list', 'The Debit cards CSV now has everything to match the bank statement: #, hotel, card, charge date, attributed day, month, vendor, invoice, amount, GL, note, whether a receipt is saved, and who entered it and when. The # is the same as on each printed receipt'],
+    es: ['Invoice → Debit cards: "Imprimir recibos" imprime todos los recibos guardados del mes, uno por página, de todas las tarjetas o de una, después de una lista de los cargos con totales por tarjeta. Los cargos sin recibo salen marcados en la lista', 'El CSV de Debit cards ahora trae todo para cuadrar con el estado de cuenta: #, hotel, tarjeta, fecha del cargo, día atribuido, mes, proveedor, invoice, monto, GL, nota, si tiene recibo, y quién lo entró y cuándo. El # es el mismo que sale en cada recibo impreso']},
   {v: '2.21.6', d: '2026-12-14', en: ['P&L: the GL lines behind an amount now show as a lined-up table (date, reference, detail, JEID, source, page, amount); tap a line to open the original GL with it in yellow. The original GL view no longer has the side list: a bar above the page names the line, with arrows to step through the lines.'], es: ['P&L: las líneas del GL detrás de un monto ahora salen en una tabla alineada (fecha, referencia, detalle, JEID, origen, página, monto); toca una línea para abrir el GL original con ella en amarillo. La vista del GL original ya no tiene la lista del lado derecho: una barra arriba de la página dice qué línea es, con flechas para pasar de una línea a otra.']},
   {v: '2.21.5', d: '2026-12-14', en: ['P&L: from a line\'s GL detail, "See it in the original GL" opens the GL PDF on its page with the entries that make up that amount shaded yellow; tap an entry to jump to it. The P&L line can open the original P&L the same way. PDFs dropped from now on are kept for this.'], es: ['P&L: desde el detalle del GL de una línea, "Ver en el GL original" abre el PDF del GL en su página con los movimientos que forman ese monto sombreados en amarillo; toca un movimiento para ir a él. La línea del P&L también puede abrir el P&L original. Los PDF que se suban desde ahora se guardan para esto.']},
   {v: '2.21.3', d: '2026-12-12', en: ['New maintenance order: each photo you take adds to the others (up to 6), shown as small pictures with × to take one off before you create the order', 'The order keeps every photo, and whoever opens it sees them all as small pictures in the order; a tap opens them big. An order holds up to 8 photos counting progress notes'], es: ['Nueva orden de mantenimiento: cada foto que tomas se suma a las anteriores (hasta 6), se ven en miniatura con × para quitar una antes de crear la orden', 'La orden guarda todas las fotos, y quien la abre las ve todas en miniatura dentro de la orden; al tocarlas se ven grandes. Una orden guarda hasta 8 fotos contando las notas de progreso']},
@@ -12601,6 +12603,12 @@ async function ivLoad(force){
 function ivShow(){ if (!ivAllowed()) { setTab('chat'); return; } if (!IV.m) IV.m = ivMonth0(); ivRender(); ivLoad(true); }
 const ivRowsAll = () => ((IV.d && IV.d.rows) || []).filter(r => !IV.f.hotel || r.hotel === IV.f.hotel);
 const ivTxAll = () => ((IV.d && IV.d.tx) || []).filter(t => !IV.f.hotel || t.hotel === IV.f.hotel);
+// debit card charges for month end: by card, then date, numbered; the same # in the CSV and on each printed receipt
+function ivTxList(){
+  const cards = new Map(((IV.d && IV.d.cards) || []).map(c => [c.id, c])), l4 = t => String((cards.get(t.card) || {}).last4 || '');
+  return ivTxAll().slice().sort((a, b) => (a.hotel || '').localeCompare(b.hotel || '') || l4(a).localeCompare(l4(b)) || (a.date || '').localeCompare(b.date || '') || (a.vendor || '').localeCompare(b.vendor || '') || Number(a.amount) - Number(b.amount))
+    .map((t, i) => ({...t, n: i + 1, last4: l4(t)}));
+}
 function ivRowsShown(){
   const f = IV.f, q = f.q.trim().toLowerCase();
   return ivRowsAll().filter(r => (!f.kind || r.kind === f.kind)
@@ -12624,7 +12632,7 @@ function ivRender(){
   const rows = ivRowsAll(), tx = ivTxAll();
   const tabs = `<div class="seg iv-tabs" role="tablist">${[['rows', L2('Orders and services', 'Órdenes y servicios'), rows.length], ['cards', L2('Debit cards', 'Debit cards'), tx.length], ['gl', L2('By GL', 'Por GL'), null]].map(([k, l, n]) =>
     `<button type="button" role="tab" data-ivtab="${k}" aria-pressed="${IV.tab === k}">${esc(l)}${n != null ? ` <span class="iv-n">${n}</span>` : ''}</button>`).join('')}</div>`;
-  const tools = `<div class="iv-tools">${ivHotelChips()}<div class="grow"></div><button type="button" class="btn sm" data-ivcsv>${esc(L2('Download CSV', 'Descargar CSV'))}</button><button type="button" class="btn sm" data-ivgllist>${esc(L2('GL codes', 'Códigos GL'))}</button></div>`;
+  const tools = `<div class="iv-tools">${ivHotelChips()}<div class="grow"></div>${IV.tab === 'cards' ? `<button type="button" class="btn sm" data-ivtxprint>${esc(L2('Print receipts', 'Imprimir recibos'))}</button>` : ''}<button type="button" class="btn sm" data-ivcsv>${esc(L2('Download CSV', 'Descargar CSV'))}</button><button type="button" class="btn sm" data-ivgllist>${esc(L2('GL codes', 'Códigos GL'))}</button></div>`;
   box.innerHTML = head + tools + tabs + (IV.err ? `<p class="err">${esc(IV.err)}</p>` : '') + (IV.tab === 'cards' ? ivCardsHtml() : IV.tab === 'gl' ? ivGlHtml() : ivRowsHtml());
 }
 function ivRowsHtml(){
@@ -13535,6 +13543,65 @@ async function ivPdfDraw(pic, box){
     await pg.render({canvasContext: g, viewport: v}).promise; box.appendChild(c);
   }
 }
+function ivTxPrintAsk(){
+  const cards = ((IV.d && IV.d.cards) || []).filter(c => !IV.f.hotel || c.hotel === IV.f.hotel), all = ivTxList();
+  if (!all.length) { toast(esc(L2('No debit card charges this month.', 'No hay cargos de debit card este mes.'))); return; }
+  const opt = [['', L2('All cards', 'Todas las tarjetas'), all]].concat(cards.map(c => [c.id, `*${c.last4} · ${hotelShort(c.hotel)}`, all.filter(t => t.card === c.id)])).filter(o => o[2].length);
+  openModal(`<h2>${esc(L2('Print debit card receipts', 'Imprimir recibos de debit card'))}</h2><p class="lead">${esc(ivMonthName(IV.m))}${IV.f.hotel ? ' · ' + esc(hotelShort(IV.f.hotel)) : ''}</p>
+    <div class="field"><label>${esc(L2('Card', 'Tarjeta'))}</label><div class="seg" id="ivpC">${opt.map((o, i) => `<button type="button" data-v="${o[0]}" aria-pressed="${i === 0}">${esc(o[1])} <span class="iv-n">${o[2].length}</span></button>`).join('')}</div></div>
+    <label class="chk"><input type="checkbox" id="ivpSum" checked> ${esc(L2('Start with a list of the charges and totals', 'Empezar con la lista de cargos y totales'))}</label>
+    <p class="small">${esc(L2('Each receipt prints on its own page with its # from the CSV, card, date, vendor and amount on top.', 'Cada recibo sale en su propia página con su # del CSV, tarjeta, fecha, proveedor y monto arriba.'))}</p>
+    <p class="small" id="ivpMsg" aria-live="polite"></p>
+    <div class="btnrow"><button class="btn pri" id="ivpGo">${esc(L2('Print', 'Imprimir'))}</button><button class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div>`);
+  const seg = $('#ivpC'); seg.onclick = e => { const b = e.target.closest('button'); if (!b) return; seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); };
+  $('#ivpGo').onclick = async () => { const go = $('#ivpGo'); if (go.disabled) return; go.disabled = true;
+    const card = (seg.querySelector('[aria-pressed=true]') || {}).dataset.v || '';
+    try { await ivTxPrint(card, $('#ivpSum').checked, m => { const p = $('#ivpMsg'); if (p) p.textContent = m; }); }
+    catch (e) { const p = $('#ivpMsg'); if (p) p.innerHTML = `<span class="err">${esc(ivE(e))}</span>`; }
+    finally { if (go.isConnected) go.disabled = false; } };
+}
+// one receipt's pages as pictures: a photo as it is, a PDF page by page
+async function ivTxPages(t){
+  if (!t.photo) return [];
+  const ck = 't:' + t.id; let pic = IV_PIC.get(ck);
+  if (!pic) { const x = await call('sc_iv_photo', {p_id: t.id, p_kind: 'tx'}); pic = x && x.photo; if (pic) IV_PIC.set(ck, pic); }
+  if (!pic) return [];
+  if (/^data:image\//.test(pic)) return [pic];
+  if (!/^data:application\/pdf/.test(pic)) return [];
+  const doc = await (await ivPdfLib()).getDocument({data: ivUrlBytes(pic)}).promise, out = [];
+  for (let i = 1; i <= Math.min(doc.numPages, 30); i++) {
+    const pg = await doc.getPage(i), v0 = pg.getViewport({scale: 1}), v = pg.getViewport({scale: Math.min(2.5, 1400 / v0.width)}), c = document.createElement('canvas');
+    c.width = Math.round(v.width); c.height = Math.round(v.height); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    await pg.render({canvasContext: g, viewport: v}).promise; out.push(c.toDataURL('image/jpeg', 0.88));
+  }
+  return out;
+}
+async function ivTxPrint(card, sum, say){
+  const list = ivTxList().filter(t => !card || t.card === card); if (!list.length) throw new Error(L2('No charges to print.', 'No hay cargos para imprimir.'));
+  const f = t => [`#${t.n}`, t.last4 ? 'Debit card *' + t.last4 : '', hotelShort(t.hotel), ivD(t.date), t.vendor || '', ivM(t.amount), t.invoice ? 'Invoice ' + t.invoice : ''].filter(Boolean);
+  const pages = [], miss = [];
+  for (let i = 0; i < list.length; i++) { const t = list[i]; say(L2(`Getting receipt ${i + 1} of ${list.length}…`, `Cargando recibo ${i + 1} de ${list.length}…`));
+    let p = []; try { p = await ivTxPages(t); } catch (e) { p = []; }
+    if (!p.length) { miss.push(t); continue; }
+    p.forEach((src, k) => pages.push(`<section class="ivp-pg"><header><b>${esc(f(t).join(' · '))}</b>${t.gl_code || t.gl_name ? `<span>GL ${esc([t.gl_code, t.gl_name].filter(Boolean).join(' '))}</span>` : ''}${p.length > 1 ? `<span>${esc(L2('page', 'pág.'))} ${k + 1}/${p.length}</span>` : ''}</header><img src="${src}" alt=""></section>`)); }
+  if (!pages.length && !sum) throw new Error(L2('None of these charges has a receipt saved.', 'Ninguno de estos cargos tiene recibo guardado.'));
+  const by = new Map(); list.forEach(t => { const k = (t.last4 ? '*' + t.last4 : '') + ' · ' + hotelShort(t.hotel); by.set(k, (by.get(k) || 0) + (Number(t.amount) || 0)); });
+  const mset = new Set(miss.map(t => t.id)), tot = list.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+  const head = sum ? `<section class="ivp-sum"><h1>${esc(L2('Debit card consolidation', 'Debit card consolidation'))} · ${esc(ivMonthName(IV.m))}</h1><p>${esc([IV.f.hotel ? hotelShort(IV.f.hotel) : L2('All hotels', 'Todos los hoteles'), card ? 'Debit card *' + list[0].last4 : L2('All cards', 'Todas las tarjetas'), `${list.length} ${L2('charges', 'cargos')}`, miss.length ? `${miss.length} ${L2('without a receipt', 'sin recibo')}` : ''].filter(Boolean).join(' · '))}</p>
+    <table><thead><tr><th>#</th><th>${esc(L2('Card', 'Tarjeta'))}</th><th>${esc(L2('Date', 'Fecha'))}</th><th>${esc(L2('Vendor', 'Proveedor'))}</th><th>Invoice #</th><th>GL</th><th class="num">${esc(L2('Amount', 'Monto'))}</th></tr></thead><tbody>${list.map(t =>
+      `<tr${mset.has(t.id) ? ' class="no"' : ''}><td>${t.n}</td><td>${esc(t.last4 ? '*' + t.last4 : '')} ${esc(hotelShort(t.hotel))}</td><td>${esc(ivD(t.date))}${t.attr_date ? ` <small>(${esc(L2('attr.', 'atrib.'))} ${esc(ivD(t.attr_date))})</small>` : ''}</td><td>${esc(t.vendor || '')}${mset.has(t.id) ? ` <small>${esc(L2('no receipt', 'sin recibo'))}</small>` : ''}</td><td>${esc(t.invoice || '')}</td><td>${esc([t.gl_code, t.gl_name].filter(Boolean).join(' '))}</td><td class="num">${esc(ivM(t.amount))}</td></tr>`).join('')}</tbody>
+    <tfoot>${[...by].map(([k, v]) => `<tr><td colspan="6">${esc(L2('Total', 'Total'))} ${esc(k)}</td><td class="num">${esc(ivM(v))}</td></tr>`).join('')}${by.size > 1 ? `<tr class="all"><td colspan="6">${esc(L2('Total', 'Total'))}</td><td class="num">${esc(ivM(tot))}</td></tr>` : ''}</tfoot></table></section>` : '';
+  let box = $('#ivpArea'); if (!box) { box = document.createElement('div'); box.id = 'ivpArea'; box.setAttribute('aria-hidden', 'true'); document.body.appendChild(box); }
+  box.innerHTML = head + pages.join('');
+  say(L2('Getting the pictures ready…', 'Preparando las imágenes…'));
+  await Promise.all([...box.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; setTimeout(r, 8000); })));
+  let pg = $('#ivpPage'); if (!pg) { pg = document.createElement('style'); pg.id = 'ivpPage'; document.head.appendChild(pg); } pg.textContent = '@page{size:letter portrait;margin:9mm}';
+  document.body.classList.add('ivpon');
+  const off = () => { document.body.classList.remove('ivpon'); box.innerHTML = ''; pg.textContent = ''; window.removeEventListener('afterprint', off); };
+  window.addEventListener('afterprint', off);
+  say(miss.length ? L2(`${miss.length} without a receipt: they are marked on the list.`, `${miss.length} sin recibo: salen marcados en la lista.`) : '');
+  setTimeout(() => { window.print(); setTimeout(off, 60000); }, 60);
+}
 async function ivSeeInv(id, kind){
   const tx = kind === 'tx', r = (((IV.d && (tx ? IV.d.tx : IV.d.rows)) || [])).find(x => x.id === id); if (!r) return;
   const c = tx ? (((IV.d && IV.d.cards) || []).find(x => x.id === r.card) || {}) : null;
@@ -13966,8 +14033,9 @@ function ivCsv(){
   const q = v => { const s = String(v == null ? '' : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   let head, lines, name;
   if (IV.tab === 'cards') { const cards = new Map(((IV.d && IV.d.cards) || []).map(c => [c.id, c]));
-    head = ['Card', 'Hotel', 'Invoice', 'Vendor', 'Date', 'Amount', 'GL code', 'GL description', 'Note'];
-    lines = ivTxAll().map(t => ['*' + (cards.get(t.card) || {}).last4, t.hotel, t.invoice, t.vendor, t.date, t.amount, t.gl_code, t.gl_name, t.note]); name = 'debit-cards';
+    head = ['#', 'Hotel', 'Card', 'Charge date', 'Attributed to', 'Month', 'Vendor', 'Invoice #', 'Amount', 'GL code', 'GL description', 'Note', 'Receipt saved', 'Entered by', 'Entered at'];
+    lines = ivTxList().map(t => [t.n, hotelShort(t.hotel) || t.hotel, t.last4 ? '*' + t.last4 : '', t.date, t.attr_date, (t.month || '').slice(0, 7), t.vendor, t.invoice, t.amount == null ? '' : Number(t.amount).toFixed(2), t.gl_code, t.gl_name, t.note,
+      t.photo ? 'Yes' : 'No', t.by, t.at ? new Date(t.at).toLocaleString('en-US') : '']); name = 'debit-cards'; void cards;
   } else if (IV.tab === 'gl') { const {hs, list} = ivGlData();
     head = ['GL code', 'GL description', ...hs, 'Total', 'No invoice']; lines = list.map(g => [g.code, g.name, ...hs.map(h => (g.h[h] || 0).toFixed(2)), g.tot.toFixed(2), g.noinv.toFixed(2)]); name = 'by-gl';
   } else { head = ['Hotel', 'Type', 'PO #', 'Date order placed', 'Vendor', 'Concept', 'Department', 'GL code', 'GL description', 'Amount', 'Invoice #', 'Invoice date', 'BS', 'BS by', 'M3', 'M3 posted', 'M3 paid', 'Note'];
@@ -13997,6 +14065,7 @@ async function ivMark(ids, what){
     if ((b = at('[data-ivst]'))) { IV.f.st = IV.f.st === b.dataset.ivst ? '' : b.dataset.ivst; ivRender(); return; }
     if (at('[data-ivnew]')) { ivEdit(null); return; }
     if (at('[data-ivcsv]')) { ivCsv(); return; }
+    if (at('[data-ivtxprint]')) { ivTxPrintAsk(); return; }
     if (at('[data-ivgllist]')) { ivGlList(); return; }
     if (at('[data-ivlook]')) { ivGlLook(); return; }
     if ((b = at('[data-ivtxnew]'))) { ivTxEdit(null, b.dataset.ivtxnew); return; }
