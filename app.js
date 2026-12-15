@@ -1164,7 +1164,7 @@ const canEditMsg = m => !!(S.me && m && (m.staff_id === S.me.id || S.me.role ===
 const edTag = m => m.edited_at ? `<span class="edtag" title="${esc((m.edited_by || '') + ' · ' + fmtFull(T(m.edited_at)))}">· <span>Edited</span></span>` : '';
 const COPY_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 function rxChips(m){
-  return (m.reactions || []).map(x => `<button class="rx ${x.mine ? 'mine' : ''}" data-rx="${esc(m.id)}" data-e="${esc(x.e)}" title="${esc((x.names || []).join(', '))}">${rxShow(esc(x.e))}<b>${x.n}</b></button>`).join('');
+  return (m.reactions || []).map(x => `<button class="rx ${x.mine ? 'mine' : ''}" data-rx="${esc(m.id)}" data-e="${esc(x.e)}" data-rxwho="${esc((x.names || []).join('\n'))}" aria-label="${esc(rxShow(x.e) + ' ' + x.n + ': ' + (x.names || []).join(', '))}">${rxShow(esc(x.e))}<b>${x.n}</b></button>`).join('');
 }
 function rxPick(m){
   if (S.rxOpen !== m.id) return '';
@@ -4529,8 +4529,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.22.2';
+const APP_VERSION = '2.22.3';
 const CHANGES = [
+  {v: '2.22.3', d: '2026-12-15', en: ['Hotel News likes work like Facebook: one Like button. Tap it to like or take it back; hold it (or rest the mouse on it) to pick Love, Celebrate, Clap or Haha. Under the post you see the top reactions and the total: rest the mouse on them to see who reacted, tap them for the full list by reaction', 'Chat: rest the mouse on a reaction, or hold it on the phone, to see who reacted'],
+    es: ['Los likes de Hotel News funcionan como en Facebook: un solo botón Me gusta. Tócalo para dar o quitar el like; déjalo presionado (o pasa el mouse encima) para escoger Me encanta, Celebrar, Aplausos o Me divierte. Debajo de la publicación ves las reacciones más usadas y el total: pasa el mouse para ver quién reaccionó, tócalo para ver la lista completa por reacción', 'Chat: pasa el mouse sobre una reacción, o déjala presionada en el teléfono, para ver quién reaccionó']},
   {v: '2.22.2', d: '2026-12-15', en: ['Board › Print: new Master Board choice. Every housekeeper’s table on one landscape sheet for the supervisor, like the Daily Room Distribution Board on screen: totals on top, one column per housekeeper with her check-outs and stayovers numbered, each room’s code, N/S, linen change due, her estimated out time and a box to tick when inspected. All and the sheets per housekeeper stay the same'], es: ['Board › Imprimir: nueva opción Master Board. Las tablas de todas las housekeepers en una sola hoja horizontal para la supervisora, como el Daily Room Distribution Board en pantalla: totales arriba, una columna por housekeeper con sus salidas y servicios numerados, el código de cada cuarto, N/S, cambio de sábanas, su hora aproximada de salida y una casilla para marcar al inspeccionar. Todas y las hojas por housekeeper quedan igual']},
   {v: '2.22.1', d: '2026-12-15', en: ['Windows keep their margins again: after using Go to (Ctrl+K), the next windows, like Today’s split in Board, opened with no inner margin. Today’s split also lines up its numbers'], es: ['Las ventanas vuelven a tener su margen: después de usar Ir a (Ctrl+K), las siguientes ventanas, como El reparto de hoy en Board, se abrían sin margen interno. El reparto de hoy además alinea sus números']},
   {v: '2.22.0', d: '2026-12-15', en: ['Menu in order. On a computer each group is a folder with its icon and an arrow, its sections indented under it; only one folder stays open, and the group of the page you open opens by itself (you can turn this off in Reorder menu). On a phone every group shows at once, none cut off at the edge. Ctrl+K, or "Go to" at the top of the side menu, jumps to any section by its name.'],
@@ -11301,8 +11303,6 @@ function hmGoHtml(){
 /* ---- the feed ---- */
 function hmPostHtml(p){
   const d = HM.d, from = p.from || (p.hotels || [])[0], fresh = HM.seen0 !== null && p.staff_id !== S.me.id && Date.parse(p.at) > HM.seen0;
-  const reacts = HM_EMO.map(e => { const n = +(p.reacts || {})[e] || 0, mine = (p.mine || []).includes(e);
-    return `<button type="button" class="hmre${mine ? ' on' : ''}${n ? '' : ' z'}" data-hmre="${esc(e)}" aria-pressed="${mine}" aria-label="${esc(e)} ${n}">${e}${n ? `<i>${n}</i>` : ''}</button>`; }).join('');
   const ph = p.photo ? HM.photos.get(p.id) : null;
   return `<article class="hmpost${p.pinned ? ' pin' : ''}${fresh ? ' fresh' : ''}" data-hmp="${esc(p.id)}">
     <header><span class="av hmav${avClass(p.staff_id)}">${esc(initials(p.author))}</span><div class="grow"><b>${esc(p.author)}${from ? ` <span class="hmhchip${from === 'ALL' ? ' all' : ''}" style="--hc:${hmHot(from)}">${esc(hmFromName(from))}</span>` : ''}</b>
@@ -11311,7 +11311,7 @@ function hmPostHtml(p){
       ${p.can_edit || p.can_delete ? `<button type="button" class="iconbtn hmmore" data-hmmore aria-label="${esc(L2('Post options', 'Opciones'))}">⋯</button>` : ''}</header>
     <div class="hmbody">${esc(p.body).replace(/\n/g, '<br>')}</div>
     ${p.photo ? `<div class="hmph">${ph ? `<img src="${esc(ph)}" alt="${esc(L2('Photo', 'Foto'))}" data-hmzoom>` : `<div class="hmphl">${esc(L2('Loading photo…', 'Cargando foto…'))}</div>`}</div>` : ''}
-    <footer>${reacts}<button type="button" class="hmcm" data-hmcm>💬 ${p.comments ? `<i>${p.comments}</i>` : ''}<span>${esc(L2('Comment', 'Comentar'))}</span></button></footer></article>`;
+    ${hmFbHtml(p)}</article>`;
 }
 function hmComposerHtml(){
   const d = HM.d; if (!d || !d.can_post) return '';
@@ -15161,7 +15161,7 @@ function pfWinsHtml(){
   if (!w) return pfHotelChips(h, 'data-pfwh') + head + `<div class="card pf-empty">${esc(L2('Loading…', 'Cargando…'))}</div>`;
   const rows = (w.wins || []).map(x => `<li class="pf-win k-${esc(x.kind)}">${pfAv(x.staff, x.name, (S.staff || []).find(s => s.id === x.staff)?.role)}
     <div class="pf-wt"><div><b>${esc(x.name)}</b> ${esc(pfWinTxt(x))}</div>${x.kind === 'kudos' && x.detail && x.detail.reason ? `<div class="pf-wq">“${esc(x.detail.reason)}”</div>` : ''}<small>${esc(pfAgo(x.at))}</small></div>
-    <button type="button" class="pf-clap" data-pfclap="${esc(x.id)}" aria-pressed="${!!x.mine}" ${x.own ? 'disabled' : ''} aria-label="${esc(L2('Clap', 'Aplaudir'))}">${PF_ICO.clap}<span>${x.claps || ''}</span></button></li>`).join('');
+    <button type="button" class="pf-clap" data-pfclap="${esc(x.id)}" aria-pressed="${!!x.mine}" ${x.own ? 'aria-disabled="true"' : ''}${Array.isArray(x.clappers) ? ` data-clappers="${esc(JSON.stringify(x.clappers))}"` : ''} aria-label="${esc(L2('Clap', 'Aplaudir'))}">${PF_ICO.clap}<span>${x.claps || ''}</span></button></li>`).join('');
   return pfHotelChips(w.hotel, 'data-pfwh') + head + (rows ? `<ul class="card pf-wins">${rows}</ul>` + (PF.winsMore ? `<button type="button" class="btn sm pf-more" data-pfwmore>${esc(L2('Show more', 'Ver más'))}</button>` : '')
     : `<div class="card pf-empty">${esc(L2('No wins yet. The first level-up shows up here.', 'Todavía no hay logros. La primera subida de nivel sale aquí.'))}</div>`);
 }
@@ -15301,7 +15301,9 @@ async function pfCancel(id){
   pfTeam(true); pfLoad(true);
 }
 async function pfClap(id, btn){
-  try { const r = await call('sc_xp_clap', {p_win: id}); const w = PF.wins && PF.wins.wins.find(x => x.id === id); if (w) { w.claps = r.claps; w.mine = r.mine; }
+  if (btn && btn.getAttribute('aria-disabled') === 'true') return;
+  try { const r = await call('sc_xp_clap', {p_win: id}); const w = PF.wins && PF.wins.wins.find(x => x.id === id); if (w) { w.claps = r.claps; w.mine = r.mine; if (Array.isArray(r.clappers)) w.clappers = r.clappers; }
+    if (btn && Array.isArray(r.clappers)) btn.dataset.clappers = JSON.stringify(r.clappers);
     if (r.mine) pfSound('clap'); if (btn) { btn.setAttribute('aria-pressed', r.mine); btn.querySelector('span').textContent = r.claps || ''; } }
   catch (e) { toast(esc(pfE(e))); }
 }
@@ -20300,6 +20302,172 @@ function smPrint(){
     b.addEventListener('click', e => { e.stopPropagation(); gkOpen(); });
     tabs.insertBefore(b, tabs.firstChild); }
 })();
+
+/* ===== 2.22.3 Likes like Facebook: Hotel News gets one Like button (hover or hold for the reactions bar), a summary of
+   the top reactions with the total, and who reacted (hover the total or an icon, tap it for the full list by reaction).
+   Chat reaction chips show who reacted on hover, or on a long press on a phone. Wins claps show names once the server sends them. ===== */
+const HM_RXN = {'👍': ['Like', 'Me gusta'], '❤️': ['Love', 'Me encanta'], '🎉': ['Celebrate', 'Celebrar'], '👏': ['Clap', 'Aplausos'], '😂': ['Haha', 'Me divierte']};
+const HM_LIKE_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3Z"/><path d="M7 10l4-8a3 3 0 0 1 3 3v4h5.5a2 2 0 0 1 2 2.3l-1.2 8A2 2 0 0 1 18.3 21H7"/></svg>';
+const HM_CM_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12Z"/></svg>';
+const hmRxName = e => HM_RXN[e] ? L2(HM_RXN[e][0], HM_RXN[e][1]) : e;
+const hmRxTotal = p => HM_EMO.reduce((a, e) => a + (+(p.reacts || {})[e] || 0), 0);
+const hmRxCur = p => { const m = (p.mine || []).filter(e => HM_EMO.includes(e)); return m[m.length - 1] || ''; };
+function hmFbHtml(p){
+  const r = p.reacts || {}, n = hmRxTotal(p), cur = hmRxCur(p), c = +p.comments || 0;
+  const top = HM_EMO.filter(e => +r[e] > 0).sort((a, b) => (+r[b]) - (+r[a])).slice(0, 3);
+  const sum = n || c ? `<div class="hmsum">${n ? `<button type="button" class="hmrsum" data-hmwho aria-label="${esc(L2('See who reacted', 'Ver quién reaccionó') + ' · ' + n)}"><span class="hmrico">${top.map(e => `<i data-hmwhoe="${esc(e)}">${e}</i>`).join('')}</span><span class="hmrn">${n}</span></button>` : '<span></span>'}${c ? `<button type="button" class="hmcn" data-hmcm>${c} ${esc(c === 1 ? L2('comment', 'comentario') : L2('comments', 'comentarios'))}</button>` : ''}</div>` : '';
+  return sum + `<footer class="hmfb"><button type="button" class="hmlike${cur ? ' on' : ''}" data-hmlike aria-pressed="${!!cur}" aria-haspopup="menu" title="">${cur ? `<span class="hmle">${cur}</span>` : HM_LIKE_IC}<span>${esc(hmRxName(cur || '👍'))}</span></button><button type="button" class="hmcm" data-hmcm>${HM_CM_IC}<span>${esc(L2('Comment', 'Comentar'))}</span></button></footer>`;
+}
+/* ---- who reacted: names come from sc_feed_detail (already sends them), kept until the counts change ---- */
+const HM_WHO = new Map();
+function hmWhoGet(id){
+  const p = hmFind(id), k = JSON.stringify((p && p.reacts) || {}), c = HM_WHO.get(id);
+  if (c && c.k === k) return c.pr;
+  const pr = call('sc_feed_detail', {p_id: id}).then(x => (x.reactors || []).filter(r => HM_EMO.includes(r.emoji)).map(r => ({e: r.emoji, name: r.name})));
+  pr.catch(() => { if (HM_WHO.get(id) && HM_WHO.get(id).pr === pr) HM_WHO.delete(id); });
+  HM_WHO.set(id, {k, pr}); return pr;
+}
+/* one floating box for names, used by Hotel News, Chat and Wins */
+let fsTipEl = null, fsTipT = null, fsTipFor = null;
+function fsTipShow(anchor, html){
+  if (!fsTipEl) { fsTipEl = document.createElement('div'); fsTipEl.className = 'fstip'; fsTipEl.setAttribute('role', 'tooltip'); document.body.appendChild(fsTipEl); }
+  fsTipEl.innerHTML = html; fsTipEl.hidden = false; fsTipFor = anchor;
+  const a = anchor.getBoundingClientRect(), t = fsTipEl.getBoundingClientRect(), vw = document.documentElement.clientWidth || innerWidth;
+  let x = Math.max(8, Math.min(vw - t.width - 8, a.left + a.width / 2 - t.width / 2)), y = a.top - t.height - 8;
+  if (y < 8) y = a.bottom + 8;
+  fsTipEl.style.left = x + 'px'; fsTipEl.style.top = y + 'px';
+}
+function fsTipHide(){ clearTimeout(fsTipT); fsTipFor = null; if (fsTipEl) fsTipEl.hidden = true; }
+function fsWhoLines(list, head, max){
+  max = max || 15; const by = new Map();
+  list.forEach(r => { const k = r.name || '?'; if (!by.has(k)) by.set(k, []); if (r.e && !by.get(k).includes(r.e)) by.get(k).push(r.e); });
+  const ns = [...by.entries()], more = ns.length - max;
+  return (head ? `<b class="fstiph">${head}</b>` : '') + `<ul>${ns.slice(0, max).map(([n, es]) => `<li>${es.length && !head ? `<span class="fstipe">${es.map(rxShow).join('')}</span>` : ''}${esc(n)}</li>`).join('')}</ul>`
+    + (more > 0 ? `<span class="fstipm">${esc(L2('and ' + more + ' more', 'y ' + more + ' más'))}</span>` : '');
+}
+/* the list of everyone who reacted, with a tab per reaction (like Facebook) */
+const FSW = {list: [], emos: [], tab: '', title: ''};
+function fsWhoModalHtml(){
+  const L = FSW.list, cnt = e => L.filter(r => r.e === e).length;
+  const emos = FSW.emos.filter(e => cnt(e) > 0), people = new Map();
+  L.filter(r => !FSW.tab || r.e === FSW.tab).forEach(r => { if (!people.has(r.name)) people.set(r.name, []); if (r.e && !people.get(r.name).includes(r.e)) people.get(r.name).push(r.e); });
+  const tabs = emos.length > 1 || !emos.length ? `<div class="fswtabs" role="tablist"><button type="button" role="tab" data-fswt="" aria-selected="${!FSW.tab}">${esc(L2('All', 'Todas'))} <i>${new Set(L.map(r => r.name)).size}</i></button>${emos.map(e => `<button type="button" role="tab" data-fswt="${esc(e)}" aria-selected="${FSW.tab === e}" title="${esc(hmRxName(e))}">${rxShow(e)} <i>${cnt(e)}</i></button>`).join('')}</div>` : '';
+  return `<h2>${esc(FSW.title)}</h2>${tabs}<ul class="fswlist">${[...people.entries()].map(([n, es]) => `<li><span class="av hmav sm">${esc(initials(n))}</span><b>${esc(n)}</b><span class="fswe">${es.map(rxShow).join('')}</span></li>`).join('') || `<li class="hint">${esc(L2('Nobody yet.', 'Nadie todavía.'))}</li>`}</ul>
+    <div class="btnrow" style="margin-top:12px"><button class="btn" data-close>${esc(L2('Close', 'Cerrar'))}</button></div>`;
+}
+function fsWhoModal(list, emos, title, tab){ fsTipHide(); Object.assign(FSW, {list, emos, title, tab: tab || ''}); openModal(fsWhoModalHtml()); }
+async function hmWhoModal(id, tab){
+  fsTipHide(); openModal(`<h2>${esc(L2('Reactions', 'Reacciones'))}</h2><p class="lead">${esc(L2('Loading…', 'Cargando…'))}</p>`);
+  try { fsWhoModal(await hmWhoGet(id), HM_EMO, L2('Reactions', 'Reacciones'), tab); }
+  catch (e) { openModal(`<p class="err">${esc(hmErr(e))}</p><button class="btn" data-close>${esc(L2('Close', 'Cerrar'))}</button>`); }
+}
+/* chat: everyone who reacted to one message */
+function rxWhoList(mid){ const m = (S.messages || []).find(x => x.id === mid); return m ? (m.reactions || []).flatMap(x => (x.names || []).map(n => ({e: x.e, name: n}))) : []; }
+function rxChatModal(mid, e){ fsWhoModal(rxWhoList(mid), REACTS, L2('Reactions', 'Reacciones'), e); }
+function clapModal(btn){ let ns = []; try { ns = JSON.parse(btn.dataset.clappers || '[]'); } catch {} fsWhoModal(ns.map(n => ({e: '👏', name: n})), ['👏'], L2('Claps', 'Aplausos'), ''); }
+/* ---- give a reaction: one per person, like Facebook; picking another one swaps it ---- */
+const HM_RXBUSY = new Set();
+async function hmSetRx(id, e){
+  rbClose(); const p = hmFind(id); if (!p || HM_RXBUSY.has(id)) return;
+  const mine = (p.mine || []).filter(x => HM_EMO.includes(x)), off = mine.filter(x => x !== e), on = e && !mine.includes(e) ? [e] : [];
+  if (!off.length && !on.length) return;
+  const r = {...(p.reacts || {})}; off.forEach(x => { r[x] = Math.max(0, (+r[x] || 0) - 1); if (!r[x]) delete r[x]; }); on.forEach(x => { r[x] = (+r[x] || 0) + 1; });
+  hmPut({...p, reacts: r, mine: e ? [e] : []}); HM_WHO.delete(id); HM_RXBUSY.add(id);
+  if (on.length && navigator.vibrate) navigator.vibrate(12);
+  try { let last = null; for (const x of off.concat(on)) last = await call('sc_feed_react', {p_id: id, p_emoji: x}); if (last) hmPut(last); }
+  catch (err) { toast(esc(hmErr(err))); hmPut(p); }
+  finally { HM_RXBUSY.delete(id); HM_WHO.delete(id); }
+}
+/* ---- the reactions bar over the Like button ---- */
+const RB = {el: null, id: null, btn: null, showT: null, hideT: null, touch: null, hot: null, eat: 0};
+function rbEl(){
+  if (RB.el) return RB.el;
+  const d = document.createElement('div'); d.className = 'hmrxbar'; d.id = 'hmRxBar'; d.setAttribute('role', 'menu'); d.hidden = true; document.body.appendChild(d);
+  return (RB.el = d);
+}
+function rbOpen(btn){
+  const post = btn.closest('[data-hmp]'); if (!post) return;
+  clearTimeout(RB.hideT); fsTipHide();
+  const id = post.dataset.hmp, p = hmFind(id), cur = p ? hmRxCur(p) : '', el = rbEl();
+  el.innerHTML = HM_EMO.map(e => `<button type="button" role="menuitem" data-hmpick="${esc(e)}" class="${e === cur ? 'on' : ''}" aria-label="${esc(hmRxName(e))}"><span class="hmrxl">${esc(hmRxName(e))}</span>${e}</button>`).join('');
+  RB.id = id; RB.btn = btn; el.hidden = false; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
+  const a = btn.getBoundingClientRect(), t = el.getBoundingClientRect(), vw = document.documentElement.clientWidth || innerWidth;
+  const x = Math.max(8, Math.min(vw - t.width - 8, a.left - 4)); let y = a.top - t.height - 6; if (y < 8) y = a.bottom + 6;
+  el.style.left = x + 'px'; el.style.top = y + 'px';
+}
+function rbClose(){ clearTimeout(RB.showT); clearTimeout(RB.hideT); if (RB.el) RB.el.hidden = true; rbHot(null); RB.id = null; RB.btn = null; }
+function rbHot(b){ if (RB.hot === b) return; if (RB.hot) RB.hot.classList.remove('hot'); RB.hot = b; if (b) { b.classList.add('hot'); if (navigator.vibrate) navigator.vibrate(6); } }
+const rbAt = (x, y) => { const t = document.elementFromPoint ? document.elementFromPoint(x, y) : null; return (t && t.closest && t.closest('#hmRxBar [data-hmpick]')) || null; };
+/* mouse: hover the Like button for the bar; hover the total, an icon, a chat chip or a clap for names */
+const fsMouse = e => e.pointerType === 'mouse' || (!e.pointerType && !('ontouchstart' in window));
+document.addEventListener('pointerover', e => {
+  if (!fsMouse(e) || !e.target.closest) return;
+  const lk = e.target.closest('#view-home [data-hmlike]');
+  if (lk || e.target.closest('#hmRxBar')) { clearTimeout(RB.hideT); if (lk && RB.btn !== lk) { clearTimeout(RB.showT); RB.showT = setTimeout(() => rbOpen(lk), 450); } }
+  const w = e.target.closest('#view-home [data-hmwhoe], #view-home [data-hmwho], #feed .rx[data-rxwho], [data-clappers]');
+  if (!w || w === fsTipFor) return;
+  clearTimeout(fsTipT);
+  fsTipT = setTimeout(async () => {
+    if (w.matches('.rx[data-rxwho]')) { const ns = w.dataset.rxwho ? w.dataset.rxwho.split('\n') : []; if (ns.length) fsTipShow(w, fsWhoLines(ns.map(n => ({name: n})), `${rxShow(w.dataset.e)} ${ns.length}`)); return; }
+    if (w.matches('[data-clappers]')) { let ns = []; try { ns = JSON.parse(w.dataset.clappers); } catch {} if (ns.length) fsTipShow(w, fsWhoLines(ns.map(n => ({name: n})), `👏 ${ns.length}`)); return; }
+    const post = w.closest('[data-hmp]'); if (!post) return; const id = post.dataset.hmp, only = w.dataset.hmwhoe || '';
+    fsTipShow(w, `<span class="fstipm">${esc(L2('Loading…', 'Cargando…'))}</span>`);
+    try { const L = await hmWhoGet(id); if (fsTipFor !== w) return;
+      const sub = only ? L.filter(r => r.e === only) : L;
+      fsTipShow(w, fsWhoLines(sub, only ? `${only} ${esc(hmRxName(only))} · ${sub.length}` : '')); }
+    catch { if (fsTipFor === w) fsTipHide(); }
+  }, 220);
+});
+document.addEventListener('pointerout', e => {
+  if (!fsMouse(e) || !e.target.closest) return;
+  const to = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget : null;
+  if (e.target.closest('#view-home [data-hmlike], #hmRxBar') && !(to && to.closest('#view-home [data-hmlike], #hmRxBar'))) {
+    clearTimeout(RB.showT); clearTimeout(RB.hideT); RB.hideT = setTimeout(rbClose, 350); }
+  const w = e.target.closest('[data-hmwhoe], [data-hmwho], .rx[data-rxwho], [data-clappers]');
+  if (w && !(to && w.contains(to))) fsTipHide();
+});
+/* touch: hold the Like button, slide to a reaction and let go (or tap one); hold a chat chip or a clap for the names */
+document.addEventListener('touchstart', e => {
+  const t = e.target.closest && e.target.closest('#view-home [data-hmlike], #feed .rx[data-rxwho], [data-clappers]'); if (!t || e.touches.length > 1) return;
+  const p = e.touches[0]; clearTimeout(RB.touch && RB.touch.t);
+  RB.touch = {el: t, x: p.clientX, y: p.clientY, fired: false, t: setTimeout(() => {
+    if (!RB.touch || RB.touch.el !== t) return; RB.touch.fired = true; if (navigator.vibrate) navigator.vibrate(18);
+    if (t.matches('[data-hmlike]')) rbOpen(t);
+    else if (t.matches('.rx[data-rxwho]')) rxChatModal(t.dataset.rx, t.dataset.e);
+    else clapModal(t);
+  }, 450)};
+}, {passive: true});
+document.addEventListener('touchmove', e => {
+  const T = RB.touch; if (!T) return; const p = e.touches[0];
+  if (!T.fired) { if (Math.hypot(p.clientX - T.x, p.clientY - T.y) > 10) { clearTimeout(T.t); RB.touch = null; } return; }
+  if (T.el.matches('[data-hmlike]')) { if (e.cancelable) e.preventDefault(); rbHot(rbAt(p.clientX, p.clientY)); }
+}, {passive: false});
+const rbTouchEnd = e => {
+  const T = RB.touch; if (!T) return; clearTimeout(T.t); RB.touch = null; if (!T.fired) return;
+  if (e.cancelable) e.preventDefault(); RB.eat = Date.now();
+  if (T.el.matches('[data-hmlike]')) { const b = RB.hot; rbHot(null); if (b && RB.id) hmSetRx(RB.id, b.dataset.hmpick); }
+};
+document.addEventListener('touchend', rbTouchEnd, {passive: false});
+document.addEventListener('touchcancel', () => { if (RB.touch) { clearTimeout(RB.touch.t); RB.touch = null; } rbHot(null); });
+document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('[data-hmlike], #hmRxBar, .rx[data-rxwho], [data-clappers]')) e.preventDefault(); });
+/* clicks: capture first so a long press never also toggles the chip, the clap or the Like */
+document.addEventListener('click', e => {
+  if (!e.target.closest) return;
+  if (Date.now() - RB.eat < 700 && e.target.closest('[data-hmlike], .rx[data-rxwho], [data-clappers]')) { e.stopPropagation(); e.preventDefault(); return; }
+  const pick = e.target.closest('#hmRxBar [data-hmpick]');
+  if (pick) { e.stopPropagation(); const id = RB.id, p = id && hmFind(id), x = pick.dataset.hmpick; if (p) hmSetRx(id, hmRxCur(p) === x ? null : x); else rbClose(); return; }
+  const lk = e.target.closest('#view-home [data-hmlike]');
+  if (lk) { e.stopPropagation(); const post = lk.closest('[data-hmp]'), id = post && post.dataset.hmp, p = id && hmFind(id); if (!p) return;
+    if (RB.btn === lk && RB.el && !RB.el.hidden && !fsMouse(e)) return rbClose();
+    return hmSetRx(id, hmRxCur(p) ? null : '👍'); }
+  const who = e.target.closest('#view-home [data-hmwho]');
+  if (who) { e.stopPropagation(); const post = who.closest('[data-hmp]'); if (post) hmWhoModal(post.dataset.hmp, (e.target.closest('[data-hmwhoe]') || {dataset: {}}).dataset.hmwhoe); return; }
+  const wt = e.target.closest('#modalBody [data-fswt]');
+  if (wt) { e.stopPropagation(); FSW.tab = wt.dataset.fswt; $('#modalBody').innerHTML = fsWhoModalHtml(); return; }
+  if (RB.el && !RB.el.hidden && !e.target.closest('#hmRxBar')) rbClose();
+}, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { rbClose(); fsTipHide(); } });
+addEventListener('scroll', () => { fsTipHide(); if (RB.el && !RB.el.hidden && !RB.touch) rbClose(); }, true);
 
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();
