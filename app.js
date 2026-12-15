@@ -4528,8 +4528,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.21.7';
+const APP_VERSION = '2.22.0';
 const CHANGES = [
+  {v: '2.22.0', d: '2026-12-15', en: ['Menu in order. On a computer each group is a folder with its icon and an arrow, its sections indented under it; only one folder stays open, and the group of the page you open opens by itself (you can turn this off in Reorder menu). On a phone every group shows at once, none cut off at the edge. Ctrl+K, or "Go to" at the top of the side menu, jumps to any section by its name.'],
+    es: ['Menú más ordenado. En la computadora cada grupo es una carpeta con su ícono y una flecha, con sus secciones debajo; queda abierta una sola carpeta, y el grupo de la página que abres se abre solo (se puede apagar en Ordenar menú). En el teléfono se ven todos los grupos a la vez, sin que se corten en la orilla. Ctrl+K, o "Ir a…" arriba del menú lateral, te lleva a cualquier sección por su nombre.']},
   {v: '2.21.7', d: '2026-12-15', en: ['Invoice → Debit cards: "Print receipts" prints every saved receipt of the month, one per page, for all cards or one card, after a list of the charges with totals per card. Charges without a receipt are marked on the list', 'The Debit cards CSV now has everything to match the bank statement: #, hotel, card, charge date, attributed day, month, vendor, invoice, amount, GL, note, whether a receipt is saved, and who entered it and when. The # is the same as on each printed receipt'],
     es: ['Invoice → Debit cards: "Imprimir recibos" imprime todos los recibos guardados del mes, uno por página, de todas las tarjetas o de una, después de una lista de los cargos con totales por tarjeta. Los cargos sin recibo salen marcados en la lista', 'El CSV de Debit cards ahora trae todo para cuadrar con el estado de cuenta: #, hotel, tarjeta, fecha del cargo, día atribuido, mes, proveedor, invoice, monto, GL, nota, si tiene recibo, y quién lo entró y cuándo. El # es el mismo que sale en cada recibo impreso']},
   {v: '2.21.6', d: '2026-12-14', en: ['P&L: the GL lines behind an amount now show as a lined-up table (date, reference, detail, JEID, source, page, amount); tap a line to open the original GL with it in yellow. The original GL view no longer has the side list: a bar above the page names the line, with arrows to step through the lines.'], es: ['P&L: las líneas del GL detrás de un monto ahora salen en una tabla alineada (fecha, referencia, detalle, JEID, origen, página, monto); toca una línea para abrir el GL original con ella en amarillo. La vista del GL original ya no tiene la lista del lado derecho: una barra arriba de la página dice qué línea es, con flechas para pasar de una línea a otra.']},
@@ -20172,6 +20174,98 @@ function smPrint(){
   window.fsFreqPaint = freqPaint;
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#menuBtn, #ctrBtn, [data-rdgo="menu"]')) { try { freqPaint(); } catch {} } }, true);
   try { freqPaint(); } catch {}
+})();
+
+/* ===== 2.22.0 Menu in order (ideas taken from the sample PMS Franklin sent, Dec 15):
+   computer: the groups are folders (icon, name, arrow) with their sections indented under them, one folder open at a time, and the group of the page you open opens by itself (switch in Reorder menu);
+   phone: every group shows in the group grid, none cut off at the edge;
+   Ctrl+K (⌘K on a Mac) or "Go to" at the top of the side menu: type a section's name and press Enter. Who can open what does not change. ===== */
+(function fsMenu22(){
+  const oneKey = () => 'sc.menuOne.' + (S.me ? S.me.id : '');
+  const oneWant = () => ls.get(oneKey(), 1) !== 0;
+  const oneOn = () => !!S.me && oneWant() && DESK_MQ.matches && !MN.on;
+  // fold every group but g (the open page's row always shows, even inside a folded group)
+  function openOnly(g){
+    if (!oneOn() || !g) return;
+    const want = MCATS.map(m => m[0]).filter(x => x !== g), cur = mnColl();
+    if (want.length === cur.size && want.every(x => cur.has(x))) return;
+    ls.set(mnCKey(), want); mnApply();
+  }
+  let booted = false;
+  const rawMn = mnApply;
+  mnApply = function(){ rawMn(); if (!booted && S.me && S.tab && oneOn()) { booted = true; openOnly(catOf(S.tab)); } };
+  const rawTab = setTab;
+  setTab = function(){ const r = rawTab.apply(this, arguments); try { if (S.tab && S.tab !== 'rooms') openOnly(catOf(S.tab)); } catch {} return r; };
+  // a click on a group's heading: opening it closes the others (closing it leaves them all closed)
+  document.addEventListener('click', e => {
+    if (!e.target.closest || MN.on || e.target.closest('[data-mnmv]')) return;
+    const hd = e.target.closest('#tabs .railhd'); if (!hd || !oneOn()) return;
+    const g = hd.dataset.cg; if (!mnColl().has(g)) openOnly(g);
+  }, true);
+  // folders: each group heading on the computer gets its group's icon, like a folder row
+  document.querySelectorAll('#tabs .railhd').forEach(hd => { if (hd.querySelector('.rhic')) return;
+    const sv = document.querySelector(`#mCats [data-cat="${hd.dataset.cg}"] .tic svg`); if (!sv) return;
+    const ic = document.createElement('span'); ic.className = 'rhic'; ic.innerHTML = sv.outerHTML; hd.insertBefore(ic, hd.firstChild); });
+  // the switch, in Reorder menu (computer only)
+  const ed = $('#mnEd');
+  if (ed) {
+    const w = document.createElement('label'); w.className = 'mnone'; w.setAttribute('data-noi18n', '');
+    w.innerHTML = `<input type="checkbox" id="mnOne"><span>${esc(L2('One group open at a time', 'Un grupo abierto a la vez'))}</span>`;
+    const btns = ed.querySelector('.mnbtns'); ed.insertBefore(w, btns);
+    w.querySelector('input').addEventListener('change', e => { if (e.target.checked) ls.del(oneKey()); else ls.set(oneKey(), 0); });
+    document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#mnEdBtn')) { const c = $('#mnOne'); if (c) c.checked = oneWant(); } }, true);
+    document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-mned="save"], [data-mned="x"]')) setTimeout(() => { if (S.tab) openOnly(catOf(S.tab)); }, 0); });
+  }
+  // "Go to": jump to any section you can open, by name
+  const fold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+  const gName = g => { const m = MCATS.find(x => x[0] === g); return m ? L2(m[1], m[2]) : ''; };
+  // a few Spanish words for sections whose name stays in English
+  const GK_ALIAS = {laundry: 'lavanderia ropa', punch: 'ponchado marcaje', board: 'tablero', hkplan: 'salidas', linv: 'inventario sabanas', kpi: 'indicadores', radio: 'walkie', orders: 'ordenes', invoice: 'facturas', pl: 'p&l estado de resultados'};
+  function gkList(q){
+    const o = mnCur(), out = [], f = fold(q);
+    o.groups.forEach(g => (o.tabs[g] || []).forEach(t => { if (t === 'rooms' || !catTabOk(t)) return; const n = rdTabName(t); if (!n) return;
+      const hay = fold(n + ' ' + gName(g) + ' ' + t + ' ' + (GK_ALIAS[t] || '')); if (!f || f.split(/\s+/).every(w => hay.includes(w))) out.push({t, n, g: gName(g)}); }));
+    const rm = {t: 'rooms', n: L2('Search a room', 'Buscar habitación'), g: ''};
+    if (!f || fold(rm.n + ' room cuarto habitacion').includes(f)) out.unshift(rm);
+    return out;
+  }
+  let gkSel = 0;
+  function gkPaint(){
+    const box = $('#gkList'), q = ($('#gkQ') || {}).value || ''; if (!box) return;
+    const l = gkList(q); if (gkSel >= l.length) gkSel = Math.max(0, l.length - 1);
+    box.innerHTML = l.length ? l.map((x, i) => { const s = document.querySelector(x.t === 'rooms' ? '#roomsBtn svg' : `#tabs button[data-tab="${x.t}"] svg`);
+      return `<button type="button" class="gkrow" role="option" data-gk="${esc(x.t)}" aria-selected="${i === gkSel}"><span class="gkic">${s ? s.outerHTML.replace(/ id="[^"]*"/g, '') : ''}</span><span class="gkn">${esc(x.n)}</span>${x.g ? `<span class="gkg">${esc(x.g)}</span>` : ''}</button>`; }).join('')
+      : `<div class="small gknone">${esc(L2('No section with that name.', 'No hay ninguna sección con ese nombre.'))}</div>`;
+    const cur = box.querySelector('[aria-selected="true"]'); if (cur) cur.scrollIntoView({block: 'nearest'});
+  }
+  function gkGo(t){ closeModal(); if (t === 'rooms') { $('#roomsBtn').click(); return; } setTab(t); try { menuOpen(false); } catch {} }
+  function gkOpen(){
+    if (!S.me || $('#app').hidden) return;
+    openModal(`<div class="gk" data-noi18n><div class="gkhead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="gkQ" type="search" autocomplete="off" spellcheck="false" placeholder="${esc(L2('Go to… type a section', 'Ir a… escribe una sección'))}" aria-label="${esc(L2('Go to a section', 'Ir a una sección'))}" aria-controls="gkList"><kbd>Esc</kbd></div>
+      <div class="gklist" id="gkList" role="listbox"></div><div class="gkfoot">${esc(L2('↑ ↓ to move · Enter to open', '↑ ↓ para moverte · Enter para abrir'))}</div></div>`);
+    $('#modalBody').classList.add('gkdlg'); gkSel = 0; gkPaint();
+    const q = $('#gkQ'); q.focus();
+    q.addEventListener('input', () => { gkSel = 0; gkPaint(); });
+    q.addEventListener('keydown', e => { const n = $('#gkList').querySelectorAll('[data-gk]').length;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (n) { gkSel = (gkSel + (e.key === 'ArrowDown' ? 1 : n - 1)) % n; gkPaint(); } }
+      else if (e.key === 'Enter') { e.preventDefault(); const b = $('#gkList').querySelector('[aria-selected="true"]'); if (b) gkGo(b.dataset.gk); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeModal(); } });
+    $('#gkList').addEventListener('click', e => { const b = e.target.closest('[data-gk]'); if (b) gkGo(b.dataset.gk); });
+  }
+  document.addEventListener('keydown', e => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || (e.key || '').toLowerCase() !== 'k') return;
+    if (!S.me || $('#app').hidden) return;
+    e.preventDefault(); if ($('#modal').hidden) gkOpen(); else if ($('#modalBody').classList.contains('gkdlg')) closeModal();
+  });
+  // the "Go to" line at the top of the side menu (computer)
+  const tabs = $('#tabs');
+  if (tabs) { const b = document.createElement('button'); b.type = 'button'; b.className = 'gkrail'; b.id = 'gkRail'; b.setAttribute('data-noi18n', '');
+    const mac = /Mac|iPhone|iPad/.test(navigator.platform || '');
+    b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span class="gkl">${esc(L2('Go to…', 'Ir a…'))}</span><kbd>${mac ? '⌘' : 'Ctrl'} K</kbd>`;
+    b.title = L2('Go to a section', 'Ir a una sección'); b.setAttribute('aria-label', b.title);
+    b.addEventListener('click', e => { e.stopPropagation(); gkOpen(); });
+    tabs.insertBefore(b, tabs.firstChild); }
 })();
 
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }

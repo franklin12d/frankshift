@@ -5580,3 +5580,57 @@ button.odph:focus-visible{outline:3px solid var(--brand,#6A4DF4);outline-offset:
   .ivp-pg header span{font-size:8.5pt;color:#444}
   .ivp-pg img{flex:1;min-height:0;width:100%;object-fit:contain;object-position:top center}
 }
+/* 2.22.0 Menu in order */
+/* phone: 7 or 8 groups (managers) show in a 4-column grid, none cut off at the edge */
+.tabs .mcats[data-n="7"],.tabs .mcats[data-n="8"]{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:3px}
+.app .tabs .mcats[data-n="7"] .mcat,.app .tabs .mcats[data-n="8"] .mcat{flex-direction:column!important;gap:3px!important;padding:6px 1px!important;min-height:52px!important;min-width:0!important}
+.app .tabs .mcats[data-n="7"] .mcat .tl,.app .tabs .mcats[data-n="8"] .mcat .tl{font-size:11.5px!important;letter-spacing:-.25px!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important}
+/* "Go to" at the top of the side menu, computer only */
+@media (max-width:899px){ .app .tabs .gkrail,.app.menu-open .tabs .gkrail{display:none!important} }
+.gkrail{display:none}
+@media (min-width:900px){
+  .app .tabs .gkrail{display:flex!important;align-items:center;gap:8px;order:1;flex:none;margin:2px 10px 8px;padding:0 10px;height:36px;border-radius:10px;border:1px solid var(--rail-line,rgba(255,255,255,.22));background:rgba(255,255,255,.10);color:var(--rail-ink-2,rgba(255,255,255,.85));font:500 14px var(--f-body);cursor:pointer;text-align:left;width:auto}
+  .app .tabs .gkrail:hover{background:var(--rail-hover,rgba(255,255,255,.18))}
+  .app .tabs .gkrail svg{width:16px;height:16px;flex:none}
+  .app .tabs .gkrail .gkl{flex:1;min-width:0}
+  .app .tabs .gkrail kbd{font:600 11px var(--f-body);padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.16);color:inherit}
+  .app.railmin .tabs .gkrail{justify-content:center;padding:0;margin:2px 8px 8px}
+  .app.railmin .tabs .gkrail .gkl,.app.railmin .tabs .gkrail kbd{display:none}
+  .tabs.mnon .gkrail{display:none!important}
+}
+/* the "Go to" box */
+#modalBody.gkdlg{max-width:560px;width:min(560px,calc(100vw - 32px));padding:0;overflow:hidden;align-self:start;margin-top:12vh}
+.gk .gkhead{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.gk .gkhead svg{width:18px;height:18px;color:var(--ink-3);flex:none}
+.gk .gkhead input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:500 16px var(--f-body);height:36px}
+.gk kbd{font:600 11px var(--f-body);padding:2px 6px;border-radius:6px;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}
+.gk .gklist{max-height:min(380px,55vh);overflow:auto;padding:6px}
+.gk .gkrow{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:6px 10px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:500 15px var(--f-body);cursor:pointer;text-align:left}
+.gk .gkrow[aria-selected="true"],.gk .gkrow:hover{background:var(--accent-soft,rgba(106,77,244,.10))}
+.gk .gkrow[aria-selected="true"] .gkn{color:var(--accent)}
+.gk .gkic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--ink-2);flex:none}
+.gk .gkic svg{width:17px;height:17px}
+.gk .gkn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gk .gkg{font:600 11.5px var(--f-body);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.gk .gknone{padding:14px 10px}
+.gk .gkfoot{padding:8px 16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+/* the switch in Reorder menu (computer only) */
+.mned .mnone{display:none}
+@media (min-width:900px){.mned .mnone{display:flex;align-items:center;gap:8px;margin:6px 0 2px;font:600 13.5px var(--f-body);cursor:pointer}.mned .mnone input{width:18px;height:18px;accent-color:var(--accent)}}
+
+/* 2.22.0 folders on the computer: a group is a row with its icon and an arrow; its sections sit indented under it, on a thin line */
+@media (min-width:900px){
+  .tabs .railhd .rhic{display:none}
+  .app:not(.railmin) .tabs .railhd.railhd{display:flex;align-items:center;gap:12px;height:40px;padding:0 10px;margin:2px 0 0;border-radius:12px;font:500 14.5px var(--f-body);letter-spacing:0;text-transform:none;color:var(--rail-ink-2,var(--ink-2))}
+  .app:not(.railmin) .tabs .railhd.railhd[hidden]{display:none!important}
+  .app:not(.railmin) .tabs .railhd .rhic{display:grid;place-items:center;flex:none}
+  .app:not(.railmin) .tabs .railhd .rhic svg{width:20px;height:20px}
+  .app:not(.railmin) .tabs:not(.mnon) .railhd:hover{background:var(--rail-hover,var(--surface-2));color:var(--rail-ink,var(--ink))}
+  .app:not(.railmin) .tabs .railhd:not(.rhc){color:var(--rail-ink,var(--ink));font-weight:650}
+  .app:not(.railmin) .tabs .railhd .rhtog svg{width:16px;height:16px;transform:rotate(180deg)}
+  .app:not(.railmin) .tabs .railhd.rhc .rhtog svg{transform:none}
+  .app:not(.railmin) .tabs:not(.mnon) button[data-tab]{margin:0 0 0 30px!important;width:calc(100% - 30px)!important;height:34px!important;padding:0 10px 0 12px!important;gap:0!important}
+  .app:not(.railmin) .tabs:not(.mnon) button[data-tab]::before{content:"";position:absolute;left:-12px;top:-1px;bottom:-1px;width:1.5px;border-radius:1px;background:var(--rail-line,var(--line))}
+  .app:not(.railmin) .tabs:not(.mnon) button[data-tab] .tic > svg{display:none!important}
+  .app:not(.railmin) .tabs:not(.mnon) button[data-tab] .tl{font-size:14px!important}
+}
