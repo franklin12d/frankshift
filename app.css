@@ -5599,7 +5599,7 @@ button.odph:focus-visible{outline:3px solid var(--brand,#6A4DF4);outline-offset:
   .tabs.mnon .gkrail{display:none!important}
 }
 /* the "Go to" box */
-#modalBody.gkdlg{max-width:560px;width:min(560px,calc(100vw - 32px));padding:0;overflow:hidden;align-self:start;margin-top:12vh}
+#modalBody.gkdlg:has(>.gk){max-width:560px;width:min(560px,calc(100vw - 32px));padding:0;overflow:hidden;align-self:start;margin-top:12vh}
 .gk .gkhead{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
 .gk .gkhead svg{width:18px;height:18px;color:var(--ink-3);flex:none}
 .gk .gkhead input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:500 16px var(--f-body);height:36px}
@@ -5634,3 +5634,9 @@ button.odph:focus-visible{outline:3px solid var(--brand,#6A4DF4);outline-offset:
   .app:not(.railmin) .tabs:not(.mnon) button[data-tab] .tic > svg{display:none!important}
   .app:not(.railmin) .tabs:not(.mnon) button[data-tab] .tl{font-size:14px!important}
 }
+
+/* 2.22.1 Today's split: the number columns share the width, digits line up */
+.bwtab{table-layout:fixed}
+.bwtab th:not(:first-child),.bwtab td:not(:first-child){width:15%;font-variant-numeric:tabular-nums}
+.bwtab th:first-child,.bwtab td:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bwtab th{font-size:13px;color:var(--ink-2)}

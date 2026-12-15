@@ -1902,8 +1902,9 @@ function fsPrompt(label, value, o){
   o = o || {};
   return fsSheet({title: label, body: o.body, input: {value, mode: o.mode}, btns: [{v: true, l: o.yes || L2('Save', 'Guardar'), kind: 'pri'}, {v: null, l: L2('Cancel', 'Cancelar'), cancel: true}]});
 }
-function openModal(html){ $('#modalBody').classList.remove('odet', 'calm', 'ivmulti', 'plw', 'plv', 'plt'); $('#modalBody').innerHTML = html; $('#modal').hidden = false; }
-function closeModal(){ if (typeof onotesStop === 'function') onotesStop(); $('#modal').hidden = true; $('#modalBody').innerHTML = ''; $('#modalBody').classList.remove('odet', 'calm', 'ivmulti', 'plw', 'plv', 'plt'); if (typeof PL !== 'undefined') PL.pv = null; }
+// 2.22.1: every window starts clean (gkdlg stayed on after Go to)
+function openModal(html){ $('#modalBody').classList.remove('odet', 'calm', 'ivmulti', 'plw', 'plv', 'plt', 'gkdlg'); $('#modalBody').innerHTML = html; $('#modal').hidden = false; }
+function closeModal(){ if (typeof onotesStop === 'function') onotesStop(); $('#modal').hidden = true; $('#modalBody').innerHTML = ''; $('#modalBody').classList.remove('odet', 'calm', 'ivmulti', 'plw', 'plv', 'plt', 'gkdlg'); if (typeof PL !== 'undefined') PL.pv = null; }
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) closeModal(); });
 
 function moreMenu(id){
@@ -4528,8 +4529,9 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.22.0';
+const APP_VERSION = '2.22.1';
 const CHANGES = [
+  {v: '2.22.1', d: '2026-12-15', en: ['Windows keep their margins again: after using Go to (Ctrl+K), the next windows, like Today’s split in Board, opened with no inner margin. Today’s split also lines up its numbers'], es: ['Las ventanas vuelven a tener su margen: después de usar Ir a (Ctrl+K), las siguientes ventanas, como El reparto de hoy en Board, se abrían sin margen interno. El reparto de hoy además alinea sus números']},
   {v: '2.22.0', d: '2026-12-15', en: ['Menu in order. On a computer each group is a folder with its icon and an arrow, its sections indented under it; only one folder stays open, and the group of the page you open opens by itself (you can turn this off in Reorder menu). On a phone every group shows at once, none cut off at the edge. Ctrl+K, or "Go to" at the top of the side menu, jumps to any section by its name.'],
     es: ['Menú más ordenado. En la computadora cada grupo es una carpeta con su ícono y una flecha, con sus secciones debajo; queda abierta una sola carpeta, y el grupo de la página que abres se abre solo (se puede apagar en Ordenar menú). En el teléfono se ven todos los grupos a la vez, sin que se corten en la orilla. Ctrl+K, o "Ir a…" arriba del menú lateral, te lleva a cualquier sección por su nombre.']},
   {v: '2.21.7', d: '2026-12-15', en: ['Invoice → Debit cards: "Print receipts" prints every saved receipt of the month, one per page, for all cards or one card, after a list of the charges with totals per card. Charges without a receipt are marked on the list', 'The Debit cards CSV now has everything to match the bank statement: #, hotel, card, charge date, attributed day, month, vendor, invoice, amount, GL, note, whether a receipt is saved, and who entered it and when. The # is the same as on each printed receipt'],
