@@ -2521,7 +2521,7 @@ function soOk(k, base){ if (S.owner || (S.me && S.me.owner)) return base; const 
 const SO_SECS = [['home', 'Home', 'Inicio', 'app'], ['orders', 'To-Do: Housekeeping and Front desk', 'To-Do: Housekeeping y Recepción', 'app'], ['eng', 'To-Do: Maintenance', 'To-Do: Mantenimiento', 'app'],
   ['passon', 'Pass-on', 'Entregas', 'app'], ['lost', 'Lost & found', 'Objetos perdidos', 'app'], ['srep', 'Shift Report', 'Shift Report', 'app'], ['map', 'Hotel map', 'Mapa del hotel', 'app'],
   ['radio', 'Radio', 'Radio', 'srv'], ['guests', 'Guest check-in', 'Guest check-in', 'srv'], ['pkgs', 'Package log', 'Package log', 'srv'], ['resv', 'Reservations', 'Reservaciones', 'srv'],
-  ['wqa', 'Wyndham QA', 'Wyndham QA', 'srv'], ['hkplan', 'Check-Outs', 'Check-Outs', 'app'], ['board', 'Board', 'Board', 'app'], ['hkhist', 'HK History', 'Historial HK', 'noon'],
+  ['wqa', 'Wyndham QA', 'Wyndham QA', 'srv'], ['rview', 'Room View', 'Room View', 'srv'], ['hkplan', 'Check-Outs', 'Check-Outs', 'app'], ['board', 'Board', 'Board', 'app'], ['hkhist', 'HK History', 'Historial HK', 'noon'],
   ['laundry', 'Laundry', 'Laundry', 'app'], ['linv', 'HK Inventory', 'Inventario HK', 'srv'], ['prof', 'Profile', 'Perfil', 'app'], ['sched', 'Schedules', 'Horarios', 'srv'],
   ['punch', 'Missing Punch', 'Missing Punch', 'app'], ['dayoff', 'Day off request', 'Day off request', 'srv'], ['smk', 'Schedule Maker', 'Schedule Maker', 'noon'],
   ['kpi', 'KPI', 'KPI', 'kpi'], ['raudit', 'Rate Audit', 'Rate Audit', 'kpi'], ['livefc', 'Live Forecast', 'Live Forecast', 'kpi'],
@@ -2537,6 +2537,7 @@ function soBase(s, k){
     case 'acct': return r === 'mgr';
     case 'linv': case 'hkhist': return mg || r === 'sup';
     case 'wqa': return ['fd', 'sup', 'sub', 'mgr'].includes(r);
+    case 'rview': return ['fd', 'sup', 'sub', 'mgr'].includes(r);
     case 'kpi': case 'raudit': case 'livefc': return perms.includes('kpi') || !!(S.kpiAcc && S.kpiAcc.has(s.id));
     case 'smk': return mg || (p.level || 1) >= 2;
     case 'lost': return !hid.has('passon');
@@ -2595,6 +2596,7 @@ function menuSet(d){
   { const hh = $('#hhTab'); if (hh) hh.classList.toggle('menuoff', !hhAllowed()); if (S.tab === 'hkhist' && !hhAllowed()) setTab('chat'); } // 2.2.0 HK History: supervisors and managers
   { const kt = $('#kpTab'); if (kt) kt.classList.toggle('menuoff', !soOk('kpi', kpiAllowed())); } // KPI: Managers, the superuser and the people the superuser adds
   { const qt = $('#wqTab'); if (qt) qt.classList.toggle('menuoff', !wqAllowed()); if (S.tab === 'wqa' && !wqAllowed()) setTab('chat'); } // 2.10.0 Wyndham QA: Front desk, HK supervisors, Sub manager, Manager, superuser
+  { const rt = $('#rwTab'); if (rt) rt.classList.toggle('menuoff', !rwAllowed()); if (S.tab === 'rview' && !rwAllowed()) setTab('chat'); } // 2.24.0 Room View: Front desk, HK supervisors, Sub manager, Manager, superuser
   { const gt = $('#gsTab'); if (gt) gt.classList.toggle('menuoff', !gsAllowed()); if (S.tab === 'gss' && !gsAllowed()) setTab('chat'); }
   { const nt = $('#naTab'); if (nt) nt.classList.toggle('menuoff', !naAllowed()); if (S.tab === 'naudit' && !naAllowed()) setTab('chat'); } // 2.12.1 Night Audit: Manager, Sub manager, superuser
   { const sk = $('#smTab'); if (sk) sk.classList.toggle('menuoff', !smAllowed()); if (S.tab === 'smk' && !smAllowed()) setTab('chat'); try { smPendFetch(); } catch {} } // 2.12.0 Schedule Maker: supervisors (level 2+), Sub manager, Manager, superuser // GSS: Manager, Sub manager, superuser (same as Invoice and P&L)
@@ -4076,7 +4078,7 @@ function setTab(t){
   const inMain = t === 'chat' || t === 'orders', dash = desktop && t === 'orders';
   $('#main').hidden = !inMain || dash; $('#main').dataset.tab = t; $('#view-dash').hidden = !dash;
   if (dash) dashLoad();
-  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc','inv','linv','prof','perf','xpadm','pl','hkhist','radio','wqa','gss','smk','naudit','acct'].forEach(v => $('#view-' + v).hidden = t !== v);
+  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc','inv','linv','prof','perf','xpadm','pl','hkhist','radio','wqa','gss','smk','naudit','acct','rview'].forEach(v => $('#view-' + v).hidden = t !== v);
   if (t === 'kpi') setTimeout(kpiShow);
   if (t === 'raudit') setTimeout(raShow);
   if (t === 'livefc') setTimeout(lvShow);
@@ -4087,6 +4089,7 @@ function setTab(t){
   if (t === 'xpadm') setTimeout(xaShow);
   if (t === 'linv') setTimeout(liShow);
   if (t === 'wqa') setTimeout(wqShow); // 2.10.0 Wyndham QA
+  if (t === 'rview') setTimeout(rwShow); // 2.24.0 Room View
   if (t === 'gss') setTimeout(gsShow); // GSS (Medallia)
   if (t === 'naudit') setTimeout(naShow); // 2.12.1 Night Audit
   if (t === 'smk') setTimeout(smShow); // 2.12.0 Schedule Maker
@@ -4544,8 +4547,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.23.6';
+const APP_VERSION = '2.24.0';
 const CHANGES = [
+  {v: '2.24.0', d: '2026-12-16', en: ['New in Front Desk: Room View. Every room of the hotel in columns A, B, C and D (by its first number), each a box with the housekeeping status color from the Board, live: Occupied, Pending for Strip, Stripped, Ready to be Cleaned, Cleaning, Cleaned, Ready to be Inspected, Inspected, Vacant Clean and Vacant Dirty. Private rooms in red. A red badge like a phone notification when the room has open notes, reminders or orders', 'Tap a room: its status with who and when, guest and dates, assign it to someone (goes to To-Do), notes with photos, reminders with an alarm, Vacant Clean or Dirty for a room that is not on today\'s Board, private on or off (sub managers and managers) and print. The whole view prints in color too'],
+    es: ['Nuevo en Front Desk: Room View. Todas las habitaciones del hotel en columnas A, B, C y D (por su primer número), cada una en un cuadro con el color del estado de housekeeping del Board, en vivo: Ocupada, Pendiente de stripear, Stripeada, Lista para limpiar, Limpiando, Limpia, Lista para inspeccionar, Inspeccionada, Vacía limpia y Vacía sucia. Las privadas en rojo. Un globito rojo como notificación del teléfono cuando la habitación tiene notas, recordatorios u órdenes abiertas', 'Toca una habitación: su estado con quién y a qué hora, huésped y fechas, asignarla a alguien (va a To-Do), notas con fotos, recordatorios con alarma, Vacía limpia o sucia si no está en el Board de hoy, privada sí o no (sub gerentes y gerentes) e imprimir. Toda la vista también se imprime a color']},
   {v:'2.23.6', d:'2026-12-16', en:['Board › Assign: tap any of the summary boxes (Total, Check-outs, Stayovers, Late check out, Extension, To verify, Not assigned) to see its rooms: number, status, who has it and any note. Tap a room to open it, and go back to the list.', 'Board: the estimated out time now always starts at 9:30 AM, when every housekeeper comes in, plus 27 minutes per check-out, 15 per stayover and the 30-minute break.'], es:['Board › Asignar: toca cualquiera de los cuadros de resumen (Total, Salidas, Servicios, Late check out, Extensión, Por verificar, Sin asignar) para ver sus cuartos: número, estatus, a quién está asignado y cualquier nota. Toca un cuarto para abrirlo y vuelve a la lista.', 'Board: la hora de salida aproximada ahora siempre cuenta desde las 9:30 AM, la entrada de todas las housekeepers, más 27 minutos por salida, 15 por servicio y los 30 minutos de break.']},
   {v: '2.23.5', d: '2026-12-16', en: ['Top bar on the phone in order: the hotel’s name in the middle on every screen, Home included, and your profile circle in the right corner', 'The hotel’s dot blinks softly, without the line that showed around it', 'Board › Requests: the room number, the request and the On my way button line up in straight columns on every row'], es: ['La barra de arriba en el teléfono en orden: el nombre del hotel al centro en todas las pantallas, también en Inicio, y el círculo de tu perfil en la esquina derecha', 'El punto del hotel parpadea suave, sin la línea que salía alrededor', 'Board › Pedidos: el número de cuarto, el pedido y el botón Voy quedan en columnas derechas en todas las filas']},
   {v: '2.23.4', d: '2026-12-16', en: ['HK History: tap a tile at the top (Rooms, Cleaned, Inspections, Sent back, DND / refused, No Show) to see the rooms behind that number, in detail, for the supervisor to review. Inspections show who inspected, the score, what failed and the note; Sent back also shows what happened after. Tap a room to see everything that happened in it, then Back to the list'],
@@ -17255,7 +17260,7 @@ async function plExport(){
 // 1.75.0: six groups (Arian's idea): Workspace, Shift Log, Front Desk, Housekeeping, Me, Management
 // 2.0.0: eight groups with plain names: Today, Shift, Front Desk, Housekeeping, Revenue, Finance, Team, Me
 const MCATS = [['ops', 'Today', 'Hoy'], ['log', 'Shift', 'Turno'], ['res', 'Front Desk', 'Front Desk'], ['hk', 'Housekeeping', 'Housekeeping'], ['rev', 'Revenue', 'Revenue'], ['fin', 'Finance', 'Finanzas'], ['mgmt', 'Management', 'Gerencia'], ['me', 'Me', 'Yo']];
-const CAT_TABS = {log: ['passon', 'lost', 'srep', 'radio'], res: ['guests', 'pkgs', 'resv', 'wqa'], hk: ['board', 'hkhist', 'hkplan', 'laundry', 'linv'], rev: ['kpi', 'raudit', 'livefc', 'gss', 'naudit'], fin: ['inv', 'pl'], mgmt: ['smk', 'perf', 'acct', 'team'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm']};
+const CAT_TABS = {log: ['passon', 'lost', 'srep', 'radio'], res: ['rview', 'guests', 'pkgs', 'resv', 'wqa'], hk: ['board', 'hkhist', 'hkplan', 'laundry', 'linv'], rev: ['kpi', 'raudit', 'livefc', 'gss', 'naudit'], fin: ['inv', 'pl'], mgmt: ['smk', 'perf', 'acct', 'team'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm']};
 const RES_TABS = CAT_TABS.res;
 // 2.17.0: Schedule Maker sits under Shift for anyone who is not a manager, so supervisors never see a Management group
 const catOf = t => t === 'smk' && S.me && !isAdmin() ? 'log' : (Object.keys(CAT_TABS).find(k => CAT_TABS[k].includes(t)) || 'ops');
@@ -20963,5 +20968,363 @@ $('#modal').addEventListener('click', e => {
   const b = e.target.closest('[data-bwcback]'); if (b) return bwCardOpen(b.dataset.bwcback);
 });
 $('#modal').addEventListener('keydown', e => { const r = e.target.closest && e.target.closest('[data-bwcr]'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); bwCardRoom(r.dataset.bwcr); } });
+// 2.24.0 Room View (Front Desk): every room of the hotel in columns A-D by its first digit, a box per room coloured by its
+// housekeeping status (from today's Board, the same data the Board uses, so it changes as housekeeping works), private rooms in red,
+// a red badge like an app notification when the room has open notes, reminders or To-Do orders. A tap opens the room:
+// status and who/when, assign (a To-Do order to a person), notes with photos, reminders with an alarm, Vacant Clean / Vacant Dirty
+// for a room that is not on today's Board, private on/off (sub managers, managers, superuser) and print.
+// Notes, reminders, photos, private and the Vacant marks come with the database update room_view_2_24_0; before it the view still
+// shows every room and its Board colour.
+const RW = {d: null, b: null, at: 0, busy: false, missing: false, err: '', f: 'all', col: '', q: '', room: null, det: null, mode: '', pics: [], rung: new Set(), alarm: null, h: ''};
+const rwAllowed = () => soOk('rview', !!(S.me && (S.owner || S.me.owner || ['fd', 'sup', 'sub', 'mgr'].includes(S.me.role))));
+const rwBoss = () => !!(S.owner || (S.me && (S.me.owner || ['sub', 'mgr'].includes(S.me.role))) || (RW.d && RW.d.boss));
+// status key: [fill, text colour, English, Spanish]
+const RW_ST = {
+  occ: ['#2563EB', '#fff', 'Occupied', 'Ocupada'],
+  pstrip: ['#F97316', '#fff', 'Pending for Strip', 'Pendiente de stripear'],
+  stripped: ['#DB2777', '#fff', 'Stripped', 'Stripeada'],
+  rclean: ['#9333EA', '#fff', 'Ready to be Cleaned', 'Lista para limpiar'],
+  cleaning: ['#0891B2', '#fff', 'Cleaning', 'Limpiando'],
+  cleaned: ['#0D9488', '#fff', 'Cleaned', 'Limpia'],
+  rinsp: ['#EAB308', '#3B2A00', 'Ready to be Inspected', 'Lista para inspeccionar'],
+  insp: ['#16A34A', '#fff', 'Inspected', 'Inspeccionada'],
+  vc: ['#DCFCE7', '#166534', 'Vacant Clean', 'Vacía limpia'],
+  vd: ['#78716C', '#fff', 'Vacant Dirty', 'Vacía sucia'],
+  priv: ['#DC2626', '#fff', 'Private', 'Privada']};
+const RW_ORDER = ['occ', 'pstrip', 'stripped', 'rclean', 'cleaning', 'cleaned', 'rinsp', 'insp', 'vc', 'vd', 'priv'];
+const rwLbl = k => RW_ST[k] ? L2(RW_ST[k][2], RW_ST[k][3]) : k;
+const RW_COLS = ['A', 'B', 'C', 'D'];
+const rwCol = n => { const i = +String(n)[0] - 1; return RW_COLS[i] || 'D'; };
+const RW_ERR = {NOT_ALLOWED: ['Room View is for Front desk, supervisors and managers.', 'Room View es para Front desk, supervisoras y gerentes.'],
+  MANAGER_ONLY: ['Only a sub manager or manager can change a private room.', 'Solo un sub gerente o gerente puede cambiar una habitación privada.'],
+  ON_BOARD: ["This room is on today's Board: its status comes from housekeeping.", 'Esta habitación está en el Board de hoy: su estado lo pone housekeeping.'],
+  NEED_TEXT: ['Write something first.', 'Escribe algo primero.'], BAD_TIME: ['Pick a day and time that has not passed.', 'Elige un día y una hora que no hayan pasado.'],
+  TOO_MANY_PHOTOS: ['Up to 3 photos per note.', 'Hasta 3 fotos por nota.'], BAD_ROOM: ['That room is not on the list.', 'Esa habitación no está en la lista.'],
+  NOT_FOUND: ['That note was already removed. Refresh.', 'Esa nota ya la quitaron. Actualiza.']};
+const rwE = e => { const m = String(e && e.message || e); const k = Object.keys(RW_ERR).find(x => m.includes(x)); return k ? L2(...RW_ERR[k]) : m; };
+const rwMissingFn = e => /Could not find the function|PGRST202|does not exist|schema cache/i.test(String(e && e.message || e));
+const rwHotel = () => (S.hotel && S.hotel.name) || (typeof hotelShort === 'function' && RW.h ? hotelShort(RW.h) : '');
+const rwFirst = n => String(n || '').trim().split(/\s+/)[0] || '';
+const rwTm = x => x ? fmtTime(T(x)) : '';
+const rwWhen = x => { if (!x) return ''; const ms = T(x); return ymdOf(ms) === ymdOf(Date.now()) ? fmtTime(ms) : new Date(ms).toLocaleString(LOC(), {timeZone: TZ, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}); };
+// a day + time typed at the hotel (New York) as a moment
+const rwAt = (d, t) => { const g = Date.parse(d + 'T' + t + ':00Z'); let ms = g - (nyWall(g) - g); ms = g - (nyWall(ms) - ms); return ms; };
+const RW_I = {
+  bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
+  print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+  note: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>',
+  cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  q: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'};
+
+// today's Board rows by room (a check-out wins over a stayover when a room has both)
+function rwBoard(){ const m = {}; ((RW.b && RW.b.rooms) || []).forEach(r => { const k = String(r.room), o = m[k]; if (!o || (r.kind === 'co' && o.kind !== 'co')) m[k] = r; }); return m; }
+const rwInfo = () => { const m = {}; ((RW.d && RW.d.rooms) || []).forEach(r => { m[String(r.room)] = r; }); return m; };
+const rwLast = () => { const m = {}; ((RW.d && RW.d.last) || []).forEach(r => { m[String(r.room)] = r; }); return m; };
+// the rooms of the hotel: the list from the database, else the Board's room list
+function rwRooms(){
+  const own = (RW.d && RW.d.rooms) || [];
+  const list = own.length ? own.map(r => String(r.room)) : bdRange(BD_ROOMS[S.hotel && S.hotel.id] || '');
+  const set = new Set(list); Object.keys(rwBoard()).forEach(k => { if (!set.has(k)) { set.add(k); list.push(k); } });
+  return list.sort((a, b) => +a - +b);
+}
+// housekeeping status of one room: {k, who, at, src: 'board' | 'manual' | 'last' | 'none', b}
+function rwState(n, B, I, LST){
+  const b = B[n], info = I[n] || {};
+  if (b) {
+    const st = b.status, co = b.kind === 'co'; let k, who = b.to_name ? rwFirst(b.to_name) : '', at = b.updated_at || null;
+    if (st === 'cleaning' || st === 'paused') { k = 'cleaning'; at = b.started_at; }
+    else if (st === 'insp') { k = 'rinsp'; at = b.finished_at; }
+    else if (st === 'returned') k = 'rclean';
+    else if (st === 'vacant') { k = co ? 'insp' : 'cleaned'; if (co && b.inspected_by) { who = rwFirst(b.inspected_by); at = b.inspected_at; } else at = b.finished_at || at; }
+    else if (co) {
+      if (st === 'dirty' && b.occ !== 'vacant') k = 'occ';
+      else if (b.stripped_at && st === 'dirty') { k = 'stripped'; who = rwFirst(b.stripped_by) || who; at = b.stripped_at; }
+      else if (st === 'dirty') k = 'pstrip';
+      else k = 'rclean';
+    } else k = 'occ';
+    return {k, who, at, src: 'board', b};
+  }
+  const l = LST[n];
+  if (info.hk_set && (!l || T(info.hk_set_at) > T(l.at))) return {k: info.hk_set === 'vc' ? 'vc' : 'vd', who: rwFirst(info.hk_set_by), at: info.hk_set_at, src: 'manual'};
+  if (l) return {k: l.kind === 'co' && l.status === 'vacant' ? 'vc' : 'vd', who: '', at: l.at, src: 'last', day: l.day};
+  return {k: 'vc', who: '', at: null, src: 'none'};
+}
+// open notes, reminders and To-Do orders of a room (the red badge)
+function rwOpen(n){
+  const notes = ((RW.d && RW.d.notes) || []).filter(x => String(x.room) === n && x.status === 'open');
+  const ords = Array.isArray(S.orders) ? S.orders.filter(o => String(o.room || '') === n && (o.status === 'open' || o.status === 'in_progress')).length : +(((RW.d && RW.d.orders) || {})[n] || 0);
+  const due = notes.some(x => x.kind === 'remind' && x.remind_at && T(x.remind_at) <= Date.now());
+  return {n: notes.length + ords, notes, ords, rem: notes.some(x => x.kind === 'remind'), due};
+}
+function rwAll(){
+  const B = rwBoard(), I = rwInfo(), LST = rwLast();
+  return rwRooms().map(n => { const s = rwState(n, B, I, LST), info = I[n] || {}; return {n, col: rwCol(n), s, priv: !!info.private, info, o: rwOpen(n)}; });
+}
+const rwKey = r => r.priv ? 'priv' : r.s.k;
+function rwMatch(r){
+  if (RW.q.trim() && !r.n.includes(RW.q.trim())) return false;
+  if (RW.f === 'all') return true;
+  if (RW.f === 'alert') return r.o.n > 0;
+  return rwKey(r) === RW.f || (RW.f === 'priv' && r.priv);
+}
+function rwShow(){ if (!rwAllowed()) { setTab('chat'); return; } if (!RW.col) RW.col = ls.get('sc.rwCol', 'all'); rwRender(); rwLoad(true); }
+async function rwLoad(force){
+  if (RW.busy || !S.token || !S.me) return;
+  if (!force && Date.now() - RW.at < 15e3) return;
+  RW.busy = true;
+  const h = S.hotel && S.hotel.id; if (RW.h && RW.h !== h) { RW.d = null; RW.b = null; RW.f = 'all'; } RW.h = h;
+  const [d, b] = await Promise.allSettled([RW.missing ? Promise.resolve(null) : call('sc_rv', {}), call('sc_board', {p_date: null})]);
+  if (d.status === 'fulfilled') { if (d.value) RW.d = d.value; RW.err = ''; }
+  else if (rwMissingFn(d.reason)) { RW.missing = true; RW.err = ''; }
+  else RW.err = rwE(d.reason);
+  if (b.status === 'fulfilled') RW.b = b.value;
+  else if (!RW.b && !RW.err) RW.err = typeof bdErr === 'function' ? bdErr(b.reason) : rwE(b.reason);
+  RW.at = Date.now(); RW.busy = false;
+  if (S.tab === 'rview') rwPaint();
+  if (RW.room && !RW.mode && !$('#modal').hidden && $('#rwDet')) rwDetPaint();
+}
+function rwRender(){
+  const v = $('#rwBody'); if (!v) return;
+  const name = rwHotel();
+  v.innerHTML = `<div class="li-head rw-head"><div><h1 class="li-h1">Room View</h1><p class="li-lead">${esc(L2('Every room of ', 'Todas las habitaciones de ') + name + L2(', with the housekeeping status live.', ', con el estado de housekeeping en vivo.'))}</p></div>
+    <button class="btn rw-pbtn" id="rwPrint">${RW_I.print}<span>${esc(L2('Print', 'Imprimir'))}</span></button></div>
+    <div id="rwMain"><p class="lead">${esc(L2('Loading the rooms…', 'Cargando las habitaciones…'))}</p></div>`;
+  if (RW.d || RW.b) rwPaint();
+}
+function rwBox(r){
+  const k = rwKey(r), c = RW_ST[k], b = r.s.b || {}, bar = r.priv && r.s.src === 'board' ? `<i class="rw-bar" style="background:${RW_ST[r.s.k][0]}"></i>` : '';
+  const ic = (b.dnd || b.status === 'dnd' ? `<em title="DND">${RW_I.moon}</em>` : '') + (b.late_at ? `<em title="Late check out">${RW_I.clock}</em>` : '')
+    + (b.status === 'returned' ? `<em title="${esc(L2('Sent back', 'Devuelta'))}">${RW_I.back}</em>` : '') + (b.noshow ? '<em class="rw-ns">NS</em>' : '') + (r.o.rem ? `<em>${RW_I.bell}</em>` : '');
+  const tip = r.n + ' · ' + rwLbl(k) + (r.priv && r.s.src === 'board' ? ' · ' + rwLbl(r.s.k) : '') + (r.o.n ? ' · ' + r.o.n + L2(' open', ' abiertas') : '');
+  return `<button class="rw-box${k === 'vc' ? ' rw-lite' : ''}${RW.f !== 'all' && !rwMatch(r) ? ' rw-dim' : ''}" data-rwroom="${esc(r.n)}" style="--rvc:${c[0]};--rvt:${c[1]}" aria-label="${esc(tip)}" title="${esc(tip)}">
+    <b>${esc(r.n)}</b>${ic ? `<span class="rw-ic">${ic}</span>` : ''}${bar}${r.o.n ? `<span class="rw-badge${r.o.due ? ' rw-due' : ''}">${r.o.n > 9 ? '9+' : r.o.n}</span>` : ''}</button>`;
+}
+function rwPaint(){
+  const m = $('#rwMain'); if (!m) return;
+  if (!RW.d && !RW.b) { m.innerHTML = RW.err ? `<p class="err">${esc(RW.err)}</p>` : `<p class="lead">${esc(L2('Loading the rooms…', 'Cargando las habitaciones…'))}</p>`; return; }
+  const all = rwAll(), cnt = {}; all.forEach(r => { const k = rwKey(r); cnt[k] = (cnt[k] || 0) + 1; });
+  const alerts = all.filter(r => r.o.n).length, cols = RW_COLS.filter(c => all.some(r => r.col === c));
+  if (RW.col !== 'all' && !cols.includes(RW.col)) RW.col = 'all';
+  const legend = RW_ORDER.filter(k => cnt[k]).map(k => `<button class="rw-lg${RW.f === k ? ' on' : ''}" data-rwf="${k}" aria-pressed="${RW.f === k}"><i style="background:${RW_ST[k][0]}${k === 'vc' ? ';box-shadow:inset 0 0 0 1px #86EFAC' : ''}"></i>${esc(rwLbl(k))}<b>${cnt[k]}</b></button>`).join('')
+    + (alerts ? `<button class="rw-lg rw-lga${RW.f === 'alert' ? ' on' : ''}" data-rwf="alert" aria-pressed="${RW.f === 'alert'}"><i class="rw-dot"></i>${esc(L2('With notes or orders', 'Con notas u órdenes'))}<b>${alerts}</b></button>` : '');
+  const tabs = `<div class="rw-tabs" role="group" aria-label="${esc(L2('Column', 'Columna'))}"><button data-rwcol="all" aria-pressed="${RW.col === 'all'}">${esc(L2('All', 'Todas'))}</button>${cols.map(c => `<button data-rwcol="${c}" aria-pressed="${RW.col === c}">${c}</button>`).join('')}</div>`;
+  const live = RW.at ? `<span class="rw-live"><i></i>${esc(L2('Live · ', 'En vivo · ') + fmtTime(RW.at))}</span>` : '';
+  const warn = RW.missing ? `<div class="rw-warn">${esc(L2('Private rooms, notes, reminders and Vacant Clean/Dirty turn on with the database update. Board colors already work.', 'Las privadas, notas, recordatorios y Vacía limpia/sucia se activan con la actualización de la base de datos. Los colores del Board ya funcionan.'))}</div>` : '';
+  const err = RW.err ? `<p class="err">${esc(RW.err)}</p>` : '';
+  const grid = cols.map(c => { const rs = all.filter(r => r.col === c); const vis = RW.q.trim() ? rs.filter(rwMatch) : rs;
+    return `<section class="rw-col${RW.col !== 'all' && RW.col !== c ? ' rw-off' : ''}" aria-label="${esc(L2('Column ', 'Columna ') + c)}"><header><b>${c}</b><span>${esc(rs[0].n[0] + (rs[0].n.length > 3 ? 'xxx' : 'xx'))} · ${rs.length} ${esc(L2('rooms', 'hab.'))}</span></header>
+      <div class="rw-grid">${vis.map(rwBox).join('') || `<p class="small">${esc(L2('No room matches.', 'Ninguna coincide.'))}</p>`}</div></section>`; }).join('');
+  const q = $('#rwQ'), had = q && document.activeElement === q;
+  m.innerHTML = `${warn}${err}<div class="rw-bar1">${tabs}<label class="rw-q">${RW_I.q}<input id="rwQ" inputmode="numeric" maxlength="5" placeholder="${esc(L2('Room', 'Habitación'))}" value="${esc(RW.q)}" aria-label="${esc(L2('Find a room', 'Buscar habitación'))}"></label>${live}</div>
+    <div class="rw-legend">${legend}${RW.f !== 'all' ? `<button class="rw-lg rw-clr" data-rwf="all">${esc(L2('Show all', 'Ver todas'))}</button>` : ''}</div>
+    <div class="rw-cols" style="--rvn:${RW.col === 'all' ? cols.length : 1}">${grid}</div>`;
+  if (had) { const n = $('#rwQ'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+}
+
+// ----- one room -----
+async function rwOpenRoom(n){
+  RW.room = n; RW.det = null; RW.mode = ''; RW.pics = [];
+  openModal(`<div id="rwDet" class="rw-det"></div>`); rwDetPaint();
+  if (!RW.missing) { try { const x = await call('sc_rv_room', {p_room: n}); if (RW.room === n) { RW.det = x; if ($('#rwDet')) rwDetPaint(); } } catch (e) { if (RW.room === n) { RW.det = {notes: [], orders: [], err: rwE(e)}; if ($('#rwDet')) rwDetPaint(); } } }
+}
+function rwRoomOf(n){ return rwAll().find(r => r.n === n) || {n, col: rwCol(n), s: {k: 'vc', src: 'none'}, priv: false, info: {}, o: {n: 0, notes: [], ords: 0}}; }
+function rwSteps(b){
+  if (!b) return '';
+  const st = [[L2('Stripped', 'Stripeada'), b.stripped_by, b.stripped_at], [L2('Started', 'Empezó'), b.to_name, b.started_at], [L2('Finished', 'Terminó'), b.to_name, b.finished_at], [L2('Inspected', 'Inspeccionó'), b.inspected_by, b.inspected_at]]
+    .filter(x => x[2]);
+  return st.length ? `<ol class="rw-steps">${st.map(x => `<li><b>${esc(x[0])}</b><span>${esc(rwFirst(x[1]))} · ${esc(rwTm(x[2]))}</span></li>`).join('')}</ol>` : '';
+}
+function rwDetPaint(){
+  const box = $('#rwDet'); if (!box || !RW.room) return;
+  const r = rwRoomOf(RW.room), k = rwKey(r), c = RW_ST[k], b = r.s.b, info = r.info || {}, boss = rwBoss();
+  const src = r.s.src === 'board' ? L2("From today's Board", 'Del Board de hoy') + (r.s.who ? ' · ' + r.s.who : '') + (r.s.at ? ' · ' + rwTm(r.s.at) : '')
+    : r.s.src === 'manual' ? L2('Marked by ', 'Marcada por ') + (r.s.who || '—') + ' · ' + rwWhen(r.s.at)
+    : r.s.src === 'last' ? L2('Not on today\'s Board. Last Board day: ', 'No está en el Board de hoy. Último día en el Board: ') + (r.s.day || '')
+    : L2('Not on the Board in the last 30 days. Mark it if this is wrong.', 'No ha estado en el Board en 30 días. Márcala si no es así.');
+  const guest = b && (b.guest || b.arr) ? `<div class="rw-kv"><span>${esc(L2('Guest', 'Huésped'))}</span><b>${esc(b.guest || '—')}${b.arr && b.dep ? ' · ' + esc(gpDay(b.arr, b.dep)) : ''}</b></div>` : '';
+  const kind = b ? `<div class="rw-kv"><span>${esc(L2('Today', 'Hoy'))}</span><b>${esc(b.kind === 'co' ? 'Check out' : 'Stayover')}${b.to_name ? ' · ' + esc(b.to_name) : ' · ' + esc(L2('Not assigned', 'Sin asignar'))}</b></div>` : '';
+  const flags = b ? [b.dnd || b.status === 'dnd' ? 'DND' : '', b.status === 'refused' ? L2('Refused service', 'Rechazó servicio') : '', b.late_at ? 'Late check out ' + rwTm(b.late_at) : '', b.noshow ? 'No Show' : '', b.ext && b.ext !== 'none' ? L2('Extension', 'Extensión') + ': ' + gpExtTxt(b.ext) : '', b.status === 'returned' ? L2('Sent back by the supervisor', 'Devuelta por la supervisora') : ''].filter(Boolean) : [];
+  const hk = b && (b.hk_note || b.asg_note) ? `<div class="rw-hknote">${b.hk_note ? `<p><b>${esc(L2('Housekeeping note', 'Nota de housekeeping'))}:</b> ${esc(b.hk_note)}</p>` : ''}${b.asg_note ? `<p><b>${esc(L2('Assignment note', 'Nota de asignación'))}:</b> ${esc(b.asg_note)}</p>` : ''}</div>` : '';
+  const off = RW.missing ? `<p class="rw-warn">${esc(L2('Notes, reminders, photos and private turn on with the database update.', 'Notas, recordatorios, fotos y privada se activan con la actualización de la base de datos.'))}</p>` : '';
+  const acts = `<div class="rw-acts">
+      <button class="btn" data-rwm="assign">${RW_I.user}<span>${esc(L2('Assign', 'Asignar'))}</span></button>
+      ${RW.missing ? '' : `<button class="btn" data-rwm="note">${RW_I.note}<span>${esc(L2('Note', 'Nota'))}</span></button><button class="btn" data-rwm="remind">${RW_I.bell}<span>${esc(L2('Reminder', 'Recordatorio'))}</span></button><button class="btn" data-rwm="photo">${RW_I.cam}<span>${esc(L2('Photo', 'Foto'))}</span></button>`}
+      <button class="btn" data-rwprint1>${RW_I.print}<span>${esc(L2('Print', 'Imprimir'))}</span></button></div>`;
+  const marks = !RW.missing && !b ? `<div class="rw-marks"><span>${esc(L2('Not on today\'s Board:', 'No está en el Board de hoy:'))}</span><button class="btn${r.s.k === 'vc' && r.s.src === 'manual' ? ' pri' : ''}" data-rwset="vc">${esc(rwLbl('vc'))}</button><button class="btn${r.s.k === 'vd' && r.s.src === 'manual' ? ' pri' : ''}" data-rwset="vd">${esc(rwLbl('vd'))}</button></div>` : '';
+  const priv = !RW.missing && (boss || r.priv) ? `<div class="rw-priv${r.priv ? ' on' : ''}">${RW_I.lock}<div><b>${esc(r.priv ? L2('Private room', 'Habitación privada') : L2('Not private', 'No es privada'))}</b>${info.priv_note ? `<small>${esc(info.priv_note)}</small>` : ''}</div>${boss ? `<button class="btn" data-rwpriv>${esc(r.priv ? L2('Remove private', 'Quitar privada') : L2('Mark private', 'Marcar privada'))}</button>` : ''}</div>` : '';
+  box.innerHTML = `<header class="rw-dh" style="--rvc:${c[0]};--rvt:${c[1]}"><div class="rw-dn">${esc(r.n)}</div><div><small>${esc(L2('Room', 'Habitación'))}${info.rtype ? ' · ' + esc(info.rtype) : ''} · ${esc(L2('Column ', 'Columna ') + r.col)}</small><b>${esc(rwLbl(r.s.k))}</b>${r.priv ? `<em>${RW_I.lock}${esc(L2('Private', 'Privada'))}</em>` : ''}</div><button class="rw-x" data-close aria-label="${esc(L2('Close', 'Cerrar'))}">×</button></header>
+    <p class="rw-src">${esc(src)}</p>${rwSteps(b)}${kind}${guest}${flags.length ? `<div class="rw-flags">${flags.map(f => `<span>${esc(f)}</span>`).join('')}</div>` : ''}${hk}
+    ${off}${acts}<div id="rwForm">${rwFormHtml(r)}</div>${marks}${priv}
+    <div id="rwLists">${rwListsHtml(r)}</div>`;
+}
+function rwFormHtml(r){
+  if (!RW.mode) return '';
+  const cancel = `<button class="btn" data-rwm="">${esc(L2('Cancel', 'Cancelar'))}</button>`;
+  if (RW.mode === 'assign') {
+    const opts = (S.staff || []).filter(s => s.active !== false).sort((a, b) => String(a.name).localeCompare(String(b.name))).map(s => `<option value="${esc(s.id)}">${esc(s.name)} · ${esc(roleOf(s.role).label)}</option>`).join('');
+    return `<div class="rw-form"><h3>${esc(L2('Assign room ', 'Asignar la habitación ') + r.n)}</h3><p class="small">${esc(L2('It goes to To-Do as an order for this room, and the person gets the notice.', 'Va a To-Do como orden de esta habitación, y a la persona le llega el aviso.'))}</p>
+      <div class="grid2"><div class="field"><label for="rwCat">${esc(L2('Department', 'Departamento'))}</label><select id="rwCat"><option value="housekeeping">Housekeeping</option><option value="maintenance">${esc(L2('Maintenance', 'Mantenimiento'))}</option><option value="frontdesk">Front desk</option></select></div>
+      <div class="field"><label for="rwWho">${esc(L2('Person', 'Persona'))}</label><select id="rwWho"><option value="">${esc(L2('Anyone in the department', 'Cualquiera del departamento'))}</option>${opts}</select></div></div>
+      <div class="field"><label for="rwTxt">${esc(L2('What needs to be done', 'Qué hay que hacer'))}</label><textarea id="rwTxt" maxlength="500"></textarea></div>
+      <label class="rw-chk"><input type="checkbox" id="rwUrg"> ${esc(L2('Urgent', 'Urgente'))}</label>
+      <div class="btnrow"><button class="btn pri" data-rwsave="assign">${esc(L2('Send', 'Enviar'))}</button>${cancel}</div></div>`;
+  }
+  const rem = RW.mode === 'remind', now = Date.now() + 60 * 60e3, day = ymdOf(now), hh = new Date(nyWall(now)).toISOString().slice(11, 16);
+  const pics = RW.pics.map((p, i) => `<span class="rw-th"><img src="${esc(p)}" alt=""><button data-rwdelpic="${i}" aria-label="${esc(L2('Remove photo', 'Quitar foto'))}">×</button></span>`).join('');
+  return `<div class="rw-form"><h3>${esc(rem ? L2('Reminder for room ', 'Recordatorio para la habitación ') + r.n : L2('Note on room ', 'Nota en la habitación ') + r.n)}</h3>
+    <div class="field"><label for="rwTxt">${esc(rem ? L2('What to remember', 'Qué recordar') : L2('Note', 'Nota'))}</label><textarea id="rwTxt" maxlength="500" placeholder="${esc(rem ? L2('Example: call the guest about the late check out', 'Ejemplo: llamar al huésped por el late check out') : L2('Example: guest asked for extra pillows', 'Ejemplo: el huésped pidió almohadas extra'))}"></textarea></div>
+    ${rem ? `<div class="grid2"><div class="field"><label for="rwDay">${esc(L2('Day', 'Día'))}</label><input type="date" id="rwDay" value="${day}" min="${ymdOf(Date.now())}"></div><div class="field"><label for="rwHr">${esc(L2('Time (hotel)', 'Hora (hotel)'))}</label><input type="time" id="rwHr" value="${hh}"></div></div>
+      <p class="small">${esc(L2('At that time the alarm rings for Front desk on any open FrankShift, until someone marks it done.', 'A esa hora suena la alarma para Front desk en cualquier FrankShift abierto, hasta que alguien la marque hecha.'))}</p>` : ''}
+    <div class="rw-pics">${pics}${RW.pics.length < 3 ? `<label class="btn rw-addpic">${RW_I.cam}<span>${esc(L2('Add photo', 'Agregar foto'))}</span><input type="file" accept="image/*" id="rwPic" hidden></label>` : ''}</div>
+    <div class="btnrow"><button class="btn pri" data-rwsave="${rem ? 'remind' : 'note'}">${esc(L2('Save', 'Guardar'))}</button>${cancel}</div></div>`;
+}
+function rwListsHtml(r){
+  const d = RW.det, ords = Array.isArray(S.orders) ? S.orders.filter(o => String(o.room || '') === r.n && (o.status === 'open' || o.status === 'in_progress')) : ((d && d.orders) || []);
+  const notes = d ? (d.notes || []) : r.o.notes, mine = n => S.me && n.staff_id === S.me.id;
+  const nh = notes.map(n => { const rem = n.kind === 'remind', due = rem && n.status === 'open' && T(n.remind_at) <= Date.now(), pics = n.pics || [];
+    return `<li class="rw-n${n.status !== 'open' ? ' done' : ''}${due ? ' due' : ''}"><div class="rw-nh">${rem ? `<span class="rw-rem">${RW_I.bell}${esc(rwWhen(n.remind_at))}</span>` : ''}<b>${esc(n.author || '—')}</b><span>${esc(rwWhen(n.created_at))}</span></div>
+      <p>${esc(n.body)}</p>${pics.length ? `<div class="rw-nph">${pics.map(p => `<img src="${esc(p)}" alt="${esc(L2('Photo', 'Foto'))}" data-rwbig>`).join('')}</div>` : n.photos ? `<small>${n.photos} ${esc(L2('photo(s)', 'foto(s)'))}</small>` : ''}
+      ${n.status !== 'open' ? `<small>${esc(L2('Done', 'Hecha'))} · ${esc(n.done_by || '')} · ${esc(rwWhen(n.done_at))}</small>` : ''}
+      <div class="rw-nb">${n.status === 'open' ? `<button class="btn" data-rwact="done" data-id="${esc(n.id)}">${esc(L2('Done', 'Hecho'))}</button>${rem ? `<button class="btn" data-rwact="snooze" data-id="${esc(n.id)}">${esc(L2('+15 min', '+15 min'))}</button>` : ''}`
+        : `<button class="btn" data-rwact="reopen" data-id="${esc(n.id)}">${esc(L2('Reopen', 'Reabrir'))}</button>`}${mine(n) || rwBoss() ? `<button class="btn rw-del" data-rwact="del" data-id="${esc(n.id)}">${esc(L2('Delete', 'Borrar'))}</button>` : ''}</div></li>`; }).join('');
+  const oh = ords.map(o => `<li class="rw-o"><b>${esc(o.ticket || '')}</b><span>${esc(o.summary || o.details || '')}</span><small>${esc((CATS[o.category] || o.category || '') + (o.assigned_name ? ' · ' + o.assigned_name : '') + ' · ' + (o.status === 'in_progress' ? L2('In progress', 'En proceso') : L2('Open', 'Abierta')))}</small></li>`).join('');
+  return `${d && d.err ? `<p class="err">${esc(d.err)}</p>` : ''}<h3 class="rw-lh">${esc(L2('Notes and reminders', 'Notas y recordatorios'))}</h3>${nh ? `<ul class="rw-ns">${nh}</ul>` : `<p class="small">${esc(RW.missing ? '—' : !d ? L2('Loading…', 'Cargando…') : L2('Nothing yet.', 'Nada todavía.'))}</p>`}
+    <h3 class="rw-lh">${esc(L2('Open To-Do orders', 'Órdenes To-Do abiertas'))}</h3>${oh ? `<ul class="rw-os">${oh}</ul>` : `<p class="small">${esc(L2('None.', 'Ninguna.'))}</p>`}`;
+}
+async function rwReloadRoom(){
+  const n = RW.room; if (!n) return;
+  try { const [x] = await Promise.all([RW.missing ? Promise.resolve(null) : call('sc_rv_room', {p_room: n}), rwLoad(true)]); if (x && RW.room === n) RW.det = x; } catch {}
+  if ($('#rwDet')) rwDetPaint(); if (S.tab === 'rview') rwPaint();
+}
+async function rwSave(kind, btn){
+  const n = RW.room, txt = ($('#rwTxt') && $('#rwTxt').value || '').trim();
+  if (!txt && !(kind === 'note' && RW.pics.length)) { toast(esc(L2(...RW_ERR.NEED_TEXT))); return; }
+  btn.disabled = true;
+  try {
+    if (kind === 'assign') {
+      const x = await call('sc_order_new', {p_category: $('#rwCat').value, p_room: n, p_details: txt, p_urgent: !!$('#rwUrg').checked});
+      const who = $('#rwWho').value;
+      try { S.known.set(x.order_id, 'open'); } catch {}
+      if (who && x && x.order_id) { await call('sc_order_update', {p_order: x.order_id, p_action: 'assign', p_assignee: who}); }
+      try { notify([x.order_id]); refresh(); } catch {}
+      toast(esc(L2('Order sent to To-Do for room ', 'Orden enviada a To-Do para la habitación ') + n + '.'));
+    } else {
+      let at = null;
+      if (kind === 'remind') { const d = $('#rwDay').value, h = $('#rwHr').value; if (!d || !h) throw new Error('BAD_TIME'); const ms = rwAt(d, h); if (!(ms > Date.now() - 60e3)) throw new Error('BAD_TIME'); at = new Date(ms).toISOString(); }
+      await call('sc_rv_note_add', {p_room: n, p_kind: kind, p_body: txt || L2('Photo', 'Foto'), p_remind: at, p_photos: RW.pics});
+      toast(esc(kind === 'remind' ? L2('Reminder saved. It rings at ', 'Recordatorio guardado. Suena a las ') + fmtTime(T(at)) + '.' : L2('Note saved on room ', 'Nota guardada en la habitación ') + n + '.'));
+    }
+    RW.mode = ''; RW.pics = []; await rwReloadRoom();
+  } catch (e) { toast(esc(rwE(e))); btn.disabled = false; }
+}
+async function rwAct(id, act){
+  if (act === 'del' && !(await fsConfirm(L2('Delete this note?', '¿Borrar esta nota?'), {yes: L2('Delete', 'Borrar'), danger: true}))) return;
+  try { await call('sc_rv_note_act', {p_id: id, p_act: act, p_minutes: act === 'snooze' ? 15 : null}); RW.rung.delete(id); } catch (e) { toast(esc(rwE(e))); }
+  if (RW.room) await rwReloadRoom(); else await rwLoad(true);
+}
+async function rwSet(a){
+  try { await call('sc_rv_set', {p_room: RW.room, p_a: a}); } catch (e) { toast(esc(rwE(e))); }
+  await rwReloadRoom();
+}
+
+// ----- print: the whole Room View in colour on one letter page, or one room's sheet -----
+function rwPrintArea(html, land){
+  let box = $('#rwPArea'); if (!box) { box = document.createElement('div'); box.id = 'rwPArea'; box.setAttribute('aria-hidden', 'true'); document.body.appendChild(box); }
+  box.innerHTML = html;
+  let pg = $('#rwPage'); if (!pg) { pg = document.createElement('style'); pg.id = 'rwPage'; document.head.appendChild(pg); } pg.textContent = `@page{size:letter ${land ? 'landscape' : 'portrait'};margin:8mm}`;
+  document.body.classList.add('rwpon');
+  const off = () => { document.body.classList.remove('rwpon'); box.innerHTML = ''; pg.textContent = ''; window.removeEventListener('afterprint', off); };
+  window.addEventListener('afterprint', off); window.print(); setTimeout(off, 60000);
+}
+function rwPrintAll(){
+  const all = rwAll(); if (!all.length) return;
+  const cols = RW_COLS.filter(c => all.some(r => r.col === c)), cnt = {}; all.forEach(r => { const k = rwKey(r); cnt[k] = (cnt[k] || 0) + 1; });
+  const when = new Date().toLocaleString(LOC(), {timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'});
+  rwPrintArea(`<section class="rwp"><header><b>Room View · ${esc(rwHotel())}</b><span>${esc(when)}</span></header>
+    <div class="rwp-leg">${RW_ORDER.filter(k => cnt[k]).map(k => `<span><i style="background:${RW_ST[k][0]}"></i>${esc(rwLbl(k))} ${cnt[k]}</span>`).join('')}<span><i class="rwp-dot"></i>${esc(L2('Open notes or orders', 'Notas u órdenes abiertas'))}</span></div>
+    <div class="rwp-cols" style="--rvn:${cols.length}">${cols.map(c => `<div><h4>${c}</h4><div class="rwp-g">${all.filter(r => r.col === c).map(r => { const s = RW_ST[rwKey(r)];
+      return `<span style="background:${s[0]};color:${s[1]}">${esc(r.n)}${r.o.n ? '<i></i>' : ''}</span>`; }).join('')}</div></div>`).join('')}</div></section>`, true);
+}
+function rwPrintRoom(){
+  const r = rwRoomOf(RW.room), k = rwKey(r), b = r.s.b, d = RW.det || {}, notes = (d.notes || r.o.notes || []).filter(n => n.status === 'open');
+  const ords = Array.isArray(S.orders) ? S.orders.filter(o => String(o.room || '') === r.n && (o.status === 'open' || o.status === 'in_progress')) : (d.orders || []);
+  const when = new Date().toLocaleString(LOC(), {timeZone: TZ, month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit'});
+  rwPrintArea(`<section class="rwp rwp1"><header><b>${esc(L2('Room ', 'Habitación ') + r.n)} · ${esc(rwHotel())}</b><span>${esc(when)}</span></header>
+    <p class="rwp-st"><i style="background:${RW_ST[k][0]}"></i><b>${esc(rwLbl(r.s.k))}</b>${r.priv ? ' · ' + esc(L2('Private', 'Privada')) : ''}${r.info && r.info.rtype ? ' · ' + esc(r.info.rtype) : ''}</p>
+    ${b ? `<p>${esc(b.kind === 'co' ? 'Check out' : 'Stayover')}${b.to_name ? ' · ' + esc(b.to_name) : ''}${b.guest ? ' · ' + esc(L2('Guest', 'Huésped')) + ': ' + esc(b.guest) : ''}${b.arr && b.dep ? ' · ' + esc(gpDay(b.arr, b.dep)) : ''}</p>${rwSteps(b)}` : ''}
+    ${b && b.hk_note ? `<p><b>${esc(L2('Housekeeping note', 'Nota de housekeeping'))}:</b> ${esc(b.hk_note)}</p>` : ''}
+    <h4>${esc(L2('Notes and reminders', 'Notas y recordatorios'))}</h4>${notes.length ? `<ul>${notes.map(n => `<li>${n.kind === 'remind' ? '⏰ ' + esc(rwWhen(n.remind_at)) + ' · ' : ''}${esc(n.body)} <small>(${esc(n.author || '')}, ${esc(rwWhen(n.created_at))})</small></li>`).join('')}</ul>` : `<p>—</p>`}
+    <h4>${esc(L2('Open To-Do orders', 'Órdenes To-Do abiertas'))}</h4>${ords.length ? `<ul>${ords.map(o => `<li>${esc(o.ticket || '')} · ${esc(o.summary || o.details || '')}${o.assigned_name ? ' · ' + esc(o.assigned_name) : ''}</li>`).join('')}</ul>` : `<p>—</p>`}
+    <div class="rwp-lines"><span>${esc(L2('Notes', 'Notas'))}</span><i></i><i></i><i></i></div></section>`, false);
+}
+
+// ----- reminder alarm: every minute while FrankShift is open, the due reminders of the hotel ring for Front desk and for whoever wrote them -----
+async function rwDue(){
+  if (RW.missing || !S.token || !S.me || document.hidden || !rwAllowed()) return;
+  let due; try { due = await call('sc_rv_due', {}); } catch (e) { if (rwMissingFn(e)) RW.missing = true; return; }
+  if (!Array.isArray(due)) return;
+  const ids = new Set(due.map(x => x.id)); [...RW.rung].forEach(id => { if (!ids.has(id)) RW.rung.delete(id); });
+  const fresh = due.filter(x => x.ring && !RW.rung.has(x.id));
+  if (!fresh.length) { if (due.length && S.tab === 'rview') rwLoad(true); return; }
+  fresh.forEach(x => RW.rung.add(x.id));
+  chime('urgent', true);
+  fresh.forEach(x => { if (!x.rang_at) call('sc_rv_note_act', {p_id: x.id, p_act: 'rang'}).catch(() => {}); });
+  if (S.tab === 'rview') rwLoad(true);
+  const x = fresh[0];
+  if (!$('#modal').hidden) { toast(`⏰ <b>${esc(L2('Room ', 'Habitación ') + x.room)}</b> · ${esc(x.body)}`, 'new'); return; }
+  RW.alarm = x;
+  openModal(`<div class="rw-alarm"><div class="rw-abell">${RW_I.bell}</div><h2>${esc(L2('Reminder · Room ', 'Recordatorio · Habitación ') + x.room)}</h2><p class="rw-abody">${esc(x.body)}</p>
+    <p class="small">${esc((x.author || '') + ' · ' + rwWhen(x.remind_at))}${fresh.length > 1 ? esc(L2(' · and ', ' · y ') + (fresh.length - 1) + L2(' more', ' más')) : ''}</p>
+    <div class="btnrow"><button class="btn pri" data-rwalarm="done">${esc(L2('Done', 'Hecho'))}</button><button class="btn" data-rwalarm="snooze">${esc(L2('Remind me in 15 min', 'Recuérdame en 15 min'))}</button><button class="btn" data-rwalarm="open">${esc(L2('Open the room', 'Ver la habitación'))}</button></div></div>`);
+}
+setInterval(rwDue, 60e3); setTimeout(rwDue, 8e3);
+
+(function rwWire(){
+  const v = $('#view-rview'); if (!v) return;
+  v.addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.id === 'rwPrint') { rwPrintAll(); return; }
+    if (t.dataset.rwroom) { rwOpenRoom(t.dataset.rwroom); return; }
+    if (t.dataset.rwf) { RW.f = RW.f === t.dataset.rwf ? 'all' : t.dataset.rwf; rwPaint(); return; }
+    if (t.dataset.rwcol) { RW.col = t.dataset.rwcol; try { ls.set('sc.rwCol', RW.col); } catch {} rwPaint(); }
+  });
+  v.addEventListener('input', e => { if (e.target.id !== 'rwQ') return; RW.q = e.target.value.replace(/\D/g, ''); clearTimeout(RW.qt); RW.qt = setTimeout(() => {
+    rwPaint(); const all = rwAll().filter(r => r.n === RW.q); if (all.length === 1 && RW.q.length >= 3) { const el = v.querySelector(`[data-rwroom="${RW.q}"]`); if (el && el.scrollIntoView) el.scrollIntoView({block: 'nearest'}); } }, 200); });
+  v.addEventListener('keydown', e => { if (e.target.id === 'rwQ' && e.key === 'Enter' && RW.q && rwRooms().includes(RW.q)) rwOpenRoom(RW.q); });
+  const mb = $('#modalBody');
+  mb.addEventListener('click', async e => {
+    if (e.target.dataset && e.target.hasAttribute('data-rwbig')) { openPhotoBig(e.target.src); return; }
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.rwalarm) { const x = RW.alarm; if (!x) return; RW.alarm = null; const a = t.dataset.rwalarm; closeModal();
+      if (a === 'open') { if (S.tab !== 'rview') setTab('rview'); rwOpenRoom(String(x.room)); return; }
+      try { await call('sc_rv_note_act', {p_id: x.id, p_act: a, p_minutes: a === 'snooze' ? 15 : null}); RW.rung.delete(x.id); toast(esc(a === 'done' ? L2('Reminder done.', 'Recordatorio hecho.') : L2('It rings again in 15 minutes.', 'Vuelve a sonar en 15 minutos.'))); } catch (er) { toast(esc(rwE(er))); }
+      rwLoad(true); return; }
+    if (!$('#rwDet')) return;
+    if (t.dataset.rwm != null) { const m = t.dataset.rwm; RW.mode = m === 'photo' ? 'note' : m; if (!m) RW.pics = []; $('#rwForm').innerHTML = rwFormHtml(rwRoomOf(RW.room));
+      if (m === 'photo') { const p = $('#rwPic'); if (p) p.click(); } else if ($('#rwTxt')) $('#rwTxt').focus(); return; }
+    if (t.dataset.rwdelpic != null) { RW.pics.splice(+t.dataset.rwdelpic, 1); const keep = $('#rwTxt') ? $('#rwTxt').value : ''; $('#rwForm').innerHTML = rwFormHtml(rwRoomOf(RW.room)); if ($('#rwTxt')) $('#rwTxt').value = keep; return; }
+    if (t.dataset.rwsave) { rwSave(t.dataset.rwsave, t); return; }
+    if (t.dataset.rwact) { rwAct(t.dataset.id, t.dataset.rwact); return; }
+    if (t.dataset.rwset) { const r = rwRoomOf(RW.room); rwSet({hk_set: r.s.src === 'manual' && r.s.k === t.dataset.rwset ? '' : t.dataset.rwset}); return; }
+    if (t.hasAttribute('data-rwpriv')) { const r = rwRoomOf(RW.room); let note = r.info.priv_note || '';
+      if (!r.priv) { const v2 = await fsPrompt(L2('Why is it private? (optional)', '¿Por qué es privada? (opcional)'), note); if (v2 === null) return; note = String(v2 || ''); }
+      rwSet({private: !r.priv, priv_note: r.priv ? '' : note}); return; }
+    if (t.hasAttribute('data-rwprint1')) { rwPrintRoom(); }
+  });
+  mb.addEventListener('change', async e => {
+    if (e.target.id !== 'rwPic' || !e.target.files || !e.target.files[0]) return;
+    try { const keep = $('#rwTxt') ? $('#rwTxt').value : ''; RW.pics.push(await shrink(e.target.files[0], 1280, .7)); RW.pics = RW.pics.slice(0, 3); $('#rwForm').innerHTML = rwFormHtml(rwRoomOf(RW.room)); if ($('#rwTxt')) $('#rwTxt').value = keep; }
+    catch (er) { toast(esc(er.message || String(er))); }
+  });
+})();
+function openPhotoBig(src){ const w = document.createElement('div'); w.className = 'rw-big'; w.innerHTML = `<img src="${esc(src)}" alt=""><button aria-label="Close">×</button>`; w.onclick = () => w.remove(); document.body.appendChild(w); }
+// live: every 20 seconds while Room View is on screen and no window is open
+setInterval(() => { if (S.me && S.tab === 'rview' && !document.hidden && $('#modal').hidden && !(document.activeElement && document.activeElement.id === 'rwQ' && RW.q)) rwLoad(true); }, 20e3);
+
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();
