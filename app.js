@@ -4544,8 +4544,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.23.3';
+const APP_VERSION = '2.23.4';
 const CHANGES = [
+  {v: '2.23.4', d: '2026-12-16', en: ['HK History: tap a tile at the top (Rooms, Cleaned, Inspections, Sent back, DND / refused, No Show) to see the rooms behind that number, in detail, for the supervisor to review. Inspections show who inspected, the score, what failed and the note; Sent back also shows what happened after. Tap a room to see everything that happened in it, then Back to the list'],
+    es: ['Historial HK: toca un cuadro de arriba (Cuartos, Limpiados, Inspecciones, Devueltos, DND / rechazó, No Show) para ver los cuartos que suman ese número, en detalle, para que la supervisora los revise. Inspecciones muestra quién inspeccionó, el puntaje, qué falló y la nota; Devueltos también muestra qué pasó después. Toca un cuarto para ver todo lo que pasó en él y luego Volver a la lista']},
   {v: '2.23.3', d: '2026-12-16', en: ['Board: every stayover shows whether it gets service today and whether the linens change, counted from the check-in date. Service every other day (nights 2, 4, 6…), linen change on nights 4, 8, 12…; a 2-night stay gets a limited service the day after check-in. On the sheet, rooms with no service are grey with “No svc” and linen changes have a 🛏; the totals add Service today with the linen count; the assign list, the printed sheets and the Master Board show it too'], es: ['Board: cada stayover dice si hoy le toca servicio y si le toca cambio de sábanas, contando desde la fecha de check in. Servicio interdiario (noches 2, 4, 6…), cambio de sábanas en las noches 4, 8, 12…; la estancia de 2 noches recibe servicio limitado el día siguiente del check in. En la hoja, los cuartos sin servicio salen en gris con “Sin serv.” y los de sábanas con 🛏; los totales suman Servicio hoy con cuántas sábanas; la lista de asignar, las hojas impresas y el Master Board también lo muestran']},
   {v: '2.23.0', d: '2026-12-16', en: ['New in Management: Accounts. Every utility, maintenance service, supplier, license and system the hotel pays, with its account number, company, contact, delivery days, how it is paid and when it expires. Each hotel has its own account. Icons by type, search, filters (recurring, to order, expire, to fill in) and a warning before a license expires. It comes with the list already started: fill in the numbers and contacts'],
     es: ['Nuevo en Gerencia: Cuentas. Cada servicio público, mantenimiento, proveedor, licencia y sistema que paga el hotel, con su número de cuenta, compañía, contacto, días de entrega, cómo se paga y cuándo vence. Cada hotel tiene su propia cuenta. Iconos por tipo, búsqueda, filtros (recurrentes, para ordenar, vencen, por llenar) y aviso antes de que venza una licencia. Viene con la lista ya empezada: solo llenas los números y contactos']},
@@ -17755,7 +17757,7 @@ const fsHeal = (() => {
    pueda consultar qué pasó, cuándo y quién, que se organice por día, por día empleado o por habitación". Read only: sc_hk_history.
    Supervisors, managers, sub managers and the superuser. Times are Orlando time. ===== */
 const HH = {d: null, date: '', mode: 'day', room: '', rd: null, busy: false, rbusy: false, err: '', h: '', q: '', missing: false,
-  type: 'all', sort: {day: 'time', emp: 'name', room: 'room', rh: 'date'}, dir: {day: 1, emp: 1, room: 1, rh: -1}};
+  tile: '', type: 'all', sort: {day: 'time', emp: 'name', room: 'room', rh: 'date'}, dir: {day: 1, emp: 1, room: 1, rh: -1}};
 /* 2.5.0 (Franklin, Dec 10): a Type filter (All, CO, SO) and a sort with an icon button: A-Z / Z-A for names, ascending / descending for the rest */
 const HH_SORTS = {day: [['time', 'Time', 'Hora'], ['room', 'Room', 'Cuarto'], ['name', 'Name', 'Nombre']],
   emp: [['name', 'Name', 'Nombre'], ['rooms', 'Rooms', 'Cuartos'], ['min', 'Average minutes', 'Minutos promedio'], ['score', 'Score', 'Puntaje']],
@@ -17824,10 +17826,11 @@ function hhSummary(rooms, insp){
   const n = rooms.length, co = rooms.filter(r => r.kind === 'co').length, done = rooms.filter(r => r.finished_at).length;
   const sc = (insp || []).map(i => i.score).filter(x => x != null), avg = sc.length ? Math.round(sc.reduce((a, b) => a + b, 0) / sc.length) : null;
   const back = (insp || []).filter(i => !i.passed).length, dnd = rooms.filter(r => r.dnd || r.status === 'refused').length, ns = rooms.filter(r => r.noshow).length;
-  const t = (v, en, es, sub) => `<div class="hh-tile"><b>${v}</b><span>${esc(L2(en, es))}</span>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
-  return `<div class="hh-tiles">${t(n, 'Rooms', 'Cuartos', `${co} CO · ${n - co} SO`)}${t(done, 'Cleaned', 'Limpiados', '')}`
-    + `${t((insp || []).length, 'Inspections', 'Inspecciones', avg != null ? L2(`average ${avg}%`, `promedio ${avg}%`) : '')}${t(back, 'Sent back', 'Devueltos', '')}`
-    + `${t(dnd, 'DND / refused', 'DND / rechazó', '')}${t(ns, 'No Show', 'No Show', '')}</div>`;
+  // 2.23.4 (Franklin, Dec 16): each tile opens the rooms behind its number, in detail, for the supervisor to review
+  const t = (k, v, en, es, sub) => `<button type="button" class="hh-tile" data-hhtile="${k}"${v ? '' : ' disabled'} aria-label="${esc(L2(`${en}: ${v}. See the rooms`, `${es}: ${v}. Ver los cuartos`))}"><b>${v}</b><span>${esc(L2(en, es))}</span>${sub ? `<small>${esc(sub)}</small>` : ''}${v ? '<i class="hh-tgo" aria-hidden="true">›</i>' : ''}</button>`;
+  return `<div class="hh-tiles">${t('rooms', n, 'Rooms', 'Cuartos', `${co} CO · ${n - co} SO`)}${t('done', done, 'Cleaned', 'Limpiados', '')}`
+    + `${t('insp', (insp || []).length, 'Inspections', 'Inspecciones', avg != null ? L2(`average ${avg}%`, `promedio ${avg}%`) : '')}${t('back', back, 'Sent back', 'Devueltos', '')}`
+    + `${t('dnd', dnd, 'DND / refused', 'DND / rechazó', '')}${t('ns', ns, 'No Show', 'No Show', '')}</div>`;
 }
 function hhEvHtml(list, showDay){
   if (!list.length) return `<div class="card hh-empty">${esc(L2('Nothing recorded.', 'No hay nada registrado.'))}</div>`;
@@ -17946,8 +17949,61 @@ function hhShow(){
   hhRender(); hhLoad();
 }
 function hhSetDate(v){ if (!v || v === HH.date) return; const t = hhNyToday(); if (v > t) v = t; HH.date = v; HH.d = null; if (HH.room) { const r = HH.room; HH.room = ''; hhRender(); hhLoad(); hhRoomLoad(r); return; } hhRender(); hhLoad(); }
+/* 2.23.4 the rooms behind a tile. Same day and same Type filter as the tiles, one row per room (per inspection for
+   Inspections and Sent back), so the rows add up to the number on the tile. A row opens that room; Back returns here. */
+const HH_TILES = {rooms: ['Rooms', 'Cuartos'], done: ['Cleaned', 'Limpiados'], insp: ['Inspections', 'Inspecciones'], back: ['Sent back', 'Devueltos'], dnd: ['DND / refused', 'DND / rechazó'], ns: ['No Show', 'No Show']};
+const hhTyp = r => r && r.kind === 'so' ? 'SO' : 'CO';
+const hhTd = (x, cls) => `<td${cls ? ` class="${cls}"` : ''}>${x == null || x === '' ? '<span class="hh-sm">—</span>' : x}</td>`;
+const hhWhoAt = (who, at) => at ? `${esc(hhT(at))}${who ? ` <span class="hh-sm">${esc(who)}</span>` : ''}` : '';
+const hhPicB = r => hhPhotoN(r) ? `<button type="button" class="hh-pic" data-hhpics="${esc(r.id)}" aria-label="${esc(L2('Photos', 'Fotos'))}">📷 ${hhPhotoN(r)}</button>` : '';
+function hhTileRows(key, v){
+  const byId = new Map(v.rooms.map(r => [r.id, r])), rn = (a, b) => hhCmp(hhRn(a.room), hhRn(b.room), 1);
+  const insRes = i => i.passed ? `<i class="hh-flag hh-ok">${esc(L2('Approved', 'Aprobó'))}</i>` : `<i class="hh-flag hh-bad">${esc(L2('Sent back', 'Devolvió'))}</i>`;
+  const fails = i => [(i.fails || []).map(bdCheckName).join(', '), i.note || ''].filter(Boolean).map(esc).join('<br>');
+  const H = l => `<thead><tr>${l.map(([en, es, c]) => `<th${c ? ` class="${c}"` : ''}>${esc(L2(en, es))}</th>`).join('')}</tr></thead>`;
+  const tr = (id, cells) => `<tr data-hhr="${esc(id)}">${cells.join('')}</tr>`;
+  if (key === 'insp' || key === 'back') {
+    const list = v.insp.filter(i => key === 'insp' || !i.passed).slice().sort((a, b) => hhMs(a.at) - hhMs(b.at));
+    const after = i => { const n = v.insp.filter(x => x.board_id === i.board_id && hhMs(x.at) > hhMs(i.at)).sort((a, b) => hhMs(a.at) - hhMs(b.at))[0];
+      return n ? (n.passed ? `<i class="hh-flag hh-ok">${esc(L2('Approved ', 'Aprobó ') + hhT(n.at))}</i>` : `<i class="hh-flag hh-bad">${esc(L2('Sent back again ', 'Devolvió otra vez ') + hhT(n.at))}</i>`)
+        : `<i class="hh-flag">${esc(L2('Not inspected again', 'No se volvió a inspeccionar'))}</i>`; };
+    const head = [['Room', 'Cuarto'], ['Type', 'Tipo'], ['Housekeeper', 'Housekeeper'], ['Inspected by', 'Inspeccionó'], ['Score', 'Puntaje', 'n'], ['Result', 'Resultado'],
+      key === 'back' ? ['Then', 'Después'] : null, ['Failed and note', 'Falló y nota'], ['', '']].filter(Boolean);
+    return {n: list.length, html: H(head) + `<tbody>${list.map(i => { const r = byId.get(i.board_id) || {room: i.room, kind: i.kind, id: i.board_id};
+      return tr(i.board_id, [hhTd(`<b>${esc(i.room)}</b>`), hhTd(esc(hhTyp(r))), hhTd(esc(i.hk || r.to_name || '')), hhTd(hhWhoAt(i.by, i.at)), hhTd(i.score != null ? bdScore(i.score) : '', 'n'),
+        hhTd(insRes(i)), key === 'back' ? hhTd(after(i)) : '', hhTd(fails(i), 'hh-why'), hhTd(hhPicB(r))]); }).join('')}</tbody>`};
+  }
+  if (key === 'done') {
+    const list = v.rooms.filter(r => r.finished_at).sort((a, b) => hhMs(a.finished_at) - hhMs(b.finished_at));
+    return {n: list.length, html: H([['Room', 'Cuarto'], ['Type', 'Tipo'], ['Housekeeper', 'Housekeeper'], ['Started', 'Empezó'], ['Finished', 'Terminó'], ['Min', 'Min', 'n'], ['Inspection', 'Inspección'], ['', '']])
+      + `<tbody>${list.map(r => { const c = hhRowCells(r, v.insp); return tr(r.id, [hhTd(`<b>${esc(r.room)}</b>`), hhTd(esc(hhTyp(r))), hhTd(esc(r.to_name || '')), hhTd(esc(hhT(r.started_at))), hhTd(esc(hhT(r.finished_at))),
+        hhTd(r.mpr != null ? Math.round(r.mpr) : '', 'n'), hhTd(c.ip), hhTd(c.flags)]); }).join('')}</tbody>`};
+  }
+  if (key === 'dnd' || key === 'ns') {
+    const list = v.rooms.filter(r => key === 'ns' ? r.noshow : (r.dnd || r.status === 'refused')).sort(rn);
+    const what = r => key === 'ns' ? 'No Show' : [r.dnd ? L2('Do not disturb (DND)', 'No molestar (DND)') : '', r.status === 'refused' ? L2('Did not want service', 'No quiso servicio') : ''].filter(Boolean).join(' · ');
+    const when = r => key === 'ns' ? hhWhoAt(r.noshow_by, r.noshow_at) : r.dnd_at ? hhWhoAt(r.dnd_by, r.dnd_at) : hhWhoAt(r.updated_by, r.updated_at);
+    const note = r => [r.hk_note ? 'Housekeeper: ' + r.hk_note : '', r.asg_note ? L2('Assignment: ', 'Asignación: ') + r.asg_note : '', r.note ? 'Board: ' + r.note : ''].filter(Boolean).map(esc).join('<br>');
+    return {n: list.length, html: H([['Room', 'Cuarto'], ['Type', 'Tipo'], ['Housekeeper', 'Housekeeper'], ['What', 'Qué'], ['When and who', 'Cuándo y quién'], ['How it ended', 'Cómo terminó'], ['Notes', 'Notas'], ['', '']])
+      + `<tbody>${list.map(r => tr(r.id, [hhTd(`<b>${esc(r.room)}</b>`), hhTd(esc(hhTyp(r))), hhTd(esc(r.to_name || '')), hhTd(esc(what(r))), hhTd(when(r)), hhTd(esc(bdSt(r.status))), hhTd(note(r), 'hh-why'), hhTd(hhPicB(r))])).join('')}</tbody>`};
+  }
+  const list = v.rooms.slice().sort(rn);
+  return {n: list.length, html: H([['Room', 'Cuarto'], ['Type', 'Tipo'], ['Housekeeper', 'Housekeeper'], ['Cleaning', 'Limpieza'], ['Min', 'Min', 'n'], ['How it ended', 'Cómo terminó'], ['Inspection', 'Inspección'], ['', '']])
+    + `<tbody>${list.map(r => { const c = hhRowCells(r, v.insp); return tr(r.id, [hhTd(`<b>${esc(r.room)}</b>`), hhTd(esc(hhTyp(r))), hhTd(esc(r.to_name || '')),
+      hhTd(r.started_at ? esc(hhT(r.started_at) + ' – ' + (hhT(r.finished_at) || '…')) : ''), hhTd(r.mpr != null ? Math.round(r.mpr) : '', 'n'), hhTd(esc(bdSt(r.status))), hhTd(c.ip), hhTd(c.flags)]); }).join('')}</tbody>`};
+}
+function hhTileOpen(key){
+  const d = HH.d; if (!d || !HH_TILES[key]) return; HH.tile = key;
+  const v = hhPick(d), t = hhTileRows(key, v), [en, es] = HH_TILES[key];
+  const sub = [hhDay(HH.date, true), S.hotel ? hotelShort(S.hotel.id) : '', HH.type !== 'all' ? L2('only ', 'solo ') + HH.type.toUpperCase() : ''].filter(Boolean).join(' · ');
+  openModal(`<div data-noi18n class="hh-modal hh-tmodal"><h2>${esc(L2(en, es))} · ${t.n}</h2><p class="hint">${esc(sub)}</p>
+    ${t.n ? `<p class="hh-sm">${esc(L2('Tap a room to see everything that happened in it.', 'Toca un cuarto para ver todo lo que pasó en él.'))}</p><div class="hh-tw"><table class="hh-tab hh-ttab">${t.html}</table></div>`
+      : `<div class="card hh-empty">${esc(L2('No rooms here.', 'No hay cuartos aquí.'))}</div>`}
+    <div class="btnrow" style="margin-top:12px"><button class="btn" type="button" data-close>${esc(L2('Close', 'Cerrar'))}</button></div></div>`);
+  $('#modalBody').classList.add('ivmulti'); // the wide dialog (openModal takes it off again)
+}
 // one room on one day: everything that happened, its photos, and a way to its last 30 days
-function hhRoomOpen(id){
+function hhRoomOpen(id, fromTile){
   const src = HH.mode === 'room' && HH.rd ? HH.rd : HH.d; if (!src) return;
   const r = src.rooms.find(x => x.id === id); if (!r) return;
   const ins = src.insp.filter(i => i.board_id === id);
@@ -17958,12 +18014,13 @@ function hhRoomOpen(id){
     ${hhEvHtml(hhEvents([r], ins, []), false)}
     <div class="btnrow" style="margin-top:12px">${hhPhotoN(r) ? `<button class="btn" type="button" data-hhpics="${esc(r.id)}">📷 ${esc(L2('Photos', 'Fotos'))} (${hhPhotoN(r)})</button>` : ''}
       ${HH.mode === 'room' && HH.room === r.room ? '' : `<button class="btn" type="button" data-hhroom="${esc(r.room)}">${esc(L2('Last 30 days of this room', 'Últimos 30 días de este cuarto'))}</button>`}
+      ${fromTile && HH.tile ? `<button class="btn" type="button" data-hhtback>‹ ${esc(L2('Back to ', 'Volver a ') + L2(...HH_TILES[HH.tile]))}</button>` : ''}
       <button class="btn" type="button" data-close>${esc(L2('Close', 'Cerrar'))}</button></div></div>`);
 }
-async function hhPics(id){
+async function hhPics(id, fromTile){
   const src = [...((HH.d && HH.d.rooms) || []), ...((HH.rd && HH.rd.rooms) || [])], r = src.find(x => x.id === id);
   openModal(`<div data-noi18n><h2>${esc(L2('Room ', 'Cuarto ') + (r ? r.room + ' · ' + hhDay(r.day) : ''))}</h2><div class="photos" id="hhpBox"><div class="small">…</div></div>
-    <div class="btnrow" style="margin-top:12px"><button class="btn" type="button" data-close>${esc(L2('Close', 'Cerrar'))}</button></div></div>`);
+    <div class="btnrow" style="margin-top:12px">${fromTile && HH.tile ? `<button class="btn" type="button" data-hhtback>‹ ${esc(L2('Back to ', 'Volver a ') + L2(...HH_TILES[HH.tile]))}</button>` : ''}<button class="btn" type="button" data-close>${esc(L2('Close', 'Cerrar'))}</button></div></div>`);
   try { const p = await withPhotos(await call('sc_board_photos', {p_id: id})); const box = $('#hhpBox'); if (!box) return;
     const img = x => `<figure><img src="${esc(x.data)}" alt=""><figcaption>${esc((x.added_by || '') + ' · ' + hhT(x.created_at))}</figcaption></figure>`;
     const grp = (en, es, l) => l.length ? `<h3 class="bdpgrp">${esc(L2(en, es))}</h3>` + l.map(img).join('') : '';
@@ -17982,6 +18039,7 @@ $('#view-hkhist').addEventListener('click', e => {
   if (t.closest('[data-hhroomoff]')) { HH.room = ''; HH.rd = null; HH.q = ''; hhRender(); return; }
   const go = t.closest('[data-hhroom]'); if (go) { hhRoomLoad(go.dataset.hhroom); return; }
   const pc = t.closest('[data-hhpics]'); if (pc) { hhPics(pc.dataset.hhpics); return; }
+  const tl = t.closest('[data-hhtile]'); if (tl) { if (!tl.disabled) hhTileOpen(tl.dataset.hhtile); return; }
   if (t.id === 'hhQgo') { hhRoomLoad(($('#hhQ') || {}).value); return; }
   const row = t.closest('[data-hhr]'); if (row) hhRoomOpen(row.dataset.hhr);
 });
@@ -17990,8 +18048,11 @@ $('#view-hkhist').addEventListener('change', e => { if (e.target.id === 'hhDate'
 $('#view-hkhist').addEventListener('keydown', e => { if (e.target.id === 'hhQ' && e.key === 'Enter' && HH.mode === 'room') hhRoomLoad(e.target.value); });
 // the modal's buttons live outside the view
 document.addEventListener('click', e => {
-  if (S.tab !== 'hkhist') return; const mb = e.target.closest('#modal [data-hhroom], #modal [data-hhpics]'); if (!mb) return;
-  if (mb.dataset.hhpics) { hhPics(mb.dataset.hhpics); return; }
+  if (S.tab !== 'hkhist') return;
+  if (e.target.closest('#modal [data-hhtback]')) { hhTileOpen(HH.tile); return; }
+  const mb = e.target.closest('#modal [data-hhroom], #modal [data-hhpics], #modal .hh-ttab [data-hhr]'); if (!mb) return;
+  if (mb.dataset.hhpics) { hhPics(mb.dataset.hhpics, !!mb.closest('.hh-ttab')); return; }
+  if (mb.dataset.hhr) { hhRoomOpen(mb.dataset.hhr, true); return; }
   closeModal(); hhRoomLoad(mb.dataset.hhroom);
 });
 /* ===== 2.7.0 Radio (push-to-talk). Hold the floating button to talk on a channel; let go and the clip goes to

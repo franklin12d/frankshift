@@ -5860,3 +5860,16 @@ body:has(#modal:not([hidden])) .fs-top{display:none}
 :root[data-theme="dark"] .bwlm.lim,:root[data-theme="dark"] .bwt.lim{background:#1E3A8A;color:#BFDBFE}
 .bwpmr em.lim,em.bwpmk.lim{color:#1D4ED8}
 i.bwpmk.nsvk{display:inline-block;width:1.4em;height:.9em;background:#E5E7EB;border:1px solid #999;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+/* 2.23.4 the tiles open the rooms behind their number */
+button.hh-tile{position:relative;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+button.hh-tile:hover:not(:disabled){border-color:var(--brand,#635BFF);box-shadow:0 4px 14px rgba(99,91,255,.14)}
+button.hh-tile:active:not(:disabled){transform:scale(.98)}
+button.hh-tile:focus-visible{outline:2px solid var(--brand,#635BFF);outline-offset:2px}
+button.hh-tile:disabled{cursor:default;opacity:.7}
+.hh-tgo{position:absolute;top:8px;right:10px;font:700 18px var(--f-body);font-style:normal;color:var(--brand,#635BFF);opacity:.75}
+.hh-ttab tbody tr{cursor:pointer}
+.hh-ttab td.hh-why{min-width:180px;max-width:320px;white-space:normal;font-size:13px}
+.hh-flag.hh-ok{background:rgba(22,163,74,.12);color:#15803D}
+.hh-flag.hh-bad{background:rgba(220,38,38,.12);color:#B91C1C}
+.hh-pic{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:2px 8px;font:600 12px var(--f-body);cursor:pointer;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){button.hh-tile{transition:none}button.hh-tile:active:not(:disabled){transform:none}}
