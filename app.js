@@ -2525,7 +2525,7 @@ const SO_SECS = [['home', 'Home', 'Inicio', 'app'], ['orders', 'To-Do: Housekeep
   ['laundry', 'Laundry', 'Laundry', 'app'], ['linv', 'HK Inventory', 'Inventario HK', 'srv'], ['prof', 'Profile', 'Perfil', 'app'], ['sched', 'Schedules', 'Horarios', 'srv'],
   ['punch', 'Missing Punch', 'Missing Punch', 'app'], ['dayoff', 'Day off request', 'Day off request', 'srv'], ['smk', 'Schedule Maker', 'Schedule Maker', 'noon'],
   ['kpi', 'KPI', 'KPI', 'kpi'], ['raudit', 'Rate Audit', 'Rate Audit', 'kpi'], ['livefc', 'Live Forecast', 'Live Forecast', 'kpi'],
-  ['inv', 'Invoice', 'Invoice', 'iv'], ['pl', 'P&L', 'P&L', 'iv'], ['gss', 'GSS', 'GSS', 'iv'], ['naudit', 'Night Audit', 'Night Audit', 'iv'], ['perf', 'Performance', 'Performance', 'srv']];
+  ['inv', 'Invoice', 'Invoice', 'iv'], ['pl', 'P&L', 'P&L', 'iv'], ['gss', 'GSS', 'GSS', 'iv'], ['naudit', 'Night Audit', 'Night Audit', 'iv'], ['perf', 'Performance', 'Performance', 'srv'], ['acct', 'Accounts', 'Cuentas', 'iv']];
 // what Auto gives this person today (position, the Menu managers set, and the role locks). A guide for the superuser; the server decides
 function soBase(s, k){
   const pid = s.position || s.role, p = posOf(pid), r = s.role, perms = p.perms || [], mg = ['mgr', 'sub'].includes(r);
@@ -2534,6 +2534,7 @@ function soBase(s, k){
   hid.add('resv'); if (!perms.includes('guests')) hid.add('guests'); if (!perms.includes('pkgs')) hid.add('pkgs');
   switch (k) {
     case 'inv': case 'pl': case 'gss': case 'naudit': case 'perf': return mg;
+    case 'acct': return r === 'mgr';
     case 'linv': case 'hkhist': return mg || r === 'sup';
     case 'wqa': return ['fd', 'sup', 'sub', 'mgr'].includes(r);
     case 'kpi': case 'raudit': case 'livefc': return perms.includes('kpi') || !!(S.kpiAcc && S.kpiAcc.has(s.id));
@@ -2589,6 +2590,7 @@ function menuSet(d){
   { const it = $('#ivTab'); if (it) it.classList.toggle('menuoff', !ivAllowed()); if (S.tab === 'inv' && !ivAllowed()) setTab('chat'); }
   { const lt2 = $('#plTab'); if (lt2) lt2.classList.toggle('menuoff', !plAllowed()); if (S.tab === 'pl' && !plAllowed()) setTab('chat'); }
   { const pt = $('#peTab'); if (pt) pt.classList.toggle('menuoff', !peAllowed()); if (S.tab === 'perf' && !peAllowed()) setTab('chat'); }
+  { const at = $('#acTab'); if (at) at.classList.toggle('menuoff', !acAllowed()); if (S.tab === 'acct' && !acAllowed()) setTab('chat'); } // 2.23.0 Hotel accounts: Manager and superuser only
   { const li = $('#liTab'); if (li) li.classList.toggle('menuoff', !liAllowed()); if (S.tab === 'linv' && !liAllowed()) setTab('chat'); }
   { const hh = $('#hhTab'); if (hh) hh.classList.toggle('menuoff', !hhAllowed()); if (S.tab === 'hkhist' && !hhAllowed()) setTab('chat'); } // 2.2.0 HK History: supervisors and managers
   { const kt = $('#kpTab'); if (kt) kt.classList.toggle('menuoff', !soOk('kpi', kpiAllowed())); } // KPI: Managers, the superuser and the people the superuser adds
@@ -4062,12 +4064,13 @@ function setTab(t){
   const inMain = t === 'chat' || t === 'orders', dash = desktop && t === 'orders';
   $('#main').hidden = !inMain || dash; $('#main').dataset.tab = t; $('#view-dash').hidden = !dash;
   if (dash) dashLoad();
-  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc','inv','linv','prof','perf','xpadm','pl','hkhist','radio','wqa','gss','smk','naudit'].forEach(v => $('#view-' + v).hidden = t !== v);
+  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc','inv','linv','prof','perf','xpadm','pl','hkhist','radio','wqa','gss','smk','naudit','acct'].forEach(v => $('#view-' + v).hidden = t !== v);
   if (t === 'kpi') setTimeout(kpiShow);
   if (t === 'raudit') setTimeout(raShow);
   if (t === 'livefc') setTimeout(lvShow);
   if (t === 'inv') setTimeout(ivShow);
   if (t === 'perf') setTimeout(peShow);
+  if (t === 'acct') setTimeout(acShow); // 2.23.0 Hotel accounts
   if (t === 'pl') setTimeout(plShow);
   if (t === 'xpadm') setTimeout(xaShow);
   if (t === 'linv') setTimeout(liShow);
@@ -4529,8 +4532,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.22.3';
+const APP_VERSION = '2.23.0';
 const CHANGES = [
+  {v: '2.23.0', d: '2026-12-16', en: ['New in Management: Accounts. Every utility, maintenance service, supplier, license and system the hotel pays, with its account number, company, contact, delivery days, how it is paid and when it expires. Each hotel has its own account. Icons by type, search, filters (recurring, to order, expire, to fill in) and a warning before a license expires. It comes with the list already started: fill in the numbers and contacts'],
+    es: ['Nuevo en Gerencia: Cuentas. Cada servicio público, mantenimiento, proveedor, licencia y sistema que paga el hotel, con su número de cuenta, compañía, contacto, días de entrega, cómo se paga y cuándo vence. Cada hotel tiene su propia cuenta. Iconos por tipo, búsqueda, filtros (recurrentes, para ordenar, vencen, por llenar) y aviso antes de que venza una licencia. Viene con la lista ya empezada: solo llenas los números y contactos']},
   {v: '2.22.3', d: '2026-12-15', en: ['Hotel News likes work like Facebook: one Like button. Tap it to like or take it back; hold it (or rest the mouse on it) to pick Love, Celebrate, Clap or Haha. Under the post you see the top reactions and the total: rest the mouse on them to see who reacted, tap them for the full list by reaction', 'Chat: rest the mouse on a reaction, or hold it on the phone, to see who reacted'],
     es: ['Los likes de Hotel News funcionan como en Facebook: un solo botón Me gusta. Tócalo para dar o quitar el like; déjalo presionado (o pasa el mouse encima) para escoger Me encanta, Celebrar, Aplausos o Me divierte. Debajo de la publicación ves las reacciones más usadas y el total: pasa el mouse para ver quién reaccionó, tócalo para ver la lista completa por reacción', 'Chat: pasa el mouse sobre una reacción, o déjala presionada en el teléfono, para ver quién reaccionó']},
   {v: '2.22.2', d: '2026-12-15', en: ['Board › Print: new Master Board choice. Every housekeeper’s table on one landscape sheet for the supervisor, like the Daily Room Distribution Board on screen: totals on top, one column per housekeeper with her check-outs and stayovers numbered, each room’s code, N/S, linen change due, her estimated out time and a box to tick when inspected. All and the sheets per housekeeper stay the same'], es: ['Board › Imprimir: nueva opción Master Board. Las tablas de todas las housekeepers en una sola hoja horizontal para la supervisora, como el Daily Room Distribution Board en pantalla: totales arriba, una columna por housekeeper con sus salidas y servicios numerados, el código de cada cuarto, N/S, cambio de sábanas, su hora aproximada de salida y una casilla para marcar al inspeccionar. Todas y las hojas por housekeeper quedan igual']},
@@ -17227,7 +17232,7 @@ async function plExport(){
 // 1.75.0: six groups (Arian's idea): Workspace, Shift Log, Front Desk, Housekeeping, Me, Management
 // 2.0.0: eight groups with plain names: Today, Shift, Front Desk, Housekeeping, Revenue, Finance, Team, Me
 const MCATS = [['ops', 'Today', 'Hoy'], ['log', 'Shift', 'Turno'], ['res', 'Front Desk', 'Front Desk'], ['hk', 'Housekeeping', 'Housekeeping'], ['rev', 'Revenue', 'Revenue'], ['fin', 'Finance', 'Finanzas'], ['mgmt', 'Management', 'Gerencia'], ['me', 'Me', 'Yo']];
-const CAT_TABS = {log: ['passon', 'lost', 'srep', 'radio'], res: ['guests', 'pkgs', 'resv', 'wqa'], hk: ['board', 'hkhist', 'hkplan', 'laundry', 'linv'], rev: ['kpi', 'raudit', 'livefc', 'gss', 'naudit'], fin: ['inv', 'pl'], mgmt: ['smk', 'perf', 'team'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm']};
+const CAT_TABS = {log: ['passon', 'lost', 'srep', 'radio'], res: ['guests', 'pkgs', 'resv', 'wqa'], hk: ['board', 'hkhist', 'hkplan', 'laundry', 'linv'], rev: ['kpi', 'raudit', 'livefc', 'gss', 'naudit'], fin: ['inv', 'pl'], mgmt: ['smk', 'perf', 'acct', 'team'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm']};
 const RES_TABS = CAT_TABS.res;
 // 2.17.0: Schedule Maker sits under Shift for anyone who is not a manager, so supervisors never see a Management group
 const catOf = t => t === 'smk' && S.me && !isAdmin() ? 'log' : (Object.keys(CAT_TABS).find(k => CAT_TABS[k].includes(t)) || 'ops');
@@ -20468,6 +20473,351 @@ document.addEventListener('click', e => {
 }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { rbClose(); fsTipHide(); } });
 addEventListener('scroll', () => { fsTipHide(); if (RB.el && !RB.el.hidden && !RB.touch) rbClose(); }, true);
+
+/* ---- 2.23.0 Cuentas del hotel (Management): every utility, maintenance service, supplier, license and system the hotel pays, one record per hotel
+   (each hotel keeps its own account number even when the company is the same). Managers and the superuser only (Franklin's Dec 16 word: "solo para gerentes").
+   The skeleton comes preloaded with what Franklin named on Dec 15 (no numbers or contacts): he fills it in here. No passwords on purpose. ---- */
+const AC = {d: null, at: 0, loading: false, missing: false, err: '', h: '', q: '', f: 'all', shut: new Set(), busy: false};
+try { AC.h = ls.get('sc.acHotel', '') || ''; AC.shut = new Set(ls.get('sc.acShut', []) || []); } catch {}
+const acAllowed = () => soOk('acct', !!(S.me && (S.owner || S.me.owner || S.me.role === 'mgr')));
+const AC_SVG = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const AC_P = {
+  power: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  water: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+  gas: '<path d="M12 22c4 0 7-2.7 7-7 0-3-2-5.5-3.5-7-.4 2-1.5 3-2.5 3 .5-3-1-6-4-8 0 3-2 5-3.5 7A7.5 7.5 0 0 0 5 15c0 4.3 3 7 7 7z"/>',
+  wifi: '<path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0"/><circle cx="12" cy="19.5" r="1"/>',
+  phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+  tv: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="m17 2-5 5-5-5"/>',
+  sewer: '<path d="M4 3v6a4 4 0 0 0 4 4h12M16 9l4 4-4 4M4 21h8"/>',
+  trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 11v6M14 11v6"/>',
+  pool: '<path d="M2 16c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M2 21c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M8 12V5a2 2 0 0 1 4 0M14 12V5a2 2 0 0 1 4 0M8 8h6"/>',
+  septic: '<rect x="3" y="9" width="18" height="11" rx="3"/><path d="M8 9V5h8v4M3 14h18"/>',
+  lawn: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5.1-6"/>',
+  elevator: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="m9 8 3-3 3 3M9 16l3 3 3-3"/>',
+  pest: '<rect x="8" y="6" width="8" height="14" rx="4"/><path d="M12 20v-9M8 13H4M20 13h-4M8 17l-3 2M16 17l3 2M8 9 5 7M16 9l3-2M10 6 9 3M14 6l1-3"/>',
+  hvac: '<path d="M3 8h10a3 3 0 1 0-3-3M3 16h14a3 3 0 1 1-3 3M3 12h17"/>',
+  fire: '<path d="M7 18v-6a5 5 0 0 1 10 0v6M5 21h14v-3H5zM12 2v2M4.2 5.2l1.4 1.4M19.8 5.2l-1.4 1.4"/>',
+  backflow: '<path d="M2 12h4M18 12h4M6 7v10l12-10v10z"/>',
+  laundry: '<rect x="3" y="2" width="18" height="20" rx="2"/><circle cx="12" cy="13" r="5"/><path d="M7 6h.01M10 6h.01"/>',
+  ice: '<path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>',
+  vending: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h5M8 10h5M8 14h5M17 6v8M8 18h8"/>',
+  security: '<path d="M3 7h13l5-3v10l-5-3H3zM6 11v6M4 17h4"/>',
+  food: '<path d="M3 2v7c0 1.1.9 2 2 2h2a2 2 0 0 0 2-2V2M6 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>',
+  tools: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',
+  cleaning: '<path d="M9 9h5l1 3v9H6v-9zM10 9V5h4l3-2M14 5h3M19 4h.01M19 7h.01"/>',
+  amenity: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
+  coffee: '<path d="M17 8h1a4 4 0 0 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4zM6 2v2M10 2v2M14 2v2"/>',
+  waffle: '<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>',
+  cart: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h3l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>',
+  linen: '<path d="M20.4 3.5 16 2a4 4 0 0 1-8 0L3.6 3.5a2 2 0 0 0-1.3 2.2l.6 3.5a1 1 0 0 0 1 .8H6v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V10h2.2a1 1 0 0 0 1-.8l.6-3.5a2 2 0 0 0-1.4-2.2z"/>',
+  staff: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  license: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7"/><path d="M14 3v5h5v3"/><circle cx="18" cy="16" r="3"/><path d="m16.5 18.6-.5 3.4 2-1 2 1-.5-3.4M8 12h4M8 16h3"/>',
+  food_lic: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 12v3a1 1 0 0 0 1 1h0a1 1 0 0 0 1-1v-3M10 16v3M15 12v7M15 12a2 2 0 0 1 0 4"/>',
+  balcony: '<path d="M3 21h18M5 21v-9h14v9M9 12v9M15 12v9M3 12h18M7 12V4h10v8"/>',
+  franchise: '<path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5"/><path d="m12 7.5.9 1.8 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/>',
+  software: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  ota: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  truck: '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.7a1 1 0 0 0-.2-.6l-3.5-4.3A1 1 0 0 0 17.5 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+  other: '<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2z"/>',
+  // small action icons
+  call: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+  mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+  web: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', chev: '<path d="m6 9 6 6 6-6"/>', cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>'};
+const acI = k => AC_SVG(AC_P[k] || AC_P.other);
+// categories: key, English, Spanish, color, icon, what it holds
+const AC_CATS = [
+  ['util', 'Utilities', 'Servicios públicos', '#E8A100', 'power', 'Light, water, gas, internet, phone, cable', 'Luz, agua, gas, internet, teléfono, cable'],
+  ['maint', 'Maintenance services', 'Mantenimiento', '#0E9F8E', 'tools', 'Trash, pool, septic, landscaping, elevators', 'Basura, piscina, pozo séptico, landscaping, elevadores'],
+  ['supply', 'Suppliers', 'Proveedores', '#2457F5', 'truck', 'What you order: food, supplies, amenities', 'Lo que se ordena: comida, suministros, amenities'],
+  ['svc', 'Contract services', 'Servicios contratados', '#DB2777', 'staff', 'Staffing and outside services', 'Personal de agencia y servicios de afuera'],
+  ['lic', 'Licenses and permits', 'Licencias y permisos', '#7457F0', 'license', 'What expires and has to be renewed', 'Lo que vence y hay que renovar'],
+  ['tech', 'Systems and channels', 'Sistemas y canales', '#4F46E5', 'software', 'Software, PMS, sales channels', 'Software, PMS, canales de venta'],
+  ['ins', 'Insurance', 'Seguros', '#16955A', 'shield', 'Policies and coverage', 'Pólizas y coberturas'],
+  ['other', 'Other', 'Otras', '#64748B', 'other', 'Anything else', 'Todo lo demás']];
+const acCat = k => AC_CATS.find(c => c[0] === k) || AC_CATS[AC_CATS.length - 1];
+const acCatName = k => { const c = acCat(k); return L2(c[1], c[2]); };
+// icons to pick from in the editor, with a name
+const AC_ICOS = [['power', 'Electricity', 'Electricidad'], ['water', 'Water', 'Agua'], ['gas', 'Gas', 'Gas'], ['wifi', 'Internet', 'Internet'], ['phone', 'Phone', 'Teléfono'], ['tv', 'Cable TV', 'Cable TV'],
+  ['sewer', 'Sewer', 'Alcantarillado'], ['trash', 'Trash', 'Basura'], ['pool', 'Pool', 'Piscina'], ['septic', 'Septic', 'Pozo séptico'], ['lawn', 'Landscaping', 'Landscaping'], ['elevator', 'Elevator', 'Elevador'],
+  ['pest', 'Pest control', 'Plagas'], ['hvac', 'A/C', 'Aire acondicionado'], ['fire', 'Fire / alarm', 'Fuego / alarma'], ['backflow', 'Backflow', 'Backflow'], ['laundry', 'Laundry', 'Lavandería'], ['ice', 'Ice', 'Hielo'],
+  ['vending', 'Vending', 'Vending'], ['security', 'Security', 'Seguridad'], ['food', 'Food', 'Comida'], ['tools', 'Parts / tools', 'Piezas / herramientas'], ['cleaning', 'Cleaning', 'Limpieza'], ['amenity', 'Amenities', 'Amenities'],
+  ['coffee', 'Coffee', 'Café'], ['waffle', 'Waffles', 'Waffles'], ['cart', 'Store', 'Tienda'], ['linen', 'Linen / uniforms', 'Linen / uniformes'], ['staff', 'Staffing', 'Personal'], ['license', 'License', 'Licencia'],
+  ['food_lic', 'Food license', 'Licencia de comida'], ['balcony', 'Balconies', 'Balcones'], ['franchise', 'Franchise', 'Franquicia'], ['software', 'Software', 'Software'], ['ota', 'Sales channel', 'Canal de venta'], ['shield', 'Insurance', 'Seguro'], ['other', 'Other', 'Otro']];
+const AC_KIND = {rec: ['Recurring', 'Recurrente'], ord: ['To order', 'Para ordenar'], lic: ['Expires', 'Vence'], one: ['As needed', 'Según se necesite']};
+const AC_FREQ = [['week', 'Weekly', 'Semanal'], ['2week', 'Every 2 weeks', 'Cada 2 semanas'], ['month', 'Monthly', 'Mensual'], ['2month', 'Every 2 months', 'Cada 2 meses'], ['quarter', 'Quarterly', 'Trimestral'],
+  ['half', 'Every 6 months', 'Cada 6 meses'], ['year', 'Yearly', 'Anual'], ['order', 'When we order', 'Cuando se pide']];
+const AC_PAY = [['auto', 'Autopay', 'Autopago'], ['card', 'Debit card', 'Tarjeta de débito'], ['check', 'Check', 'Cheque'], ['ach', 'ACH / transfer', 'ACH / transferencia'], ['portal', 'Paid in their portal', 'Se paga en su portal'],
+  ['corp', 'Corporate pays', 'Paga corporativo'], ['other', 'Other', 'Otro']];
+const AC_DAYS = () => LANG === 'es' ? ['D', 'L', 'M', 'X', 'J', 'V', 'S'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+const AC_DAYN = () => LANG === 'es' ? ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'] : ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+// ideas to add with one tap; "iv" = already paid in Invoice
+const AC_SUG = {
+  util: [['Alcantarillado', 'sewer']],
+  maint: [['Control de plagas', 'pest'], ['Aire acondicionado (HVAC)', 'hvac'], ['Extintores y alarma de incendio', 'fire'], ['Backflow', 'backflow'], ['Máquinas de hielo', 'ice'], ['Lavadoras y secadoras', 'laundry'], ['Vending', 'vending'], ['Seguridad / cámaras', 'security']],
+  supply: [['JJ&LL Janitorial Supplies', 'cleaning', 'JJ&LL Janitorial Supplies', 'iv'], ["BJ's Wholesale Club", 'cart', "BJ's Wholesale Club", 'iv'], ['Uniformes', 'linen'], ['Linen / blancos', 'linen']],
+  svc: [['CBC Hospitality', 'staff', 'CBC Hospitality', 'iv'], ['Emes Beauty LLC', 'staff', 'Emes Beauty LLC', 'iv'], ['Lavandería de afuera', 'laundry']],
+  lic: [['Business Tax Receipt (ciudad / condado)', 'license']],
+  tech: [['SynXis', 'software', 'SynXis'], ['UKG', 'software', 'UKG'], ['BirchStreet', 'software', 'BirchStreet'], ['ProfitSword', 'software', 'ProfitSword'], ['Medallia', 'software', 'Medallia'],
+    ['Expedia', 'ota', 'Expedia Group', 'iv'], ['Booking.com', 'ota', 'Booking.com', 'iv']],
+  ins: [['Seguro de la propiedad', 'shield'], ['Seguro de responsabilidad (liability)', 'shield'], ["Workers' comp", 'shield']],
+  other: []};
+const AC_DEF_KIND = {util: 'rec', maint: 'rec', supply: 'ord', svc: 'rec', lic: 'lic', tech: 'rec', ins: 'lic', other: 'rec'};
+const AC_ERR = {MANAGER_ONLY: ['Hotel accounts are for managers only.', 'Las cuentas del hotel son solo para gerentes.'], WRONG_HOTEL: ["That hotel isn't one of yours.", 'Ese hotel no es tuyo.'],
+  NEED_NAME: ['Write what it is (for example: Electricity).', 'Escribe qué es (por ejemplo: Electricidad).'], NOT_FOUND: ['That account is no longer on the list. Refresh.', 'Esa cuenta ya no está en la lista. Actualiza.'],
+  check: ['Something in the form is too long or not valid.', 'Algo del formulario es muy largo o no es válido.']};
+const acE = e => { const k = Object.keys(AC_ERR).find(x => String(e && e.message || e).includes(x)); return k ? L2(...AC_ERR[k]) : String(e && e.message || e); };
+const acToday = () => new Date().toLocaleDateString('en-CA', {timeZone: 'America/New_York'});
+const acLeft = d => d ? Math.round((Date.parse(d + 'T12:00:00Z') - Date.parse(acToday() + 'T12:00:00Z')) / 864e5) : null;
+const acDate = d => d ? new Date(d + 'T12:00:00').toLocaleDateString(LOC(), {month: 'short', day: 'numeric', year: 'numeric'}) : '';
+const acTel = s => String(s || '').replace(/[^\d+]/g, '');
+const acUrl = s => { const t = String(s || '').trim(); if (!t) return ''; if (/^https?:\/\//i.test(t)) return t; if (/^[\w.-]+\.[a-z]{2,}(\/.*)?$/i.test(t)) return 'https://' + t; return ''; };
+const acMoney = n => n == null || n === '' ? '' : '$' + Number(n).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const acRows = () => (AC.d && AC.d.rows) || [];
+const acHotels = () => (AC.d && AC.d.hotels) || [];
+// what is still missing on a record (the things you look for when you call or pay)
+function acMiss(a){
+  const m = [];
+  if (!a.account_no) m.push(L2('account #', '# de cuenta'));
+  if (!a.company) m.push(L2('company', 'compañía'));
+  if (!a.phone && !a.email && !a.rep_name) m.push(L2('contact', 'contacto'));
+  if ((a.kind === 'lic') && !a.expires) m.push(L2('expiry date', 'fecha de vencimiento'));
+  return m;
+}
+const acDue = a => { const n = acLeft(a.expires); return n != null && n <= (a.remind_days == null ? 30 : a.remind_days); };
+async function acLoad(force){
+  if (AC.loading || AC.missing || !S.token || !S.me) return;
+  if (!force && AC.d && Date.now() - AC.at < 30e3) return;
+  AC.loading = true;
+  try { const r = await call('sc_acct', {}); AC.d = r; AC.err = ''; const hs = r.hotels || [];
+    if (AC.h !== 'ALL' && !hs.includes(AC.h)) AC.h = hs.includes(r.me_hotel) ? r.me_hotel : (hs[0] || ''); }
+  catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) AC.missing = true; else AC.err = acE(e); }
+  AC.loading = false; AC.at = Date.now(); if (S.tab === 'acct' && $('#modal').hidden) acRender();
+}
+function acShow(){ if (!acAllowed()) { setTab('chat'); return; } acRender(); acLoad(true); }
+function acRender(){
+  const box = $('#acBody'); if (!box) return;
+  const head = `<div class="li-head"><div><h1 class="li-h1">${esc(L2('Hotel accounts', 'Cuentas del hotel'))}</h1><p class="li-lead">${esc(L2('Every service, supplier and license the hotel pays, in one place. Each hotel has its own account.', 'Cada servicio, proveedor y licencia que paga el hotel, en un solo lugar. Cada hotel tiene su propia cuenta.'))}</p></div>`
+    + (AC.d ? `<button type="button" class="btn pri ac-new" data-acnew>${acI('plus')}<span>${esc(L2('New account', 'Nueva cuenta'))}</span></button>` : '') + `</div>`;
+  if (AC.missing) { box.innerHTML = head + `<div class="card li-empty">${esc(L2('Hotel accounts turn on with the database update.', 'Las cuentas del hotel se activan con la actualización de la base de datos.'))}</div>`; return; }
+  if (!AC.d) { box.innerHTML = head + `<div class="card li-empty">${AC.err ? esc(AC.err) : esc(L2('Loading…', 'Cargando…'))}</div>`; return; }
+  const hs = acHotels();
+  const chips = hs.length > 1 ? `<div class="li-hch" role="group" aria-label="Hotel">${hs.map(h => `<button type="button" class="li-chip" data-ach="${esc(h)}" aria-pressed="${h === AC.h}" style="--hc:${liHot(h)}"><i></i>${esc(hotelShort(h))}</button>`).join('')}<button type="button" class="li-chip" data-ach="ALL" aria-pressed="${AC.h === 'ALL'}"><i></i>${esc(L2('All', 'Todos'))}</button></div>` : '';
+  const tools = `<div class="ac-tools"><label class="ac-q">${acI('search')}<input id="acQ" type="search" value="${esc(AC.q)}" placeholder="${esc(L2('Search company, account #, contact…', 'Busca compañía, # de cuenta, contacto…'))}" aria-label="${esc(L2('Search', 'Buscar'))}" autocomplete="off"></label></div>`;
+  box.innerHTML = head + chips + `<div class="card ac-top" id="acTop"></div>` + tools + `<div class="ac-filt" id="acFilt" role="group"></div><div id="acList"></div>` + (AC.err ? `<p class="err">${esc(AC.err)}</p>` : '');
+  acPaint();
+}
+const acInHotel = a => AC.h === 'ALL' || a.hotel === AC.h;
+function acMatch(a){
+  const q = AC.q.trim().toLowerCase(); if (!q) return true;
+  return [a.name, a.company, a.account_no, a.descr, a.rep_name, a.phone, a.phone2, a.email, a.gl_code, a.gl_name, a.notes, acCatName(a.cat), hotelShort(a.hotel)].some(x => String(x || '').toLowerCase().includes(q));
+}
+function acPass(a){
+  switch (AC.f) { case 'rec': return a.kind === 'rec'; case 'ord': return a.kind === 'ord'; case 'lic': return a.kind === 'lic' || !!a.expires;
+    case 'miss': return acMiss(a).length > 0; case 'due': return acDue(a); default: return true; }
+}
+// summary, filters and the list (the search box stays as it is while typing)
+function acPaint(){
+  const all = acRows().filter(acInHotel), done = all.filter(a => !acMiss(a).length).length, pct = all.length ? Math.round(done / all.length * 100) : 0;
+  const due = all.filter(acDue), miss = all.length - done;
+  const top = $('#acTop');
+  if (top) top.innerHTML = `<div class="ac-prog"><div><b>${done}</b> ${esc(L2(`of ${all.length} accounts complete`, `de ${all.length} cuentas completas`))}<span class="ac-pct">${pct}%</span></div><div class="ac-bar"><i style="width:${pct}%"></i></div>
+    <p>${esc(L2('Complete = account number, company and a contact (licenses also need their expiry date).', 'Completa = número de cuenta, compañía y un contacto (las licencias también su fecha de vencimiento).'))}</p></div>`
+    + (due.length ? `<button type="button" class="ac-alert" data-acf="due">${acI('alert')}<span>${esc(due.length === 1 ? L2('1 expires soon', '1 vence pronto') : L2(`${due.length} expire soon`, `${due.length} vencen pronto`))}</span></button>` : '');
+  const cnt = k => all.filter(a => { const f = AC.f; AC.f = k; const r = acPass(a); AC.f = f; return r; }).length;
+  const F = [['all', L2('All', 'Todas')], ['rec', L2('Recurring', 'Recurrentes')], ['ord', L2('To order', 'Para ordenar')], ['lic', L2('Expire', 'Vencen')], ['miss', L2('To fill in', 'Por llenar')], ['due', L2('Expire soon', 'Vencen pronto')]];
+  const fb = $('#acFilt'); if (fb) fb.innerHTML = F.filter(([k]) => k !== 'due' || due.length || AC.f === 'due').map(([k, t]) => `<button type="button" class="ac-f" data-acf="${k}" aria-pressed="${AC.f === k}">${esc(t)} <i>${cnt(k)}</i></button>`).join('');
+  const list = $('#acList'); if (!list) return;
+  const rows = all.filter(a => acPass(a) && acMatch(a));
+  const searching = !!AC.q.trim() || AC.f !== 'all';
+  list.innerHTML = AC_CATS.map(c => {
+    const rs = rows.filter(a => a.cat === c[0]).sort((x, y) => (x.sort - y.sort) || String(x.name).localeCompare(String(y.name)) || String(x.hotel).localeCompare(String(y.hotel)));
+    const sug = acSugFor(c[0]);
+    if (!rs.length && (searching || (c[0] === 'other' && !sug.length))) return '';
+    const shut = AC.shut.has(c[0]) && !searching, fill = rs.filter(a => !acMiss(a).length).length;
+    return `<section class="ac-cat" style="--cc:${c[3]}"><button type="button" class="ac-ch" data-acshut="${c[0]}" aria-expanded="${!shut}"><span class="ac-ci">${acI(c[4])}</span><span class="ac-ct"><b>${esc(L2(c[1], c[2]))}</b><small>${esc(L2(c[5], c[6]))}</small></span>
+      <span class="ac-cn">${rs.length ? `${fill}/${rs.length}` : '0'}</span><span class="ac-cv">${acI('chev')}</span></button>`
+      + (shut ? '' : `<div class="ac-rows">${rs.map(acRowHtml).join('') || `<p class="ac-none">${esc(L2('Nothing here yet.', 'Todavía no hay nada aquí.'))}</p>`}</div>`
+      + (sug.length && !searching && AC.h !== 'ALL' ? `<div class="ac-sug"><span>${esc(L2('Ideas to add:', 'Ideas para agregar:'))}</span>${sug.map((s, i) => `<button type="button" class="ac-sb" data-acsug="${c[0]}:${AC_SUG[c[0]].indexOf(s)}" ${s[3] ? `title="${esc(L2('You already pay it in Invoice', 'Ya la pagas en Invoice'))}"` : ''}>${acI(s[1])}<span>${esc(s[0])}</span>${s[3] ? `<em>Invoice</em>` : ''}${acI('plus')}</button>`).join('')}</div>` : '')
+      + `<button type="button" class="ac-add" data-acnew="${c[0]}">${acI('plus')}<span>${esc(L2('Add to ' + c[1], 'Agregar en ' + c[2]))}</span></button>`) + `</section>`;
+  }).join('') || `<div class="card li-empty">${esc(L2('Nothing matches.', 'Nada coincide.'))}</div>`;
+}
+// suggestions not on this hotel's list yet
+function acSugFor(cat){
+  if (AC.h === 'ALL') return [];
+  const have = new Set(acRows().filter(a => a.hotel === AC.h).map(a => String(a.name).toLowerCase()));
+  return (AC_SUG[cat] || []).filter(s => !have.has(s[0].toLowerCase()));
+}
+function acRowHtml(a){
+  const c = acCat(a.cat), miss = acMiss(a), left = acLeft(a.expires), days = (a.days || []).map(Number);
+  const badges = [];
+  badges.push(`<span class="ac-b k-${esc(a.kind)}">${esc(L2(...(AC_KIND[a.kind] || AC_KIND.rec)))}</span>`);
+  const fq = AC_FREQ.find(f => f[0] === a.freq); if (fq && a.freq !== 'order') badges.push(`<span class="ac-b">${esc(L2(fq[1], fq[2]))}</span>`);
+  if (days.length) badges.push(`<span class="ac-b ac-days" title="${esc(days.map(d => AC_DAYN()[d]).join(', '))}">${acI('truck')}${AC_DAYS().map((d, i) => `<i class="${days.includes(i) ? 'on' : ''}">${d}</i>`).join('')}</span>`);
+  if (a.due_day) badges.push(`<span class="ac-b">${esc(L2('Pay on the ' + a.due_day, 'Pago el día ' + a.due_day))}</span>`);
+  if (a.amount != null) badges.push(`<span class="ac-b">${esc(acMoney(a.amount))}</span>`);
+  if (a.expires) badges.push(`<span class="ac-b ${left < 0 ? 'late' : acDue(a) ? 'soon' : ''}">${acI('cal')}${esc(left < 0 ? L2('Expired ' + acDate(a.expires), 'Venció ' + acDate(a.expires)) : L2('Expires ' + acDate(a.expires), 'Vence ' + acDate(a.expires)))}</span>`);
+  const tel = acTel(a.phone), web = acUrl(a.web);
+  const acts = (tel ? `<a class="ac-act" href="tel:${esc(tel)}" title="${esc(a.phone)}" aria-label="${esc(L2('Call', 'Llamar') + ' ' + a.phone)}">${acI('call')}</a>` : '')
+    + (a.email ? `<a class="ac-act" href="mailto:${esc(a.email)}" title="${esc(a.email)}" aria-label="${esc(L2('E-mail', 'Correo') + ' ' + a.email)}">${acI('mail')}</a>` : '')
+    + (web ? `<a class="ac-act" href="${esc(web)}" target="_blank" rel="noopener noreferrer" title="${esc(web)}" aria-label="${esc(L2('Open portal', 'Abrir portal'))}">${acI('web')}</a>` : '');
+  const who = [a.company && a.company !== a.name ? a.company : '', a.rep_name].filter(Boolean).join(' · ');
+  return `<article class="ac-row${miss.length ? ' miss' : ''}" data-acid="${esc(a.id)}" tabindex="0" role="button" aria-label="${esc(a.name)}">
+    <span class="ac-ri" style="--cc:${c[3]}">${acI(a.ico || c[4])}</span>
+    <div class="ac-rb"><div class="ac-rt"><b>${esc(a.name)}</b>${AC.h === 'ALL' ? `<span class="ac-hot" style="--hc:${liHot(a.hotel)}">${esc(hotelShort(a.hotel))}</span>` : ''}${who ? `<span class="ac-who">${esc(who)}</span>` : ''}</div>
+      <div class="ac-rn">${a.account_no ? `<button type="button" class="ac-no" data-accopy="${esc(a.account_no)}" title="${esc(L2('Copy', 'Copiar'))}"># ${esc(a.account_no)}${acI('copy')}</button>` : `<span class="ac-mi">${esc(L2('Missing: ', 'Falta: ') + miss.join(', '))}</span>`}
+        ${a.account_no && miss.length ? `<span class="ac-mi">${esc(L2('Missing: ', 'Falta: ') + miss.join(', '))}</span>` : ''}</div>
+      <div class="ac-bs">${badges.join('')}</div></div>
+    <div class="ac-acts">${acts}</div></article>`;
+}
+/* ---- the editor ---- */
+function acOpen(a){
+  const isNew = !a.id, hs = acHotels(), c = acCat(a.cat);
+  const opt = (L, v) => L.map(([k, en, es]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(L2(en, es))}</option>`).join('');
+  const gl = (AC.d.gl || []).map(g => `<option value="${esc((g.code ? g.code + ' · ' : '') + g.name)}"></option>`).join('');
+  const glv = a.gl_code || a.gl_name ? (a.gl_code ? a.gl_code + ' · ' : '') + (a.gl_name || '') : '';
+  const days = (a.days || []).map(Number);
+  const f = (id, label, v, extra) => `<label class="ac-fl"><span>${esc(label)}</span><input id="${id}" value="${esc(v == null ? '' : v)}" ${extra || ''}></label>`;
+  openModal(`<div class="ac-ed" style="--cc:${c[3]}"><div class="ac-eh"><span class="ac-ri" id="acEIco">${acI(a.ico || c[4])}</span><div><h2>${esc(isNew ? L2('New account', 'Nueva cuenta') : a.name)}</h2>
+      <p>${esc(isNew ? '' : hotelShort(a.hotel) + ' · ' + acCatName(a.cat))}${!isNew && a.updated_by_name ? ` · ${esc(L2('changed by ', 'cambió ') + a.updated_by_name)}` : ''}</p></div><button type="button" class="iconbtn" data-acx aria-label="${esc(L2('Close', 'Cerrar'))}">✕</button></div>
+    <form id="acForm" autocomplete="off">
+    <fieldset><legend>${esc(L2('What it is', 'Qué es'))}</legend>
+      ${isNew && hs.length > 1 ? `<label class="ac-fl"><span>Hotel</span><select id="acHotel">${hs.map(h => `<option value="${esc(h)}"${h === a.hotel ? ' selected' : ''}>${esc(hotelShort(h))}</option>`).join('')}</select></label>` : ''}
+      <label class="ac-fl"><span>${esc(L2('Category', 'Categoría'))}</span><select id="acCat">${opt(AC_CATS, a.cat)}</select></label>
+      ${f('acName', L2('Name (what it is)', 'Nombre (qué es)'), a.name, `maxlength="80" required placeholder="${esc(L2('Electricity', 'Electricidad'))}"`)}
+      ${f('acCo', L2('Company', 'Compañía'), a.company, 'maxlength="100"')}
+      <label class="ac-fl wide"><span>${esc(L2('Description: what it is or does', 'Descripción: qué es o qué hace'))}</span><textarea id="acDescr" rows="2" maxlength="500">${esc(a.descr || '')}</textarea></label>
+      <div class="ac-fl wide"><span>${esc(L2('Icon', 'Icono'))}</span><div class="ac-icos" role="radiogroup">${AC_ICOS.map(([k, en, es]) => `<button type="button" class="ac-ib" data-acico="${k}" aria-pressed="${k === (a.ico || c[4])}" title="${esc(L2(en, es))}" aria-label="${esc(L2(en, es))}">${acI(k)}</button>`).join('')}</div></div>
+    </fieldset>
+    <fieldset><legend>${esc(L2('Account', 'Cuenta'))}</legend>
+      ${f('acNo', L2('Account number', 'Número de cuenta'), a.account_no, 'maxlength="60" inputmode="text"')}
+      <div class="ac-fl wide"><span>${esc(L2('Type', 'Tipo'))}</span><div class="ac-seg" role="radiogroup">${Object.keys(AC_KIND).map(k => `<button type="button" data-ackind="${k}" aria-pressed="${k === a.kind}">${esc(L2(...AC_KIND[k]))}</button>`).join('')}</div></div>
+      <label class="ac-fl"><span>${esc(L2('How often', 'Frecuencia'))}</span><select id="acFreq"><option value="">—</option>${opt(AC_FREQ, a.freq)}</select></label>
+      <div class="ac-fl"><span>${esc(L2('Delivery / service days', 'Días de entrega / servicio'))}</span><div class="ac-dd">${AC_DAYS().map((d, i) => `<button type="button" data-acday="${i}" aria-pressed="${days.includes(i)}" title="${esc(AC_DAYN()[i])}">${d}</button>`).join('')}</div></div>
+      ${f('acOrd', L2('Ordering note', 'Nota para ordenar'), a.order_note, `maxlength="200" placeholder="${esc(L2('Order by Tuesday 2 PM', 'Pedir antes del martes 2 PM'))}"`)}
+    </fieldset>
+    <fieldset><legend>${esc(L2('Contact', 'Contacto'))}</legend>
+      ${f('acRep', L2('Representative', 'Representante'), a.rep_name, 'maxlength="80"')}
+      ${f('acPh', L2('Phone', 'Teléfono'), a.phone, 'maxlength="40" type="tel"')}
+      ${f('acPh2', L2('Service / emergency line', 'Línea de servicio / emergencia'), a.phone2, 'maxlength="40" type="tel"')}
+      ${f('acEm', 'Email', a.email, 'maxlength="120" type="email"')}
+      ${f('acWeb', L2('Web portal', 'Portal web'), a.web, 'maxlength="300" type="url" placeholder="https://"')}
+    </fieldset>
+    <fieldset><legend>${esc(L2('Payment', 'Pago'))}</legend>
+      <label class="ac-fl"><span>${esc(L2('How it is paid', 'Cómo se paga'))}</span><select id="acPay"><option value="">—</option>${opt(AC_PAY, a.pay_method)}</select></label>
+      ${f('acDue', L2('Day of the month it is due', 'Día del mes que se paga'), a.due_day, 'type="number" min="1" max="31" inputmode="numeric"')}
+      ${f('acAmt', L2('Usual amount', 'Monto usual'), a.amount, 'type="number" min="0" step="0.01" inputmode="decimal"')}
+      <label class="ac-fl"><span>GL</span><input id="acGl" list="acGlL" value="${esc(glv)}" maxlength="103"><datalist id="acGlL">${gl}</datalist></label>
+    </fieldset>
+    <fieldset><legend>${esc(L2('Expiry (license or contract)', 'Vencimiento (licencia o contrato)'))}</legend>
+      ${f('acExp', L2('Expires on', 'Vence el'), a.expires, 'type="date"')}
+      ${f('acRem', L2('Warn me this many days before', 'Avisarme con estos días antes'), a.remind_days == null ? 30 : a.remind_days, 'type="number" min="0" max="365" inputmode="numeric"')}
+    </fieldset>
+    <fieldset><legend>${esc(L2('Notes', 'Notas'))}</legend>
+      <label class="ac-fl wide"><textarea id="acNotes" rows="3" maxlength="2000" aria-label="${esc(L2('Notes', 'Notas'))}">${esc(a.notes || '')}</textarea></label>
+      <p class="ac-warn">${esc(L2("Don't keep passwords here.", 'No guardes contraseñas aquí.'))}</p>
+    </fieldset>
+    <div class="ac-cp" id="acCp" hidden></div>
+    <p class="err" id="acErr" hidden></p>
+    <div class="ac-eb"><div>${isNew ? '' : `<button type="button" class="btn ac-delb" data-acdel>${esc(L2('Delete', 'Borrar'))}</button>${hs.length > 1 ? `<button type="button" class="btn" data-accp>${esc(L2('Copy to other hotels', 'Copiar a otros hoteles'))}</button>` : ''}`}</div>
+      <div><button type="button" class="btn" data-acx>${esc(L2('Cancel', 'Cancelar'))}</button><button type="submit" class="btn pri">${esc(L2('Save', 'Guardar'))}</button></div></div>
+    </form></div>`);
+  const st = {ico: a.ico || c[4], kind: a.kind || AC_DEF_KIND[a.cat] || 'rec', days: new Set(days), icoTouched: !!a.id};
+  const mb = $('#modalBody');
+  mb.onclick = e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.matches('[data-acx]')) { closeModal(); return; }
+    if (t.dataset.acico) { st.ico = t.dataset.acico; st.icoTouched = true; mb.querySelectorAll('[data-acico]').forEach(b => b.setAttribute('aria-pressed', String(b === t))); $('#acEIco').innerHTML = acI(st.ico); return; }
+    if (t.dataset.ackind) { st.kind = t.dataset.ackind; mb.querySelectorAll('[data-ackind]').forEach(b => b.setAttribute('aria-pressed', String(b === t))); return; }
+    if (t.dataset.acday != null) { const d = +t.dataset.acday; if (st.days.has(d)) st.days.delete(d); else st.days.add(d); t.setAttribute('aria-pressed', String(st.days.has(d))); return; }
+    if (t.matches('[data-acdel]')) { acDel(a); return; }
+    if (t.matches('[data-accp]')) { acCpShow(a); return; }
+    if (t.matches('[data-accpgo]')) { acCopy(a); return; }
+  };
+  $('#acCat').onchange = () => { const nc = acCat($('#acCat').value); mb.querySelector('.ac-ed').style.setProperty('--cc', nc[3]);
+    if (!st.icoTouched) { st.ico = nc[4]; mb.querySelectorAll('[data-acico]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.acico === st.ico))); $('#acEIco').innerHTML = acI(st.ico); } };
+  $('#acForm').onsubmit = e => { e.preventDefault(); acSave(a, st); };
+  if (isNew) setTimeout(() => { const n = $('#acName'); if (n && !n.value) n.focus(); }, 50);
+}
+function acForm(st){
+  const v = id => { const el = $('#' + id); return el ? el.value.trim() : ''; };
+  const g = v('acGl'), gm = /^([\w.-]{1,20})\s*·\s*(.+)$/.exec(g);
+  return {cat: v('acCat'), ico: st.ico, name: v('acName'), company: v('acCo'), descr: v('acDescr'), account_no: v('acNo'), kind: st.kind, freq: v('acFreq'),
+    days: [...st.days].sort(), order_note: v('acOrd'), rep_name: v('acRep'), phone: v('acPh'), phone2: v('acPh2'), email: v('acEm'), web: v('acWeb'),
+    pay_method: v('acPay'), due_day: v('acDue'), amount: v('acAmt'), gl_code: gm ? gm[1] : '', gl_name: gm ? gm[2] : g, expires: v('acExp'), remind_days: v('acRem'), notes: v('acNotes')};
+}
+const acErrShow = m => { const el = $('#acErr'); if (el) { el.textContent = m; el.hidden = !m; } };
+async function acSave(a, st){
+  if (AC.busy) return;
+  const p = acForm(st);
+  if (!p.name) { acErrShow(L2(...AC_ERR.NEED_NAME)); $('#acName').focus(); return; }
+  if (p.due_day && !(+p.due_day >= 1 && +p.due_day <= 31)) { acErrShow(L2('The pay day goes from 1 to 31.', 'El día de pago va del 1 al 31.')); return; }
+  if (p.web && !acUrl(p.web)) { acErrShow(L2('The portal must be a web address (https://…).', 'El portal debe ser una dirección web (https://…).')); return; }
+  if (/(pass(word)?|contraseña|clave)\s*[:=]/i.test(p.notes + ' ' + p.descr)) { acErrShow(L2("That looks like a password. Don't keep passwords here.", 'Eso parece una contraseña. No guardes contraseñas aquí.')); return; }
+  p.web = acUrl(p.web) || '';
+  if (a.id) p.id = a.id; else p.hotel = ($('#acHotel') && $('#acHotel').value) || a.hotel;
+  AC.busy = true; acErrShow('');
+  try { const r = await call('sc_acct_save', {p_a: p}); const L = acRows(), i = L.findIndex(x => x.id === r.id); if (i >= 0) L[i] = r; else L.push(r);
+    closeModal(); toast(esc(L2('Saved: ', 'Guardado: ') + r.name), 'ok'); acPaint(); }
+  catch (e) { acErrShow(acE(e)); }
+  AC.busy = false;
+}
+async function acDel(a){
+  if (!confirm(L2(`Delete "${a.name}" from ${hotelShort(a.hotel)}?`, `¿Borrar "${a.name}" de ${hotelShort(a.hotel)}?`))) return;
+  try { await call('sc_acct_del', {p_id: a.id}); AC.d.rows = acRows().filter(x => x.id !== a.id); closeModal(); acPaint();
+    toast(`${esc(L2('Deleted: ', 'Borrada: ') + a.name)} <button type="button" class="btn sm" data-acundo>${esc(L2('Undo', 'Deshacer'))}</button>`);
+    const b = $('#toasts [data-acundo]'); if (b) b.onclick = async () => { b.disabled = true; try { await call('sc_acct_del', {p_id: a.id, p_undo: true}); AC.d.rows.push(a); acPaint(); b.closest('.toast').remove(); } catch (e) { toast(esc(acE(e)), 'err'); } }; }
+  catch (e) { acErrShow(acE(e)); }
+}
+// same company at the other hotels: fills what is empty there, never the account number (each hotel has its own)
+function acCpShow(a){
+  const box = $('#acCp'), others = acHotels().filter(h => h !== a.hotel);
+  box.innerHTML = `<p>${esc(L2('Copies company, description, type, days, contact, portal, payment method and GL. Each hotel keeps its own account number, amount and dates. Only empty fields are filled.', 'Copia compañía, descripción, tipo, días, contacto, portal, método de pago y GL. Cada hotel mantiene su propio número de cuenta, monto y fechas. Solo se llenan los campos vacíos.'))}</p>
+    ${others.map(h => `<label class="ac-ck"><input type="checkbox" value="${esc(h)}" checked><i style="--hc:${liHot(h)}"></i>${esc(hotelShort(h))}</label>`).join('')}
+    <button type="button" class="btn pri" data-accpgo>${esc(L2('Copy', 'Copiar'))}</button>`;
+  box.hidden = false; box.scrollIntoView({block: 'nearest'});
+}
+async function acCopy(a){
+  if (AC.busy) return;
+  const hs = [...$('#acCp').querySelectorAll('input:checked')].map(i => i.value); if (!hs.length) return;
+  const KEYS = ['company', 'descr', 'kind', 'freq', 'days', 'order_note', 'rep_name', 'phone', 'phone2', 'email', 'web', 'pay_method', 'gl_code', 'gl_name', 'ico'];
+  AC.busy = true; let n = 0;
+  try {
+    for (const h of hs) {
+      const there = acRows().find(x => x.hotel === h && x.cat === a.cat && String(x.name).toLowerCase() === String(a.name).toLowerCase());
+      const p = there ? {id: there.id} : {hotel: h, cat: a.cat, name: a.name};
+      KEYS.forEach(k => { const empty = v => v == null || v === '' || (Array.isArray(v) && !v.length); if (!empty(a[k]) && (!there || empty(there[k]) || (k === 'ico' && there.ico === 'other'))) p[k] = a[k]; });
+      const r = await call('sc_acct_save', {p_a: p}); const L = acRows(), i = L.findIndex(x => x.id === r.id); if (i >= 0) L[i] = r; else L.push(r); n++;
+    }
+    closeModal(); toast(esc(L2(`Copied to ${n} hotel${n === 1 ? '' : 's'}.`, `Copiada a ${n} hotel${n === 1 ? '' : 'es'}.`)), 'ok'); acPaint();
+  } catch (e) { acErrShow(acE(e)); }
+  AC.busy = false;
+}
+(function acWire(){
+  const v = $('#view-acct'); if (!v) return;
+  const open = el => { const a = acRows().find(x => x.id === el.dataset.acid); if (a) acOpen({...a}); };
+  v.addEventListener('click', e => {
+    const t = e.target.closest('[data-ach],[data-acf],[data-acshut],[data-acnew],[data-acsug],[data-accopy],.ac-act,[data-acid]'); if (!t) return;
+    if (t.classList.contains('ac-act')) return; // links do their own thing
+    if (t.dataset.ach) { AC.h = t.dataset.ach; try { ls.set('sc.acHotel', AC.h); } catch {} acRender(); return; }
+    if (t.dataset.acf) { AC.f = AC.f === t.dataset.acf && t.dataset.acf !== 'all' ? 'all' : t.dataset.acf; acPaint(); return; }
+    if (t.dataset.acshut) { const k = t.dataset.acshut; if (AC.shut.has(k)) AC.shut.delete(k); else AC.shut.add(k); try { ls.set('sc.acShut', [...AC.shut]); } catch {} acPaint(); return; }
+    if (t.dataset.accopy) { e.stopPropagation(); const n = t.dataset.accopy; (navigator.clipboard ? navigator.clipboard.writeText(n) : Promise.reject()).then(() => toast(esc(L2('Copied: ', 'Copiado: ') + n), 'ok'), () => {}); return; }
+    if (t.dataset.acnew != null) { const cat = AC_CATS.some(c => c[0] === t.dataset.acnew) ? t.dataset.acnew : 'other', h = AC.h === 'ALL' ? (acHotels().includes(S.me && S.me.hotel_id) ? S.me.hotel_id : acHotels()[0]) : AC.h;
+      acOpen({hotel: h, cat, kind: AC_DEF_KIND[cat], name: '', days: [], remind_days: 30}); return; }
+    if (t.dataset.acsug) { const [cat, i] = t.dataset.acsug.split(':'), s = AC_SUG[cat][+i];
+      acOpen({hotel: AC.h, cat, ico: s[1], name: s[0], company: s[2] || '', kind: AC_DEF_KIND[cat], days: [], remind_days: 30}); return; }
+    if (t.dataset.acid) open(t);
+  });
+  v.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-acid]')) { e.preventDefault(); open(e.target); } });
+  v.addEventListener('input', e => { if (e.target.id === 'acQ') { AC.q = e.target.value; acPaint(); } });
+})();
+setInterval(() => { if (S.me && S.tab === 'acct' && !document.hidden && $('#modal').hidden) acLoad(true); }, 300e3);
+{ const t = document.querySelector('#acTab .tl'); if (t) t.textContent = L2('Accounts', 'Cuentas'); }
 
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();
