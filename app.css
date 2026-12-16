@@ -6069,3 +6069,7 @@ button.bwcard:disabled{cursor:default;opacity:.6}
 .rw-oasg .btnrow{margin:0}
 .rw-oasg select{min-height:44px;font-size:16px;width:100%}
 .rw-chks{display:flex;flex-wrap:wrap;gap:6px 16px}
+
+/* 2.25.3 photos open large with zoom */
+:where(img[src^="data:image"],img[src^="blob:"],img[src^="https:"]):not(.hmvimg):not(button img):not([role="button"] img):not(label img){cursor:zoom-in}
+a[href^="data:image"]>img,button[data-pz] img{cursor:zoom-in}

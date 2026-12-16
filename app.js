@@ -1438,7 +1438,7 @@ $('#feed').addEventListener('click', e => {
   const me_ = e.target.closest('[data-medit]'); if (me_) { const m = S.messages.find(y => y.id === me_.dataset.medit); S.rxOpen = null; renderFeed(); if (m) editMessage(m); return; }
   const cp = e.target.closest('[data-rxcopy]'); if (cp) { const m = S.messages.find(y => y.id === cp.dataset.rxcopy); S.rxOpen = null; renderFeed(); if (m && m.body) copyText(m.body); return; }
   const ph = e.target.closest('[data-mphoto]'); if (ph) { const d = MPH.get(ph.dataset.mphoto); const m = S.messages.find(y => y.id === ph.dataset.mphoto);
-    if (d) openModal(`<img class="bigphoto" src="${esc(d)}" alt="Photo"><p class="small">${esc(m ? m.author + ' · ' + fmtTime(m.created_at) : '')}</p><div class="btnrow"><button class="btn" data-close>Close</button></div>`); }
+    if (d) hmView(d); }
 });
 $('#attachBtn').onclick = () => { $('#chatPhotoInput').value = ''; $('#chatPhotoInput').click(); };
 $('#chatPhotoInput').addEventListener('change', async () => {
@@ -2096,7 +2096,7 @@ function onotesWire(id){
   pick.onchange = async () => { const f = pick.files[0]; if (!f) return;
     try { ONOTE.photo = await shrink(f, 1100, .72); $('#onPh').textContent = L2('1 photo ready · tap Photo to remove', '1 foto lista · toca Foto para quitarla'); $('#onCam').classList.add('on'); }
     catch (e) { $('#onErr').textContent = tr(e.message); } };
-  $('#onLog').onclick = e => { const b = e.target.closest('.onimg'); if (b) b.classList.toggle('big'); };
+  $('#onLog').onclick = e => { const b = e.target.closest('.onimg'), i = b && b.querySelector('img'); if (i) hmView(i.getAttribute('src')); };
   $('#onForm').onsubmit = async ev => { ev.preventDefault();
     const txt = $('#onText').value.trim(), btn = $('#onAdd'); $('#onErr').textContent = '';
     if (!txt && !ONOTE.photo) { $('#onErr').textContent = L2('Write a note or add a photo.', 'Escribe una nota o agrega una foto.'); return; }
@@ -2326,7 +2326,7 @@ function shrink(file, max, q){
 async function odPhotos(id){
   try { const p = await withPhotos(await call('sc_photos', {p_order: id})); const box = $('#oPhs'); if (!box || box.dataset.id !== id) return;
     const ok = (p || []).filter(x => isPhotoSrc(x.data));
-    box.innerHTML = ok.map((x, n) => `<button type="button" class="li-pf odph" data-photos="${esc(id)}" aria-label="${esc(L2('See photo ', 'Ver foto ') + (n + 1) + L2(' of ', ' de ') + ok.length)}"><img src="${esc(x.data)}" alt=""></button>`).join('');
+    box.innerHTML = ok.map((x, n) => `<button type="button" class="li-pf odph" data-pz aria-label="${esc(L2('See photo ', 'Ver foto ') + (n + 1) + L2(' of ', ' de ') + ok.length)}"><img src="${esc(x.data)}" alt=""></button>`).join('');
     box.hidden = !ok.length;
   } catch { const box = $('#oPhs'); if (box && box.dataset.id === id) box.hidden = true; }
 }
@@ -4658,8 +4658,9 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.2';
+const APP_VERSION = '2.25.3';
 const CHANGES = [
+  {v:'2.25.3', d:'2026-12-16', en:['Photos: tap or click any photo (HK History before and after, Board, orders, Room View notes, Lost & Found, Laundry, linens, chat and more) to see it full screen. Pinch or use + and − to zoom, drag to move, ✕ or Esc to close.'], es:['Fotos: toca o haz clic en cualquier foto (antes y después del HK History, Board, órdenes, notas del Room View, Lost & Found, Laundry, sábanas, chat y más) para verla en pantalla completa. Pellizca o usa + y − para el zoom, arrastra para moverla, ✕ o Esc para cerrar.']},
   {v: '2.25.2', d: '2026-12-16', en: ['Room View: softer colors on the room squares, less intense, with dark numbers that are easy to read. Each status keeps its own color'],
     es: ['Room View: colores más suaves en los cuadros de las habitaciones, menos intensos, con números oscuros fáciles de leer. Cada estado mantiene su color']},
   {v: '2.25.1', d: '2026-12-16', en: ['Room View: create a To-Do order from inside the room. "+ New order" next to Open To-Do orders (or Assign at the top) opens the form with the room filled in: department, person (optional, empty = the whole department), what needs to be done, Urgent and Requested By Guest', 'Each open order of the room has Assign or Reassign to give it to someone, without leaving the room'],
@@ -14496,7 +14497,7 @@ async function liRepOpen(id){
     <div class="btnrow">${r.void_at ? '' : `<button class="btn" data-livoid="${esc(r.id)}">${esc(L2('Void', 'Anular'))}</button>`}<button class="btn" data-close>${esc(L2('Close', 'Cerrar'))}</button></div></div>`);
   for (let n = 1; n <= (r.photos || 0); n++) { try { await liPhGet(r.id, n); } catch { continue; } const b = document.querySelector(`[data-libig="${r.id}"][data-n="${n}"]`); if (b) b.innerHTML = liPhImg(r.id, n); }
 }
-function liBig(id, n){ const d = LIPH.get(liPhKey(id, n)); if (!d) return; const w = document.createElement('div'); w.className = 'li-zoom'; w.innerHTML = `<img src="${esc(d)}" alt="">`; w.onclick = () => w.remove(); document.body.appendChild(w); }
+function liBig(id, n){ const d = LIPH.get(liPhKey(id, n)); if (d) hmView(d); }
 function liVoid(id){
   const r = ((LI.mv && LI.mv.reports) || []).find(x => x.id === id); if (!r) return;
   openModal(`<div data-noi18n class="li-mod"><h2>${esc(L2('Void this report?', '¿Anular este reporte?'))}</h2>
@@ -21467,9 +21468,23 @@ setInterval(rwDue, 60e3); setTimeout(rwDue, 8e3);
     catch (er) { toast(esc(er.message || String(er))); }
   });
 })();
-function openPhotoBig(src){ const w = document.createElement('div'); w.className = 'rw-big'; w.innerHTML = `<img src="${esc(src)}" alt=""><button aria-label="Close">×</button>`; w.onclick = () => w.remove(); document.body.appendChild(w); }
+function openPhotoBig(src){ if (src) hmView(src); }
 // live: every 20 seconds while Room View is on screen and no window is open
 setInterval(() => { if (S.me && S.tab === 'rview' && !document.hidden && $('#modal').hidden && !(document.activeElement && document.activeElement.id === 'rwQ' && RW.q)) rwLoad(true); }, 20e3);
 
+
+// 2.25.3: every photo in the app opens large with zoom (the Hotel News viewer): tap or click it, pinch or + / − to zoom, ✕ or Esc to close.
+// Photos inside a button or link keep what that button does (it opens the photo or its page), except a link straight to the photo itself and buttons marked data-pz.
+const pzSrc = s => /^(data:image\/|blob:|https:\/\/)/.test(s || '');
+document.addEventListener('click', e => {
+  const t = e.target; if (!t || t.tagName !== 'IMG' || HMV.el) return;
+  if (t.closest('.hmv,[data-hmzoom],[data-rwbig],[data-nozoom]')) return;
+  const src = t.getAttribute('src'); if (!pzSrc(src)) return;
+  if (t.naturalWidth && t.naturalWidth < 48 && t.naturalHeight < 48) return;
+  const a = t.closest('a'), b = t.closest('button,[role="button"],label');
+  if (a) { if (a.getAttribute('href') !== src) return; e.preventDefault(); }
+  else if (b && !b.hasAttribute('data-pz')) return;
+  hmView(src);
+});
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();
