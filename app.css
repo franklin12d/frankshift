@@ -4971,6 +4971,7 @@ header.top .rdbk-top span{position:absolute;width:1px;height:1px;overflow:hidden
 @media (prefers-reduced-motion:reduce){.gs-card{animation:none}}
 .gs-band{height:6px;background:var(--hc)}
 .gs-ch{padding:14px 16px 2px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.gs-cr{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none;max-width:60%}.gs-ch small.gs-upd{font-size:11.5px;color:var(--ink-3);text-align:right;line-height:1.3}
 .gs-ch h2{margin:0;font:700 17px var(--f-body)}.gs-ch small{display:block;color:var(--ink-3);font-size:12.5px;font-weight:500}
 .gs-pill{font:700 12px var(--f-body);border-radius:999px;padding:4px 10px;white-space:nowrap}
 .gs-pill.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,var(--surface))}.gs-pill.bad{color:var(--urgent);background:color-mix(in srgb,var(--urgent) 12%,var(--surface))}

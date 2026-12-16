@@ -4532,7 +4532,7 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.23.1';
+const APP_VERSION = '2.23.2';
 const CHANGES = [
   {v: '2.23.0', d: '2026-12-16', en: ['New in Management: Accounts. Every utility, maintenance service, supplier, license and system the hotel pays, with its account number, company, contact, delivery days, how it is paid and when it expires. Each hotel has its own account. Icons by type, search, filters (recurring, to order, expire, to fill in) and a warning before a license expires. It comes with the list already started: fill in the numbers and contacts'],
     es: ['Nuevo en Gerencia: Cuentas. Cada servicio público, mantenimiento, proveedor, licencia y sistema que paga el hotel, con su número de cuenta, compañía, contacto, días de entrega, cómo se paga y cuándo vence. Cada hotel tiene su propia cuenta. Iconos por tipo, búsqueda, filtros (recurrentes, para ordenar, vencen, por llenar) y aviso antes de que venza una licencia. Viene con la lista ya empezada: solo llenas los números y contactos']},
@@ -18779,12 +18779,20 @@ function gsRing(v){
   const r = 48, c = 2 * Math.PI * r, p = v == null ? 0 : Math.max(0, Math.min(1, v / 10));
   return `<div class="gs-ring"><svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="${r}" fill="none" stroke="var(--surface-2)" stroke-width="10"/><circle cx="56" cy="56" r="${r}" fill="none" stroke="var(--hc)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(c * p).toFixed(1)} ${c.toFixed(1)}"/></svg><div class="gs-rv"><div><b>${gsF(v)}</b><span>${esc(L2('overall satisfaction', 'satisfacción general'))}</span></div></div></div>`;
 }
+// "Last Updated: 12/16/2026, 8:57 AM by FA": when this hotel's table was last uploaded (Eastern time) and the uploader's initials
+const gsIni = n => String(n || '').trim().split(/\s+/).filter(Boolean).map(w => w[0].toUpperCase()).slice(0, 3).join('');
+function gsStamp(h){
+  const r = GS.d && GS.d.reports && GS.d.reports[h], t = r && T(r.at); if (!t) return '';
+  let w = ''; try { w = new Date(t).toLocaleString('en-US', {timeZone: 'America/New_York', month: 'numeric', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit'}); } catch { w = new Date(t).toLocaleString('en-US'); }
+  const i = gsIni(r.by_name);
+  return `<small class="gs-upd" title="${esc(r.by_name || '')}">${esc(L2('Last Updated: ', 'Última actualización: ') + w + (i ? L2(' by ', ' por ') + i : ''))}</small>`;
+}
 function gsCard(h){
   const os = gsGet(h, 'Overall Satisfaction'), m = GS.mon, v = gsVal(os, m), b = os ? os[5] : null, d = v == null || b == null ? null : v - b;
   const np = gsGet(h, 'NPS'), pi = gsGet(h, 'Problem Incidence %'), s = gsSurv(h), n = m < 0 ? s[3] : s[2][m];
   const per = m < 0 ? L2('Year to date', 'Año a la fecha') : gsMes()[m] + ' ' + GS.year;
   const vm = gsGet(h, 'Value for the Money'), rv = gsGet(h, 'Overall Score', 'All Review Sites');
-  return `<article class="gs-card" style="--hc:${liHot(h)}"><div class="gs-band"></div><div class="gs-ch"><div><h2>${esc(hotelShort(h))}</h2><small>${esc(GS_BRAND[h] || '')} · ${esc(per)}</small></div>${d == null ? '' : `<span class="gs-pill ${d >= 0 ? 'ok' : 'bad'}">${gsSg(d)} ${esc(L2('vs benchmark', 'vs benchmark'))}</span>`}</div>
+  return `<article class="gs-card" style="--hc:${liHot(h)}"><div class="gs-band"></div><div class="gs-ch"><div><h2>${esc(hotelShort(h))}</h2><small>${esc(GS_BRAND[h] || '')} · ${esc(per)}</small></div><div class="gs-cr">${d == null ? '' : `<span class="gs-pill ${d >= 0 ? 'ok' : 'bad'}">${gsSg(d)} ${esc(L2('vs benchmark', 'vs benchmark'))}</span>`}${gsStamp(h)}</div></div>
   ${v == null ? `<p class="gs-none">${esc(L2('No surveys this month', 'Sin encuestas este mes'))}</p>` : ''}
   <div class="gs-hero">${gsRing(v)}<div class="gs-mini"><div><em>${esc(L2('Brand benchmark', 'Benchmark de la marca'))}</em><span>${gsF(b)}</span></div>
     <div><em>NPS</em><span>${gsF(gsVal(np, m), 1)} <span class="gs-na">/ ${gsF(np && np[5], 1)}</span></span></div>
