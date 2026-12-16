@@ -3289,7 +3289,7 @@ body.hqon{overflow:hidden}
 .bwltop h3{margin:0;font:800 20px var(--f-display);letter-spacing:.02em;text-transform:uppercase;color:var(--ink)}
 .bwltop span{font-size:14px;color:var(--ink-2)}
 .bwlsw button{padding:7px 14px;font-weight:700}
-.bwltot{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:14px 0 16px}
+.bwltot{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin:14px 0 16px}
 .bwltot div{border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--surface);display:flex;flex-direction:column;gap:2px}
 .bwltot b{font:800 28px var(--f-display);line-height:1.05;font-variant-numeric:tabular-nums;color:var(--ink)}
 .bwltot span{font-size:12.5px;color:var(--ink-2)}
@@ -5847,3 +5847,16 @@ button.odph:focus-visible{outline:3px solid var(--brand,#6A4DF4);outline-offset:
 body:has(#modal:not([hidden])) .fs-top{display:none}
 
 .ac-dd button{padding:0;min-width:0}
+/* 2.23.3 stayover service and linen change by check-in date */
+.bwltot [data-k="svc"] b{color:var(--bwso)}
+.bwlr.nosvc{background:var(--surface-2)}.bwlr.nosvc b{color:var(--ink-3)}
+.bwlm.nsv{background:none;border:1px solid var(--line);color:var(--ink-3);font-weight:700}
+.bwlm.ln{background:#FEF08A;color:#854D0E}
+.bwt.nsv{background:none;border:1px dashed var(--line);color:var(--ink-3)}
+.bwt.ln{background:#FEF08A;color:#854D0E}
+:root[data-theme="dark"] .bwlm.ln,:root[data-theme="dark"] .bwt.ln{background:#422006;color:#FDE68A}
+.bwpmr.nosvc{background:#E5E7EB;-webkit-print-color-adjust:exact;print-color-adjust:exact}.bwpmr.nosvc b{color:#6B7280}
+.bwlm.lim,.bwt.lim{background:#DBEAFE;color:#1D4ED8}
+:root[data-theme="dark"] .bwlm.lim,:root[data-theme="dark"] .bwt.lim{background:#1E3A8A;color:#BFDBFE}
+.bwpmr em.lim,em.bwpmk.lim{color:#1D4ED8}
+i.bwpmk.nsvk{display:inline-block;width:1.4em;height:.9em;background:#E5E7EB;border:1px solid #999;-webkit-print-color-adjust:exact;print-color-adjust:exact}
