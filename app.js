@@ -787,6 +787,16 @@ function trSummaryX(k){
 }
 const XCACHE = new Map();
 // one English text (spaces already tidied) -> Portuguese / Haitian Creole, or null when there is none yet (it stays in English)
+// 2.25.1 Room View To-Do orders
+if (XON) [['New To-Do order · room ', 'Novo pedido To-Do · quarto ', 'Nouvo demann To-Do · chanm '],
+  ['It goes to To-Do like any other order, with the room filled in. Leave Person empty and the whole department gets it.', 'Vai para o To-Do como qualquer pedido, com o quarto preenchido. Deixe Pessoa vazio e todo o departamento recebe.', 'Li ale nan To-Do tankou nenpòt demann, ak chanm nan deja ladan l. Si ou kite Moun vid, tout depatman an resevwa l.'],
+  ['+ New order', '+ Novo pedido', '+ Nouvo demann'], ['Create order', 'Criar pedido', 'Kreye demann'], ['Reassign', 'Reatribuir', 'Bay yon lòt moun'],
+  ['Assign', 'Atribuir', 'Bay'], ['Assign to', 'Atribuir a', 'Bay'], ['Other people', 'Outras pessoas', 'Lòt moun'], ['Not assigned', 'Sem atribuir', 'Pa bay pèsonn'],
+  ['Order sent to To-Do for room ', 'Pedido enviado ao To-Do para o quarto ', 'Demann voye nan To-Do pou chanm '], ['Order created for room ', 'Pedido criado para o quarto ', 'Demann kreye pou chanm '],
+  ['It could not be assigned: ', 'Não foi possível atribuir: ', 'Nou pa t ka bay li: '], ['Order assigned to ', 'Pedido atribuído a ', 'Demann lan ale bay '],
+  ['Pick a person.', 'Escolha uma pessoa.', 'Chwazi yon moun.'], ['Choose a person', 'Escolha uma pessoa', 'Chwazi yon moun'],
+  ['Anyone in the department', 'Qualquer pessoa do departamento', 'Nenpòt moun nan depatman an'], ['Requested By Guest', 'Pedido pelo hóspede', 'Kliyan an mande l']
+].forEach(([k, p, h]) => { k = k.trim(); if (!XMAP.has(k)) XMAP.set(k, (XI ? h : p).trim()); });
 function xlKey(k, dom){
   let v = XMAP.get(k); if (v != null) return v;
   const c = XCACHE.get(k); if (c !== undefined) return c;
@@ -4648,8 +4658,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.0';
+const APP_VERSION = '2.25.1';
 const CHANGES = [
+  {v: '2.25.1', d: '2026-12-16', en: ['Room View: create a To-Do order from inside the room. "+ New order" next to Open To-Do orders (or Assign at the top) opens the form with the room filled in: department, person (optional, empty = the whole department), what needs to be done, Urgent and Requested By Guest', 'Each open order of the room has Assign or Reassign to give it to someone, without leaving the room'],
+    es: ['Room View: crea una orden To-Do desde dentro de la habitación. "+ Nueva orden" junto a Órdenes To-Do abiertas (o Asignar arriba) abre el formulario con la habitación puesta: departamento, persona (opcional, vacío = todo el departamento), qué hay que hacer, Urgente y Pedido por el huésped', 'Cada orden abierta de la habitación tiene Asignar o Reasignar para dársela a alguien sin salir de la habitación']},
   {v: '2.25.0', d: '2026-12-16', en: ['Two more languages: Português and Kreyòl (Haitian Creole). Pick yours in Settings › Language, on the sign-in screen (EN · ES · PT · HT) or on the Board', 'Screens, buttons, alerts on the phone and the hotel map follow the language you pick; names, notes and what people write stay as they were written'],
     es: ['Dos idiomas más: Português y Kreyòl (criollo haitiano). Elige el tuyo en Ajustes › Idioma, en la pantalla de entrada (EN · ES · PT · HT) o en el Board', 'Las pantallas, los botones, las alertas del teléfono y el mapa del hotel siguen el idioma que elijas; los nombres, notas y lo que escribe cada persona quedan como se escribieron'],
     pt: ['Mais dois idiomas: Português e Kreyòl (crioulo haitiano). Escolha o seu em Configurações › Idioma, na tela de entrada (EN · ES · PT · HT) ou no Board', 'As telas, os botões, os alertas do celular e o mapa do hotel seguem o idioma escolhido; nomes, notas e o que cada pessoa escreve ficam como foram escritos'],
@@ -21080,7 +21092,7 @@ $('#modal').addEventListener('keydown', e => { const r = e.target.closest && e.t
 // for a room that is not on today's Board, private on/off (sub managers, managers, superuser) and print.
 // Notes, reminders, photos, private and the Vacant marks come with the database update room_view_2_24_0; before it the view still
 // shows every room and its Board colour.
-const RW = {d: null, b: null, at: 0, busy: false, missing: false, err: '', f: 'all', col: '', q: '', room: null, det: null, mode: '', pics: [], rung: new Set(), alarm: null, h: ''};
+const RW = {d: null, b: null, at: 0, busy: false, missing: false, err: '', f: 'all', col: '', q: '', room: null, det: null, mode: '', pics: [], rung: new Set(), alarm: null, h: '', oasg: null, cat: 'housekeeping'};
 const rwAllowed = () => soOk('rview', !!(S.me && (S.owner || S.me.owner || ['fd', 'sup', 'sub', 'mgr'].includes(S.me.role))));
 const rwBoss = () => !!(S.owner || (S.me && (S.me.owner || ['sub', 'mgr'].includes(S.me.role))) || (RW.d && RW.d.boss));
 // status key: [fill, text colour, English, Spanish]
@@ -21191,7 +21203,7 @@ async function rwLoad(force){
   else if (!RW.b && !RW.err) RW.err = typeof bdErr === 'function' ? bdErr(b.reason) : rwE(b.reason);
   RW.at = Date.now(); RW.busy = false;
   if (S.tab === 'rview') rwPaint();
-  if (RW.room && !RW.mode && !$('#modal').hidden && $('#rwDet')) rwDetPaint();
+  if (RW.room && !RW.mode && !RW.oasg && !$('#modal').hidden && $('#rwDet')) rwDetPaint();
 }
 function rwRender(){
   const v = $('#rwBody'); if (!v) return;
@@ -21233,7 +21245,7 @@ function rwPaint(){
 
 // ----- one room -----
 async function rwOpenRoom(n){
-  RW.room = n; RW.det = null; RW.mode = ''; RW.pics = [];
+  RW.room = n; RW.det = null; RW.mode = ''; RW.pics = []; RW.oasg = null;
   openModal(`<div id="rwDet" class="rw-det"></div>`); rwDetPaint();
   if (!RW.missing) { try { const x = await call('sc_rv_room', {p_room: n}); if (RW.room === n) { RW.det = x; if ($('#rwDet')) rwDetPaint(); } } catch (e) { if (RW.room === n) { RW.det = {notes: [], orders: [], err: rwE(e)}; if ($('#rwDet')) rwDetPaint(); } } }
 }
@@ -21267,17 +21279,29 @@ function rwDetPaint(){
     ${off}${acts}<div id="rwForm">${rwFormHtml(r)}</div>${marks}${priv}
     <div id="rwLists">${rwListsHtml(r)}</div>`;
 }
+// 2.25.1: To-Do orders from the room window. Department = the order's category; Person is optional (empty = the whole department).
+const RW_CATD = {housekeeping: ['hk', 'hm'], maintenance: ['eng'], frontdesk: ['fd']};
+function rwCatLbl(k){ return k === 'maintenance' ? L2('Maintenance', 'Mantenimiento') : k === 'frontdesk' ? L2('Front desk', 'Recepción') : 'Housekeeping'; }
+function rwWhoOpts(cat, sel, anyone){
+  const ppl = (S.staff || []).filter(s => s.active !== false).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  const inD = (RW_CATD[cat] || []), mine = ppl.filter(s => inD.includes(stDept(s))), rest = ppl.filter(s => !inD.includes(stDept(s)));
+  const op = s => `<option value="${esc(s.id)}"${s.id === sel ? ' selected' : ''}>${esc(s.name)} · ${esc(roleOf(s.role).label)}</option>`;
+  return (anyone ? `<option value="">${esc(L2('Anyone in the department', 'Cualquiera del departamento'))}</option>` : `<option value="">${esc(L2('Choose a person', 'Escoge una persona'))}</option>`)
+    + (mine.length ? `<optgroup label="${esc(rwCatLbl(cat))}">${mine.map(op).join('')}</optgroup>` : '')
+    + (rest.length ? `<optgroup label="${esc(L2('Other people', 'Otras personas'))}">${rest.map(op).join('')}</optgroup>` : '');
+}
 function rwFormHtml(r){
   if (!RW.mode) return '';
   const cancel = `<button class="btn" data-rwm="">${esc(L2('Cancel', 'Cancelar'))}</button>`;
   if (RW.mode === 'assign') {
-    const opts = (S.staff || []).filter(s => s.active !== false).sort((a, b) => String(a.name).localeCompare(String(b.name))).map(s => `<option value="${esc(s.id)}">${esc(s.name)} · ${esc(roleOf(s.role).label)}</option>`).join('');
-    return `<div class="rw-form"><h3>${esc(L2('Assign room ', 'Asignar la habitación ') + r.n)}</h3><p class="small">${esc(L2('It goes to To-Do as an order for this room, and the person gets the notice.', 'Va a To-Do como orden de esta habitación, y a la persona le llega el aviso.'))}</p>
-      <div class="grid2"><div class="field"><label for="rwCat">${esc(L2('Department', 'Departamento'))}</label><select id="rwCat"><option value="housekeeping">Housekeeping</option><option value="maintenance">${esc(L2('Maintenance', 'Mantenimiento'))}</option><option value="frontdesk">Front desk</option></select></div>
-      <div class="field"><label for="rwWho">${esc(L2('Person', 'Persona'))}</label><select id="rwWho"><option value="">${esc(L2('Anyone in the department', 'Cualquiera del departamento'))}</option>${opts}</select></div></div>
+    const cat = RW_CATD[RW.cat] ? RW.cat : 'housekeeping';
+    const co = Object.keys(RW_CATD).map(k => `<option value="${k}"${k === cat ? ' selected' : ''}>${esc(rwCatLbl(k))}</option>`).join('');
+    return `<div class="rw-form" id="rwNewO"><h3>${esc(L2('New To-Do order · room ', 'Nueva orden To-Do · habitación ') + r.n)}</h3><p class="small">${esc(L2('It goes to To-Do like any other order, with the room filled in. Leave Person empty and the whole department gets it.', 'Va a To-Do como cualquier orden, con la habitación puesta. Si dejas Persona vacío, le llega a todo el departamento.'))}</p>
+      <div class="grid2"><div class="field"><label for="rwCat">${esc(L2('Department', 'Departamento'))}</label><select id="rwCat">${co}</select></div>
+      <div class="field"><label for="rwWho">${esc(L2('Person', 'Persona'))}</label><select id="rwWho">${rwWhoOpts(cat, '', true)}</select></div></div>
       <div class="field"><label for="rwTxt">${esc(L2('What needs to be done', 'Qué hay que hacer'))}</label><textarea id="rwTxt" maxlength="500"></textarea></div>
-      <label class="rw-chk"><input type="checkbox" id="rwUrg"> ${esc(L2('Urgent', 'Urgente'))}</label>
-      <div class="btnrow"><button class="btn pri" data-rwsave="assign">${esc(L2('Send', 'Enviar'))}</button>${cancel}</div></div>`;
+      <div class="rw-chks"><label class="rw-chk"><input type="checkbox" id="rwUrg"> ${esc(L2('Urgent', 'Urgente'))}</label><label class="rw-chk"><input type="checkbox" id="rwGuest"> ${esc(L2('Requested By Guest', 'Pedido por el huésped'))}</label></div>
+      <div class="btnrow"><button class="btn pri" data-rwsave="assign">${esc(L2('Create order', 'Crear orden'))}</button>${cancel}</div></div>`;
   }
   const rem = RW.mode === 'remind', now = Date.now() + 60 * 60e3, day = ymdOf(now), hh = new Date(nyWall(now)).toISOString().slice(11, 16);
   const pics = RW.pics.map((p, i) => `<span class="rw-th"><img src="${esc(p)}" alt=""><button data-rwdelpic="${i}" aria-label="${esc(L2('Remove photo', 'Quitar foto'))}">×</button></span>`).join('');
@@ -21297,9 +21321,10 @@ function rwListsHtml(r){
       ${n.status !== 'open' ? `<small>${esc(L2('Done', 'Hecha'))} · ${esc(n.done_by || '')} · ${esc(rwWhen(n.done_at))}</small>` : ''}
       <div class="rw-nb">${n.status === 'open' ? `<button class="btn" data-rwact="done" data-id="${esc(n.id)}">${esc(L2('Done', 'Hecho'))}</button>${rem ? `<button class="btn" data-rwact="snooze" data-id="${esc(n.id)}">${esc(L2('+15 min', '+15 min'))}</button>` : ''}`
         : `<button class="btn" data-rwact="reopen" data-id="${esc(n.id)}">${esc(L2('Reopen', 'Reabrir'))}</button>`}${mine(n) || rwBoss() ? `<button class="btn rw-del" data-rwact="del" data-id="${esc(n.id)}">${esc(L2('Delete', 'Borrar'))}</button>` : ''}</div></li>`; }).join('');
-  const oh = ords.map(o => `<li class="rw-o"><b>${esc(o.ticket || '')}</b><span>${esc(o.summary || o.details || '')}</span><small>${esc((CATS[o.category] || o.category || '') + (o.assigned_name ? ' · ' + o.assigned_name : '') + ' · ' + (o.status === 'in_progress' ? L2('In progress', 'En proceso') : L2('Open', 'Abierta')))}</small></li>`).join('');
+  const oh = ords.map(o => `<li class="rw-o"><div class="rw-ot"><b>${esc(o.ticket || '')}</b>${o.id && Array.isArray(S.orders) ? `<button class="btn sm" data-rwoasg="${esc(o.id)}">${esc(o.assigned_to ? L2('Reassign', 'Reasignar') : L2('Assign', 'Asignar'))}</button>` : ''}</div><span>${esc(o.summary || o.details || '')}</span><small>${esc(rwCatLbl(o.category) + ' · ' + (o.assigned_name || L2('Not assigned', 'Sin asignar')) + ' · ' + (o.status === 'in_progress' ? L2('In progress', 'En proceso') : L2('Open', 'Abierta')))}</small>
+    ${RW.oasg && RW.oasg === o.id ? `<div class="rw-oasg"><label for="rwOWho">${esc(L2('Assign to', 'Asignar a'))}</label><select id="rwOWho">${rwWhoOpts(o.category, o.assigned_to || '', false)}</select><div class="btnrow"><button class="btn pri" data-rwosave="${esc(o.id)}">${esc(L2('Assign', 'Asignar'))}</button><button class="btn" data-rwoasg="">${esc(L2('Cancel', 'Cancelar'))}</button></div></div>` : ''}</li>`).join('');
   return `${d && d.err ? `<p class="err">${esc(d.err)}</p>` : ''}<h3 class="rw-lh">${esc(L2('Notes and reminders', 'Notas y recordatorios'))}</h3>${nh ? `<ul class="rw-ns">${nh}</ul>` : `<p class="small">${esc(RW.missing ? '—' : !d ? L2('Loading…', 'Cargando…') : L2('Nothing yet.', 'Nada todavía.'))}</p>`}
-    <h3 class="rw-lh">${esc(L2('Open To-Do orders', 'Órdenes To-Do abiertas'))}</h3>${oh ? `<ul class="rw-os">${oh}</ul>` : `<p class="small">${esc(L2('None.', 'Ninguna.'))}</p>`}`;
+    <div class="rw-lhr"><h3 class="rw-lh">${esc(L2('Open To-Do orders', 'Órdenes To-Do abiertas'))}</h3><button class="btn sm pri" data-rwm="assign">${esc(L2('+ New order', '+ Nueva orden'))}</button></div>${oh ? `<ul class="rw-os">${oh}</ul>` : `<p class="small">${esc(L2('None.', 'Ninguna.'))}</p>`}`;
 }
 async function rwReloadRoom(){
   const n = RW.room; if (!n) return;
@@ -21312,12 +21337,16 @@ async function rwSave(kind, btn){
   btn.disabled = true;
   try {
     if (kind === 'assign') {
-      const x = await call('sc_order_new', {p_category: $('#rwCat').value, p_room: n, p_details: txt, p_urgent: !!$('#rwUrg').checked});
-      const who = $('#rwWho').value;
+      const cat = $('#rwCat').value, who = $('#rwWho').value, wn = who ? ((S.staff || []).find(s => s.id === who) || {}).name : '';
+      const x = await call('sc_order_new', {p_category: cat, p_room: n, p_details: txt, p_urgent: !!$('#rwUrg').checked, p_guest: !!($('#rwGuest') && $('#rwGuest').checked)});
+      RW.cat = cat;
       try { S.known.set(x.order_id, 'open'); } catch {}
-      if (who && x && x.order_id) { await call('sc_order_update', {p_order: x.order_id, p_action: 'assign', p_assignee: who}); }
-      try { notify([x.order_id]); refresh(); } catch {}
-      toast(esc(L2('Order sent to To-Do for room ', 'Orden enviada a To-Do para la habitación ') + n + '.'));
+      let asgErr = '';
+      if (who && x && x.order_id) { try { await call('sc_order_update', {p_order: x.order_id, p_action: 'assign', p_assignee: who}); } catch (e2) { asgErr = rwE(e2); } }
+      try { notify([x.order_id]); } catch {}
+      try { await refresh(); } catch {}
+      toast(esc(asgErr ? L2('Order created for room ', 'Orden creada para la habitación ') + n + '. ' + L2('It could not be assigned: ', 'No se pudo asignar: ') + asgErr
+        : L2('Order sent to To-Do for room ', 'Orden enviada a To-Do para la habitación ') + n + ' · ' + (wn || rwCatLbl(cat)) + '.'));
     } else {
       let at = null;
       if (kind === 'remind') { const d = $('#rwDay').value, h = $('#rwHr').value; if (!d || !h) throw new Error('BAD_TIME'); const ms = rwAt(d, h); if (!(ms > Date.now() - 60e3)) throw new Error('BAD_TIME'); at = new Date(ms).toISOString(); }
@@ -21411,9 +21440,16 @@ setInterval(rwDue, 60e3); setTimeout(rwDue, 8e3);
       rwLoad(true); return; }
     if (!$('#rwDet')) return;
     if (t.dataset.rwm != null) { const m = t.dataset.rwm; RW.mode = m === 'photo' ? 'note' : m; if (!m) RW.pics = []; $('#rwForm').innerHTML = rwFormHtml(rwRoomOf(RW.room));
+      if (m === 'assign' && $('#rwNewO') && $('#rwNewO').scrollIntoView) $('#rwNewO').scrollIntoView({block: 'nearest', behavior: 'smooth'});
       if (m === 'photo') { const p = $('#rwPic'); if (p) p.click(); } else if ($('#rwTxt')) $('#rwTxt').focus(); return; }
     if (t.dataset.rwdelpic != null) { RW.pics.splice(+t.dataset.rwdelpic, 1); const keep = $('#rwTxt') ? $('#rwTxt').value : ''; $('#rwForm').innerHTML = rwFormHtml(rwRoomOf(RW.room)); if ($('#rwTxt')) $('#rwTxt').value = keep; return; }
     if (t.dataset.rwsave) { rwSave(t.dataset.rwsave, t); return; }
+    if (t.dataset.rwoasg != null) { RW.oasg = t.dataset.rwoasg || null; const lb = $('#rwLists'); if (lb) lb.innerHTML = rwListsHtml(rwRoomOf(RW.room)); if (RW.oasg && $('#rwOWho')) $('#rwOWho').focus(); return; }
+    if (t.dataset.rwosave) { const id = t.dataset.rwosave, v = $('#rwOWho') ? $('#rwOWho').value : ''; if (!v) { toast(esc(L2('Pick a person.', 'Escoge una persona.'))); return; }
+      t.disabled = true; const wn = ((S.staff || []).find(s => s.id === v) || {}).name || '';
+      try { await call('sc_order_update', {p_order: id, p_action: 'assign', p_assignee: v}); try { notify([id]); } catch {} RW.oasg = null; try { await refresh(); } catch {} toast(esc(L2('Order assigned to ', 'Orden asignada a ') + wn + '.')); }
+      catch (er) { toast(esc(rwE(er))); t.disabled = false; return; }
+      if ($('#rwDet')) rwDetPaint(); return; }
     if (t.dataset.rwact) { rwAct(t.dataset.id, t.dataset.rwact); return; }
     if (t.dataset.rwset) { const r = rwRoomOf(RW.room); rwSet({hk_set: r.s.src === 'manual' && r.s.k === t.dataset.rwset ? '' : t.dataset.rwset}); return; }
     if (t.hasAttribute('data-rwpriv')) { const r = rwRoomOf(RW.room); let note = r.info.priv_note || '';
@@ -21422,6 +21458,7 @@ setInterval(rwDue, 60e3); setTimeout(rwDue, 8e3);
     if (t.hasAttribute('data-rwprint1')) { rwPrintRoom(); }
   });
   mb.addEventListener('change', async e => {
+    if (e.target.id === 'rwCat' && $('#rwWho')) { RW.cat = e.target.value; const keep = $('#rwWho').value; $('#rwWho').innerHTML = rwWhoOpts(e.target.value, keep, true); return; }
     if (e.target.id !== 'rwPic' || !e.target.files || !e.target.files[0]) return;
     try { const keep = $('#rwTxt') ? $('#rwTxt').value : ''; RW.pics.push(await shrink(e.target.files[0], 1280, .7)); RW.pics = RW.pics.slice(0, 3); $('#rwForm').innerHTML = rwFormHtml(rwRoomOf(RW.room)); if ($('#rwTxt')) $('#rwTxt').value = keep; }
     catch (er) { toast(esc(er.message || String(er))); }

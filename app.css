@@ -6058,3 +6058,14 @@ button.bwcard:disabled{cursor:default;opacity:.6}
   .rwp-lines{margin-top:18px}
   .rwp-lines i{display:block;border-bottom:1px solid #999;height:26px}
 }
+
+/* 2.25.1 Room View: To-Do orders from the room */
+.rw-lhr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.rw-lhr .rw-lh{margin:0}
+.rw-ot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rw-ot .btn.sm{padding:4px 10px;min-height:32px;font-size:13px}
+.rw-oasg{display:flex;flex-direction:column;gap:6px;margin-top:6px;padding:8px;border:1px solid var(--accent);border-radius:10px;background:var(--accent-soft)}
+.rw-oasg label{font-size:13px;font-weight:700}
+.rw-oasg .btnrow{margin:0}
+.rw-oasg select{min-height:44px;font-size:16px;width:100%}
+.rw-chks{display:flex;flex-wrap:wrap;gap:6px 16px}
