@@ -4544,8 +4544,9 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.23.5';
+const APP_VERSION = '2.23.6';
 const CHANGES = [
+  {v:'2.23.6', d:'2026-12-16', en:['Board › Assign: tap any of the summary boxes (Total, Check-outs, Stayovers, Late check out, Extension, To verify, Not assigned) to see its rooms: number, status, who has it and any note. Tap a room to open it, and go back to the list.', 'Board: the estimated out time now always starts at 9:30 AM, when every housekeeper comes in, plus 27 minutes per check-out, 15 per stayover and the 30-minute break.'], es:['Board › Asignar: toca cualquiera de los cuadros de resumen (Total, Salidas, Servicios, Late check out, Extensión, Por verificar, Sin asignar) para ver sus cuartos: número, estatus, a quién está asignado y cualquier nota. Toca un cuarto para abrirlo y vuelve a la lista.', 'Board: la hora de salida aproximada ahora siempre cuenta desde las 9:30 AM, la entrada de todas las housekeepers, más 27 minutos por salida, 15 por servicio y los 30 minutos de break.']},
   {v: '2.23.5', d: '2026-12-16', en: ['Top bar on the phone in order: the hotel’s name in the middle on every screen, Home included, and your profile circle in the right corner', 'The hotel’s dot blinks softly, without the line that showed around it', 'Board › Requests: the room number, the request and the On my way button line up in straight columns on every row'], es: ['La barra de arriba en el teléfono en orden: el nombre del hotel al centro en todas las pantallas, también en Inicio, y el círculo de tu perfil en la esquina derecha', 'El punto del hotel parpadea suave, sin la línea que salía alrededor', 'Board › Pedidos: el número de cuarto, el pedido y el botón Voy quedan en columnas derechas en todas las filas']},
   {v: '2.23.4', d: '2026-12-16', en: ['HK History: tap a tile at the top (Rooms, Cleaned, Inspections, Sent back, DND / refused, No Show) to see the rooms behind that number, in detail, for the supervisor to review. Inspections show who inspected, the score, what failed and the note; Sent back also shows what happened after. Tap a room to see everything that happened in it, then Back to the list'],
     es: ['Historial HK: toca un cuadro de arriba (Cuartos, Limpiados, Inspecciones, Devueltos, DND / rechazó, No Show) para ver los cuartos que suman ese número, en detalle, para que la supervisora los revise. Inspecciones muestra quién inspeccionó, el puntaje, qué falló y la nota; Devueltos también muestra qué pasó después. Toca un cuarto para ver todo lo que pasó en él y luego Volver a la lista']},
@@ -7939,7 +7940,7 @@ function bwAsgHtml(){
   const cards = [['total', rooms.length, 'Total to clean', 'Total a limpiar'], ['co', co, 'Check-outs (C/O)', 'Salidas (C/O)'], ['so', so, 'Stayovers (SO)', 'Servicios (Stayover)'],
     ['late', n(r => r.kind === 'co' && !!r.late_at), 'Late check out', 'Late check out'], ['ext', n(r => r.ext === 'pending'), 'Extension to confirm', 'Extensión por confirmar'],
     ['ver', n(r => r.verify), 'To verify', 'Por verificar'], ['free', free.length, 'Not assigned', 'Sin asignar']];
-  const sum = `<div class="bwsum" role="list">${cards.map(([k, v, en, es]) => `<div class="bwcard" role="listitem" data-k="${k}"${k === 'ver' && v ? ' data-hot' : ''}><b>${v}</b><span>${esc(L2(en, es))}</span></div>`).join('')}</div>`;
+  const sum = `<div class="bwsum" role="list">${cards.map(([k, v, en, es]) => `<div role="listitem"><button type="button" class="bwcard" data-k="${k}" data-bwcard="${k}"${k === 'ver' && v ? ' data-hot' : ''}${v ? '' : ' disabled'} aria-label="${esc(L2(en, es) + ': ' + v + (v ? L2('. See the rooms', '. Ver los cuartos') : ''))}"><b>${v}</b><span>${esc(L2(en, es))}</span>${v ? '<i class="bwcgo" aria-hidden="true">›</i>' : ''}</button></div>`).join('')}</div>`;
   const sortH = `<div class="bwsort"><span>${esc(L2('Sort by', 'Ordenar por'))}</span><div class="seg" role="group" aria-label="${esc(L2('Sort by', 'Ordenar por'))}">${BW_SORTS.map(([k, en, es]) => `<button type="button" data-bwsort="${k}" aria-pressed="${bwSort() === k}">${esc(L2(en, es))}</button>`).join('')}</div></div>`;
   let lastG = null;
   const whoH = `<div class="bwwho"><h3>${esc(L2('Who works today?', '¿Quién trabaja hoy?'))}</h3>${team.length ? sortH : ''}<span class="small" style="flex-basis:100%">${esc(sc ? L2('From the schedule. Tap to remove or add. Each one is a column.', 'Del horario. Toca para quitar o añadir. Cada persona es una columna.') : L2('Tap to add or remove. Each one is a column.', 'Toca para añadir o quitar. Cada persona es una columna.'))}</span>
@@ -8135,13 +8136,13 @@ function bwpNote(r){
   if (r.asg_note) n.push(r.asg_note);
   return n.join(' · ');
 }
-// estimated out time: when the housekeeper starts (schedule, or 9:00 AM) plus BW_MIN_CO minutes per check-out, BW_MIN_SO per stayover and a BW_BREAK-minute break
-const BW_MIN_CO = 27, BW_MIN_SO = 15, BW_BREAK = 30, BW_START0 = 9 * 60, bwMinS = m => bwMin(m).replace(/(AM|PM)$/, ' $1');
+// estimated out time: every housekeeper starts at 9:30 AM (Franklin, Dec 16), plus BW_MIN_CO minutes per check-out, BW_MIN_SO per stayover and a BW_BREAK-minute break
+const BW_MIN_CO = 27, BW_MIN_SO = 15, BW_BREAK = 30, BW_START0 = 9 * 60 + 30, bwMinS = m => bwMin(m).replace(/(AM|PM)$/, ' $1');
 function bwEta(id, list){
   if (!list.length) return null;
-  const sc = bwSc(), x = sc && sc.by && sc.by[id], st = x && !x.off && x.start != null ? +x.start : null, start = st == null ? BW_START0 : st;
+  const st = null, start = BW_START0;
   const co = list.filter(r => r.kind === 'co').length, so = list.length - co, end = Math.round((start + co * BW_MIN_CO + so * BW_MIN_SO + BW_BREAK) / 5) * 5;
-  return {end, txt: bwMinS(end), why: L2(`Starts ${bwMinS(start)}${st == null ? ' (no schedule)' : ''} + ${co} C/O × ${BW_MIN_CO} min + ${so} SO × ${BW_MIN_SO} min + ${BW_BREAK} min break`, `Entra ${bwMinS(start)}${st == null ? ' (sin horario)' : ''} + ${co} salidas × ${BW_MIN_CO} min + ${so} servicios × ${BW_MIN_SO} min + ${BW_BREAK} min de break`)};
+  return {end, txt: bwMinS(end), why: L2(`Starts ${bwMinS(start)} + ${co} C/O × ${BW_MIN_CO} min + ${so} SO × ${BW_MIN_SO} min + ${BW_BREAK} min break`, `Entra ${bwMinS(start)} + ${co} salidas × ${BW_MIN_CO} min + ${so} servicios × ${BW_MIN_SO} min + ${BW_BREAK} min de break`)};
 }
 const bwEtaChip = (id, list) => { const e = bwEta(id, list); return e ? `<em class="bweta" title="${esc(e.why)}">🕒 ${esc(L2('Out ~', 'Sale ~') + e.txt)}</em>` : ''; };
 // 2.9.1: when the guest arrived and whether today is a linen change (every 3 nights)
@@ -20925,5 +20926,42 @@ async function acCopy(a){
 setInterval(() => { if (S.me && S.tab === 'acct' && !document.hidden && $('#modal').hidden) acLoad(true); }, 300e3);
 { const t = document.querySelector('#acTab .tl'); if (t) t.textContent = L2('Accounts', 'Cuentas'); }
 
+
+// 2.23.6 Assign summary boxes: one tap shows the rooms behind the number
+const BW_CARDS = {total: ['Total to clean', 'Total a limpiar', () => true], co: ['Check-outs (C/O)', 'Salidas (C/O)', r => r.kind === 'co'],
+  so: ['Stayovers (SO)', 'Servicios (Stayover)', r => r.kind === 'so'], late: ['Late check out', 'Late check out', r => r.kind === 'co' && !!r.late_at],
+  ext: ['Extension to confirm', 'Extensión por confirmar', r => r.ext === 'pending'], ver: ['To verify', 'Por verificar', r => !!r.verify],
+  free: ['Not assigned', 'Sin asignar', r => !r.to]};
+function bwCardNote(r){
+  const sv = r.kind === 'so' ? bwSvc(r) : null;
+  return [r.kind === 'co' && r.late_at && bwlCode(r)[1] !== 'lo' ? L2('Late check out ', 'Late check out ') + bwHr(r.late_at) : '', r.ext === 'pending' ? L2('Extension to confirm', 'Extensión por confirmar') : '',
+    r.noshow ? 'No Show' : '', r.verify ? L2('To verify', 'Por verificar') : '', sv ? bwSvcWhy(sv) : '', r.asg_note ? '💬 ' + r.asg_note : ''].filter(Boolean);
+}
+function bwCardOpen(k){
+  const c = BW_CARDS[k]; if (!c || !BD) return; BW.card = k;
+  const list = (BD.rooms || []).filter(c[2]).sort(bwNum);
+  const sub = [S.hotel ? hotelShort(S.hotel.id) : '', BD.date ? hhDay(BD.date, true) : ''].filter(Boolean).join(' · ');
+  const rows = list.map(r => { const [cd, ck, w] = bwlCode(r), nt = bwCardNote(r);
+    return `<tr data-bwcr="${esc(r.id)}" tabindex="0"><td><b>${esc(r.room)}</b></td><td>${esc(r.kind === 'so' ? 'SO' : 'C/O')}</td><td><b class="bwlc" data-k="${ck}">${esc(cd)}</b> <span class="bwcst">${esc(w)}</span></td>`
+      + `<td>${r.to_name ? esc(r.to_name) : `<span class="bwcfree">${esc(L2('Not assigned', 'Sin asignar'))}</span>`}</td><td class="hh-why">${nt.map(x => `<span class="bwcnt">${esc(x)}</span>`).join('')}</td></tr>`; }).join('');
+  openModal(`<div data-noi18n class="hh-modal hh-tmodal bwcmod"><h2>${esc(L2(c[0], c[1]))} · ${list.length}</h2>${sub ? `<p class="hint">${esc(sub)}</p>` : ''}
+    ${list.length ? `<p class="hh-sm">${esc(L2('Tap a room to open it.', 'Toca un cuarto para abrirlo.'))}</p><div class="hh-tw"><table class="hh-tab hh-ttab bwctab"><thead><tr><th>${esc(L2('Room', 'Cuarto'))}</th><th>${esc(L2('Type', 'Tipo'))}</th><th>${esc(L2('Status', 'Estatus'))}</th><th>${esc(L2('Assigned to', 'Asignada a'))}</th><th>${esc(L2('Note', 'Nota'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`
+      : `<div class="card hh-empty">${esc(L2('No rooms here.', 'No hay cuartos aquí.'))}</div>`}
+    <div class="btnrow" style="margin-top:12px"><button class="btn" type="button" data-close>${esc(L2('Close', 'Cerrar'))}</button></div></div>`);
+  $('#modalBody').classList.add('ivmulti');
+}
+function bwCardRoom(id){
+  const k = BW.card; bwlOpen(id);
+  const rows = document.querySelectorAll('#modalBody .bwlmod .btnrow'), row = rows[rows.length - 1];
+  if (!k || !row || !BW_CARDS[k]) return;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.dataset.bwcback = k;
+  b.textContent = '‹ ' + L2('Back to ', 'Volver a ') + L2(BW_CARDS[k][0], BW_CARDS[k][1]); row.insertBefore(b, row.firstChild);
+}
+$('#view-board').addEventListener('click', e => { const b = e.target.closest('[data-bwcard]'); if (b && !b.disabled) bwCardOpen(b.dataset.bwcard); });
+$('#modal').addEventListener('click', e => {
+  const r = e.target.closest('[data-bwcr]'); if (r) return bwCardRoom(r.dataset.bwcr);
+  const b = e.target.closest('[data-bwcback]'); if (b) return bwCardOpen(b.dataset.bwcback);
+});
+$('#modal').addEventListener('keydown', e => { const r = e.target.closest && e.target.closest('[data-bwcr]'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); bwCardRoom(r.dataset.bwcr); } });
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();
