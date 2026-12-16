@@ -6,8 +6,121 @@ self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 
 // The app saves the language the person picked, so alerts come in that language.
 async function lang(){
-  try { const r = await (await caches.open('fs-pref')).match('fs-lang'); const v = r ? (await r.text()).trim() : ''; if (v === 'es' || v === 'en') return v; } catch {}
-  return /^es\b/i.test((self.navigator && self.navigator.language) || '') ? 'es' : 'en';
+  try { const r = await (await caches.open('fs-pref')).match('fs-lang'); const v = r ? (await r.text()).trim() : ''; if (v === 'es' || v === 'en' || v === 'pt' || v === 'ht') return v; } catch {}
+  const nl = (self.navigator && self.navigator.language) || '';
+  return /^es\b/i.test(nl) ? 'es' : /^pt\b/i.test(nl) ? 'pt' : /^ht\b/i.test(nl) ? 'ht' : 'en';
+}
+// 2.25.0: Portuguese and Haitian Creole. The server sends alerts in English and Spanish; for these two the phone
+// translates the known parts of the English text here (titles, order summaries, times). Names, notes and messages stay as written.
+const SUM_PL = {"bath mats": "bath mat", "blankets": "blanket", "cribs": "crib", "cups": "cup", "duvets": "duvet", "hair dryers": "hair dryer", "hangers": "hanger", "irons": "iron and board", "new keys": "new key", "pillows": "pillow", "rollaway beds": "rollaway bed", "sets of sheets": "set of sheets", "towels": "towel", "washcloths": "washcloth"};
+const SUMXS = [{item: {"towel": ["toalha", "toalhas", 1], "bath mat": ["tapete de banheiro", "tapetes de banheiro", 0], "blanket": ["cobertor", "cobertores", 0], "crib": ["berço", "berços", 0], "cup": ["copo", "copos", 0], "duvet": ["edredom", "edredons", 0], "hair dryer": ["secador de cabelo", "secadores de cabelo", 0], "hanger": ["cabide", "cabides", 0], "iron and board": ["ferro e tábua", "ferros e tábuas", 0], "new key": ["chave nova", "chaves novas", 1], "pillow": ["travesseiro", "travesseiros", 0], "rollaway bed": ["cama extra", "camas extras", 1], "set of sheets": ["jogo de lençóis", "jogos de lençóis", 0], "washcloth": ["toalhinha", "toalhinhas", 1], "early check-in": ["check-in antecipado", "check-ins antecipados", 0], "late checkout": ["late checkout", "late checkouts", 0], "lost item": ["objeto perdido", "objetos perdidos", 0], "noise complaint": ["reclamação de barulho", "reclamações de barulho", 1], "room cleaning": ["limpeza do quarto", "limpezas do quarto", 1], "room move": ["troca de quarto", "trocas de quarto", 1], "wake-up call": ["chamada para despertar", "chamadas para despertar", 1]},
+  whole: {"a TV problem": "um problema na TV", "a door or lock problem": "um problema na porta ou fechadura", "a fridge or microwave problem": "um problema na geladeira ou micro-ondas", "a leak": "um vazamento", "a lights problem": "um problema nas luzes", "a shower or tub problem": "um problema no chuveiro ou banheira", "a sink or drain problem": "um problema na pia ou ralo", "a smoke detector problem": "um problema no detector de fumaça", "a toilet problem": "um problema no vaso sanitário", "a window or curtain problem": "um problema na janela ou cortina", "an A/C problem": "um problema no A/C", "an outlet problem": "um problema na tomada", "no hot water": "sem água quente", "pests": "pragas", "coffee": "café", "toilet paper": "papel higiênico", "toiletries": "artigos de higiene", "Wi-Fi help": "ajuda com o Wi-Fi", "parking help": "ajuda com o estacionamento", "trash pickup": "recolher o lixo", "cleaning": "limpeza", "room cleaning": "limpeza do quarto", "a check": "uma verificação", "a pickup": "recolher"},
+  place: {"in the lobby": "no lobby", "in the public restrooms": "nos banheiros públicos", "in the breakfast area": "na área do café da manhã", "in the parking lot": "no estacionamento", "at the pool": "na piscina"},
+  a: ['um ', 'uma '], extra: ' extras', pickup: 'recolher ', and: ' e ', needs: ' precisa de ', reports: ' informa ', room: ' no qto. '},
+ {item: {"towel": ["sèvyèt", "sèvyèt"], "bath mat": ["tapi twalèt", "tapi twalèt"], "blanket": ["kouvèti", "kouvèti"], "crib": ["bèso", "bèso"], "cup": ["gode", "gode"], "duvet": ["kouvèti epè", "kouvèti epè"], "hair dryer": ["seche cheve", "seche cheve"], "hanger": ["sèso", "sèso"], "iron and board": ["fè ak planch", "fè ak planch"], "new key": ["kle nèf", "kle nèf"], "pillow": ["zòrye", "zòrye"], "rollaway bed": ["kabann anplis", "kabann anplis"], "set of sheets": ["jwèt dra", "jwèt dra"], "washcloth": ["ti sèvyèt", "ti sèvyèt"], "early check-in": ["check-in bonè", "check-in bonè"], "late checkout": ["late checkout", "late checkout"], "lost item": ["bagay pèdi", "bagay pèdi"], "noise complaint": ["plent pou bri", "plent pou bri"], "room cleaning": ["netwayaj chanm", "netwayaj chanm"], "room move": ["chanjman chanm", "chanjman chanm"], "wake-up call": ["apèl pou reveye", "apèl pou reveye"]},
+  whole: {"a TV problem": "yon pwoblèm TV", "a door or lock problem": "yon pwoblèm pòt oswa seri", "a fridge or microwave problem": "yon pwoblèm frijidè oswa mikwo-onn", "a leak": "yon fwit dlo", "a lights problem": "yon pwoblèm limyè", "a shower or tub problem": "yon pwoblèm douch oswa basen", "a sink or drain problem": "yon pwoblèm lavabo oswa drenaj", "a smoke detector problem": "yon pwoblèm detektè lafimen", "a toilet problem": "yon pwoblèm twalèt", "a window or curtain problem": "yon pwoblèm fenèt oswa rido", "an A/C problem": "yon pwoblèm A/C", "an outlet problem": "yon pwoblèm priz", "no hot water": "pa gen dlo cho", "pests": "ensèk ak rat", "coffee": "kafe", "toilet paper": "papye twalèt", "toiletries": "pwodui twalèt", "Wi-Fi help": "èd ak Wi-Fi", "parking help": "èd ak pakin", "trash pickup": "ranmase fatra", "cleaning": "netwayaj", "room cleaning": "netwayaj chanm", "a check": "yon verifikasyon", "a pickup": "ranmase"},
+  place: {"in the lobby": "nan lobi a", "in the public restrooms": "nan twalèt piblik yo", "in the breakfast area": "nan zòn manje maten an", "in the parking lot": "nan pakin nan", "at the pool": "bò pisin nan"},
+  a: ['yon ', 'yon '], extra: ' anplis', pickup: 'ranmase ', and: ' ak ', needs: ' bezwen ', reports: ' rapòte ', room: ' nan chanm '}];
+function pushSum(k, X){
+  const item = ph => {
+    if (X.whole[ph]) return X.whole[ph];
+    const pk = ph.match(/^(.+) pickup$/);
+    if (pk) { const it = X.item[SUM_PL[pk[1]] || pk[1]]; return X.pickup + (it ? it[1] : X.whole[pk[1]] || pk[1]); }
+    const m = ph.match(/^(a|an|extra|\d+) (.+)$/); if (!m) return ph;
+    const it = X.item[SUM_PL[m[2]] || m[2]]; if (!it) return ph;
+    if (m[1] === 'a' || m[1] === 'an') return X.a[it[2] ? 1 : 0] + it[0];
+    if (m[1] === 'extra') return it[1] + X.extra;
+    return m[1] + ' ' + it[1];
+  };
+  for (const at in X.place) if (k.endsWith(' ' + at)) { const v = pushSum(k.slice(0, -at.length - 1), X); return v && v + ' ' + X.place[at]; }
+  const m = k.match(/^(.+?) (needs|reports) (.+?)(?: (?:in|for) room (\S+))?$/); if (!m) return null;
+  const items = m[3].split(/, | and /).map(item);
+  const list = items.length < 2 ? items[0] : items.slice(0, -1).join(', ') + X.and + items[items.length - 1];
+  return m[1] + (m[2] === 'needs' ? X.needs : X.reports) + list + (m[4] ? X.room + m[4] : '');
+}
+// [English, Portuguese, Haitian Creole]
+const PUSH_W = [
+  ['Urgent', 'Urgente', 'Ijan'], ['Urgent maintenance', 'Manutenção urgente', 'Mentnans ijan'], ['Maintenance', 'Manutenção', 'Mentnans'],
+  ['New request', 'Novo pedido', 'Nouvo demann'], ['Scheduled', 'Agendado', 'Pwograme'], ['Guest waiting', 'Hóspede esperando', 'Kliyan ap tann'],
+  ['On it', 'Em andamento', 'Mwen sou li'], ['Done', 'Concluído', 'Fini'], ['Closed', 'Fechado', 'Fèmen'], ['Order changed', 'Pedido alterado', 'Demann chanje'],
+  ['Ready to inspect', 'Pronto para inspeção', 'Pare pou enspeksyon'], ['Supply needed', 'Falta suprimento', 'Bezwen pwodui'],
+  ['Detergent', 'Detergente', 'Detèjan'], ['Bleach', 'Alvejante', 'Klowòks'], ['Softener', 'Amaciante', 'Adousisan'], ['Supply', 'Suprimento', 'Pwodui'],
+  ['Received', 'Recebido', 'Resevwa'], ['Cancelled', 'Cancelado', 'Anile'], ['End of shift', 'Fim do turno', 'Fen ekip'],
+  ['Morning', 'Manhã', 'Maten'], ['Afternoon', 'Tarde', 'Apremidi'], ['Night', 'Noite', 'Nwit'], ['Laundry', 'Lavanderia', 'Lesiv'],
+  ['Pass-on alarm', 'Alarme de repasse', 'Alam remèt'], ['PIN reset request', 'Pedido de novo PIN', 'Demann nouvo PIN'],
+  ['You work tomorrow', 'Você trabalha amanhã', 'Ou travay demen'], ['Your schedule changed', 'Seu horário mudou', 'Orè ou chanje'],
+  ['Lost & Found', 'Achados e perdidos', 'Bagay pèdi'], ['FrankShift test alert', 'Alerta de teste do FrankShift', 'Alèt tès FrankShift'],
+  ['If you can hear this with the app closed, alerts are working on this phone.', 'Se você ouvir isto com o app fechado, os alertas funcionam neste telefone.', 'Si ou tande sa a ak app la fèmen, alèt yo mache sou telefòn sa a.'],
+  ['nobody has taken it', 'ninguém pegou ainda', 'pèsonn poko pran li'], ['Order more', 'Peça mais', 'Mande plis'], ['Off', 'Folga', 'Konje'], ['No shift', 'Sem turno', 'Pa gen ekip'],
+  ['Decide: return or discard', 'Decida: devolver ou descartar', 'Deside: remèt oswa jete'], ['Return it or keep it', 'Devolver ou continuar guardando', 'Remèt li oswa kontinye kenbe li'],
+  ['Sent a photo', 'Enviou uma foto', 'Voye yon foto'], ['Added a photo', 'Adicionou uma foto', 'Ajoute yon foto'], ['New note', 'Nota nova', 'Nouvo nòt'],
+  ['New request', 'Novo pedido', 'Nouvo demann']];
+const PUSH_D = [{}, {}]; PUSH_W.forEach(([e, p, h]) => { PUSH_D[0][e] = p; PUSH_D[1][e] = h; });
+const DAYW = {Monday: ['segunda-feira', 'lendi'], Tuesday: ['terça-feira', 'madi'], Wednesday: ['quarta-feira', 'mèkredi'], Thursday: ['quinta-feira', 'jedi'], Friday: ['sexta-feira', 'vandredi'], Saturday: ['sábado', 'samdi'], Sunday: ['domingo', 'dimanch'],
+  Mon: ['seg', 'len'], Tue: ['ter', 'mad'], Wed: ['qua', 'mèk'], Thu: ['qui', 'jed'], Fri: ['sex', 'van'], Sat: ['sáb', 'sam'], Sun: ['dom', 'dim'],
+  Jan: ['jan', 'jan'], Feb: ['fev', 'fev'], Mar: ['mar', 'mas'], Apr: ['abr', 'avr'], May: ['mai', 'me'], Jun: ['jun', 'jen'], Jul: ['jul', 'jiy'], Aug: ['ago', 'out'], Sep: ['set', 'sept'], Oct: ['out', 'okt'], Nov: ['nov', 'nov'], Dec: ['dez', 'des']};
+const pushDate = (s, i) => s.replace(/\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Mon|Tue|Wed|Thu|Fri|Sat|Sun|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g, w => DAYW[w][i]);
+const DATE_RX = /^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Mon|Tue|Wed|Thu|Fri|Sat|Sun), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d+$/;
+// one piece of an alert ("Room 230", "waiting 12 min", "Ana needs 2 towels in room 230"); unknown pieces stay as they are
+function pushSeg(s, i){
+  const X = SUMXS[i], D = PUSH_D[i], t = s.trim(), P = (pt, ht) => i ? ht : pt, sum = x => pushSum(x, X) || x;
+  if (!t) return s;
+  if (D[t] != null) return D[t];
+  let m;
+  if ((m = t.match(/^Room (\S+)$/))) return P('Quarto ', 'Chanm ') + m[1];
+  if ((m = t.match(/^room (\S+)$/))) return P('quarto ', 'chanm ') + m[1];
+  if ((m = t.match(/^waiting (\d+) min$/))) return P(`esperando ${m[1]} min`, `ap tann ${m[1]} min`);
+  if ((m = t.match(/^(\d+) days$/))) return P(`${m[1]} dias`, `${m[1]} jou`);
+  if ((m = t.match(/^(.+) has it, not started$/))) return P(`${m[1]} pegou, sem começar`, `${m[1]} genyen li, li poko kòmanse`);
+  if ((m = t.match(/^(.+?) (is on it|finished it|marked it not a task|changed it): (.+)$/))) {
+    const v = {'is on it': ['está atendendo', 'ap okipe li'], 'finished it': ['terminou', 'fini li'], 'marked it not a task': ['marcou como não é tarefa', 'make li se pa yon travay'], 'changed it': ['alterou', 'chanje li']}[m[2]];
+    return m[1] + ' ' + v[i] + ': ' + sum(m[3]);
+  }
+  if ((m = t.match(/^(.+?) finished it(?: in (\d+) min)?\.( It was sent back before\.)?$/)))
+    return m[1] + P(' terminou', ' fini li') + (m[2] ? P(` em ${m[2]} min`, ` nan ${m[2]} min`) : '') + '.' + (m[3] ? P(' Já tinha sido devolvido antes.', ' Yo te deja voye l tounen.') : '');
+  if ((m = t.match(/^(.+) \((\w+)\) asked for a new PIN\. Open Manager to reset it\.$/)))
+    return m[1] + ` (${m[2]}) ` + P('pediu um PIN novo. Abra Gerente para mudá-lo.', 'mande yon nouvo PIN. Louvri Manadjè pou chanje l.');
+  if ((m = t.match(/^(.+?) asked for( more|.*?)\.(?: Level (\d+)%\.)?(?: Asked (\d+) times\.)?$/)))
+    return m[1] + P(' pediu', ' mande') + (m[2] === ' more' ? P(' mais', ' plis') : m[2]) + '.' + (m[3] ? P(` Nível ${m[3]}%.`, ` Nivo ${m[3]}%.`) : '') + (m[4] ? P(` Pedido ${m[4]} vezes.`, ` Mande ${m[4]} fwa.`) : '');
+  if ((m = t.match(/^(.+?) (marked it received|cancelled it)\.(.*)$/)))
+    return (m[1] === 'A manager' ? P('Um gerente', 'Yon manadjè') : m[1]) + (m[2] === 'cancelled it' ? P(' cancelou.', ' anile li.') : P(' marcou como recebido.', ' make li resevwa.')) + m[3];
+  if ((m = t.match(/^(.+) running low$/))) return (D[m[1]] || m[1]) + P(' acabando', ' ap fini');
+  if ((m = t.match(/^(Washer|Dryer) ([AB]) (stopped|finished)$/)))
+    return (m[1] === 'Washer' ? P('Lavadora ', 'Machin lave ') : P('Secadora ', 'Machin seche ')) + m[2] + (m[3] === 'stopped' ? P(' parada', ' kanpe') : P(' terminou', ' fini'));
+  if ((m = t.match(/^Ready to unload\. You started it at (.+?) \((\d+) min\)\.?$/)))
+    return P(`Pronta para tirar. Você ligou às ${m[1]} (${m[2]} min).`, `Pare pou retire. Ou te mete l a ${m[1]} (${m[2]} min).`);
+  if ((m = t.match(/^(.+?) stopped it at (.+?)(?:, (\d+) min before the end)?\.? You started it at (.+?) \((\d+) min\)\.?$/)))
+    return (m[1] === 'Someone' ? P('Alguém', 'Yon moun') : m[1]) + P(` parou às ${m[2]}`, ` kanpe l a ${m[2]}`) + (m[3] ? P(`, faltavam ${m[3]} min`, `, te rete ${m[3]} min`) : '') + '. ' + P(`Você ligou às ${m[4]} (${m[5]} min).`, `Ou te mete l a ${m[4]} (${m[5]} min).`);
+  if ((m = t.match(/^(\d+) photos?(?:: (.+))?$/))) {
+    const n = +m[1], parts = (m[2] || '').split(', ').filter(Boolean).map(x => {
+      let b; if ((b = x.match(/^(\d+) bags? (to wash|to dry|ready for Fundamental)$/))) return b[1] + ' ' + P(b[1] === '1' ? 'saco' : 'sacos', 'sak') + ' ' + {'to wash': P('para lavar', 'pou lave'), 'to dry': P('para secar', 'pou seche'), 'ready for Fundamental': P('pronto(s) para Fundamental', 'pare pou Fundamental')}[b[2]];
+      return {'to wash': P('para lavar', 'pou lave'), 'to dry': P('para secar', 'pou seche'), 'ready for Fundamental': P('pronto para Fundamental', 'pare pou Fundamental'), rooms: P('quartos', 'chanm'), other: P('outro', 'lòt')}[x] || x; });
+    return n + ' ' + P(n === 1 ? 'foto' : 'fotos', 'foto') + (parts.length ? ': ' + parts.join(', ') : '');
+  }
+  if ((m = t.match(/^(\d+:\d\d [AP]M) to (\d+:\d\d [AP]M)$/))) return m[1] + P(' às ', ' rive ') + m[2];
+  if ((m = t.match(/^Starts at (.+)$/))) return P('Entra às ', 'Ou kòmanse a ') + m[1];
+  if ((m = t.match(/^Shift: (.+)$/))) return P('Turno: ', 'Orè travay: ') + pushDate(m[1], i);
+  if (DATE_RX.test(t)) return pushDate(t, i);
+  if ((m = t.match(/^((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d+): (.+)$/)))
+    return pushDate(m[1], i) + ': ' + m[2].split(', ').map(x => pushSeg(x, i)).join(', ');
+  if ((m = t.match(/^At (.+)$/))) return P('Em ', 'Nan ') + m[1];
+  if ((m = t.match(/^and (\d+) more day\(s\)$/))) return P(`e mais ${m[1]} dia(s)`, `ak ${m[1]} lòt jou`);
+  if ((m = t.match(/^and (\d+) more$/))) return P(`e mais ${m[1]}`, `ak ${m[1]} lòt`);
+  if ((m = t.match(/^(\d+) items to check$/))) return P(`${m[1]} itens para revisar`, `${m[1]} bagay pou verifye`);
+  if ((m = t.match(/^(\d+) days on hold$/))) return P(`${m[1]} dias guardado`, `${m[1]} jou ap kenbe`);
+  if ((m = t.match(/^about (\d+) days left$/))) return P(`restam uns ${m[1]} dias`, `rete anviwon ${m[1]} jou`);
+  if ((m = t.match(/^(\d+) closed pails? in storage$/))) return P(`${m[1]} balde(s) fechado(s) no depósito`, `${m[1]} bokit fèmen nan depo`);
+  if ((m = t.match(/^open pail at (\d+)%$/))) return P(`balde aberto em ${m[1]}%`, `bokit louvri a ${m[1]}%`);
+  if ((m = t.match(/^(.+) laundry$/))) return P('Lavanderia ', 'Lesiv ') + m[1].replace(' and ', P(' e ', ' ak '));
+  if (/ (needs|reports) /.test(t)) { const v = pushSum(t, X); if (v) return v; }
+  return s;
+}
+// a whole title or body: line by line, piece by piece; a quoted note and a chat message stay as written
+function pushText(s, l, own){
+  if (!s || (l !== 'pt' && l !== 'ht')) return s;
+  const i = l === 'ht' ? 1 : 0;
+  if (own) return PUSH_D[i][s] != null ? PUSH_D[i][s] : s;   // someone's own words (a chat message, a pass-on alarm)
+  return String(s).split('\n').map(line => /^"/.test(line) ? line : line.split(' · ').map(x => pushSeg(x, i)).join(' · ')).join('\n');
 }
 // Each kind feels different in the pocket: order = two short taps, urgent = fast long buzzing, alarm = three long buzzes,
 // maintenance (engineering) = three knocks and a long buzz.
@@ -38,11 +151,11 @@ self.addEventListener('push', e => {
   try { d = e.data ? e.data.json() : {}; } catch { d = { title: 'FrankShift', body: e.data && e.data.text() }; }
   const urgent = !!d.urgent || /URGENT/.test(d.title || '');
   e.waitUntil(lang().then(l => {
-    const es = l === 'es';
-    const title = (es && d.title_es) || d.title || 'FrankShift';
-    const body = (es && d.body_es) || d.body || (es ? 'Nuevo pedido' : 'New request');
+    const es = l === 'es', own = d.kind === 'mention' || d.kind === 'alarm';
+    const title = (es && d.title_es) || pushText(d.title, l) || 'FrankShift';
+    const body = (es && d.body_es) || pushText(d.body, l, own) || (es ? 'Nuevo pedido' : pushText('New request', l));
     // Android shows these two buttons on alerts about an open order; iPhone shows none and a tap opens the order
-    const actions = d.act === 'start' && d.oid ? [{ action: 'start', title: es ? 'Voy' : "I'm on it" }, { action: 'open', title: es ? 'Abrir' : 'Open' }] : [];
+    const actions = d.act === 'start' && d.oid ? [{ action: 'start', title: es ? 'Voy' : {pt: 'Estou indo', ht: 'M ap vini'}[l] || "I'm on it" }, { action: 'open', title: es ? 'Abrir' : {pt: 'Abrir', ht: 'Louvri'}[l] || 'Open' }] : [];
     return self.registration.showNotification(title, {
       body,
       actions,
@@ -58,7 +171,7 @@ self.addEventListener('push', e => {
       timestamp: Date.now(),
       // maintenance alerts open Engineer
       data: { url: self.registration.scope + (d.kind === 'eng' ? '#eng' : d.hash === '#team' || d.hash === '#passon' || d.hash === '#laundry' || d.hash === '#board' || d.hash === '#sched' || d.hash === '#lost' ? d.hash : '#orders'),
-        oid: d.oid || null, room: d.room || null, ticket: d.ticket || null, hotel: d.hotel || null, es },
+        oid: d.oid || null, room: d.room || null, ticket: d.ticket || null, hotel: d.hotel || null, es, l },
     });
   }));
 });
@@ -75,9 +188,10 @@ async function startFromAlert(d){
   post('/functions/v1/notify', { token: a.token, status_order: d.oid }).catch(() => {});
   const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
   list.forEach(c => c.postMessage({ t: 'refresh' }));
-  const where = d.room ? (d.es ? ' · Hab. ' : ' · Room ') + d.room : '';
-  await self.registration.showNotification((d.es ? 'En proceso' : 'On it') + where, {
-    body: (d.es ? 'Quedó a tu nombre. Márcala Lista en FrankShift al terminar.' : "It's yours now. Mark it Done in FrankShift when you finish.") + (d.ticket ? '\n' + d.ticket : ''),
+  const X = {pt: [' · Quarto ', 'Em andamento', 'Agora é sua. Marque Concluído no FrankShift quando terminar.'], ht: [' · Chanm ', 'Mwen sou li', 'Li pou ou kounye a. Make li Fini nan FrankShift lè ou fini.']}[d.l];
+  const where = d.room ? (d.es ? ' · Hab. ' : X ? X[0] : ' · Room ') + d.room : '';
+  await self.registration.showNotification((d.es ? 'En proceso' : X ? X[1] : 'On it') + where, {
+    body: (d.es ? 'Quedó a tu nombre. Márcala Lista en FrankShift al terminar.' : X ? X[2] : "It's yours now. Mark it Done in FrankShift when you finish.") + (d.ticket ? '\n' + d.ticket : ''),
     tag: d.ticket ? 'mine-' + d.ticket : 'mine', silent: true, renotify: false,
     icon: ICON[d.hotel] || 'notify-fs.png', badge: 'badge-bell.png', timestamp: Date.now(),
     data: { url: self.registration.scope + '#orders' } });
