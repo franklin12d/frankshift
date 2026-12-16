@@ -4532,7 +4532,7 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.23.0';
+const APP_VERSION = '2.23.1';
 const CHANGES = [
   {v: '2.23.0', d: '2026-12-16', en: ['New in Management: Accounts. Every utility, maintenance service, supplier, license and system the hotel pays, with its account number, company, contact, delivery days, how it is paid and when it expires. Each hotel has its own account. Icons by type, search, filters (recurring, to order, expire, to fill in) and a warning before a license expires. It comes with the list already started: fill in the numbers and contacts'],
     es: ['Nuevo en Gerencia: Cuentas. Cada servicio público, mantenimiento, proveedor, licencia y sistema que paga el hotel, con su número de cuenta, compañía, contacto, días de entrega, cómo se paga y cuándo vence. Cada hotel tiene su propia cuenta. Iconos por tipo, búsqueda, filtros (recurrentes, para ordenar, vencen, por llenar) y aviso antes de que venza una licencia. Viene con la lista ya empezada: solo llenas los números y contactos']},
@@ -18652,7 +18652,9 @@ const GSSP = (function () {
     if ((m = l.match(/Property:\s*(\d+)\s*[-–—]\s*(.+)$/)) && !out.property_id) { out.property_id = m[1]; out.property = m[2].trim(); }
     if ((m = l.match(/Time Period:\s*(.*?)(\s*[·|•]|$)/)) && !out.period) out.period = m[1].trim();
     if ((m = l.match(/Benchmark:\s*(.*?)\s*(·|\||•|$)/))) { out.benchmark = m[1]; return true; }
-    if (SECTIONS[l]) { st.section = SECTIONS[l]; st.site = null; return true; }
+    // a section cell can carry its scale after a line break: "Review Sites5pt scale"
+    const sk = Object.keys(SECTIONS).find(k => l === k || (l.startsWith(k) && !/[A-Za-z]/.test(l[k.length])));
+    if (sk) { st.section = SECTIONS[sk]; st.site = null; return true; }
     return /Property:|Time Period:/.test(l);
   }
   // the title and filters can sit above the table, outside its rows: read them from the whole file
@@ -18717,6 +18719,7 @@ const GSSP = (function () {
   // an HTML table (Medallia's .xls is often HTML) to rows of cells
   function htmlRows(html){
     const doc = new DOMParser().parseFromString(html, 'text/html');
+    doc.querySelectorAll('br').forEach(b => b.replaceWith(' '));
     return [...doc.querySelectorAll('tr')].map(tr => { const out = []; tr.querySelectorAll('th,td').forEach(td => { out.push(td.textContent); const n = +td.getAttribute('colspan') || 1; for (let i = 1; i < n; i++) out.push(''); }); return out; });
   }
   // what the app keeps: compact rows and samples, the year and the last day covered
@@ -18819,8 +18822,22 @@ function gsHeat(){
         return `<td class="c" style="background:color-mix(in srgb,${dd >= 0 ? 'var(--ok)' : 'var(--urgent)'} ${Math.round(8 + a * 30)}%,var(--surface))">${gsF(v, dg)}</td>`; }).join('')}<td class="c"><b>${gsF(r[4], dg)}</b></td><td class="c" style="color:var(--ink-3)">${gsF(r[5], dg)}</td></tr>`; } }
   return o + '</tbody>';
 }
-const gsMinis = (sec, pct) => gsVis().map(h => `<div class="gs-mcard" style="--hc:${liHot(h)}"><h4><i></i>${esc(hotelShort(h))}</h4>${gsRows(h, sec).map(r => { const v = r[4], d = r[6];
-  return `<div class="gs-mr"><span>${esc(gsLb(r[2]))}</span><span><b>${gsF(v, pct ? 0 : 2)}${pct && !/recommend/.test(r[2]) && v != null ? '%' : ''}</b> <span class="${d == null ? 'gs-na' : d >= 0 ? 'gs-up' : 'gs-dn'}">${d == null ? '' : (d >= 0 ? '+' : '') + d.toFixed(pct ? 0 : 2)}</span></span></div>`; }).join('') || `<p class="gs-na">–</p>`}</div>`).join('');
+// Amenities and Wyndham Rewards: one row per metric, one column per hotel, each number in its own column so they line up
+const GS_REV = /^(Overall Score|Sleep Quality|Service|Value|Rooms|Cleanliness|Location)$/;
+function gsSide(sec){
+  const hs = gsVis(), keep = r => sec !== 'loyalty' || !GS_REV.test(r[2]);  // review-site rows saved under Rewards before 2.23.1 stay out
+  const labels = [...new Set(hs.flatMap(h => gsRows(h, sec).filter(keep).map(r => r[2])))];
+  if (!labels.length) return `<p class="gs-na">–</p>`;
+  const pct = l => sec === 'loyalty' && !/recommend|Valued/.test(l), dg = l => sec === 'loyalty' && /recommend/.test(l) ? 1 : 2;
+  const val = (l, v) => v == null ? '–' : pct(l) ? Math.round(v) + '%' : gsF(v, dg(l));
+  const dif = (l, d) => { if (d == null) return ''; const x = pct(l) ? Math.round(d) : +d.toFixed(dg(l)); return (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(pct(l) ? 0 : dg(l)); };
+  let o = `<thead><tr><th></th>${hs.map(h => `<th class="num" colspan="2"><span class="gs-dot" style="--hc:${liHot(h)}"></span>${esc(hotelShort(h))}</th>`).join('')}</tr></thead><tbody>`;
+  for (const l of labels) {
+    o += `<tr><td class="lab">${esc(gsLb(l))}</td>${hs.map(h => { const r = gsRows(h, sec).filter(keep).find(x => x[2] === l), v = r ? r[4] : null, d = !r ? null : r[6] != null ? r[6] : v != null && r[5] != null ? v - r[5] : null;
+      return `<td class="v">${val(l, v)}</td><td class="d ${d == null ? 'gs-na' : d >= 0 ? 'gs-up' : 'gs-dn'}">${dif(l, d)}</td>`; }).join('')}</tr>`;
+  }
+  return `<div class="gs-scroll"><table class="gs-side">${o}</tbody></table></div>`;
+}
 function gsReviews(){
   const hd = [L2('Hotel', 'Hotel'), L2('Site', 'Sitio'), L2('Score', 'Puntaje'), L2('Brand', 'Marca'), L2('Difference', 'Diferencia'), L2('Reviews', 'Reseñas')];
   let o = `<thead><tr>${hd.map((x, i) => `<th${i > 1 ? ' class="num"' : ''}>${esc(x)}</th>`).join('')}</tr></thead><tbody>`;
@@ -18863,9 +18880,9 @@ function gsRender(){
     `<section class="gs-panel"><div class="gs-ph"><div><h3>${esc(L2('Month by month', 'Mes a mes'))}</h3><p class="gs-sub">${esc(L2('Green above the year’s benchmark, red below. Grey means no surveys.', 'Verde arriba del benchmark del año, rojo abajo. Gris sin encuestas.'))}</p></div>
       ${has.length > 1 ? `<div class="gs-seg" role="group" aria-label="Hotel">${has.map(h => `<button type="button" data-gshm="${esc(h)}" aria-pressed="${GS.hm === h}">${esc(hotelShort(h))}</button>`).join('')}</div>` : ''}</div>
       <div class="gs-scroll"><table class="gs-tbl gs-heat">${gsHeat()}</table></div></section>` +
-    `<div class="gs-two"><section class="gs-panel"><h3>${esc(L2('Amenities', 'Amenidades'))}</h3><p class="gs-sub">${esc(L2('Year average out of 10, and the difference against the brand.', 'Promedio del año sobre 10, y la diferencia contra la marca.'))}</p><div class="gs-three">${gsMinis('amenity', false)}</div></section>
-      <section class="gs-panel"><h3>Wyndham Rewards</h3><p class="gs-sub">${esc(L2('Year percentage, and the difference against the brand.', 'Porcentaje del año, y la diferencia contra la marca.'))}</p><div class="gs-three">${gsMinis('loyalty', true)}</div></section></div>` +
-    `<section class="gs-panel"><h3>${esc(L2('Review sites', 'Sitios de reseñas'))}</h3><p class="gs-sub">${esc(L2('5 point scale. Year to date.', 'Escala de 5. Año a la fecha.'))}</p><div class="gs-scroll"><table class="gs-tbl">${gsReviews()}</table></div></section>` + saved + (GS.err ? `<p class="err">${esc(GS.err)}</p>` : '');
+    `<div class="gs-two"><section class="gs-panel"><h3>${esc(L2('Amenities', 'Amenidades'))}</h3><p class="gs-sub">${esc(L2('Year average out of 10, and the difference against the brand.', 'Promedio del año sobre 10, y la diferencia contra la marca.'))}</p>${gsSide('amenity')}</section>
+      <section class="gs-panel"><h3>Wyndham Rewards</h3><p class="gs-sub">${esc(L2('Year to date, and the difference against the brand (in points).', 'Año a la fecha, y la diferencia contra la marca (en puntos).'))}</p>${gsSide('loyalty')}</section></div>` +
+    `<section class="gs-panel"><h3>${esc(L2('Review sites', 'Sitios de reseñas'))}</h3><p class="gs-sub">${esc(L2('5 point scale. Year to date.', 'Escala de 5. Año a la fecha.'))}</p><div class="gs-scroll"><table class="gs-tbl">${gsReviews()}</table></div>${gsVis().some(h => gsRows(h, 'reviews').length) ? '' : `<p class="gs-na">${esc(L2('Upload the tables again to see each review site.', 'Vuelve a subir las tablas para ver cada sitio de reseñas.'))}</p>`}</section>` + saved + (GS.err ? `<p class="err">${esc(GS.err)}</p>` : '');
   if (!gsRO && window.ResizeObserver) gsRO = new ResizeObserver(() => gsDraw());
   if (gsRO) { gsRO.disconnect(); gsRO.observe($('#gsTrend')); }
   gsDraw();
