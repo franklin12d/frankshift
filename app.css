@@ -5873,3 +5873,21 @@ button.hh-tile:disabled{cursor:default;opacity:.7}
 .hh-flag.hh-bad{background:rgba(220,38,38,.12);color:#B91C1C}
 .hh-pic{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:2px 8px;font:600 12px var(--f-body);cursor:pointer;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){button.hh-tile{transition:none}button.hh-tile:active:not(:disabled){transform:none}}
+
+/* 2.23.5 top bar: each item in its own slot, so on Home (no Back button) the hotel name stays centred and the profile in the corner */
+header.top>.menubtn,header.top>.rdbk-top{grid-column:1;grid-row:1}
+header.top>.brand{grid-column:2;grid-row:1}
+header.top>.who{grid-column:3;grid-row:1;justify-self:end}
+/* 2.23.5 the hotel dot fades instead of throwing a ring, which the button clipped into a line */
+@keyframes hdot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.8)}}
+.brand small#hotelName::before{animation:hdot 1.8s ease-in-out infinite;box-shadow:none}
+@media (prefers-reduced-motion:reduce){.brand small#hotelName::before{animation:none}}
+/* 2.23.5 Board > Requests: the rows share three columns (room, request, button), so the buttons line up */
+.hzlist{display:grid;grid-template-columns:minmax(3.2ch,auto) minmax(0,1fr) auto;row-gap:8px;column-gap:0}
+.hzr{display:grid;grid-column:1/-1;grid-template-columns:subgrid;column-gap:10px}
+.hzr>.bdnum{min-width:0}
+.hzr>.hzt{min-width:0}.hzt b{overflow-wrap:anywhere}
+.hzr>.hzb{justify-self:stretch;justify-content:center}
+@supports not (grid-template-columns:subgrid){
+  .hzr{grid-template-columns:64px minmax(0,1fr) 122px}
+}
