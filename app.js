@@ -4658,8 +4658,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.1';
+const APP_VERSION = '2.25.2';
 const CHANGES = [
+  {v: '2.25.2', d: '2026-12-16', en: ['Room View: softer colors on the room squares, less intense, with dark numbers that are easy to read. Each status keeps its own color'],
+    es: ['Room View: colores más suaves en los cuadros de las habitaciones, menos intensos, con números oscuros fáciles de leer. Cada estado mantiene su color']},
   {v: '2.25.1', d: '2026-12-16', en: ['Room View: create a To-Do order from inside the room. "+ New order" next to Open To-Do orders (or Assign at the top) opens the form with the room filled in: department, person (optional, empty = the whole department), what needs to be done, Urgent and Requested By Guest', 'Each open order of the room has Assign or Reassign to give it to someone, without leaving the room'],
     es: ['Room View: crea una orden To-Do desde dentro de la habitación. "+ Nueva orden" junto a Órdenes To-Do abiertas (o Asignar arriba) abre el formulario con la habitación puesta: departamento, persona (opcional, vacío = todo el departamento), qué hay que hacer, Urgente y Pedido por el huésped', 'Cada orden abierta de la habitación tiene Asignar o Reasignar para dársela a alguien sin salir de la habitación']},
   {v: '2.25.0', d: '2026-12-16', en: ['Two more languages: Português and Kreyòl (Haitian Creole). Pick yours in Settings › Language, on the sign-in screen (EN · ES · PT · HT) or on the Board', 'Screens, buttons, alerts on the phone and the hotel map follow the language you pick; names, notes and what people write stay as they were written'],
@@ -21097,17 +21099,18 @@ const rwAllowed = () => soOk('rview', !!(S.me && (S.owner || S.me.owner || ['fd'
 const rwBoss = () => !!(S.owner || (S.me && (S.me.owner || ['sub', 'mgr'].includes(S.me.role))) || (RW.d && RW.d.boss));
 // status key: [fill, text colour, English, Spanish]
 const RW_ST = {
-  occ: ['#2563EB', '#fff', 'Occupied', 'Ocupada'],
-  pstrip: ['#F97316', '#fff', 'Pending for Strip', 'Pendiente de stripear'],
-  stripped: ['#DB2777', '#fff', 'Stripped', 'Stripeada'],
-  rclean: ['#9333EA', '#fff', 'Ready to be Cleaned', 'Lista para limpiar'],
-  cleaning: ['#0891B2', '#fff', 'Cleaning', 'Limpiando'],
-  cleaned: ['#0D9488', '#fff', 'Cleaned', 'Limpia'],
-  rinsp: ['#EAB308', '#3B2A00', 'Ready to be Inspected', 'Lista para inspeccionar'],
-  insp: ['#16A34A', '#fff', 'Inspected', 'Inspeccionada'],
+  // 2.25.2: softer colors (his ask: less intense), dark text of the same color so the number stays easy to read
+  occ: ['#89A3DC', '#0C2355', 'Occupied', 'Ocupada'],
+  pstrip: ['#E7AF88', '#5A2907', 'Pending for Strip', 'Pendiente de stripear'],
+  stripped: ['#DA9FB9', '#50112D', 'Stripped', 'Stripeada'],
+  rclean: ['#BE9CDD', '#320D54', 'Ready to be Cleaned', 'Lista para limpiar'],
+  cleaning: ['#8FC5E0', '#093E58', 'Cleaning', 'Limpiando'],
+  cleaned: ['#75C7C4', '#094E4C', 'Cleaned', 'Limpia'],
+  rinsp: ['#E6CD7F', '#594508', 'Ready to be Inspected', 'Lista para inspeccionar'],
+  insp: ['#9AD6A2', '#0B5015', 'Inspected', 'Inspeccionada'],
   vc: ['#DCFCE7', '#166534', 'Vacant Clean', 'Vacía limpia'],
-  vd: ['#78716C', '#fff', 'Vacant Dirty', 'Vacía sucia'],
-  priv: ['#DC2626', '#fff', 'Private', 'Privada']};
+  vd: ['#ADA8A4', '#33302E', 'Vacant Dirty', 'Vacía sucia'],
+  priv: ['#D37373', '#450D0D', 'Private', 'Privada']};
 const RW_ORDER = ['occ', 'pstrip', 'stripped', 'rclean', 'cleaning', 'cleaned', 'rinsp', 'insp', 'vc', 'vd', 'priv'];
 const rwLbl = k => RW_ST[k] ? L2(RW_ST[k][2], RW_ST[k][3]) : k;
 const RW_COLS = ['A', 'B', 'C', 'D'];
