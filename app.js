@@ -4667,8 +4667,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.5';
+const APP_VERSION = '2.25.6';
 const CHANGES = [
+  {v:'2.25.6', d:'2026-12-17', en:['Menu: Wyndham QA moved from Front Desk to Shift. Front desk, front desk supervisors, HK supervisors, the Front Office Manager and managers see it, as before.'],
+    es:['Menú: Wyndham QA pasó de Front Desk a Turno. La ven recepción, supervisores de recepción, supervisoras de HK, el Sub gerente y los gerentes, como antes.']},
   {v:'2.25.5', d:'2026-12-17', en:['Check-Outs and Board: a check-out room that was left dirty yesterday (yesterday’s check-out, not cleaned, added again by hand today) now says “Dirty from yesterday”. In Check-Outs it shows where the guest name goes, with the day it checked out. It stays where it was on every list.', 'Check-Outs: new No shows tab next to Today’s check-outs and Room attendants, with the rooms marked No Show today, who marked it and when.'],
     es:['Check-Outs y Board: una salida que quedó sucia ayer (la salida de ayer que no se limpió y hoy se agregó a mano) ahora dice “Sucia de ayer”. En Check-Outs sale donde va el nombre del huésped, con el día que salió. Se queda donde estaba en todas las listas.', 'Check-Outs: nueva pestaña No shows junto a Salidas de hoy y Plan de camareras, con los cuartos marcados No Show hoy, quién lo marcó y a qué hora.']},
   {v:'2.25.4', d:'2026-12-17', en:['Board: stayover service fixed. The count starts on the check-in day: day 1 no service, day 2 regular service, day 3 none, day 4 service with a sheet change, and so on (even days service, every 4th day sheets). If the guest leaves that day, nothing applies. No more limited service on day 1.', 'Board: new “Sheets changed” button. The housekeeper taps it on her room (or a supervisor on the room window) and it saves the time and who did it. The sheet, the assign chips and the totals show 🛏✓.'],
@@ -17414,7 +17416,7 @@ async function plExport(){
 // 1.75.0: six groups (Arian's idea): Workspace, Shift Log, Front Desk, Housekeeping, Me, Management
 // 2.0.0: eight groups with plain names: Today, Shift, Front Desk, Housekeeping, Revenue, Finance, Team, Me
 const MCATS = [['ops', 'Today', 'Hoy'], ['log', 'Shift', 'Turno'], ['res', 'Front Desk', 'Front Desk'], ['hk', 'Housekeeping', 'Housekeeping'], ['rev', 'Revenue', 'Revenue'], ['fin', 'Finance', 'Finanzas'], ['mgmt', 'Management', 'Gerencia'], ['me', 'Me', 'Yo']];
-const CAT_TABS = {log: ['passon', 'lost', 'srep', 'radio'], res: ['rview', 'guests', 'pkgs', 'resv', 'wqa'], hk: ['board', 'hkhist', 'hkplan', 'laundry', 'linv'], rev: ['kpi', 'raudit', 'livefc', 'gss', 'naudit'], fin: ['inv', 'pl'], mgmt: ['smk', 'perf', 'acct', 'team'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm']};
+const CAT_TABS = {log: ['passon', 'lost', 'srep', 'radio', 'wqa'], res: ['rview', 'guests', 'pkgs', 'resv'], hk: ['board', 'hkhist', 'hkplan', 'laundry', 'linv'], rev: ['kpi', 'raudit', 'livefc', 'gss', 'naudit'], fin: ['inv', 'pl'], mgmt: ['smk', 'perf', 'acct', 'team'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm']};
 const RES_TABS = CAT_TABS.res;
 // 2.17.0: Schedule Maker sits under Shift for anyone who is not a manager, so supervisors never see a Management group
 const catOf = t => t === 'smk' && S.me && !isAdmin() ? 'log' : (Object.keys(CAT_TABS).find(k => CAT_TABS[k].includes(t)) || 'ops');
