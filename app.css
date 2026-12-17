@@ -6082,3 +6082,9 @@ a[href^="data:image"]>img,button[data-pz] img{cursor:zoom-in}
 .bwlm.ln.ok,.bwt.ln.ok{background:#DCFCE7;color:#166534}
 :root[data-theme="dark"] .bdlinen{background:#2E1065;border-color:#4C1D95}:root[data-theme="dark"] .bdlinen>span{color:#DDD6FE}
 :root[data-theme="dark"] .bdlinen.ok{background:#052E16;border-color:#166534}:root[data-theme="dark"] .bdlinen.ok>span,:root[data-theme="dark"] .bdb.bdbln.ok{color:#BBF7D0}
+
+/* 2.25.5 dirty from yesterday */
+.bdyest{color:#B45309}.gc.gcg .bdyest{display:inline-block;background:#FEF3C7;border:1px solid #FCD34D;border-radius:999px;padding:1px 10px;font-weight:800}
+.bdb.bdbdy{background:#FEF3C7;color:#92400E;border-color:#FCD34D}.bwt.dy{background:#FEF3C7;color:#92400E}
+.gpst[data-k="ns"]{--c:#B91C1C}.gpseg i.gpnsn.on{background:#FEE2E2;color:#B91C1C}
+[data-theme="dark"] .gc.gcg .bdyest,[data-theme="dark"] .bdb.bdbdy,[data-theme="dark"] .bwt.dy{background:rgba(245,158,11,.16);color:#FCD34D;border-color:rgba(252,211,77,.5)}
