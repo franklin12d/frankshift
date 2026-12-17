@@ -4670,8 +4670,9 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.9';
+const APP_VERSION = '2.25.10';
 const CHANGES = [
+  {v:'2.25.10', d:'2026-12-17', en:['Hotel accounts: the icon picker moved to the end of the account form, after Notes.'], es:['Cuentas del hotel: la sección de íconos pasó al final del formulario de la cuenta, después de Notas.']},
   {v:'2.25.9', d:'2026-12-17', en:['Projects: a Print button on each project prints it on one letter page with the same template as the housekeepers\' Board sheet: engineer, type, status, due date, its rooms with blank In, Out and Insp. columns, the notes and signatures.', 'Laundry Supplies: each product sits in its own panel and its tags wrap to a second line, so nothing runs over the next product. Settings stays at the right.'], es:['Proyectos: un botón Imprimir en cada proyecto lo imprime en una hoja carta con la misma plantilla de la hoja de las housekeepers: ingeniero, tipo, estado, fecha límite, sus habitaciones con columnas Entrada, Salida e Insp. en blanco, las notas y las firmas.', 'Suministros de Laundry: cada producto va en su propio recuadro y sus etiquetas bajan a otra línea, así nada queda encima del siguiente producto. Parámetros queda a la derecha.']},
   {v:'2.25.8', d:'2026-12-17', en:['New Projects in Housekeeping, for maintenance work by room: repair, maintenance, replace, paint or other. Pick the rooms, assign an engineer and follow it like a To-Do order: start, pause, each room done, finish, notes and history.', 'Rooms in an open project show a yellow PM on the Board, My rooms, Check-Outs and Room View, so Housekeeping knows.', 'Managers, Sub managers, HK supervisors and the Chief Engineer create projects. Engineers update them.'],
     es:['Nuevo Proyectos en Housekeeping, para trabajos de mantenimiento por habitación: reparación, mantenimiento, reemplazar, pintar u otro. Se escogen las habitaciones, se asigna un ingeniero y se le da seguimiento como a una orden To-Do: empezar, pausar, cada habitación lista, terminar, notas e historial.', 'Las habitaciones de un proyecto abierto salen con un PM amarillo en el Board, Mis cuartos, Check-Outs y Room View, para que Housekeeping sepa.', 'Gerentes, Sub gerentes, supervisoras de HK y el Jefe de mantenimiento crean proyectos. Los ingenieros los actualizan.']},
@@ -20972,7 +20973,6 @@ function acOpen(a){
       ${f('acName', L2('Name (what it is)', 'Nombre (qué es)'), a.name, `maxlength="80" required placeholder="${esc(L2('Electricity', 'Electricidad'))}"`)}
       ${f('acCo', L2('Company', 'Compañía'), a.company, 'maxlength="100"')}
       <label class="ac-fl wide"><span>${esc(L2('Description: what it is or does', 'Descripción: qué es o qué hace'))}</span><textarea id="acDescr" rows="2" maxlength="500">${esc(a.descr || '')}</textarea></label>
-      <div class="ac-fl wide"><span>${esc(L2('Icon', 'Icono'))}</span><div class="ac-icos" role="radiogroup">${AC_ICOS.map(([k, en, es]) => `<button type="button" class="ac-ib" data-acico="${k}" aria-pressed="${k === (a.ico || c[4])}" title="${esc(L2(en, es))}" aria-label="${esc(L2(en, es))}">${acI(k)}</button>`).join('')}</div></div>
     </fieldset>
     <fieldset><legend>${esc(L2('Account', 'Cuenta'))}</legend>
       ${f('acNo', L2('Account number', 'Número de cuenta'), a.account_no, 'maxlength="60" inputmode="text"')}
@@ -21001,6 +21001,9 @@ function acOpen(a){
     <fieldset><legend>${esc(L2('Notes', 'Notas'))}</legend>
       <label class="ac-fl wide"><textarea id="acNotes" rows="3" maxlength="2000" aria-label="${esc(L2('Notes', 'Notas'))}">${esc(a.notes || '')}</textarea></label>
       <p class="ac-warn">${esc(L2("Don't keep passwords here.", 'No guardes contraseñas aquí.'))}</p>
+    </fieldset>
+    <fieldset><legend>${esc(L2('Icon', 'Icono'))}</legend>
+      <div class="ac-fl wide"><div class="ac-icos" role="radiogroup" aria-label="${esc(L2('Icon', 'Icono'))}">${AC_ICOS.map(([k, en, es]) => `<button type="button" class="ac-ib" data-acico="${k}" aria-pressed="${k === (a.ico || c[4])}" title="${esc(L2(en, es))}" aria-label="${esc(L2(en, es))}">${acI(k)}</button>`).join('')}</div></div>
     </fieldset>
     <div class="ac-cp" id="acCp" hidden></div>
     <p class="err" id="acErr" hidden></p>
