@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=2.25.7">
+<link rel="stylesheet" href="app.css?v=2.25.8">
 </head>
 <body>
 <div class="app" id="app" hidden>
@@ -51,6 +51,7 @@
     <button role="tab" data-tab="board" aria-selected="false" id="boardTab"><span class="tic"><span class="cnt" id="bdCnt" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span><span class="tl" data-noi18n>Board</span></button>
     <button role="tab" data-tab="hkhist" aria-selected="false" id="hhTab" class="menuoff"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg></span><span class="tl" data-noi18n>HK History</span></button>
     <button role="tab" data-tab="laundry" aria-selected="false" id="lnTab"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h.01M11 6h.01"/><circle cx="12" cy="13.5" r="5"/><path class="drum" d="M9.3 14c.9-.8 1.8-.8 2.7 0s1.8.8 2.7 0"/></svg></span><span class="tl">Laundry</span><span class="lnst" id="lnSt" data-noi18n></span></button>
+    <button role="tab" data-tab="proj" aria-selected="false" id="pjTab" class="menuoff"><span class="tic"><span class="cnt" id="pjCnt" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span><span class="tl" data-noi18n>Projects</span></button>
     <button role="tab" data-tab="linv" aria-selected="false" id="liTab" class="menuoff"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v4H3z"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/><path d="M9 15h6"/><path d="M8 7V4h8v3"/></svg></span><span class="tl" data-noi18n>Inventory</span></button>
     <button role="tab" data-tab="prof" aria-selected="false" id="pfTab"><span class="tic"><span class="cnt" id="pfCnt" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="m17.5 3 .7 1.5 1.6.2-1.2 1.1.3 1.6-1.4-.8-1.4.8.3-1.6-1.2-1.1 1.6-.2z" fill="currentColor" stroke="none"/></svg></span><span class="tl" data-noi18n>Profile</span></button>
     <button role="tab" data-tab="sched" aria-selected="false" id="shTab"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M7 14h4M7 17.5h7"/><circle cx="17" cy="15.5" r="2.5"/></svg></span><span class="tl" data-noi18n>Schedules</span></button>
@@ -189,6 +190,7 @@
 
   <section class="view" id="view-wqa" hidden data-noi18n aria-label="Wyndham QA"><div class="inner" id="wqBody"></div></section>
   <section class="view" id="view-rview" hidden data-noi18n aria-label="Room View"><div class="inner" id="rwBody"></div></section>
+  <section class="view" id="view-proj" hidden data-noi18n aria-label="Projects"><div class="inner" id="pjBody"></div></section>
   <section class="view" id="view-linv" hidden data-noi18n aria-label="Inventory"><div class="inner" id="liBody"></div></section>
   <section class="view" id="view-laundry" hidden data-noi18n aria-label="Laundry"><div class="inner">
     <div class="lnshare" id="lnShare" hidden></div>
@@ -268,7 +270,7 @@
 <input type="file" id="chatPhotoInput" accept="image/*" hidden>
 <style id="avStyles"></style>
 
-<script>window.FS_SHELL='2.25.7';</script>
-<script src="app.js?v=2.25.7"></script>
+<script>window.FS_SHELL='2.25.8';</script>
+<script src="app.js?v=2.25.8"></script>
 </body>
 </html>

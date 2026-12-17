@@ -2633,7 +2633,7 @@ const SO_SECS = [['home', 'Home', 'Inicio', 'app'], ['orders', 'To-Do: Housekeep
   ['passon', 'Pass-on', 'Entregas', 'app'], ['lost', 'Lost & found', 'Objetos perdidos', 'app'], ['srep', 'Shift Report', 'Shift Report', 'app'], ['map', 'Hotel map', 'Mapa del hotel', 'app'],
   ['radio', 'Radio', 'Radio', 'srv'], ['guests', 'Guest check-in', 'Guest check-in', 'srv'], ['pkgs', 'Package log', 'Package log', 'srv'], ['resv', 'Reservations', 'Reservaciones', 'srv'],
   ['wqa', 'Wyndham QA', 'Wyndham QA', 'srv'], ['rview', 'Room View', 'Room View', 'srv'], ['hkplan', 'Check-Outs', 'Check-Outs', 'app'], ['board', 'Board', 'Board', 'app'], ['hkhist', 'HK History', 'Historial HK', 'noon'],
-  ['laundry', 'Laundry', 'Laundry', 'app'], ['linv', 'HK Inventory', 'Inventario HK', 'srv'], ['prof', 'Profile', 'Perfil', 'app'], ['sched', 'Schedules', 'Horarios', 'srv'],
+  ['laundry', 'Laundry', 'Laundry', 'app'], ['linv', 'HK Inventory', 'Inventario HK', 'srv'], ['proj', 'Projects', 'Proyectos', 'srv'], ['prof', 'Profile', 'Perfil', 'app'], ['sched', 'Schedules', 'Horarios', 'srv'],
   ['punch', 'Missing Punch', 'Missing Punch', 'app'], ['dayoff', 'Day off request', 'Day off request', 'srv'], ['smk', 'Schedule Maker', 'Schedule Maker', 'noon'],
   ['kpi', 'KPI', 'KPI', 'kpi'], ['raudit', 'Rate Audit', 'Rate Audit', 'kpi'], ['livefc', 'Live Forecast', 'Live Forecast', 'kpi'],
   ['inv', 'Invoice', 'Invoice', 'iv'], ['pl', 'P&L', 'P&L', 'iv'], ['gss', 'GSS', 'GSS', 'iv'], ['naudit', 'Night Audit', 'Night Audit', 'iv'], ['perf', 'Performance', 'Performance', 'srv'], ['acct', 'Accounts', 'Cuentas', 'iv']];
@@ -2648,6 +2648,7 @@ function soBase(s, k){
     case 'acct': return r === 'mgr';
     case 'linv': case 'hkhist': return mg || r === 'sup';
     case 'wqa': return ['fd', 'sup', 'sub', 'mgr'].includes(r);
+    case 'proj': return ['mgr', 'sub', 'sup', 'eng'].includes(r); // 2.25.8 Projects
     case 'rview': return ['fd', 'sup', 'sub', 'mgr'].includes(r);
     case 'kpi': case 'raudit': case 'livefc': return perms.includes('kpi') || !!(S.kpiAcc && S.kpiAcc.has(s.id));
     case 'smk': return mg || (p.level || 1) >= 2;
@@ -2706,6 +2707,7 @@ function menuSet(d){
   { const li = $('#liTab'); if (li) li.classList.toggle('menuoff', !liAllowed()); if (S.tab === 'linv' && !liAllowed()) setTab('chat'); }
   { const hh = $('#hhTab'); if (hh) hh.classList.toggle('menuoff', !hhAllowed()); if (S.tab === 'hkhist' && !hhAllowed()) setTab('chat'); } // 2.2.0 HK History: supervisors and managers
   { const kt = $('#kpTab'); if (kt) kt.classList.toggle('menuoff', !soOk('kpi', kpiAllowed())); } // KPI: Managers, the superuser and the people the superuser adds
+  { const pt2 = $('#pjTab'); if (pt2) pt2.classList.toggle('menuoff', !pjAllowed()); if (S.tab === 'proj' && !pjAllowed()) setTab('chat'); } // 2.25.8 Projects: managers, HK supervisors, maintenance, superuser
   { const qt = $('#wqTab'); if (qt) qt.classList.toggle('menuoff', !wqAllowed()); if (S.tab === 'wqa' && !wqAllowed()) setTab('chat'); } // 2.10.0 Wyndham QA: Front desk, HK supervisors, Sub manager, Manager, superuser
   { const rt = $('#rwTab'); if (rt) rt.classList.toggle('menuoff', !rwAllowed()); if (S.tab === 'rview' && !rwAllowed()) setTab('chat'); } // 2.24.0 Room View: Front desk, HK supervisors, Sub manager, Manager, superuser
   { const gt = $('#gsTab'); if (gt) gt.classList.toggle('menuoff', !gsAllowed()); if (S.tab === 'gss' && !gsAllowed()) setTab('chat'); }
@@ -4198,7 +4200,7 @@ function setTab(t){
   const inMain = t === 'chat' || t === 'orders', dash = desktop && t === 'orders';
   $('#main').hidden = !inMain || dash; $('#main').dataset.tab = t; $('#view-dash').hidden = !dash;
   if (dash) dashLoad();
-  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc','inv','linv','prof','perf','xpadm','pl','hkhist','radio','wqa','gss','smk','naudit','acct','rview'].forEach(v => $('#view-' + v).hidden = t !== v);
+  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc','inv','linv','prof','perf','xpadm','pl','hkhist','radio','wqa','gss','smk','naudit','acct','rview','proj'].forEach(v => $('#view-' + v).hidden = t !== v);
   if (t === 'kpi') setTimeout(kpiShow);
   if (t === 'raudit') setTimeout(raShow);
   if (t === 'livefc') setTimeout(lvShow);
@@ -4209,6 +4211,7 @@ function setTab(t){
   if (t === 'xpadm') setTimeout(xaShow);
   if (t === 'linv') setTimeout(liShow);
   if (t === 'wqa') setTimeout(wqShow); // 2.10.0 Wyndham QA
+  if (t === 'proj') setTimeout(pjShow); // 2.25.8 Projects
   if (t === 'rview') setTimeout(rwShow); // 2.24.0 Room View
   if (t === 'gss') setTimeout(gsShow); // GSS (Medallia)
   if (t === 'naudit') setTimeout(naShow); // 2.12.1 Night Audit
@@ -4667,8 +4670,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.7';
+const APP_VERSION = '2.25.8';
 const CHANGES = [
+  {v:'2.25.8', d:'2026-12-17', en:['New Projects in Housekeeping, for maintenance work by room: repair, maintenance, replace, paint or other. Pick the rooms, assign an engineer and follow it like a To-Do order: start, pause, each room done, finish, notes and history.', 'Rooms in an open project show a yellow PM on the Board, My rooms, Check-Outs and Room View, so Housekeeping knows.', 'Managers, Sub managers, HK supervisors and the Chief Engineer create projects. Engineers update them.'],
+    es:['Nuevo Proyectos en Housekeeping, para trabajos de mantenimiento por habitación: reparación, mantenimiento, reemplazar, pintar u otro. Se escogen las habitaciones, se asigna un ingeniero y se le da seguimiento como a una orden To-Do: empezar, pausar, cada habitación lista, terminar, notas e historial.', 'Las habitaciones de un proyecto abierto salen con un PM amarillo en el Board, Mis cuartos, Check-Outs y Room View, para que Housekeeping sepa.', 'Gerentes, Sub gerentes, supervisoras de HK y el Jefe de mantenimiento crean proyectos. Los ingenieros los actualizan.']},
   {v:'2.25.7', d:'2026-12-17', en:['Housekeepers: after the photo for “Does not want service”, the app asks “Was anything delivered?”. No closes it. Yes lets her tap what was delivered: towels, soap, shampoo, conditioner, coffee, cups, clean sheets. She can also write it down or change it later from the room.', 'Supervisors, Front desk and Room View see what was delivered to that room, with who and when.'],
     es:['Housekeepers: después de la foto de “No quiere servicio”, la app pregunta “¿Se le entregó algo?”. No lo cierra. Sí le deja tocar lo que se entregó: toallas, jabón, shampoo, conditioner, café, vasos, sábanas limpias. También lo puede anotar o cambiar después desde el cuarto.', 'Supervisoras, Front desk y Room View ven lo que se le entregó a ese cuarto, con quién y a qué hora.']},
   {v:'2.25.6', d:'2026-12-17', en:['Menu: Wyndham QA moved from Front Desk to Shift. Front desk, front desk supervisors, HK supervisors, the Front Office Manager and managers see it, as before.'],
@@ -7021,6 +7026,7 @@ const BD_FLOW = [['out', 'Check-outs', 'Salidas', r => bdOut(r)], ['strip', 'Str
   ['vacant', 'Ready', 'Listas', r => r.status === 'vacant']];
 function bdBadges(r){
   const b = [], sv = r.kind === 'so' ? bwSvc(r) : null;
+  if (PMAP[r.room]) b.push(pmTag(r.room));
   if (r.dirtyY) b.push(bdYestTag(r, 'bd'));
   if (sv) b.push(sv.linen ? `<span class="bdb bdbln${sv.done ? ' ok' : ''}" title="${esc(bwSvcWhy(sv))}">🛏 ${esc(sv.done ? L2('Sheets changed', 'Sábanas cambiadas') : L2('Service + sheets', 'Servicio + sábanas'))}</span>`
     : sv.svc ? `<span class="bdb bdbsv" title="${esc(bwSvcWhy(sv))}">${esc(L2('Regular service', 'Servicio regular'))}</span>` : `<span class="bdb bdbnsv" title="${esc(bwSvcWhy(sv))}">${esc(L2('No service today', 'Hoy sin servicio'))}</span>`);
@@ -7140,7 +7146,7 @@ function bdMineHtml(all){
       <button type="button" role="tab" data-rdseg="done" aria-selected="${BDSeg === 'done'}">${esc(L2('Done', 'Terminados'))} <b>${fin.length}</b></button></div>` : '';
   const tile = r => { const k = rcStKey(r);
     return `<button type="button" class="rdtile" data-rcgo="${esc(r.id)}" data-s="${k}" aria-label="${esc(L2('Room ', 'Cuarto ') + r.room + ' · ' + rcKind(r) + ' · ' + rcSt(r))}">`
-      + `<span class="rdtn">${esc(r.room)}</span><span class="rdtk">${esc(rcKind(r))}</span><span class="rdts"><i aria-hidden="true">${rcIco[k] || '●'}</i>${esc(rcSt(r))}</span></button>`; };
+      + `<span class="rdtn">${esc(r.room)}</span>${pmTag(r.room, 'pmt')}<span class="rdtk">${esc(rcKind(r))}</span><span class="rdts"><i aria-hidden="true">${rcIco[k] || '●'}</i>${esc(rcSt(r))}</span></button>`; };
   const doneTile = r => `<div class="rdtile" data-s="done" role="listitem" aria-label="${esc(L2('Room ', 'Cuarto ') + r.room + ' · ' + L2('done', 'terminado'))}"><span class="rdtn">${esc(r.room)}</span><span class="rdtk">${esc(rcKind(r))}</span><span class="rdts"><i aria-hidden="true">✓</i>${esc(r.score != null ? r.score + '%' : r.status === 'insp' ? L2('Inspected', 'Inspeccionado') : L2('Done', 'Terminado'))}</span></div>`;
   let grid = '';
   if (BDSeg === 'done') grid = `<div class="rdgrid" role="list">${fin.map(doneTile).join('')}</div>`;
@@ -7188,7 +7194,7 @@ function rcRoomHtml(r){
     ? `<div class="bdnote"><b>${esc(L2('Sent back', 'Devuelto') + (r.returned_by ? ' · ' + r.returned_by : ''))}</b><span>${esc(r.note || '')}</span>${r.photos ? `<button class="btn sm" type="button" data-bdpics="${id}">${esc(L2(`See ${r.photos} photo${r.photos > 1 ? 's' : ''}`, `Ver ${r.photos} foto${r.photos > 1 ? 's' : ''}`))}</button>` : ''}</div>` : '';
   return `<div class="card rcroom" data-st="${st}">
       <button class="rcback" type="button" data-rcback>‹ ${esc(L2('My rooms', 'Mis cuartos'))}</button>
-      <div class="rchead"><b class="rcnum">${esc(r.room)}</b><div class="grow"><span class="rck" data-k="${r.kind === 'so' ? 'so' : 'co'}">${esc(rcKind(r))}</span><span class="rcs" data-s="${rcStKey(r)}">${esc(rcSt(r))}</span></div>${off ? '' : bdFlagBtn(r)}</div>
+      <div class="rchead"><b class="rcnum">${esc(r.room)}</b>${pmTag(r.room)}<div class="grow"><span class="rck" data-k="${r.kind === 'so' ? 'so' : 'co'}">${esc(rcKind(r))}</span><span class="rcs" data-s="${rcStKey(r)}">${esc(rcSt(r))}</span></div>${off ? '' : bdFlagBtn(r)}</div>${pmLine(r.room)}
       ${bdAsgNoteHtml(r)}${back}
       <div class="rcbody">${body}</div></div>`;
 }
@@ -7440,6 +7446,7 @@ const bdExtMine = r => !!(S.me && r && !bdDesk() && r.ext === 'pending' && (bdBo
 const BD_DESK_TIP = () => L2('Front desk marks this', 'Esto lo marca Front desk');
 function bdFdBadges(r){
   const b = [];
+  if (PMAP[r.room]) b.push(pmTag(r.room));
   if (r.dirtyY) b.push(bdYestTag(r, 'bd'));
   if (r.noshow) b.push(bdNsBadge(r));
   if (nsvList(r).length) b.push(nsvBadge(r));
@@ -7552,6 +7559,7 @@ function bdCount(){
 }
 function bdSet(d, quiet){
   if (!d) return;
+  pmTake(d);
   bdYestMark(d);
   const h = S.hotel && S.hotel.id, same = BD && BD.h === h && BD.date === d.date;
   BD = d; BD.h = h; BDOff = bdT(d.now) - Date.now();
@@ -8069,7 +8077,7 @@ function bwTag(r){
 }
 function bwChip(r){
   const on = BW.sel.has(r.id), lab = L2('Room ', 'Cuarto ') + r.room + ' · ' + bdKind(r.kind) + (r.to_name ? ' · ' + r.to_name : '');
-  return `<button type="button" class="bwr" draggable="true" data-bwpick="${esc(r.id)}" data-st="${r.verify ? 'verify' : r.status}" aria-pressed="${on}" aria-label="${esc(lab + (r.asg_note ? ' · ' + r.asg_note : ''))}"${r.asg_note ? ` title="${esc('💬 ' + r.asg_note)}"` : ''}><b>${esc(r.room)}</b><span class="bwtags">${bwTag(r)}</span>${r.to && r.asg_note ? `<span class="bwnt">💬 ${esc(r.asg_note)}</span>` : ''}</button>`;
+  return `<button type="button" class="bwr" draggable="true" data-bwpick="${esc(r.id)}" data-st="${r.verify ? 'verify' : r.status}" aria-pressed="${on}" aria-label="${esc(lab + (r.asg_note ? ' · ' + r.asg_note : ''))}"${r.asg_note ? ` title="${esc('💬 ' + r.asg_note)}"` : ''}><b>${esc(r.room)}</b>${pmTag(r.room)}<span class="bwtags">${bwTag(r)}</span>${r.to && r.asg_note ? `<span class="bwnt">💬 ${esc(r.asg_note)}</span>` : ''}</button>`;
 }
 function bwHead(){
   const rooms = BD.rooms || [], hs = S.hotels || [], h = S.hotel || {};
@@ -8912,7 +8920,7 @@ function gpRow(r){
   const hl = r.verify ? 'verify' : r.ext === 'pending' ? 'ext' : '';
   const g = gpHasGuest() ? `<div class="gc gcg">${r.guest ? `<b>${esc(r.guest)}</b>` : r.dirtyY ? bdYestTag(r, 'gp') : '<b class="gpmuted">—</b>'}${r.arr && r.dep ? `<small>${esc(gpDay(r.arr, r.dep))}</small>` : ''}</div>` : '';
   return `<div class="gpr" role="row" data-id="${id}" data-k="${esc(k)}" data-hl="${hl}" aria-selected="${GP.sel === r.id}">
-    <div class="gc gcn"><b class="gpnum">${rm}</b><small>${esc(co ? 'Check-out' : r.ext === 'yes' ? L2('Extended', 'Extendida') : 'Stayover')}</small>${r.noshow ? bdNsBadge(r) : ''}</div>${g}
+    <div class="gc gcn"><b class="gpnum">${rm}</b>${pmTag(r.room)}<small>${esc(co ? 'Check-out' : r.ext === 'yes' ? L2('Extended', 'Extendida') : 'Stayover')}</small>${r.noshow ? bdNsBadge(r) : ''}</div>${g}
     <div class="gc gcv" data-l="${esc(L2('Vacant?', '¿Vacía?'))}">${vCell}</div>
     <div class="gc gcp" data-l="${esc(L2('Out of the system?', '¿Sacada del sistema?'))}">${pCell}</div>
     <div class="gc gcl" data-l="Late check out">${lCell}</div>
@@ -8994,6 +9002,7 @@ function gpRo(){ const p = $('#gpRo'); if (p) p.textContent = GP.d && !gpCan() ?
   : GP.d && !bdDesk() ? L2('Out of the system and Extension are marked by Front desk. You can ask for an extension.', 'Sacada del sistema y Extensión las marca Front desk. Tú puedes pedir una extensión.') : ''; }
 function gpSet(d){
   if (!d) return;
+  pmTake(d);
   bdYestMark(d);
   GP.d = d; GP.h = (S.hotel && S.hotel.id) || ''; GP.off = T(d.now) - Date.now();
   if (GP.sel && !gpRooms().some(r => r.id === GP.sel)) GP.sel = null;
@@ -17419,7 +17428,7 @@ async function plExport(){
 // 1.75.0: six groups (Arian's idea): Workspace, Shift Log, Front Desk, Housekeeping, Me, Management
 // 2.0.0: eight groups with plain names: Today, Shift, Front Desk, Housekeeping, Revenue, Finance, Team, Me
 const MCATS = [['ops', 'Today', 'Hoy'], ['log', 'Shift', 'Turno'], ['res', 'Front Desk', 'Front Desk'], ['hk', 'Housekeeping', 'Housekeeping'], ['rev', 'Revenue', 'Revenue'], ['fin', 'Finance', 'Finanzas'], ['mgmt', 'Management', 'Gerencia'], ['me', 'Me', 'Yo']];
-const CAT_TABS = {log: ['passon', 'lost', 'srep', 'radio', 'wqa'], res: ['rview', 'guests', 'pkgs', 'resv'], hk: ['board', 'hkhist', 'hkplan', 'laundry', 'linv'], rev: ['kpi', 'raudit', 'livefc', 'gss', 'naudit'], fin: ['inv', 'pl'], mgmt: ['smk', 'perf', 'acct', 'team'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm']};
+const CAT_TABS = {log: ['passon', 'lost', 'srep', 'radio', 'wqa'], res: ['rview', 'guests', 'pkgs', 'resv'], hk: ['board', 'hkhist', 'hkplan', 'laundry', 'linv', 'proj'], rev: ['kpi', 'raudit', 'livefc', 'gss', 'naudit'], fin: ['inv', 'pl'], mgmt: ['smk', 'perf', 'acct', 'team'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm']};
 const RES_TABS = CAT_TABS.res;
 // 2.17.0: Schedule Maker sits under Shift for anyone who is not a manager, so supervisors never see a Management group
 const catOf = t => t === 'smk' && S.me && !isAdmin() ? 'log' : (Object.keys(CAT_TABS).find(k => CAT_TABS[k].includes(t)) || 'ops');
@@ -21242,7 +21251,7 @@ async function rwLoad(force){
   if (d.status === 'fulfilled') { if (d.value) RW.d = d.value; RW.err = ''; }
   else if (rwMissingFn(d.reason)) { RW.missing = true; RW.err = ''; }
   else RW.err = rwE(d.reason);
-  if (b.status === 'fulfilled') { RW.b = b.value; bdYestMark(RW.b); }
+  if (b.status === 'fulfilled') { RW.b = b.value; pmTake(RW.b); bdYestMark(RW.b); }
   else if (!RW.b && !RW.err) RW.err = typeof bdErr === 'function' ? bdErr(b.reason) : rwE(b.reason);
   RW.at = Date.now(); RW.busy = false;
   if (S.tab === 'rview') rwPaint();
@@ -21259,7 +21268,7 @@ function rwRender(){
 function rwBox(r){
   const k = rwKey(r), c = RW_ST[k], b = r.s.b || {}, bar = r.priv && r.s.src === 'board' ? `<i class="rw-bar" style="background:${RW_ST[r.s.k][0]}"></i>` : '';
   const ic = (b.dnd || b.status === 'dnd' ? `<em title="DND">${RW_I.moon}</em>` : '') + (b.late_at ? `<em title="Late check out">${RW_I.clock}</em>` : '')
-    + (b.status === 'returned' ? `<em title="${esc(L2('Sent back', 'Devuelta'))}">${RW_I.back}</em>` : '') + (b.noshow ? '<em class="rw-ns">NS</em>' : '') + (r.o.rem ? `<em>${RW_I.bell}</em>` : '');
+    + (b.status === 'returned' ? `<em title="${esc(L2('Sent back', 'Devuelta'))}">${RW_I.back}</em>` : '') + (b.noshow ? '<em class="rw-ns">NS</em>' : '') + (PMAP[r.n] ? `<em class="rw-pm" title="${esc(pmTip(PMAP[r.n]))}">PM</em>` : '') + (r.o.rem ? `<em>${RW_I.bell}</em>` : '');
   const tip = r.n + ' · ' + rwLbl(k) + (r.priv && r.s.src === 'board' ? ' · ' + rwLbl(r.s.k) : '') + (r.o.n ? ' · ' + r.o.n + L2(' open', ' abiertas') : '');
   return `<button class="rw-box${k === 'vc' ? ' rw-lite' : ''}${RW.f !== 'all' && !rwMatch(r) ? ' rw-dim' : ''}" data-rwroom="${esc(r.n)}" style="--rvc:${c[0]};--rvt:${c[1]}" aria-label="${esc(tip)}" title="${esc(tip)}">
     <b>${esc(r.n)}</b>${ic ? `<span class="rw-ic">${ic}</span>` : ''}${bar}${r.o.n ? `<span class="rw-badge${r.o.due ? ' rw-due' : ''}">${r.o.n > 9 ? '9+' : r.o.n}</span>` : ''}</button>`;
@@ -21318,7 +21327,7 @@ function rwDetPaint(){
   const marks = !RW.missing && !b ? `<div class="rw-marks"><span>${esc(L2('Not on today\'s Board:', 'No está en el Board de hoy:'))}</span><button class="btn${r.s.k === 'vc' && r.s.src === 'manual' ? ' pri' : ''}" data-rwset="vc">${esc(rwLbl('vc'))}</button><button class="btn${r.s.k === 'vd' && r.s.src === 'manual' ? ' pri' : ''}" data-rwset="vd">${esc(rwLbl('vd'))}</button></div>` : '';
   const priv = !RW.missing && (boss || r.priv) ? `<div class="rw-priv${r.priv ? ' on' : ''}">${RW_I.lock}<div><b>${esc(r.priv ? L2('Private room', 'Habitación privada') : L2('Not private', 'No es privada'))}</b>${info.priv_note ? `<small>${esc(info.priv_note)}</small>` : ''}</div>${boss ? `<button class="btn" data-rwpriv>${esc(r.priv ? L2('Remove private', 'Quitar privada') : L2('Mark private', 'Marcar privada'))}</button>` : ''}</div>` : '';
   box.innerHTML = `<header class="rw-dh" style="--rvc:${c[0]};--rvt:${c[1]}"><div class="rw-dn">${esc(r.n)}</div><div><small>${esc(L2('Room', 'Habitación'))}${info.rtype ? ' · ' + esc(info.rtype) : ''} · ${esc(L2('Column ', 'Columna ') + r.col)}</small><b>${esc(rwLbl(r.s.k))}</b>${r.priv ? `<em>${RW_I.lock}${esc(L2('Private', 'Privada'))}</em>` : ''}</div><button class="rw-x" data-close aria-label="${esc(L2('Close', 'Cerrar'))}">×</button></header>
-    <p class="rw-src">${esc(src)}</p>${rwSteps(b)}${kind}${guest}${nsvKv(b)}${flags.length ? `<div class="rw-flags">${flags.map(f => `<span>${esc(f)}</span>`).join('')}</div>` : ''}${hk}
+    <p class="rw-src">${esc(src)}</p>${rwSteps(b)}${kind}${guest}${nsvKv(b)}${pmKv(r.n)}${flags.length ? `<div class="rw-flags">${flags.map(f => `<span>${esc(f)}</span>`).join('')}</div>` : ''}${hk}
     ${off}${acts}<div id="rwForm">${rwFormHtml(r)}</div>${marks}${priv}
     <div id="rwLists">${rwListsHtml(r)}</div>`;
 }
@@ -21620,5 +21629,259 @@ function nsvAsk(id, edit){
     }
   };
 }
+/* 2.25.8 Projects (Housekeeping): maintenance work by room. A project = a name, a type (repair, maintenance, replace, paint, other), the rooms,
+   an engineer and a due date. It is followed like a To-Do order: start, pause, each room done, finish, notes and history.
+   Rooms in an open project (and not marked done in it) show a yellow PM on the Board, My rooms, Check-Outs, Assign and Room View.
+   Screen: managers, sub managers, HK supervisors, maintenance and the superuser. Create/edit/cancel: managers, sub managers, HK supervisors,
+   Chief Engineer and the superuser. Engineers start, pause, mark rooms and finish. The server checks the same. */
+let PMAP = {};
+function pmTake(d){ if (d && d.pm && typeof d.pm === 'object' && !Array.isArray(d.pm)) PMAP = d.pm; }
+const PJ_K = {repair: ['Repair', 'Reparación', '🔧'], maint: ['Maintenance', 'Mantenimiento', '🛠'], replace: ['Replace', 'Reemplazar', '♻️'], paint: ['Paint', 'Pintar', '🎨'], other: ['Other', 'Otro', '📌']};
+const PJ_KO = ['repair', 'maint', 'replace', 'paint', 'other'];
+const PJ_ST = {open: ['Not started', 'Sin empezar'], work: ['In progress', 'En proceso'], paused: ['Paused', 'En pausa'], done: ['Finished', 'Terminado', 'Concluído', 'Fini'], cancel: ['Cancelled', 'Cancelado']};
+const pjKind = k => L2(...(PJ_K[k] || PJ_K.other).slice(0, 2));
+const pjKI = k => (PJ_K[k] || PJ_K.other)[2];
+const pjSt = s => { const a = PJ_ST[s] || PJ_ST.open; return a.length > 2 ? L4(...a) : L2(...a); };
+const pmTip = p => L2('Maintenance project: ', 'Proyecto de mantenimiento: ') + (p.t || '') + ' · ' + pjKind(p.k) + (p.e ? ' · ' + p.e : '');
+function pmTag(room, cls){ const p = PMAP[room]; if (!p) return ''; const t = pmTip(p); return `<span class="pmtag${cls ? ' ' + cls : ''}" title="${esc(t)}" aria-label="${esc(t)}">PM</span>`; }
+function pmLine(room){ const p = PMAP[room]; if (!p) return ''; return `<div class="pmline"><span class="pmtag">PM</span><span>${esc(L2('This room is in a maintenance project: ', 'Esta habitación está en un proyecto de mantenimiento: '))}<b>${esc(p.t || '')}</b> · ${esc(pjKI(p.k) + ' ' + pjKind(p.k))}${p.e ? ' · ' + esc(p.e) : ''}</span></div>`; }
+function pmKv(room){ const p = PMAP[room]; if (!p) return ''; return `<div class="rw-kv"><span><span class="pmtag">PM</span> ${esc(L2('Project', 'Proyecto'))}</span><b>${esc(p.t || '')} · ${esc(pjKind(p.k))}${p.e ? ' · ' + esc(p.e) : ''}</b></div>`; }
+if (XON) [['Projects', 'Projetos', 'Pwojè'], ['Project', 'Projeto', 'Pwojè'], ['Repair', 'Reparo', 'Reparasyon'], ['Maintenance', 'Manutenção', 'Antretyen'], ['Replace', 'Substituir', 'Ranplase'], ['Paint', 'Pintar', 'Penti'], ['Other', 'Outro', 'Lòt'],
+  ['Not started', 'Não iniciado', 'Pa kòmanse'], ['In progress', 'Em andamento', 'Ap fèt'], ['Paused', 'Pausado', 'Kanpe'], ['Finished', 'Concluído', 'Fini'], ['Cancelled', 'Cancelado', 'Anile'],
+  ['Maintenance project: ', 'Projeto de manutenção: ', 'Pwojè antretyen: '], ['This room is in a maintenance project: ', 'Este quarto está em um projeto de manutenção: ', 'Chanm sa a nan yon pwojè antretyen: '],
+  ['Maintenance work by room. Rooms in an open project show a yellow PM on the Board.', 'Trabalhos de manutenção por quarto. Os quartos de um projeto aberto aparecem com um PM amarelo no Board.', 'Travay antretyen pa chanm. Chanm ki nan yon pwojè ouvè gen yon PM jòn sou Board la.'],
+  ['New project', 'Novo projeto', 'Nouvo pwojè'], ['Edit project', 'Editar projeto', 'Modifye pwojè'], ['Projects turn on with the database update.', 'Projetos são ativados com a atualização do banco de dados.', 'Pwojè yo ap mache lè baz done a mete ajou.'],
+  ['Loading…', 'Carregando…', 'Ap chaje…'], ['Active', 'Ativos', 'Aktif'], ['Mine', 'Meus', 'Pa m'], ['All', 'Todos', 'Tout'], ['Rooms in projects', 'Quartos em projetos', 'Chanm nan pwojè'], ['Late', 'Atrasados', 'An reta'],
+  ['List', 'Lista', 'Lis'], ['Rooms', 'Quartos', 'Chanm'], ['Not assigned', 'Não atribuído', 'Pa bay pèsonn'], ['Due ', 'Prazo ', 'Pou '], [' (late)', ' (atrasado)', ' (an reta)'],
+  ['No project here yet.', 'Ainda não há projetos aqui.', 'Pa gen pwojè la a ankò.'], ['Tap a room when the work is done there.', 'Toque um quarto quando o trabalho estiver feito nele.', 'Peze yon chanm lè travay la fini ladan l.'],
+  ['Start', 'Iniciar', 'Kòmanse'], ['Pause', 'Pausar', 'Kanpe'], ['Finish project', 'Concluir projeto', 'Fini pwojè a'], ['Edit', 'Editar', 'Modifye'], ['Cancel project', 'Cancelar projeto', 'Anile pwojè a'], ['Reopen', 'Reabrir', 'Relouvri'],
+  ['Write a note', 'Escreva uma nota', 'Ekri yon nòt'], ['Add note', 'Adicionar nota', 'Ajoute nòt'], ['History', 'Histórico', 'Istwa'], ['Created by ', 'Criado por ', 'Kreye pa '], ['Started ', 'Iniciado ', 'Kòmanse '],
+  ['Finished by ', 'Concluído por ', 'Fini pa '], ['Time worked: ', 'Tempo trabalhado: ', 'Tan travay: '], ['Created the project', 'Criou o projeto', 'Kreye pwojè a'], ['Assigned to ', 'Atribuído a ', 'Bay '], ['Unassigned', 'Sem responsável', 'Retire moun nan'],
+  ['Edited the project', 'Editou o projeto', 'Modifye pwojè a'], ['Started', 'Iniciou', 'Kòmanse'], ['Finished the project', 'Concluiu o projeto', 'Fini pwojè a'], ['Reopened', 'Reabriu', 'Relouvri'],
+  ['Room ', 'Quarto ', 'Chanm '], [' done', ' pronto', ' fini'], [' back to pending', ' voltou a pendente', ' retounen annatant'], ['Note: ', 'Nota: ', 'Nòt: '],
+  ['Project name', 'Nome do projeto', 'Non pwojè a'], ['Type of work', 'Tipo de trabalho', 'Kalite travay'], ['Details', 'Detalhes', 'Detay'], ['Engineer', 'Engenheiro', 'Enjenyè'], ['Due date', 'Prazo', 'Dat limit'],
+  ['Add rooms: 101-110, 215', 'Adicionar quartos: 101-110, 215', 'Ajoute chanm: 101-110, 215'], ['Add', 'Adicionar', 'Ajoute'], ['Clear', 'Limpar', 'Efase'], ['Floor ', 'Andar ', 'Etaj '], ['Whole floor', 'Andar inteiro', 'Tout etaj la'],
+  ['selected', 'selecionados', 'chwazi'], ['Save', 'Salvar', 'Anrejistre'], ['Cancel', 'Cancelar', 'Anile'], ['Create project', 'Criar projeto', 'Kreye pwojè'], ['Tap the rooms for a new project.', 'Toque os quartos para um novo projeto.', 'Peze chanm yo pou yon nouvo pwojè.'],
+  ['Saved', 'Salvo', 'Anrejistre'], ['Project created', 'Projeto criado', 'Pwojè kreye'], ['Cancel this project?', 'Cancelar este projeto?', 'Anile pwojè sa a?'], ['Yes, cancel it', 'Sim, cancelar', 'Wi, anile l'], ['Keep it', 'Manter', 'Kenbe l'],
+  ['The PM comes off its rooms.', 'O PM sai dos quartos.', 'PM nan ap soti sou chanm yo.'], ['Finish this project?', 'Concluir este projeto?', 'Fini pwojè sa a?'], ['Finish', 'Concluir', 'Fini'], ['Not yet', 'Ainda não', 'Poko'],
+  [' rooms are still pending. The PM comes off all its rooms.', ' quartos ainda estão pendentes. O PM sai de todos os quartos.', ' chanm toujou annatant. PM nan ap soti sou tout chanm yo.'],
+  ['Projects is for managers, HK supervisors and maintenance.', 'Projetos é para gerentes, supervisoras de HK e manutenção.', 'Pwojè se pou manadjè, sipèvizè HK ak antretyen.'],
+  ['Only managers, HK supervisors and the chief engineer can do that.', 'Só gerentes, supervisoras de HK e o chefe de manutenção podem fazer isso.', 'Se manadjè, sipèvizè HK ak chèf antretyen sèlman ki ka fè sa.'],
+  ['Only maintenance, supervisors and managers can update a project.', 'Só manutenção, supervisoras e gerentes podem atualizar um projeto.', 'Se antretyen, sipèvizè ak manadjè sèlman ki ka mete yon pwojè ajou.'],
+  ['Write the project name.', 'Escreva o nome do projeto.', 'Ekri non pwojè a.'], ['Pick the type of work.', 'Escolha o tipo de trabalho.', 'Chwazi kalite travay la.'], ['Pick at least one room.', 'Escolha pelo menos um quarto.', 'Chwazi omwen yon chanm.'],
+  ["That room isn't in this hotel's list.", 'Esse quarto não está na lista do hotel.', 'Chanm sa a pa nan lis otèl la.'], ["That person isn't in maintenance at this hotel.", 'Essa pessoa não é da manutenção deste hotel.', 'Moun sa a pa nan antretyen otèl sa a.'],
+  ['That project is gone. Refresh.', 'Esse projeto não existe mais. Atualize.', 'Pwojè sa a pa la ankò. Rafrechi.'], ['The project changed. Refresh and try again.', 'O projeto mudou. Atualize e tente de novo.', 'Pwojè a chanje. Rafrechi epi eseye ankò.'],
+  ['Write the note first.', 'Escreva a nota primeiro.', 'Ekri nòt la anvan.'], ['Too many rooms for one project.', 'Quartos demais para um projeto.', 'Twòp chanm pou yon sèl pwojè.'], ['Refresh', 'Atualizar', 'Rafrechi'],
+  ['Example: Paint 2nd floor', 'Exemplo: Pintar 2º andar', 'Egzanp: Penti 2yèm etaj'], ['What has to be done, materials, anything the engineer should know', 'O que deve ser feito, materiais, o que o engenheiro deve saber', 'Sa ki pou fèt, materyèl, sa enjenyè a dwe konnen'],
+  ['rooms', 'quartos', 'chanm'], ['Room done: ', 'Quarto pronto: ', 'Chanm fini: '], ['Room pending: ', 'Quarto pendente: ', 'Chanm annatant: ']
+].forEach(([k, p, h]) => { k = k.trim(); if (!XMAP.has(k)) XMAP.set(k, (XI ? h : p).trim()); });
+{ const t = document.querySelector('#pjTab .tl'); if (t) t.textContent = L2('Projects', 'Proyectos'); }
+const L4 = (en, es, pt, ht) => LANG === 'es' ? es : LANG === 'pt' ? pt : LANG === 'ht' ? ht : en;
+
+const PJ = {d: null, at: 0, busy: false, act: false, missing: false, err: '', f: 'act', v: 'list', open: '', sel: new Set(), h: ''};
+try { const f = ls.get('sc.pjF', 'act'); PJ.f = ['act', 'mine', 'done', 'all'].includes(f) ? f : 'act'; PJ.v = ls.get('sc.pjV', 'list') === 'rooms' ? 'rooms' : 'list'; } catch {}
+const pjAllowed = () => soOk('proj', !!(S.me && (S.owner || S.me.owner || ['mgr', 'sub', 'sup', 'eng'].includes(S.me.role))));
+const PJ_ERR = {PROJ_ONLY: ['Projects is for managers, HK supervisors and maintenance.', 'Proyectos es para gerentes, supervisoras de HK y mantenimiento.'],
+  PROJ_BOSS: ['Only managers, HK supervisors and the chief engineer can do that.', 'Solo gerentes, supervisoras de HK y el jefe de mantenimiento pueden hacer eso.'],
+  PROJ_WORK: ['Only maintenance, supervisors and managers can update a project.', 'Solo mantenimiento, supervisoras y gerentes pueden actualizar un proyecto.'],
+  NEED_TITLE: ['Write the project name.', 'Escribe el nombre del proyecto.'], BAD_KIND: ['Pick the type of work.', 'Escoge el tipo de trabajo.'],
+  NEED_ROOMS: ['Pick at least one room.', 'Escoge al menos una habitación.'], BAD_ROOM: ["That room isn't in this hotel's list.", 'Esa habitación no está en la lista del hotel.'],
+  BAD_ENGINEER: ["That person isn't in maintenance at this hotel.", 'Esa persona no es de mantenimiento en este hotel.'], NOT_FOUND: ['That project is gone. Refresh.', 'Ese proyecto ya no está. Actualiza.'],
+  NOT_NOW: ['The project changed. Refresh and try again.', 'El proyecto cambió. Actualiza e intenta otra vez.'], NEED_NOTE: ['Write the note first.', 'Escribe la nota primero.'],
+  TOO_MANY_ROOMS: ['Too many rooms for one project.', 'Demasiadas habitaciones para un proyecto.']};
+const pjE = e => { const m = String((e && e.message) || e || ''), k = Object.keys(PJ_ERR).find(x => m.includes(x)); return k ? L2(...PJ_ERR[k]) : m; };
+const pjToday = () => new Date().toLocaleDateString('en-CA', {timeZone: TZ});
+const pjDay = d => { try { return new Date(d + 'T12:00:00Z').toLocaleDateString(LOC(), {timeZone: 'UTC', month: 'short', day: 'numeric'}); } catch { return d; } };
+const pjTs = t => t ? new Date(t).toLocaleString(LOC(), {timeZone: TZ, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) : '';
+const pjActive = p => ['open', 'work', 'paused'].includes(p.status);
+const pjLate = p => pjActive(p) && p.due && p.due < pjToday();
+const pjMine = p => !!(S.me && p.to === S.me.id);
+const pjDone = p => (p.rooms || []).filter(r => r.done_at).length;
+function pjWorkS(p){ if (!p.started_at) return 0; const end = p.done_at ? T(p.done_at) : p.paused_at ? T(p.paused_at) : Date.now() + (BDOff || 0); return Math.max(0, (end - T(p.started_at)) / 1000 - (p.paused_s || 0)); }
+function pjDur(s){ const m = Math.round(s / 60); if (m < 60) return m + ' min'; const h = Math.floor(m / 60); if (h < 24) return h + ' h ' + (m % 60) + ' min'; return Math.floor(h / 24) + ' d ' + (h % 24) + ' h'; }
+const pjFloor = r => r.length > 2 ? r.slice(0, -2) : '0';
+function pjFloors(list){ const g = []; list.forEach(r => { const f = pjFloor(r), x = g.find(y => y[0] === f); if (x) x[1].push(r); else g.push([f, [r]]); }); return g; }
+async function pjLoad(force){
+  if (PJ.busy || PJ.missing || !S.token || !S.me || !pjAllowed()) return;
+  if (!force && PJ.d && Date.now() - PJ.at < 20e3) return;
+  PJ.busy = true;
+  try { pjSet(await call('sc_proj', {})); PJ.err = ''; }
+  catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) PJ.missing = true; else PJ.err = pjE(e); }
+  PJ.busy = false; PJ.at = Date.now(); if (S.tab === 'proj') pjPaint();
+}
+function pjSet(d){
+  if (!d) return; PJ.d = d; PJ.h = d.hotel; pmTake(d);
+  const c = $('#pjCnt'); if (c) { const n = S.me && S.me.role === 'eng' ? (d.projects || []).filter(p => pjActive(p) && pjMine(p)).length : 0; c.textContent = n ? String(n) : ''; c.hidden = !n; }
+  try { catCounts(); } catch {}
+}
+function pjShow(){ if (!pjAllowed()) { setTab('chat'); return; } pjRender(); pjLoad(true); }
+function pjRender(){
+  const box = $('#pjBody'); if (!box) return;
+  const boss = !!(PJ.d && PJ.d.boss);
+  box.innerHTML = `<div class="li-head"><div><h1 class="li-h1">${esc(L2('Projects', 'Proyectos'))}</h1><p class="li-lead">${esc(L2('Maintenance work by room. Rooms in an open project show a yellow PM on the Board.', 'Trabajos de mantenimiento por habitación. Las habitaciones de un proyecto abierto salen con un PM amarillo en el Board.'))}</p></div>`
+    + `<div class="pj-hb">${boss ? `<button type="button" class="btn pri" data-pjnew>＋ ${esc(L2('New project', 'Nuevo proyecto'))}</button>` : ''}</div></div><div id="pjMain"></div>`;
+  pjPaint();
+}
+function pjPaint(){
+  const m = $('#pjMain'); if (!m) return;
+  if (PJ.missing) { m.innerHTML = `<div class="card li-empty">${esc(L2('Projects turn on with the database update.', 'Proyectos se activa con la actualización de la base de datos.'))}</div>`; return; }
+  const d = PJ.d;
+  if (!d) { m.innerHTML = `<div class="card li-empty">${PJ.err ? esc(PJ.err) : esc(L2('Loading…', 'Cargando…'))}</div>`; return; }
+  const hb = document.querySelector('#pjBody .pj-hb'); if (hb && !!d.boss !== !!hb.querySelector('[data-pjnew]')) { pjRender(); return; }
+  const ps = d.projects || [], act = ps.filter(pjActive), eng = S.me && S.me.role === 'eng';
+  const stat = [[L2('Active', 'Activos'), act.length, ''], [L2('In progress', 'En proceso'), act.filter(p => p.status === 'work').length, 'work'], [L2('Rooms in projects', 'Habitaciones en proyectos'), Object.keys(PMAP).length, 'pm'], [L2('Late', 'Vencidos'), act.filter(pjLate).length, act.some(pjLate) ? 'late' : '']];
+  const top = `<div class="pj-stats">${stat.map(([l, n, k]) => `<div class="card pj-stat${k ? ' k-' + k : ''}"><b>${n}</b><span>${esc(l)}</span></div>`).join('')}</div>`;
+  const views = `<div class="pj-bar1"><div class="rw-tabs pj-views" role="group" aria-label="${esc(L2('Show', 'Mostrar'))}"><button type="button" data-pjv="list" aria-pressed="${PJ.v === 'list'}">${esc(L2('List', 'Lista'))}</button><button type="button" data-pjv="rooms" aria-pressed="${PJ.v === 'rooms'}">${esc(L2('Rooms', 'Habitaciones'))}</button></div>`
+    + (PJ.v === 'list' ? `<div class="wq-filt pj-filt" role="group" aria-label="${esc(L2('Show', 'Mostrar'))}">${[['act', L2('Active', 'Activos'), act.length]].concat(eng ? [['mine', L2('Mine', 'Míos'), act.filter(pjMine).length]] : []).concat([['done', L4('Finished', 'Terminados', 'Concluídos', 'Fini'), ps.filter(p => !pjActive(p)).length], ['all', L2('All', 'Todos'), ps.length]])
+        .map(([k, l, n]) => `<button type="button" class="wq-f" data-pjf="${k}" aria-pressed="${PJ.f === k}">${esc(l)} <b>${n}</b></button>`).join('')}</div>` : '') + `</div>`;
+  m.innerHTML = top + views + (PJ.v === 'rooms' ? pjRoomsHtml(d) : pjListHtml(ps)) + (PJ.err ? `<p class="err">${esc(PJ.err)}</p>` : '');
+}
+function pjListHtml(ps){
+  const f = PJ.f === 'mine' && !(S.me && S.me.role === 'eng') ? 'act' : PJ.f;
+  const list = ps.filter(p => f === 'all' ? true : f === 'done' ? !pjActive(p) : f === 'mine' ? pjActive(p) && pjMine(p) : pjActive(p));
+  if (!list.length) return `<div class="card li-empty">${esc(L2('No project here yet.', 'Todavía no hay proyectos aquí.'))}</div>`;
+  return `<div class="pj-list">${list.map(pjCard).join('')}</div>`;
+}
+function pjCard(p){
+  const n = (p.rooms || []).length, dn = pjDone(p), pct = n ? Math.round(dn / n * 100) : 0, open = PJ.open === p.id, late = pjLate(p);
+  const chips = (p.rooms || []).slice(0, 16).map(r => `<i class="${r.done_at ? 'ok' : ''}">${esc(r.room)}</i>`).join('') + (n > 16 ? `<i class="more">+${n - 16}</i>` : '');
+  return `<div class="card pj-card s-${esc(p.status)}${late ? ' late' : ''}${open ? ' open' : ''}" data-pjid="${esc(p.id)}">
+    <button type="button" class="pj-h" data-pjopen="${esc(p.id)}" aria-expanded="${open}">
+      <span class="pj-l1"><span class="pj-k k-${esc(p.kind)}">${pjKI(p.kind)} ${esc(pjKind(p.kind))}</span><span class="pj-pill s-${esc(p.status)}">${esc(pjSt(p.status))}</span></span>
+      <b class="pj-t">${esc(p.title)}</b>
+      <span class="pj-meta">👷 ${esc(p.to_name || L2('Not assigned', 'Sin asignar'))}${p.due ? ` · <span class="${late ? 'pj-late' : ''}">${esc(L2('Due ', 'Para el ') + pjDay(p.due) + (late ? L2(' (late)', ' (vencido)') : ''))}</span>` : ''}</span>
+      <span class="pj-prog"><span class="pj-pbar" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${dn}" aria-label="${esc(L2('Rooms', 'Habitaciones'))}"><i style="width:${pct}%"></i></span><b>${dn}/${n} ${esc(L2('rooms', 'hab.'))}</b></span>
+      ${open ? '' : `<span class="pj-rms">${chips}</span>`}</button>${open ? pjBody(p) : ''}</div>`;
+}
+function pjBody(p){
+  const d = PJ.d || {}, work = !!d.work, boss = !!d.boss, a = pjActive(p), can = work && a;
+  const rooms = `<p class="hint">${esc(can ? L2('Tap a room when the work is done there.', 'Toca una habitación cuando el trabajo esté hecho ahí.') : '')}</p><div class="pj-rg" role="group" aria-label="${esc(L2('Rooms', 'Habitaciones'))}">${(p.rooms || []).map(r =>
+    `<button type="button" class="pj-r${r.done_at ? ' ok' : ''}" data-pjroom="${esc(r.room)}" aria-pressed="${!!r.done_at}" ${can ? '' : 'disabled'} title="${esc(r.done_at ? (r.done_by || '') + ' · ' + pjTs(r.done_at) : '')}" aria-label="${esc((r.done_at ? L2('Room done: ', 'Habitación lista: ') : L2('Room pending: ', 'Habitación pendiente: ')) + r.room)}">${r.done_at ? '✓ ' : ''}${esc(r.room)}</button>`).join('')}</div>`;
+  const b = [];
+  if (work && ['open', 'paused'].includes(p.status)) b.push(`<button type="button" class="btn pri" data-pjact="start">▶ ${esc(L2('Start', 'Empezar'))}</button>`);
+  if (work && p.status === 'work') b.push(`<button type="button" class="btn" data-pjact="pause">⏸ ${esc(L2('Pause', 'Pausar'))}</button>`);
+  if (work && a) b.push(`<button type="button" class="btn pj-okb" data-pjact="done">✓ ${esc(L2('Finish project', 'Terminar proyecto'))}</button>`);
+  if (boss && a) b.push(`<button type="button" class="btn" data-pjedit="${esc(p.id)}">${esc(L2('Edit', 'Editar'))}</button>`);
+  if (boss && a) b.push(`<button type="button" class="btn danger" data-pjact="cancel">${esc(L2('Cancel project', 'Cancelar proyecto'))}</button>`);
+  if (boss && !a) b.push(`<button type="button" class="btn" data-pjact="reopen">${esc(L2('Reopen', 'Reabrir'))}</button>`);
+  const info = [L2('Created by ', 'Creado por ') + (p.by || '—') + ' · ' + pjTs(p.at)];
+  if (p.started_at) info.push(L2('Started ', 'Empezó ') + pjTs(p.started_at));
+  if (p.done_at) info.push(L2('Finished by ', 'Terminado por ') + (p.done_by || '—') + ' · ' + pjTs(p.done_at));
+  if (p.started_at) info.push(L2('Time worked: ', 'Tiempo trabajado: ') + pjDur(pjWorkS(p)));
+  const note = work ? `<div class="pj-note"><textarea rows="2" maxlength="2000" id="pjNt" placeholder="${esc(L2('Write a note', 'Escribe una nota'))}"></textarea><button type="button" class="btn sm" data-pjact="note">${esc(L2('Add note', 'Agregar nota'))}</button></div>` : '';
+  const ev = (p.ev || []).length ? `<h4 class="pj-h4">${esc(L2('History', 'Historial'))}</h4><ul class="pj-ev">${p.ev.map(e => `<li><b>${esc(e.by || '—')}</b> · <span>${esc(pjTs(e.at))}</span><p>${esc(pjEv(e))}</p></li>`).join('')}</ul>` : '';
+  return `<div class="pj-b">${p.details ? `<p class="pj-det">${esc(p.details)}</p>` : ''}${rooms}${b.length ? `<div class="btnrow pj-acts">${b.join('')}</div>` : ''}<p class="pj-info">${info.map(esc).join('<br>')}</p>${note}<p class="err" id="pjErr" role="alert"></p>${ev}</div>`;
+}
+function pjEv(e){
+  switch (e.type) {
+    case 'create': return L2('Created the project', 'Creó el proyecto');
+    case 'assign': return e.body ? L2('Assigned to ', 'Asignado a ') + e.body : L2('Unassigned', 'Sin asignar');
+    case 'edit': return L2('Edited the project', 'Editó el proyecto');
+    case 'start': return L2('Started', 'Empezó');
+    case 'pause': return L2('Paused', 'Pausó');
+    case 'done': return L2('Finished the project', 'Terminó el proyecto') + (e.body ? ' · ' + e.body : '');
+    case 'reopen': return L2('Reopened', 'Reabrió');
+    case 'cancel': return L2('Cancelled', 'Canceló') + (e.body ? ' · ' + e.body : '');
+    case 'room_done': return L2('Room ', 'Habitación ') + e.room + L2(' done', ' lista') + (e.body ? ' · ' + e.body : '');
+    case 'room_undo': return L2('Room ', 'Habitación ') + e.room + L2(' back to pending', ' otra vez pendiente');
+    case 'note': return L2('Note: ', 'Nota: ') + (e.body || '');
+    default: return e.type;
+  }
+}
+// all the hotel's rooms, like the Board: yellow = in an open project (tap to open it). A boss taps free rooms to start a new project with them
+function pjRoomsHtml(d){
+  const boss = !!d.boss, rooms = d.rooms || [];
+  const cells = pjFloors(rooms).map(([f, rs]) => `<div class="pj-fl"><h4 class="pj-h4">${esc(L2('Floor ', 'Piso ') + f)}</h4><div class="pj-rgrid">${rs.map(r => { const p = PMAP[r], on = PJ.sel.has(r);
+    return p ? `<button type="button" class="pj-cell pm" data-pjgo="${esc(p.id)}" title="${esc(pmTip(p))}"><b>${esc(r)}</b><span class="pmtag">PM</span><small>${pjKI(p.k)}</small></button>`
+      : `<button type="button" class="pj-cell${on ? ' on' : ''}" ${boss ? `data-pjsel="${esc(r)}" aria-pressed="${on}"` : 'disabled'}><b>${esc(r)}</b></button>`; }).join('')}</div></div>`).join('');
+  const bar = boss ? `<div class="pj-selbar${PJ.sel.size ? ' on' : ''}"><span>${PJ.sel.size ? esc(PJ.sel.size + ' ' + L2('selected', 'escogidas')) : esc(L2('Tap the rooms for a new project.', 'Toca las habitaciones para un nuevo proyecto.'))}</span>${PJ.sel.size ? `<button type="button" class="btn" data-pjclr>${esc(L2('Clear', 'Borrar'))}</button><button type="button" class="btn pri" data-pjnew="sel">${esc(L2('Create project', 'Crear proyecto'))}</button>` : ''}</div>` : '';
+  return `<div class="card pj-roomsv">${bar}${cells || `<p class="li-empty">${esc(L2('No project here yet.', 'Todavía no hay proyectos aquí.'))}</p>`}</div>`;
+}
+// expand "101-110, 215" over the hotel's room list
+function pjParse(txt, all){
+  const out = [], has = new Set(all), bad = [];
+  String(txt || '').split(/[\s,;]+/).filter(Boolean).forEach(t => {
+    const m = t.match(/^(\d+)\s*-\s*(\d+)$/);
+    if (m) { const a = +m[1], b = +m[2], lo = Math.min(a, b), hi = Math.max(a, b); all.forEach(r => { const n = +r; if (/^\d+$/.test(r) && n >= lo && n <= hi) out.push(r); }); }
+    else if (has.has(t)) out.push(t); else bad.push(t);
+  });
+  return {rooms: out, bad};
+}
+function pjEdit(id, pre){
+  const d = PJ.d; if (!d || !d.boss) return;
+  const p = id ? (d.projects || []).find(x => x.id === id) : null; if (id && !p) return;
+  const st = {kind: p ? p.kind : '', sel: new Set(p ? p.rooms.map(r => r.room) : (pre || [])), busy: false};
+  const all = d.rooms || [];
+  openModal(`<div class="pjed" data-noi18n><h2>${esc(p ? L2('Edit project', 'Editar proyecto') : L2('New project', 'Nuevo proyecto'))}</h2>
+    <label class="pj-lb" for="pjTi">${esc(L2('Project name', 'Nombre del proyecto'))}</label><input id="pjTi" type="text" maxlength="120" value="${esc(p ? p.title : '')}" placeholder="${esc(L2('Example: Paint 2nd floor', 'Ejemplo: Pintar 2do piso'))}" autocomplete="off">
+    <span class="pj-lb">${esc(L2('Type of work', 'Tipo de trabajo'))}</span><div class="pj-kg" role="group" aria-label="${esc(L2('Type of work', 'Tipo de trabajo'))}" id="pjKg"></div>
+    <label class="pj-lb" for="pjDt">${esc(L2('Details', 'Detalles'))}</label><textarea id="pjDt" rows="2" maxlength="2000" placeholder="${esc(L2('What has to be done, materials, anything the engineer should know', 'Qué hay que hacer, materiales, lo que el ingeniero deba saber'))}">${esc(p && p.details || '')}</textarea>
+    <div class="pj-2"><div><label class="pj-lb" for="pjEn">${esc(L2('Engineer', 'Ingeniero'))}</label><select id="pjEn"><option value="">${esc(L2('Not assigned', 'Sin asignar'))}</option>${(d.engineers || []).map(e => `<option value="${esc(e.id)}" ${p && p.to === e.id ? 'selected' : ''}>${esc(e.name)}</option>`).join('')}</select></div>
+      <div><label class="pj-lb" for="pjDu">${esc(L2('Due date', 'Fecha límite'))}</label><input id="pjDu" type="date" value="${esc(p && p.due || '')}"></div></div>
+    <span class="pj-lb">${esc(L2('Rooms', 'Habitaciones'))} <b id="pjSc"></b></span>
+    <div class="pj-add"><input id="pjRi" type="text" inputmode="numeric" autocomplete="off" placeholder="${esc(L2('Add rooms: 101-110, 215', 'Agregar: 101-110, 215'))}" aria-label="${esc(L2('Add rooms: 101-110, 215', 'Agregar: 101-110, 215'))}"><button type="button" class="btn" data-pje="add">${esc(L2('Add', 'Agregar'))}</button><button type="button" class="btn" data-pje="clr">${esc(L2('Clear', 'Borrar'))}</button></div>
+    <div id="pjEg" class="pj-eg"></div>
+    <p class="err" id="pjEe" role="alert"></p>
+    <div class="btnrow"><button type="button" class="btn pri" data-pje="save">${esc(p ? L2('Save', 'Guardar') : L2('Create project', 'Crear proyecto'))}</button><button type="button" class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
+  const paintK = () => { const g = $('#pjKg'); if (g) g.innerHTML = PJ_KO.map(k => `<button type="button" class="btn pj-kb k-${k}" data-pjk="${k}" aria-pressed="${st.kind === k}">${pjKI(k)} ${esc(pjKind(k))}</button>`).join(''); };
+  const paintR = () => { const g = $('#pjEg'); if (!g) return; $('#pjSc').textContent = st.sel.size ? '· ' + st.sel.size + ' ' + L2('selected', 'escogidas') : '';
+    g.innerHTML = pjFloors(all).map(([f, rs]) => `<div class="pj-fl"><div class="pj-flh"><h4 class="pj-h4">${esc(L2('Floor ', 'Piso ') + f)}</h4><button type="button" class="linkbtn" data-pjfl="${esc(f)}">${esc(L2('Whole floor', 'Todo el piso'))}</button></div><div class="pj-rgrid sm">${rs.map(r => { const o = PMAP[r], other = o && (!p || o.id !== p.id);
+      return `<button type="button" class="pj-cell${st.sel.has(r) ? ' on' : ''}${other ? ' oth' : ''}" data-pjer="${esc(r)}" aria-pressed="${st.sel.has(r)}"${other ? ` title="${esc(pmTip(o))}"` : ''}><b>${esc(r)}</b>${other ? '<span class="pmtag">PM</span>' : ''}</button>`; }).join('')}</div></div>`).join(''); };
+  paintK(); paintR();
+  const err = t => { const e = $('#pjEe'); if (e) e.textContent = t; };
+  $('#modalBody').querySelector('.pjed').onclick = async e => {
+    const k = e.target.closest('[data-pjk]'); if (k) { st.kind = k.dataset.pjk; paintK(); return; }
+    const r = e.target.closest('[data-pjer]'); if (r) { const v = r.dataset.pjer; st.sel.has(v) ? st.sel.delete(v) : st.sel.add(v); paintR(); return; }
+    const fl = e.target.closest('[data-pjfl]'); if (fl) { const rs = all.filter(x => pjFloor(x) === fl.dataset.pjfl), on = rs.every(x => st.sel.has(x)); rs.forEach(x => on ? st.sel.delete(x) : st.sel.add(x)); paintR(); return; }
+    const a = e.target.closest('[data-pje]'); if (!a) return;
+    if (a.dataset.pje === 'add') { const x = pjParse($('#pjRi').value, all); x.rooms.forEach(v => st.sel.add(v)); $('#pjRi').value = x.bad.join(', '); err(x.bad.length ? L2("That room isn't in this hotel's list.", 'Esa habitación no está en la lista del hotel.') + ' ' + x.bad.join(', ') : ''); paintR(); return; }
+    if (a.dataset.pje === 'clr') { st.sel.clear(); paintR(); return; }
+    if (a.dataset.pje === 'save') {
+      const title = $('#pjTi').value.trim();
+      if (!title) { err(L2('Write the project name.', 'Escribe el nombre del proyecto.')); $('#pjTi').focus(); return; }
+      if (!st.kind) { err(L2('Pick the type of work.', 'Escoge el tipo de trabajo.')); return; }
+      { const x = pjParse($('#pjRi').value, all); x.rooms.forEach(v => st.sel.add(v)); }
+      if (!st.sel.size) { err(L2('Pick at least one room.', 'Escoge al menos una habitación.')); return; }
+      if (st.busy) return; st.busy = true; a.disabled = true; err('');
+      try {
+        const res = await call('sc_proj_save', {p_id: p ? p.id : null, p: {title, kind: st.kind, details: $('#pjDt').value, to: $('#pjEn').value || null, due: $('#pjDu').value || null, rooms: all.filter(x => st.sel.has(x))}});
+        pjSet(res); closeModal(); if (!p) { PJ.sel.clear(); PJ.v = 'list'; PJ.f = 'act'; const nw = (res.projects || []).filter(pjActive).sort((x, y) => T(y.at) - T(x.at))[0]; if (nw) PJ.open = nw.id; }
+        toast(esc(p ? L2('Saved', 'Guardado') : L2('Project created', 'Proyecto creado')), 'new'); pjRender(); pmRepaint();
+      } catch (er) { st.busy = false; a.disabled = false; err(pjE(er)); }
+    }
+  };
+  setTimeout(() => { const t = $('#pjTi'); if (t && !p) t.focus(); }, 30);
+}
+async function pjAct(id, act, room){
+  const p = ((PJ.d && PJ.d.projects) || []).find(x => x.id === id); if (!p || PJ.act) return;
+  let note = null;
+  if (act === 'note') { note = ($('#pjNt') || {}).value || ''; if (!note.trim()) { const e = $('#pjErr'); if (e) e.textContent = L2('Write the note first.', 'Escribe la nota primero.'); return; } }
+  if (act === 'cancel' && !(await fsSheet({title: L2('Cancel this project?', '¿Cancelar este proyecto?'), body: L2('The PM comes off its rooms.', 'El PM se quita de sus habitaciones.'), btns: [{l: L2('Yes, cancel it', 'Sí, cancelarlo'), v: true, kind: 'danger'}, {l: L2('Keep it', 'Dejarlo'), v: false, cancel: true}]}))) return;
+  if (act === 'done') { const left = (p.rooms || []).length - pjDone(p);
+    if (left && !(await fsSheet({title: L2('Finish this project?', '¿Terminar este proyecto?'), body: left + L2(' rooms are still pending. The PM comes off all its rooms.', ' habitaciones siguen pendientes. El PM se quita de todas sus habitaciones.'), btns: [{l: L2('Finish', 'Terminar'), v: true, kind: 'pri'}, {l: L2('Not yet', 'Todavía no'), v: false, cancel: true}]}))) return; }
+  PJ.act = true;
+  try { pjSet(await call('sc_proj_act', {p_id: id, p_act: act, p_room: room || null, p_note: note})); if (act === 'note' || act === 'done' || act === 'cancel') chime('edit'); }
+  catch (e) { PJ.act = false; const x = $('#pjErr'); if (x) x.textContent = pjE(e); else toast(esc(pjE(e))); return; }
+  PJ.act = false; pjPaint(); pmRepaint();
+}
+// after a change, the screens that show the PM paint again with the new map
+function pmRepaint(){ try { if (S.tab === 'board' && BD) bdRender(); } catch {} try { if (S.tab === 'rview') rwPaint(); } catch {} try { if (S.tab === 'hkplan' && GP.mode === 'out') gpPaint(); } catch {} }
+{ const box = $('#pjBody'); if (box) box.addEventListener('click', e => {
+  const at = s => e.target.closest(s);
+  let b;
+  if ((b = at('[data-pjnew]'))) return pjEdit(null, b.dataset.pjnew === 'sel' ? [...PJ.sel] : []);
+  if ((b = at('[data-pjedit]'))) return pjEdit(b.dataset.pjedit);
+  if ((b = at('[data-pjv]'))) { PJ.v = b.dataset.pjv; try { ls.set('sc.pjV', PJ.v); } catch {} pjPaint(); return; }
+  if ((b = at('[data-pjf]'))) { PJ.f = b.dataset.pjf; try { ls.set('sc.pjF', PJ.f); } catch {} pjPaint(); return; }
+  if ((b = at('[data-pjsel]'))) { const r = b.dataset.pjsel; PJ.sel.has(r) ? PJ.sel.delete(r) : PJ.sel.add(r); pjPaint(); return; }
+  if ((b = at('[data-pjclr]'))) { PJ.sel.clear(); pjPaint(); return; }
+  if ((b = at('[data-pjgo]'))) { PJ.v = 'list'; PJ.open = b.dataset.pjgo; const p = ((PJ.d && PJ.d.projects) || []).find(x => x.id === PJ.open); if (p && !pjActive(p)) PJ.f = 'all'; else if (PJ.f === 'done' || (PJ.f === 'mine' && p && !pjMine(p))) PJ.f = 'act'; pjPaint(); setTimeout(() => { const c = document.querySelector(`.pj-card[data-pjid="${PJ.open}"]`); if (c) c.scrollIntoView({block: 'start', behavior: 'smooth'}); }, 30); return; }
+  if ((b = at('[data-pjopen]'))) { PJ.open = PJ.open === b.dataset.pjopen ? '' : b.dataset.pjopen; pjPaint(); return; }
+  const card = at('[data-pjid]'); if (!card) return;
+  if ((b = at('[data-pjroom]'))) return pjAct(card.dataset.pjid, 'room', b.dataset.pjroom);
+  if ((b = at('[data-pjact]'))) return pjAct(card.dataset.pjid, b.dataset.pjact);
+}); }
+setInterval(() => { if (S.me && pjAllowed() && !document.hidden && $('#modal').hidden && (S.tab === 'proj' ? !(document.activeElement && document.activeElement.id === 'pjNt') : S.me.role === 'eng')) pjLoad(S.tab === 'proj'); }, 120e3);
+setTimeout(() => { if (S.me && S.token && pjAllowed() && S.me.role === 'eng') pjLoad(true); }, 4000);
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();
