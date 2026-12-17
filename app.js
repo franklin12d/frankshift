@@ -4667,8 +4667,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.6';
+const APP_VERSION = '2.25.7';
 const CHANGES = [
+  {v:'2.25.7', d:'2026-12-17', en:['Housekeepers: after the photo for “Does not want service”, the app asks “Was anything delivered?”. No closes it. Yes lets her tap what was delivered: towels, soap, shampoo, conditioner, coffee, cups, clean sheets. She can also write it down or change it later from the room.', 'Supervisors, Front desk and Room View see what was delivered to that room, with who and when.'],
+    es:['Housekeepers: después de la foto de “No quiere servicio”, la app pregunta “¿Se le entregó algo?”. No lo cierra. Sí le deja tocar lo que se entregó: toallas, jabón, shampoo, conditioner, café, vasos, sábanas limpias. También lo puede anotar o cambiar después desde el cuarto.', 'Supervisoras, Front desk y Room View ven lo que se le entregó a ese cuarto, con quién y a qué hora.']},
   {v:'2.25.6', d:'2026-12-17', en:['Menu: Wyndham QA moved from Front Desk to Shift. Front desk, front desk supervisors, HK supervisors, the Front Office Manager and managers see it, as before.'],
     es:['Menú: Wyndham QA pasó de Front Desk a Turno. La ven recepción, supervisores de recepción, supervisoras de HK, el Sub gerente y los gerentes, como antes.']},
   {v:'2.25.5', d:'2026-12-17', en:['Check-Outs and Board: a check-out room that was left dirty yesterday (yesterday’s check-out, not cleaned, added again by hand today) now says “Dirty from yesterday”. In Check-Outs it shows where the guest name goes, with the day it checked out. It stays where it was on every list.', 'Check-Outs: new No shows tab next to Today’s check-outs and Room attendants, with the rooms marked No Show today, who marked it and when.'],
@@ -7154,7 +7156,7 @@ function rcRoomHtml(r){
   const st = r.status, id = esc(r.id), on = st === 'cleaning' || st === 'paused', off = rcOff(r);
   let body = '';
   if (off) body = `<div class="rcmsg">🚫 ${esc(L2('The guest does not want service today. The room is off your list.', 'El huésped no quiere servicio hoy. El cuarto ya no está en tu lista.'))}</div>
-      <button class="btn rcbig" type="button" data-rcback2="${id}">↩ ${esc(L2('The guest wants service after all', 'El huésped sí quiere servicio'))}</button>`;
+      ${nsvHkHtml(r)}<button class="btn rcbig" type="button" data-rcback2="${id}">↩ ${esc(L2('The guest wants service after all', 'El huésped sí quiere servicio'))}</button>`;
   else if (!on && r.ext === 'pending') body = `<button class="btn rcbig rcstart" type="button" disabled>📷 ${esc(L2('Start', 'Empezar'))}</button>
       <div class="rcmsg">⏳ ${esc(L2('Front desk is confirming an extension. Wait before going in.', 'Front desk está confirmando una extensión. Espera antes de entrar.'))}</div>`
       + (bdExtMine(r) ? `<button class="btn rcbig" type="button" data-bdxoff="${id}">🚪 ${esc(L2('Guest left · take off Pending check out', 'El huésped salió · quitar Pending check out'))}</button>` : '');
@@ -7277,7 +7279,7 @@ async function rcNoSvcSave(id, data){
   try { bdSet(await call('sc_board_no_service', {p_id: id, p_data: data}), true); }
   catch (e) { RC.busy = false; return toast(esc(bdErr(e))); }
   RC.busy = false; pip(); BDRoom = null;
-  toast(esc(L2('Room ', 'Cuarto ') + (r ? r.room : '') + L2(': does not want service. It left your list.', ': no quiere servicio. Salió de tu lista.')), 'new');
+  toast(esc(L2('Room ', 'Cuarto ') + (r ? r.room : '') + L2(': does not want service. It left your list.', ': no quiere servicio. Salió de tu lista.')), 'new'); setTimeout(() => nsvAsk(id, false), 250); // 2.25.7
   bdRender(); try { window.scrollTo({top: 0}); } catch {}
 }
 // 2.9.3: a housekeeper's note can become an order. Her words suggest where it goes; she or the supervisor can pick another.
@@ -7362,7 +7364,7 @@ $('#view-board').addEventListener('click', e => {
   const s = e.target.closest('[data-rcstart]'); if (s) { const r = (BD.rooms || []).find(x => x.id === s.dataset.rcstart); if (!r) return;
     return +r.before_photos > 0 ? bdAct(r.id, 'start', null, s) : rcCam(r.id, 'before'); }
   const d = e.target.closest('[data-rcdone]'); if (d) return rcFinish(d.dataset.rcdone);
-  const n = e.target.closest('[data-rcnosvc]'); if (n) return rcNoSvc(n.dataset.rcnosvc);
+  const nv = e.target.closest('[data-nsvedit]'); if (nv) return nsvAsk(nv.dataset.nsvedit, true); const n = e.target.closest('[data-rcnosvc]'); if (n) return rcNoSvc(n.dataset.rcnosvc);
   const nt = e.target.closest('[data-rcnote]'); if (nt) return rcNote(nt.dataset.rcnote);
   const sp = e.target.closest('[data-rcstrip]'); if (sp) return bdAct(sp.dataset.rcstrip, 'hkstrip', sp.getAttribute('aria-checked') === 'true' ? 'off' : 'on', sp);
   const b2 = e.target.closest('[data-rcback2]'); if (b2) { const r = (BD.rooms || []).find(x => x.id === b2.dataset.rcback2); if (!r) return;
@@ -7440,6 +7442,7 @@ function bdFdBadges(r){
   const b = [];
   if (r.dirtyY) b.push(bdYestTag(r, 'bd'));
   if (r.noshow) b.push(bdNsBadge(r));
+  if (nsvList(r).length) b.push(nsvBadge(r));
   if (r.verify) b.push(`<span class="bdb bdbv">${esc(r.late_at ? L2('Late ' + bdHM(r.late_at) + ' passed', 'Late ' + bdHM(r.late_at) + ' vencido') : L2('To verify', 'Por verificar'))}</span>`);
   if (r.ext === 'pending') b.push(`<span class="bdb bdbx" title="${esc(r.ext_req_by ? L2('Asked by ', 'Lo pidió ') + r.ext_req_by : '')}">⏳ ${esc(L2('Pending check out', 'Pending check out'))}</span>`);
   else if (r.ext === 'yes') b.push(`<span class="bdb">${esc(L2('Extended', 'Extendida'))}</span>`);
@@ -7730,17 +7733,17 @@ function bdBefore(id){
 // on the supervisor's row: the detail and how many before / after photos
 function bdHkLine(r){
   const nb = +r.before_photos || 0, n = r.hk_photos || 0, nn = +r.nosvc_photos || 0;
-  if (!(r.hk_note || n || nb || nn || r.nophoto) || ['dirty', 'ready'].includes(r.status)) return '';
+  if (!(r.hk_note || n || nb || nn || r.nophoto || nsvList(r).length) || ['dirty', 'ready'].includes(r.status)) return '';
   const id = esc(r.id), ph = [nn ? L2('No service ', 'No quiere servicio ') + nn : '', nb ? L2('Before ', 'Antes ') + nb : '', n ? L2('After ', 'Después ') + n : ''].filter(Boolean).join(' · ');
   const ng = r.hk_note && bdBoss() && !norOrder(r) ? `<button class="linkbtn norgo" type="button" data-norgo="${id}">➜ ${esc(L2('Make it an order', 'Crear orden'))}</button>` : '';
-  return `<div class="bdhkn">${r.nophoto ? `<b class="bdnoph">📷✕ ${esc(L2('No photo: ', 'Sin foto: ') + r.nophoto)}</b>${r.hk_note || ph ? ' · ' : ''}` : ''}${r.hk_note ? `<b>⚠ ${esc(r.hk_note)}</b>` : ''}${ng}${r.hk_note && ph ? ' · ' : ''}${ph ? `<button class="linkbtn" type="button" data-bdpics="${id}">📷 ${esc(ph)}</button>` : ''}</div>`;
+  return `<div class="bdhkn">${nsvLine(r)}${nsvLine(r) && (r.nophoto || r.hk_note || nn || nb || n) ? ' · ' : ''}${r.nophoto ? `<b class="bdnoph">📷✕ ${esc(L2('No photo: ', 'Sin foto: ') + r.nophoto)}</b>${r.hk_note || ph ? ' · ' : ''}` : ''}${r.hk_note ? `<b>⚠ ${esc(r.hk_note)}</b>` : ''}${ng}${r.hk_note && ph ? ' · ' : ''}${ph ? `<button class="linkbtn" type="button" data-bdpics="${id}">📷 ${esc(ph)}</button>` : ''}</div>`;
 }
 function bdHkBox(r){
   const nb = +r.before_photos || 0;
-  if (!(r.hk_note || r.hk_photos || nb || r.nophoto)) return '';
+  if (!(r.hk_note || r.hk_photos || nb || r.nophoto || nsvList(r).length)) return '';
   const load = `<span class="small">${esc(L2('Loading photos…', 'Cargando fotos…'))}</span>`;
   const ng = r.hk_note && bdBoss() && !norOrder(r) ? `<button class="linkbtn norgo" type="button" data-norgo="${esc(r.id)}">➜ ${esc(L2('Make it an order', 'Crear orden'))}</button>` : '';
-  return `<div class="bdhkbox">${r.nophoto ? `<div class="bdnoph"><b>📷✕ ${esc(L2('Finished without a photo', 'Terminó sin foto'))}:</b> ${esc(r.nophoto)}</div>` : ''}${r.hk_note ? `<div><b>⚠ ${esc(L2('Detail from ', 'Detalle de ') + (r.hk_note_by || r.to_name || L2('the housekeeper', 'la housekeeper')))}:</b> ${esc(r.hk_note)} ${ng}</div>` : r.hk_photos || r.status === 'insp' ? `<div><b>✓ ${esc(L2('Housekeeper: everything OK', 'Housekeeper: todo bien'))}</b></div>` : ''}
+  return `<div class="bdhkbox">${nsvList(r).length ? `<div>${nsvLine(r)}</div>` : ''}${r.nophoto ? `<div class="bdnoph"><b>📷✕ ${esc(L2('Finished without a photo', 'Terminó sin foto'))}:</b> ${esc(r.nophoto)}</div>` : ''}${r.hk_note ? `<div><b>⚠ ${esc(L2('Detail from ', 'Detalle de ') + (r.hk_note_by || r.to_name || L2('the housekeeper', 'la housekeeper')))}:</b> ${esc(r.hk_note)} ${ng}</div>` : r.hk_photos || r.status === 'insp' ? `<div><b>✓ ${esc(L2('Housekeeper: everything OK', 'Housekeeper: todo bien'))}</b></div>` : ''}
     ${nb || r.hk_photos ? `<div class="bfba">${nb ? `<div><small>${esc(L2('Before', 'Antes'))} · ${nb}</small><div class="bdrpics" id="bdkBf">${load}</div></div>` : ''}${r.hk_photos ? `<div><small>${esc(L2('After', 'Después'))} · ${r.hk_photos}</small><div class="bdrpics" id="bdkHk">${load}</div></div>` : ''}</div>` : ''}</div>`;
 }
 async function bdHkLoad(r){
@@ -21315,7 +21318,7 @@ function rwDetPaint(){
   const marks = !RW.missing && !b ? `<div class="rw-marks"><span>${esc(L2('Not on today\'s Board:', 'No está en el Board de hoy:'))}</span><button class="btn${r.s.k === 'vc' && r.s.src === 'manual' ? ' pri' : ''}" data-rwset="vc">${esc(rwLbl('vc'))}</button><button class="btn${r.s.k === 'vd' && r.s.src === 'manual' ? ' pri' : ''}" data-rwset="vd">${esc(rwLbl('vd'))}</button></div>` : '';
   const priv = !RW.missing && (boss || r.priv) ? `<div class="rw-priv${r.priv ? ' on' : ''}">${RW_I.lock}<div><b>${esc(r.priv ? L2('Private room', 'Habitación privada') : L2('Not private', 'No es privada'))}</b>${info.priv_note ? `<small>${esc(info.priv_note)}</small>` : ''}</div>${boss ? `<button class="btn" data-rwpriv>${esc(r.priv ? L2('Remove private', 'Quitar privada') : L2('Mark private', 'Marcar privada'))}</button>` : ''}</div>` : '';
   box.innerHTML = `<header class="rw-dh" style="--rvc:${c[0]};--rvt:${c[1]}"><div class="rw-dn">${esc(r.n)}</div><div><small>${esc(L2('Room', 'Habitación'))}${info.rtype ? ' · ' + esc(info.rtype) : ''} · ${esc(L2('Column ', 'Columna ') + r.col)}</small><b>${esc(rwLbl(r.s.k))}</b>${r.priv ? `<em>${RW_I.lock}${esc(L2('Private', 'Privada'))}</em>` : ''}</div><button class="rw-x" data-close aria-label="${esc(L2('Close', 'Cerrar'))}">×</button></header>
-    <p class="rw-src">${esc(src)}</p>${rwSteps(b)}${kind}${guest}${flags.length ? `<div class="rw-flags">${flags.map(f => `<span>${esc(f)}</span>`).join('')}</div>` : ''}${hk}
+    <p class="rw-src">${esc(src)}</p>${rwSteps(b)}${kind}${guest}${nsvKv(b)}${flags.length ? `<div class="rw-flags">${flags.map(f => `<span>${esc(f)}</span>`).join('')}</div>` : ''}${hk}
     ${off}${acts}<div id="rwForm">${rwFormHtml(r)}</div>${marks}${priv}
     <div id="rwLists">${rwListsHtml(r)}</div>`;
 }
@@ -21565,5 +21568,57 @@ function bdYestTag(r, w){
 const GP_NS = ['ns', 'No shows', 'No shows', r => !!r.noshow];
 const gpTitle = () => GP.f === 'ns' ? L2('No shows', 'No shows') : L2('Today’s check-outs', 'Salidas de hoy');
 const gpNsSt = r => ['ns', 'No Show', r.noshow_by ? L2('Marked by ', 'Marcado por ') + r.noshow_by + (r.noshow_at ? ' · ' + gpTm(r.noshow_at) : '') : ''];
+// 2.25.7: a room that does not want service: was anything delivered to the guest, and what
+const NSV_IT = [['towels', 'Towels', 'Toallas'], ['soap', 'Soap', 'Jabón'], ['shampoo', 'Shampoo', 'Shampoo'], ['conditioner', 'Conditioner', 'Conditioner'], ['coffee', 'Coffee', 'Café'], ['cups', 'Cups', 'Vasos'], ['sheets', 'Clean sheets', 'Sábanas limpias']];
+if (XON) [['Was anything delivered?', 'Foi entregue alguma coisa?', 'Èske ou te bay kliyan an kichòy?'], ['What was delivered?', 'O que foi entregue?', 'Kisa ou te bay?'],
+  ['Tap everything that was delivered.', 'Toque em tudo o que foi entregue.', 'Peze sou tout sa ou te bay.'], ['Delivered:', 'Entregue:', 'Sa ki bay:'],
+  ['Delivered to the guest', 'Entregue ao hóspede', 'Sa ki bay kliyan an'], ['Write down what was delivered', 'Anotar o que foi entregue', 'Ekri sa ou te bay'],
+  ['Change what was delivered', 'Mudar o que foi entregue', 'Chanje sa ou te bay'], ['Saved: what was delivered', 'Salvo: o que foi entregue', 'Anrejistre: sa ou te bay'],
+  ['Nothing was delivered', 'Nada foi entregue', 'Ou pa t bay anyen'], ['Pick at least one, or tap Cancel.', 'Escolha pelo menos um, ou toque em Cancelar.', 'Chwazi omwen youn, oswa peze Anile.'],
+  ['Yes', 'Sim', 'Wi'], ['No', 'Não', 'Non'], ['Save', 'Salvar', 'Anrejistre'], ['Cancel', 'Cancelar', 'Anile'],
+  ['Towels', 'Toalhas', 'Sèvyèt'], ['Soap', 'Sabonete', 'Savon'], ['Shampoo', 'Xampu', 'Chanpou'], ['Conditioner', 'Condicionador', 'Kondisyonè'],
+  ['Coffee', 'Café', 'Kafe'], ['Cups', 'Copos', 'Vè'], ['Clean sheets', 'Lençóis limpos', 'Dra pwòp']
+].forEach(([k, p, h]) => { if (!XMAP.has(k)) XMAP.set(k, XI ? h : p); });
+const nsvList = r => (r && Array.isArray(r.nosvc_items) ? r.nosvc_items : []).filter(k => NSV_IT.some(x => x[0] === k));
+const nsvNames = r => nsvList(r).map(k => { const x = NSV_IT.find(y => y[0] === k); return `<span class="nsvi">${esc(L2(x[1], x[2]))}</span>`; }).join(', ');
+const nsvWho = r => r && r.nosvc_items_by ? ` <small class="nsvw">${esc(r.nosvc_items_by)}${r.nosvc_items_at ? ' · ' + esc(fmtTime(T(r.nosvc_items_at))) : ''}</small>` : '';
+function nsvLine(r){ return nsvList(r).length ? `<span class="nsvl">🎁 <b>${esc(L2('Delivered:', 'Entregado:'))}</b> ${nsvNames(r)}${nsvWho(r)}</span>` : ''; }
+function nsvBadge(r){ return `<span class="bdb bdbnsv" title="${esc(L2('Delivered to the guest', 'Entregado al huésped'))}">🎁 ${nsvNames(r)}</span>`; }
+function nsvKv(b){ return b && nsvList(b).length ? `<div class="rw-kv"><span>${esc(L2('Delivered to the guest', 'Entregado al huésped'))}</span><b>${nsvNames(b)}${nsvWho(b)}</b></div>` : ''; }
+function nsvHkHtml(r){
+  const n = nsvList(r).length;
+  return `${n ? `<div class="rcmsg nsvm">${nsvLine(r)}</div>` : ''}<button class="btn rcbig" type="button" data-nsvedit="${esc(r.id)}">🎁 ${esc(n ? L2('Change what was delivered', 'Cambiar lo entregado') : L2('Write down what was delivered', 'Anotar lo que se le entregó'))}</button>`;
+}
+const NSV = {busy: false};
+function nsvAsk(id, edit){
+  const r = (BD.rooms || []).find(x => x.id === id); if (!r) return;
+  const sel = new Set(nsvList(r)); let step = edit ? 2 : 1;
+  openModal(`<div data-noi18n id="nsvBox"></div>`);
+  const paint = () => {
+    const box = $('#nsvBox'); if (!box) return;
+    const h = `<h2>🎁 ${esc(L2('Room ', 'Cuarto ') + r.room)} · ${esc(step === 1 ? L2('Was anything delivered?', '¿Se le entregó algo?') : L2('What was delivered?', '¿Qué se le entregó?'))}</h2>`;
+    box.innerHTML = step === 1 ? h + `<div class="btnrow rcbtns nsvyn"><button class="btn pri rcbig" type="button" data-nsv="yes">${esc(L2('Yes', 'Sí'))}</button><button class="btn rcbig" type="button" data-nsv="no">${esc(L2('No', 'No'))}</button></div>`
+      : h + `<p class="hint">${esc(L2('Tap everything that was delivered.', 'Toca todo lo que se le entregó.'))}</p>
+      <div class="nsvg" role="group" aria-label="${esc(L2('What was delivered?', '¿Qué se le entregó?'))}">${NSV_IT.map(([k, en, es]) => `<button class="btn" type="button" data-nsvk="${k}" aria-pressed="${sel.has(k)}">${sel.has(k) ? '✓ ' : ''}${esc(L2(en, es))}</button>`).join('')}</div>
+      <p class="err" id="nsvErr" role="alert"></p>
+      <div class="btnrow rcbtns"><button class="btn pri rcbig" type="button" data-nsv="save">${esc(L2('Save', 'Guardar'))}</button><button class="btn" type="button" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div>`;
+  };
+  paint();
+  $('#nsvBox').onclick = async e => {
+    const k = e.target.closest('[data-nsvk]'); if (k) { const v = k.dataset.nsvk; sel.has(v) ? sel.delete(v) : sel.add(v); paint(); return; }
+    const a = e.target.closest('[data-nsv]'); if (!a) return;
+    if (a.dataset.nsv === 'no') { closeModal(); return; }
+    if (a.dataset.nsv === 'yes') { step = 2; paint(); return; }
+    if (a.dataset.nsv === 'save') {
+      if (!sel.size && !edit) { $('#nsvErr').textContent = L2('Pick at least one, or tap Cancel.', 'Escoge al menos uno, o toca Cancelar.'); return; }
+      if (NSV.busy) return; NSV.busy = true; a.disabled = true;
+      try { bdSet(await call('sc_board_nosvc_items', {p_id: id, p_items: NSV_IT.map(x => x[0]).filter(x => sel.has(x))}), true); }
+      catch (er) { NSV.busy = false; a.disabled = false; const m = $('#nsvErr'); if (m) m.textContent = bdErr(er); return; }
+      NSV.busy = false; closeModal(); pip();
+      toast(esc(L2('Room ', 'Cuarto ') + r.room + ' · ' + (sel.size ? L2('Saved: what was delivered', 'Guardado: lo que se le entregó') : L2('Nothing was delivered', 'No se le entregó nada'))), 'new');
+      bdRender();
+    }
+  };
+}
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();
