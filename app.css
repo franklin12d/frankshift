@@ -6073,3 +6073,12 @@ button.bwcard:disabled{cursor:default;opacity:.6}
 /* 2.25.3 photos open large with zoom */
 :where(img[src^="data:image"],img[src^="blob:"],img[src^="https:"]):not(.hmvimg):not(button img):not([role="button"] img):not(label img){cursor:zoom-in}
 a[href^="data:image"]>img,button[data-pz] img{cursor:zoom-in}
+
+/* 2.25.4 service of the day and the sheets mark */
+.bdb.bdbsv{background:#E0F2FE;color:#075985}.bdb.bdbnsv{background:#F1F5F9;color:#475569}
+.bdb.bdbln{background:#EDE9FE;color:#5B21B6}.bdb.bdbln.ok{background:#DCFCE7;color:#166534}
+.bdlinen{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:8px 0;padding:10px 12px;border-radius:12px;background:#F5F3FF;border:1px solid #DDD6FE}
+.bdlinen>span{flex:1 1 180px;font-weight:600;color:#4C1D95}.bdlinen.ok{background:#F0FDF4;border-color:#BBF7D0}.bdlinen.ok>span{color:#166534}
+.bwlm.ln.ok,.bwt.ln.ok{background:#DCFCE7;color:#166534}
+:root[data-theme="dark"] .bdlinen{background:#2E1065;border-color:#4C1D95}:root[data-theme="dark"] .bdlinen>span{color:#DDD6FE}
+:root[data-theme="dark"] .bdlinen.ok{background:#052E16;border-color:#166534}:root[data-theme="dark"] .bdlinen.ok>span,:root[data-theme="dark"] .bdb.bdbln.ok{color:#BBF7D0}
