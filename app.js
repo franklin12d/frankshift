@@ -4670,8 +4670,9 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.8';
+const APP_VERSION = '2.25.9';
 const CHANGES = [
+  {v:'2.25.9', d:'2026-12-17', en:['Projects: a Print button on each project prints it on one letter page with the same template as the housekeepers\' Board sheet: engineer, type, status, due date, its rooms with blank In, Out and Insp. columns, the notes and signatures.', 'Laundry Supplies: each product sits in its own panel and its tags wrap to a second line, so nothing runs over the next product. Settings stays at the right.'], es:['Proyectos: un botón Imprimir en cada proyecto lo imprime en una hoja carta con la misma plantilla de la hoja de las housekeepers: ingeniero, tipo, estado, fecha límite, sus habitaciones con columnas Entrada, Salida e Insp. en blanco, las notas y las firmas.', 'Suministros de Laundry: cada producto va en su propio recuadro y sus etiquetas bajan a otra línea, así nada queda encima del siguiente producto. Parámetros queda a la derecha.']},
   {v:'2.25.8', d:'2026-12-17', en:['New Projects in Housekeeping, for maintenance work by room: repair, maintenance, replace, paint or other. Pick the rooms, assign an engineer and follow it like a To-Do order: start, pause, each room done, finish, notes and history.', 'Rooms in an open project show a yellow PM on the Board, My rooms, Check-Outs and Room View, so Housekeeping knows.', 'Managers, Sub managers, HK supervisors and the Chief Engineer create projects. Engineers update them.'],
     es:['Nuevo Proyectos en Housekeeping, para trabajos de mantenimiento por habitación: reparación, mantenimiento, reemplazar, pintar u otro. Se escogen las habitaciones, se asigna un ingeniero y se le da seguimiento como a una orden To-Do: empezar, pausar, cada habitación lista, terminar, notas e historial.', 'Las habitaciones de un proyecto abierto salen con un PM amarillo en el Board, Mis cuartos, Check-Outs y Room View, para que Housekeeping sepa.', 'Gerentes, Sub gerentes, supervisoras de HK y el Jefe de mantenimiento crean proyectos. Los ingenieros los actualizan.']},
   {v:'2.25.7', d:'2026-12-17', en:['Housekeepers: after the photo for “Does not want service”, the app asks “Was anything delivered?”. No closes it. Yes lets her tap what was delivered: towels, soap, shampoo, conditioner, coffee, cups, clean sheets. She can also write it down or change it later from the room.', 'Supervisors, Front desk and Room View see what was delivered to that room, with who and when.'],
@@ -21764,6 +21765,7 @@ function pjBody(p){
   if (boss && a) b.push(`<button type="button" class="btn" data-pjedit="${esc(p.id)}">${esc(L2('Edit', 'Editar'))}</button>`);
   if (boss && a) b.push(`<button type="button" class="btn danger" data-pjact="cancel">${esc(L2('Cancel project', 'Cancelar proyecto'))}</button>`);
   if (boss && !a) b.push(`<button type="button" class="btn" data-pjact="reopen">${esc(L2('Reopen', 'Reabrir'))}</button>`);
+  b.push(`<button type="button" class="btn" data-pjprint="${esc(p.id)}">🖨 ${esc(L2('Print', 'Imprimir'))}</button>`);
   const info = [L2('Created by ', 'Creado por ') + (p.by || '—') + ' · ' + pjTs(p.at)];
   if (p.started_at) info.push(L2('Started ', 'Empezó ') + pjTs(p.started_at));
   if (p.done_at) info.push(L2('Finished by ', 'Terminado por ') + (p.done_by || '—') + ' · ' + pjTs(p.done_at));
@@ -21869,6 +21871,7 @@ function pmRepaint(){ try { if (S.tab === 'board' && BD) bdRender(); } catch {} 
 { const box = $('#pjBody'); if (box) box.addEventListener('click', e => {
   const at = s => e.target.closest(s);
   let b;
+  if ((b = at('[data-pjprint]'))) return pjPrint(b.dataset.pjprint);
   if ((b = at('[data-pjnew]'))) return pjEdit(null, b.dataset.pjnew === 'sel' ? [...PJ.sel] : []);
   if ((b = at('[data-pjedit]'))) return pjEdit(b.dataset.pjedit);
   if ((b = at('[data-pjv]'))) { PJ.v = b.dataset.pjv; try { ls.set('sc.pjV', PJ.v); } catch {} pjPaint(); return; }
@@ -21883,5 +21886,45 @@ function pmRepaint(){ try { if (S.tab === 'board' && BD) bdRender(); } catch {} 
 }); }
 setInterval(() => { if (S.me && pjAllowed() && !document.hidden && $('#modal').hidden && (S.tab === 'proj' ? !(document.activeElement && document.activeElement.id === 'pjNt') : S.me.role === 'eng')) pjLoad(S.tab === 'proj'); }, 120e3);
 setTimeout(() => { if (S.me && S.token && pjAllowed() && S.me.role === 'eng') pjLoad(true); }, 4000);
+// 2.25.9: print a project on one letter page, the same template as the housekeepers' Board sheet (bwpSheet): black header, summary boxes,
+// a table of its rooms with blank In / Out / Insp. columns to fill by hand, the notes, and the signatures. Uses the Board sheet's print area and CSS.
+if (XON) [['Print', 'Imprimir', 'Enprime'], ['Type', 'Tipo', 'Kalite'], ['Status', 'Situação', 'Eta'], ['Rooms done', 'Quartos prontos', 'Chanm fini'], ['Printed', 'Impresso', 'Enprime'],
+  ['Room', 'Quarto', 'Chanm'], ['Done', 'Pronto', 'Fini'], ['Work done / notes', 'Trabalho feito / notas', 'Travay ki fèt / nòt'], ['In', 'Entrada', 'Antre'], ['Out', 'Saída', 'Soti'],
+  ['Notes', 'Notas', 'Nòt'], ['Engineer signature', 'Assinatura do engenheiro', 'Siyati enjenyè'], ['Supervisor signature', 'Assinatura do supervisor', 'Siyati sipèvizè'],
+  ['No due date', 'Sem prazo', 'Pa gen dat limit'], ['Time worked', 'Tempo trabalhado', 'Tan travay'], ['Created', 'Criado', 'Kreye'], ['Started', 'Iniciado', 'Kòmanse'], ['Finished', 'Concluído', 'Fini']
+].forEach(([k, p, h]) => { k = k.trim(); if (!XMAP.has(k)) XMAP.set(k, (XI ? h : p).trim()); });
+function pjpSheet(p){
+  const rooms = (p.rooms || []).slice().sort((a, b) => String(a.room).localeCompare(String(b.room), undefined, {numeric: true}));
+  const done = rooms.filter(r => r.done_at).length, notes = (p.ev || []).filter(e => e.type === 'note' || ((e.type === 'room_done' || e.type === 'done' || e.type === 'cancel') && e.body)).slice().reverse();
+  const k = PJ_K[p.kind] || PJ_K.other, hotel = (S.hotel && S.hotel.name) || '';
+  let day = ''; try { day = new Date().toLocaleDateString(LOCALE, {timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}); } catch {}
+  const rh = Math.min(12, Math.max(6, 118 / (rooms.length + 2 + Math.min(notes.length, 6) / 2))).toFixed(1);
+  const box = (l, v) => `<span><small>${esc(l)}</small><b>${esc(v)}</b></span>`;
+  const row = (r, i) => !r ? `<tr class="bwpblank"><td>${i}</td><td></td><td class="bwpok"><i></i></td><td></td><td></td><td></td><td class="bwpok"><i></i></td></tr>`
+    : `<tr><td>${i}</td><td class="bwprm">${esc(r.room)}</td><td class="pjp-st">${r.done_at ? `<b>✓ ${esc(L2('Done', 'Lista'))}</b><small>${esc((r.done_by || '') + ' · ' + pjTs(r.done_at))}</small>` : '<i class="pjp-bx"></i>'}</td><td></td><td></td><td></td><td class="bwpok"><i></i></td></tr>`;
+  const rows = rooms.map((r, i) => row(r, i + 1)).join('') + row(null, rooms.length + 1) + row(null, rooms.length + 2);
+  const info = [L2('Created', 'Creado') + ': ' + (p.by || '—') + ' · ' + pjTs(p.at)];
+  if (p.started_at) info.push(L2('Started', 'Empezó') + ': ' + pjTs(p.started_at));
+  if (p.done_at) info.push(L2('Finished', 'Terminado') + ': ' + (p.done_by || '—') + ' · ' + pjTs(p.done_at));
+  if (p.started_at) info.push(L2('Time worked', 'Tiempo trabajado') + ': ' + pjDur(pjWorkS(p)));
+  return `<section class="bwps pjps" style="--bwprh:${rh}mm"><header class="bwph"><div><b>Maintenance Project</b><span>${esc(hotel + (hotel ? ' · ' : '') + day)}</span></div>
+      <div class="bwpwho"><small>${esc(L2('Engineer', 'Ingeniero'))}</small><b>${esc(p.to_name || L2('Not assigned', 'Sin asignar'))}</b></div></header>
+    <div class="pjp-ti"><span class="pjp-pm">PM</span><div><b>${esc(p.title || '')}</b>${p.details ? `<p>${esc(p.details)}</p>` : ''}</div></div>
+    <div class="bwpsum">${box(L2('Type', 'Tipo'), k[2] + ' ' + pjKind(p.kind))}${box(L2('Status', 'Estado'), pjSt(p.status))}${box(L2('Rooms done', 'Habitaciones listas'), done + ' / ' + rooms.length)}${box(L2('Due date', 'Fecha límite'), p.due ? pjDay(p.due) : L2('No due date', 'Sin fecha'))}${box(L2('Printed', 'Impresa'), fmtTime(Date.now()))}</div>
+    <p class="pjp-info">${info.map(esc).join(' &nbsp;·&nbsp; ')}</p>
+    <table class="bwpt pjpt"><colgroup><col class="bwpc-n"><col class="bwpc-r"><col class="pjpc-s"><col><col class="bwpc-t"><col class="bwpc-t"><col class="bwpc-i"></colgroup>
+      <caption>${esc(L2('Rooms', 'Habitaciones'))} · ${rooms.length}</caption><thead><tr><th>#</th><th>${esc(L2('Room', 'Hab.'))}</th><th>${esc(L2('Done', 'Lista'))}</th><th>${esc(L2('Work done / notes', 'Trabajo hecho / notas'))}</th><th>${esc(L4('In', 'Entrada', 'Entrada', 'Antre'))}</th><th>${esc(L4('Out', 'Salida', 'Saída', 'Soti'))}</th><th>${esc(L2('Insp.', 'Insp.'))}</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="pjp-nt"><h4>${esc(L2('Notes', 'Notas'))}</h4>${notes.slice(0, 12).map(e => `<p><b>${esc(e.by || '—')}</b> · ${esc(pjTs(e.at))} · ${esc(e.type === 'note' ? e.body : pjEv(e))}</p>`).join('')}<i></i><i></i><i></i></div>
+    <footer class="bwpfoot"><div class="bwpsig"><span>${esc(L2('Engineer signature', 'Firma del ingeniero'))}</span><span>${esc(L2('Supervisor signature', 'Firma supervisora'))}</span></div></footer></section>`;
+}
+function pjPrint(id){
+  const p = ((PJ.d && PJ.d.projects) || []).find(x => x.id === id); if (!p) return;
+  let box = $('#bwpArea'); if (!box) { box = document.createElement('div'); box.id = 'bwpArea'; box.setAttribute('aria-hidden', 'true'); document.body.appendChild(box); }
+  box.innerHTML = pjpSheet(p);
+  let pg = $('#bwpPage'); if (!pg) { pg = document.createElement('style'); pg.id = 'bwpPage'; document.head.appendChild(pg); } pg.textContent = '@page{size:letter portrait;margin:0}';
+  document.body.classList.add('bwpon');
+  const off = () => { document.body.classList.remove('bwpon'); box.innerHTML = ''; pg.textContent = ''; window.removeEventListener('afterprint', off); };
+  window.addEventListener('afterprint', off); setTimeout(() => { window.print(); setTimeout(off, 60000); }, 60);
+}
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();

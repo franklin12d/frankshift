@@ -6168,3 +6168,33 @@ a[href^="data:image"]>img,button[data-pz] img{cursor:zoom-in}
 [data-theme="dark"] .pj-cell.on,[data-theme="dark"] .pj-kb[aria-pressed="true"]{background:rgba(106,77,244,.22);color:#DDD6FE;border-color:#8B5CF6}
 [data-theme="dark"] .pj-selbar{background:rgba(106,77,244,.18);color:#DDD6FE}
 [data-theme="dark"] .pj-pbar{background:rgba(255,255,255,.12)}
+
+/* 2.25.9 printed project: the Board sheet's template with a yellow PM band */
+.pjp-ti{display:flex;gap:4mm;align-items:flex-start;margin-top:3mm;padding:2.5mm 3mm;border:1.5px solid #111;border-left:6px solid #CA8A04;background:#FEF9C3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pjp-ti b{display:block;font:800 16pt var(--f-body);line-height:1.15}
+.pjp-ti p{margin:1mm 0 0;font-size:10pt;color:#222;white-space:pre-wrap}
+.pjp-pm{flex:none;font:900 13pt var(--f-body);padding:1mm 2.5mm;border-radius:1.5mm;background:#FACC15;color:#422006;border:1px solid #A16207;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pjp-info{margin:1.5mm 0 0;font-size:8.5pt;color:#444}
+.pjpt caption{background:#A16207}
+.pjpc-s{width:30mm}
+.pjpt td:nth-child(n+5){border-left:1px solid #888}.pjpt td:nth-child(3){border-left:1px solid #888}.pjpt td:nth-child(4){border-left:1px solid #888}
+.pjpt th:nth-child(3){text-align:center}
+.pjp-st{text-align:center;line-height:1.1}.pjp-st b{display:block;font-size:9.5pt;color:#15803D}.pjp-st small{display:block;font-size:7pt;color:#555}
+.pjp-bx{display:block;width:4.5mm;height:4.5mm;border:1.5px solid #111;border-radius:1mm;margin:auto}
+.pjp-nt{margin-top:4mm}
+.pjp-nt h4{margin:0 0 1.5mm;font:800 9.5pt var(--f-body);text-transform:uppercase;letter-spacing:.06em;border-bottom:1.5px solid #111;padding-bottom:1mm}
+.pjp-nt p{margin:0 0 1mm;font-size:9pt;line-height:1.25}
+.pjp-nt i{display:block;height:7mm;border-bottom:1px solid #888}
+
+/* 2.25.9 Laundry Supplies card: Settings at the right, each product in its own panel, and the badges wrap to a second line
+   instead of running over the next product */
+.sphead .grow{flex:1;min-width:0}
+.spgear{flex:none;margin-left:auto}
+.sprows{gap:12px}
+.sprow{padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
+.sptop{flex-wrap:wrap;align-items:center;gap:6px 8px}
+.sptop b{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;line-height:1.2}
+.splv,.spneed{white-space:nowrap;line-height:1.5}
+.sppct{flex:none;margin-left:auto;line-height:1.2}
+.spmeta{line-height:1.4;overflow-wrap:anywhere}
+@media (min-width:900px){.sprows{grid-template-columns:repeat(3,minmax(0,1fr))}.sptop b{flex-basis:100%}.sppct{order:-1;position:absolute;right:0;top:0}.spmain{position:relative}.sptop b{padding-right:44px}}
