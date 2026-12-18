@@ -6234,3 +6234,24 @@ button.li-stat::after{content:"›";position:absolute;top:8px;right:12px;font:70
   .app.menu-open .tabs .mcats:not([data-n="2"]):not([data-n="3"]):not([data-n="4"]) .mcat .tl{display:block!important;flex:none!important;font:600 clamp(11px,3.4vw,12.5px)/1.2 var(--f-body)!important;letter-spacing:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important;text-align:center!important}
   .app.menu-open .tabs .mcats:not([data-n="2"]):not([data-n="3"]):not([data-n="4"]) .ccnt{top:-6px;right:-12px}
 }
+/* 2.25.14 Upload Boards */
+.bwtabs button.bwup{margin-left:auto;background:var(--surface);border:1.5px solid var(--accent);color:var(--accent)}
+.bwtabs button.bwup:hover{background:var(--accent-soft,var(--surface-2));color:var(--accent)}
+#modalBody:has(>.budlg){width:min(760px,100%)}
+.budlg{max-width:760px}
+.budlg .buwarn{margin:8px 0;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,#f59e0b 14%,var(--surface));color:var(--ink);font-size:14px}
+.bulist{display:flex;flex-direction:column;gap:10px;margin-top:10px;max-height:58vh;overflow:auto}
+.buhk{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--surface)}
+.buhk.none{border-color:#f59e0b;background:color-mix(in srgb,#f59e0b 6%,var(--surface))}
+.buhd{display:flex;gap:12px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.buhd small{display:block;font-size:12px;color:var(--ink-3)}
+.buhd b{font-size:16px}
+.buhd select{min-height:40px;min-width:200px}
+.burms{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.burm{display:inline-flex;align-items:baseline;gap:6px;padding:4px 9px;border-radius:9px;background:var(--surface-2);font-size:14px}
+.burm i{font-style:normal;font-size:12px;color:var(--ink-3)}
+.burm[data-st="off"],.burm[data-st="dup"],.burm[data-st="skip"]{opacity:.55;text-decoration:line-through}
+.burm[data-st="off"] i,.burm[data-st="dup"] i{text-decoration:none}
+.burm[data-st="move"]{background:color-mix(in srgb,#f59e0b 16%,var(--surface))}
+.burm[data-st="busy"]{background:color-mix(in srgb,#dc2626 14%,var(--surface))}
+.buwhy{margin:8px 0 0;font-size:13px;color:#b45309}

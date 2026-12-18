@@ -4671,8 +4671,9 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.13';
+const APP_VERSION = '2.25.14';
 const CHANGES = [
+  {v:'2.25.14', d:'2026-12-18', en:['Board: Upload Boards in place of the Hotel map tab (the map stays in the Menu). Upload the boards file from SynXis: FrankShift reads who has which rooms, shows names that do not match the team and rooms not on the Board, and hands the rooms out after you check it.'], es:['Board: Subir tablas en lugar de la pestaña Hotel map (el mapa sigue en el Menú). Sube el archivo de las tablas de SynXis: FrankShift lee quién tiene qué cuartos, te muestra los nombres que no coinciden con el equipo y los cuartos que no están en el Board, y reparte los cuartos cuando lo revisas.']},
   {v:'2.25.13', d:'2026-12-18', en:['Phone Menu in order: the groups show 3 per row with their icon and name, and the Menu takes the width of the phone. Finance and Me now have their Portuguese and Kreyòl names. With 9 groups the names were piled on one line.'], es:['Menú del teléfono en orden: los grupos salen de 3 en 3 con su ícono y su nombre, y el Menú toma el ancho del teléfono. Finanzas y Yo ya tienen su nombre en portugués y kreyòl. Con 9 grupos los nombres quedaban encimados en una línea.']},
   {v:'2.25.12', d:'2026-12-18', en:['Menu: new Engineering group with Maintenance To-Do (the To-Do with only Maintenance requests) and Projects, which moved here from Housekeeping. The To-Do under Today stays as it was.'], es:['Menú: nuevo grupo Ingeniería con To-Do Mantenimiento (el To-Do solo con los pedidos de Mantenimiento) y Proyectos, que pasó aquí desde Housekeeping. El To-Do de Hoy sigue igual.']},
   {v:'2.25.11', d:'2026-12-18', en:['Inventory: tap Below par, Thrown out this month or Received this month to see what makes up the number: each item, and each report with its date, who, pieces, note and photos.'], es:['Inventory: toca Bajo el par, Botado este mes o Recibido este mes para ver lo que forma ese número: cada artículo, y cada reporte con su fecha, quién, piezas, nota y fotos.']},
@@ -8091,12 +8092,12 @@ function bwHead(){
   let day = BD.date; try { day = new Date(BD.date + 'T12:00:00').toLocaleDateString(LOCALE, {weekday: 'long', day: 'numeric', month: 'long'}); day = day.charAt(0).toUpperCase() + day.slice(1); } catch {}
   const nV = rooms.filter(r => r.verify).length, nI = rooms.filter(r => r.status === 'insp').length, oc = +(($('#tabCnt') || {}).textContent || 0) || 0;
   const tabs = [['asg', 'Assign', 'Asignación', 0, ''], ['live', 'Live board', 'Tablero en vivo', 0, ''], ['verify', 'To verify', 'Por verificar', nV, 'v'],
-    ['insp', 'Inspect', 'Inspeccionar', nI, 'i'], ['hm', 'Houseman', 'Houseman', hxOpenN(), 'h'], ['orders', 'Orders', 'Órdenes', oc, 'o'], ['map', 'Hotel map', 'Mapa del hotel', 0, '']];
+    ['insp', 'Inspect', 'Inspeccionar', nI, 'i'], ['hm', 'Houseman', 'Houseman', hxOpenN(), 'h'], ['orders', 'Orders', 'Órdenes', oc, 'o']];
   const lang = `<div class="seg bwlang" role="group" aria-label="${esc(L2('Language', 'Idioma'))}"><button type="button" data-bwlang="es" aria-pressed="${LANG === 'es'}">ES</button><button type="button" data-bwlang="en" aria-pressed="${LANG === 'en'}">EN</button><button type="button" data-bwlang="pt" aria-pressed="${LANG === 'pt'}">PT</button><button type="button" data-bwlang="ht" aria-pressed="${LANG === 'ht'}">HT</button></div>`;
   return `<div class="bwhead">
     <label class="bwhotel"><span class="bwdot" aria-hidden="true"></span><span><small>Hotel</small>${hotel}</span></label>
     <div class="bwday"><b>${esc(day)}</b><span>${esc(L2(`${rooms.length} rooms on the board`, `${rooms.length} habitaciones en el board`) + (BD.date !== BD.today ? ' · ' + L2('not today', 'no es hoy') : ''))}</span></div>
-    <div class="bwtabs" role="tablist" aria-label="Board">${tabs.map(([k, en, es, n, c]) => `<button type="button" role="tab" data-bwtab="${k}" aria-selected="${BW.tab === k}">${esc(L2(en, es))}${n ? `<i data-c="${c}">${n}</i>` : ''}</button>`).join('')}</div>
+    <div class="bwtabs" role="tablist" aria-label="Board">${tabs.map(([k, en, es, n, c]) => `<button type="button" role="tab" data-bwtab="${k}" aria-selected="${BW.tab === k}">${esc(L2(en, es))}${n ? `<i data-c="${c}">${n}</i>` : ''}</button>`).join('')}<button type="button" class="bwup" data-bwup>⬆ ${esc(L2('Upload Boards', 'Subir tablas'))}</button></div>
     <div class="bwtools">${lang}<input type="date" id="bdDate" class="bddate" value="${esc(BD.date)}" aria-label="${esc(L2('Day', 'Día'))}"><button class="bdsnd" type="button" id="bdSnd" aria-pressed="${!!S.sound}" aria-label="${esc(S.sound ? L2('Sound on', 'Sonido activado') : L2('Sound off', 'Sonido apagado'))}">${S.sound ? '🔔' : '🔕'}</button></div>
   </div>${BD.date !== BD.today ? `<div class="bdday"><span>${esc(L2('Showing ', 'Viendo ') + bdDay(BD.date))}</span><button class="linkbtn" type="button" data-bdtoday>${esc(L2('Back to today', 'Volver a hoy'))}</button></div>` : ''}`;
 }
@@ -22055,5 +22056,134 @@ tdCount = function(){
 [['Finance', 'Finanças', 'Finans'], ['Me', 'Eu', 'Mwen']].forEach(([k, p, h]) => { k = k.trim(); if (!XMAP.has(k)) XMAP.set(k, (XI ? h : p).trim()); });
 MCATS.filter(m => m[0] === 'fin' || m[0] === 'me').forEach(([k, en, es]) => { const n = L2(en, es), b = document.querySelector(`#mCats [data-cat="${k}"]`), h = document.querySelector(`#tabs .railhd[data-cg="${k}"] .rhl`);
   if (b) { b.title = n; const t = b.querySelector('.tl'); if (t) t.textContent = n; } if (h) h.textContent = n; });
+/* 2.25.14 Board: "Upload Boards" in place of the Hotel map tab (the map stays in the Menu). The supervisor picks the boards file
+   she takes out of SynXis as always; FrankShift reads who has which rooms and, after she checks it, hands the rooms out on the Board.
+   Names match the team like Schedule Maker does (a name she picks by hand is remembered for next time). Rooms that are not on today's Board are left out and listed. */
+const BU = {groups: null, file: '', pick: {}};
+const BT = (en, es, pt, ht) => LANG === 'pt' ? pt : LANG === 'ht' ? ht : L2(en, es);
+[['Upload Boards', 'Enviar quadros', 'Voye tablo yo']].forEach(([k, p, h]) => { if (!XMAP.has(k)) XMAP.set(k, XI ? h : p); });
+const buAliasKey = () => 'sc.buAlias.' + ((S.hotel && S.hotel.id) || '');
+const buPeople = () => bdHkTeam().map(t => { const p = String(t.name || '').trim().split(/\s+/); return {id: t.id, first: p[0] || '', last: p.slice(1).join(' '), name: t.name}; });
+// the file -> [{name, rooms: ['101', '102']}]. The layout of the SynXis boards file is read here
+async function buRead(f){
+  const name = (f.name || '').toLowerCase(), buf = await f.arrayBuffer(); let pages = [];
+  if (/\.(xlsx|xls|xlsm|ods|csv)$/.test(name)) {
+    await rvLoadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js', () => !!window.XLSX);
+    const wb = window.XLSX.read(new Uint8Array(buf), {type: 'array', cellDates: false});
+    pages = wb.SheetNames.filter(sn => wb.Sheets[sn]['!state'] !== 'hidden').map(sn => window.XLSX.utils.sheet_to_json(wb.Sheets[sn], {header: 1, raw: false, defval: '', blankrows: false})
+      .map(r => r.map((v, i) => ({x: i * 100, w: 0, v: String(v ?? '')})).filter(c => c.v.trim())));
+  } else if (/\.pdf$/.test(name) || f.type === 'application/pdf') {
+    await rvLoadScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js', () => !!window.pdfjsLib);
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+    const doc = await window.pdfjsLib.getDocument({data: new Uint8Array(buf)}).promise;
+    for (let pg = 1; pg <= Math.min(doc.numPages, 40); pg++) pages.push(shPdfLines((await (await doc.getPage(pg)).getTextContent()).items));
+  } else if (/^image\//.test(f.type) || /\.(jpe?g|png|heic|webp)$/.test(name)) throw new Error('PHOTO');
+  else throw new Error('FILE_TYPE');
+  const groups = buParse(pages);
+  if (!groups.length) throw new Error('NO_ROOMS');
+  if (groups.hotel && S.hotel && groups.hotel !== S.hotel.id) throw new Error('HOTEL:' + groups.hotel);
+  return groups;
+}
+/* SynXis "Assignment List": each housekeeper starts with her name as "Last, First" under the page title, then one line per room
+   (room number first, then room type, status...). A housekeeper with many rooms goes on to the next page with her name again, or with no name */
+function buParse(pages){
+  const out = [], byKey = {}; let cur = null, hotel = null;
+  const flip = n => { const m = String(n).split(','); return m.length === 2 ? (m[1].trim() + ' ' + m[0].trim()).replace(/\s+/g, ' ') : String(n).trim(); };
+  const skip = n => /^(unassigned|not assigned|sin asignar|no asignad)/i.test(shFold(n));
+  for (const lines of pages) {
+    for (const l of lines) {
+      const cells = l.map(c => String(c.v).trim()).filter(Boolean), t = cells.join(' ');
+      if (!cells.length) continue;
+      if (/assignment list/i.test(t)) { if (!hotel) hotel = shHotelOf(t); continue; }
+      if (/^room$/i.test(cells[0]) || /^(type|status|reason|eping|notes)$/i.test(cells[0]) || /page \d+ of \d+/i.test(t)) continue;
+      if (/^\d{2,5}[a-z]?$/i.test(cells[0]) && cells.length >= 2) {
+        if (!cur) continue;
+        const rm = cells[0].replace(/^0+/, ''); if (!cur.rooms.includes(rm)) cur.rooms.push(rm); continue;
+      }
+      if (cells.length === 1 && /,/.test(cells[0]) && /[a-z]/i.test(cells[0]) && !/\d/.test(cells[0])) {
+        const name = flip(cells[0]), k = shFold(name);
+        if (skip(name)) { cur = null; continue; }
+        cur = byKey[k] || (byKey[k] = {name, rooms: []}); if (!out.includes(cur)) out.push(cur);
+      }
+    }
+  }
+  const res = out.filter(g => g.rooms.length); res.hotel = hotel; return res;
+}
+const buErr = e => { const m = String((e && e.message) || e);
+  return m === 'PHOTO' ? BT('That is a photo. Upload the file you take out of SynXis (PDF or Excel).', 'Eso es una foto. Sube el archivo que sacas de SynXis (PDF o Excel).', 'Isso é uma foto. Envie o arquivo que vocês tiram do SynXis (PDF ou Excel).', 'Sa se yon foto. Voye fichye nou soti nan SynXis la (PDF oswa Excel).')
+    : m === 'FILE_TYPE' ? BT('Upload the boards file from SynXis, as PDF or Excel.', 'Sube el archivo de las tablas de SynXis, en PDF o Excel.', 'Envie o arquivo dos quadros do SynXis, em PDF ou Excel.', 'Voye fichye tablo SynXis la, an PDF oswa Excel.')
+    : /^HOTEL:/.test(m) ? BT(`That file is for ${hotelShort(m.slice(6))}. Switch to that hotel, or upload the file for ${hotelShort(S.hotel.id)}.`, `Esa tabla es de ${hotelShort(m.slice(6))}. Cambia a ese hotel, o sube la tabla de ${hotelShort(S.hotel.id)}.`, `Esse arquivo é de ${hotelShort(m.slice(6))}. Mude para esse hotel, ou envie o arquivo de ${hotelShort(S.hotel.id)}.`, `Fichye sa a se pou ${hotelShort(m.slice(6))}. Chanje pou otèl sa a, oswa voye fichye ${hotelShort(S.hotel.id)} an.`)
+    : m === 'NO_ROOMS' ? BT('No housekeepers with rooms were found in that file. Check it is the boards file from SynXis.', 'No encontré housekeepers con cuartos en ese archivo. Revisa que sea el archivo de las tablas de SynXis.', 'Não encontrei housekeepers com quartos nesse arquivo. Confira se é o arquivo dos quadros do SynXis.', 'Mwen pa jwenn okenn housekeeper ak chanm nan fichye sa a. Verifye se fichye tablo SynXis la.')
+    : BT('That file could not be read: ', 'No se pudo leer ese archivo: ', 'Não foi possível ler esse arquivo: ', 'Nou pa t ka li fichye sa a: ') + m; };
+// each room of the file against today's Board
+function buPlan(){
+  const rooms = BD.rooms || [], byRoom = {}, seen = {}, ppl = buPeople();
+  rooms.forEach(r => { (byRoom[r.room] = byRoom[r.room] || []).push(r); });
+  return BU.groups.map((g, gi) => {
+    const to = BU.pick[gi] || '', list = [];
+    g.rooms.forEach(rm => {
+      const k = String(rm).replace(/^0+/, ''), on = byRoom[k];
+      if (seen[k] != null) return list.push({room: k, st: 'dup', also: BU.groups[seen[k]].name});
+      seen[k] = gi;
+      if (!on) return list.push({room: k, st: 'off'});
+      on.forEach(r => list.push({room: k, id: r.id, kind: r.kind, st: !to ? 'skip' : r.to === to ? 'same' : !r.to ? 'new' : ['cleaning', 'paused'].includes(r.status) ? 'busy' : 'move', from: r.to_name || ((ppl.find(p => p.id === r.to) || {}).name || '')}));
+    });
+    return {gi, name: g.name, to, list};
+  });
+}
+function buHtml(){
+  const ppl = buPeople().sort((a, b) => a.name.localeCompare(b.name)), plan = buPlan();
+  const go = plan.reduce((n, p) => n + p.list.filter(x => ['new', 'move', 'busy'].includes(x.st)).length, 0), who = new Set(plan.filter(p => p.to && p.list.some(x => x.id)).map(p => p.to)).size;
+  const off = plan.reduce((a, p) => a.concat(p.list.filter(x => x.st === 'off').map(x => x.room)), []), noName = plan.filter(p => !p.to && p.list.some(x => x.id));
+  const tag = x => x.st === 'off' ? BT('not on the Board', 'no está en el Board', 'não está no Board', 'pa sou Board la') : x.st === 'dup' ? BT('also with ', 'también con ', 'também com ', 'tou avèk ') + x.also : x.st === 'move' ? BT('was ', 'era de ', 'era de ', 'te pou ') + bwFirst(x.from)
+    : x.st === 'busy' ? BT('being cleaned by ', 'la limpia ', 'em limpeza: ', 'ap netwaye: ') + bwFirst(x.from) : x.st === 'same' ? BT('already hers', 'ya era suya', 'já era dela', 'te deja pou li') : x.kind === 'co' ? 'C/O' : x.kind === 'so' ? 'SO' : '';
+  const row = p => `<div class="buhk${p.to ? '' : ' none'}"><div class="buhd"><div><small>${esc(BT('In the file', 'En la tabla', 'No arquivo', 'Nan fichye a'))}</small><b>${esc(p.name)}</b></div>
+    <label><small>${esc(BT('In FrankShift', 'En FrankShift', 'No FrankShift', 'Nan FrankShift'))}</small><select data-bupick="${p.gi}"><option value="">${esc(BT('— Pick who it is —', '— Elige quién es —', '— Escolha quem é —', '— Chwazi kiyès li ye —'))}</option>${ppl.map(x => `<option value="${esc(x.id)}"${x.id === p.to ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label></div>
+    <div class="burms">${p.list.map(x => `<span class="burm" data-st="${x.st}"><b>${esc(x.room)}</b>${tag(x) ? `<i>${esc(tag(x))}</i>` : ''}</span>`).join('')}</div>
+    ${p.to ? '' : `<p class="buwhy">${esc(BT('This name is not on the team. Pick who it is, or these rooms stay Not assigned.', 'Este nombre no está en el equipo. Elige quién es, o estos cuartos quedan Sin asignar.', 'Este nome não está na equipe. Escolha quem é, ou estes quartos ficam Sem atribuir.', 'Non sa a pa nan ekip la. Chwazi kiyès li ye, oswa chanm sa yo rete San asiyen.'))}</p>`}</div>`;
+  return `<div data-noi18n class="budlg"><h2>${esc(BT('Check the boards before handing out', 'Revisa las tablas antes de repartir', 'Confira os quadros antes de distribuir', 'Verifye tablo yo anvan ou separe chanm yo'))}</h2>
+    <p class="hint">${esc(BU.file)} · ${esc(BT(`${go} rooms for ${who} housekeepers`, `${go} cuartos para ${who} housekeepers`, `${go} quartos para ${who} housekeepers`, `${go} chanm pou ${who} housekeeper`))}</p>
+    ${noName.length ? `<p class="buwarn">${esc(BT(`${noName.length} name${noName.length > 1 ? 's' : ''} from the file did not match anyone. Pick who it is below.`, `${noName.length} nombre${noName.length > 1 ? 's' : ''} de la tabla no coincide${noName.length > 1 ? 'n' : ''} con nadie. Elige quién es abajo.`, `${noName.length} nome${noName.length > 1 ? 's' : ''} do arquivo não bate${noName.length > 1 ? 'm' : ''} com ninguém. Escolha quem é abaixo.`, `${noName.length} non nan fichye a pa koresponn ak pèsonn. Chwazi kiyès li ye anba a.`))}</p>` : ''}
+    ${off.length ? `<p class="buwarn">${esc(BT(`Not on today's Board, so left out: ${off.join(', ')}.`, `No están en el Board de hoy, así que se quedan fuera: ${off.join(', ')}.`, `Não estão no Board de hoje, então ficam de fora: ${off.join(', ')}.`, `Yo pa sou Board jodi a, kidonk yo rete deyò: ${off.join(', ')}.`))}</p>` : ''}
+    <div class="bulist">${plan.map(row).join('')}</div>
+    <div class="btnrow" style="margin-top:14px"><button class="btn pri" type="button" id="buGo"${go ? '' : ' disabled'}>${esc(BT(`Hand out ${go} rooms`, `Repartir ${go} cuartos`, `Distribuir ${go} quartos`, `Separe ${go} chanm`))}</button><button class="btn" type="button" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`;
+}
+function buOpen(groups, file){
+  BU.groups = groups; BU.file = file || ''; BU.pick = {};
+  const al = ls.get(buAliasKey(), {}) || {}, m = shMatch(groups.map(g => ({name: g.name})), buPeople(), al);
+  m.forEach((x, i) => { if (x.id) BU.pick[i] = x.id; });
+  openModal(buHtml()); buWire();
+}
+function buWire(){
+  const box = $('#modalBody'); if (!box) return;
+  box.querySelectorAll('[data-bupick]').forEach(s => s.onchange = () => { const i = +s.dataset.bupick, key = shFold(BU.groups[i].name);
+    BU.pick[i] = s.value; const al = ls.get(buAliasKey(), {}) || {}; if (s.value) al[key] = s.value; else delete al[key]; ls.set(buAliasKey(), al);
+    box.innerHTML = buHtml(); buWire(); });
+  const g = $('#buGo'); if (g) g.onclick = buGo;
+}
+async function buGo(){
+  const plan = buPlan(), busy = plan.reduce((a, p) => a.concat(p.list.filter(x => x.st === 'busy')), []);
+  if (busy.length && !await bwAsk(BT('Move rooms being cleaned?', '¿Mover cuartos que se están limpiando?', 'Mover quartos que estão sendo limpos?', 'Deplase chanm k ap netwaye?'),
+      busy.map(x => BT(`${bwFirst(x.from)} is cleaning ${x.room}.`, `${bwFirst(x.from)} está limpiando la ${x.room}.`, `${bwFirst(x.from)} está limpando o ${x.room}.`, `${bwFirst(x.from)} ap netwaye ${x.room}.`)).join(' ') + ' ' + BT('Hand them out as the file says?', '¿Repartirlos como dice la tabla?', 'Distribuir como diz o arquivo?', 'Separe yo jan fichye a di?'), BT('Yes, as the file says', 'Sí, como la tabla', 'Sim, como o arquivo', 'Wi, jan fichye a di'))) { openModal(buHtml()); return buWire(); }
+  const by = {}; plan.forEach(p => { if (!p.to) return; p.list.filter(x => ['new', 'move', 'busy'].includes(x.st)).forEach(x => { (by[p.to] = by[p.to] || []).push({room: x.room, kind: x.kind}); }); });
+  const ids = Object.keys(by); let d = null, n = 0;
+  const b = $('#buGo'); if (b) { b.disabled = true; b.textContent = BT('Handing out…', 'Repartiendo…', 'Distribuindo…', 'Ap separe…'); }
+  try {
+    for (const id of ids) for (let i = 0; i < by[id].length; i += 60) { d = await call('sc_board_assign', {p_date: BD.date, p_staff: id, p_rooms: by[id].slice(i, i + 60)}); n += by[id].slice(i, i + 60).length; }
+    const who = bwWho(); ls.set(bwKey(), who.concat(ids.filter(id => !who.includes(id))));
+    closeModal(); if (d) bdSet(d, true); BW.tab = 'asg'; bdRender(); pip();
+    toast(esc(BT(`${n} rooms handed out to ${ids.length} housekeepers from the boards file.`, `${n} cuartos repartidos a ${ids.length} housekeepers desde la tabla.`, `${n} quartos distribuídos para ${ids.length} housekeepers pelo arquivo dos quadros.`, `${n} chanm separe bay ${ids.length} housekeeper dapre fichye tablo yo.`)), 'new');
+  } catch (e) { toast(esc(bdErr(e))); bdFetch(true); if (b) { b.disabled = false; b.textContent = BT('Try again', 'Intentar otra vez', 'Tentar de novo', 'Eseye ankò'); } }
+}
+$('#view-board').addEventListener('click', e => {
+  if (!e.target.closest || !e.target.closest('[data-bwup]')) return;
+  e.stopPropagation();
+  let inp = $('#buFile'); if (!inp) { inp = document.createElement('input'); inp.type = 'file'; inp.id = 'buFile'; inp.hidden = true; inp.accept = '.pdf,.xlsx,.xls,.csv,application/pdf'; document.body.appendChild(inp);
+    inp.onchange = async () => { const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+      toast(esc(BT('Reading the boards…', 'Leyendo las tablas…', 'Lendo os quadros…', 'Ap li tablo yo…')));
+      try { buOpen(await buRead(f), f.name); } catch (er) { toast(esc(buErr(er))); } }; }
+  inp.click();
+}, true);
+if (typeof window !== 'undefined') window.__fsBu = {buOpen, buPlan, buRead, buParse, BU};
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();
