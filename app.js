@@ -3591,7 +3591,7 @@ $('#forgotBtn').onclick = async () => {
 function signOut(expired){
   const t = S.token; S.token = null; S.me = null; authToSW(); ls.del('sc.token'); ls.del('sc.me'); ls.del('sc.kpiOk'); S.kpiOk = null; if (NF) { NF.off = new Set(); NF.loaded = false; } ls.del('sc.nfOff'); clearInterval(timer); S.knownLater.clear(); try { const f = $('#mapFrame'); f.removeAttribute('src'); f.dataset.h = ''; } catch {}
   if (t && !expired) rpc('sc_logout', {p_token: t}).catch(() => {});
-  S.known.clear(); S.firstLoad = true; S.syncFp = null; S.syncTxt = null; showLogin(expired ? ERR.SESSION_EXPIRED : '');
+  S.known.clear(); S.firstLoad = true; S.syncFp = null; S.syncTxt = null; if (expired) { const md = $('#modal'); if (md) md.hidden = true; } showLogin(expired ? ERR.SESSION_EXPIRED : '');
 }
 $('#whoBtn').onclick = () => {
   openModal(`<div class="pfrow" style="margin-bottom:14px"><span class="av${avClass(S.me.id)}" style="background:${roleColor(S.me.role)}">${esc(initials(S.me.name))}</span>
@@ -4671,8 +4671,9 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.14';
+const APP_VERSION = '2.25.15';
 const CHANGES = [
+  {v:'2.25.15', d:'2026-12-18', en:['Inspection checklist: added Toilet, Bathtub, Fridge and Microwave (16 points; A/C was already there). If the sign-in on a phone has ended, the open window closes and the sign-in screen shows, instead of a red line under the photos.'], es:['Lista de inspección: se agregaron Inodoro, Bañera, Nevera y Microondas (16 puntos; A/C ya estaba). Si la sesión de un teléfono terminó, la ventana abierta se cierra y sale la pantalla para entrar, en vez de una línea roja debajo de las fotos.']},
   {v:'2.25.14', d:'2026-12-18', en:['Board: Upload Boards in place of the Hotel map tab (the map stays in the Menu). Upload the boards file from SynXis: FrankShift reads who has which rooms, shows names that do not match the team and rooms not on the Board, and hands the rooms out after you check it.'], es:['Board: Subir tablas en lugar de la pestaña Hotel map (el mapa sigue en el Menú). Sube el archivo de las tablas de SynXis: FrankShift lee quién tiene qué cuartos, te muestra los nombres que no coinciden con el equipo y los cuartos que no están en el Board, y reparte los cuartos cuando lo revisas.']},
   {v:'2.25.13', d:'2026-12-18', en:['Phone Menu in order: the groups show 3 per row with their icon and name, and the Menu takes the width of the phone. Finance and Me now have their Portuguese and Kreyòl names. With 9 groups the names were piled on one line.'], es:['Menú del teléfono en orden: los grupos salen de 3 en 3 con su ícono y su nombre, y el Menú toma el ancho del teléfono. Finanzas y Yo ya tienen su nombre en portugués y kreyòl. Con 9 grupos los nombres quedaban encimados en una línea.']},
   {v:'2.25.12', d:'2026-12-18', en:['Menu: new Engineering group with Maintenance To-Do (the To-Do with only Maintenance requests) and Projects, which moved here from Housekeeping. The To-Do under Today stays as it was.'], es:['Menú: nuevo grupo Ingeniería con To-Do Mantenimiento (el To-Do solo con los pedidos de Mantenimiento) y Proyectos, que pasó aquí desde Housekeeping. El To-Do de Hoy sigue igual.']},
@@ -7811,9 +7812,10 @@ function bdReturn(id){
 }
 /* 1.36.0: inspection with score. Every item starts as OK; the supervisor taps what failed.
    Approve: Vacant/Ready (small failures can still pass). Send back: the failed items become the note, with up to 5 photos */
-const BD_CHECK = [['bed', 'Bed', 'Cama'], ['bath', 'Bathroom', 'Baño'], ['mirrors', 'Mirrors & glass', 'Espejos y vidrios'], ['dust', 'Dust', 'Polvo'],
+const BD_CHECK = [['bed', 'Bed', 'Cama'], ['bath', 'Bathroom', 'Baño'], ['toilet', 'Toilet', 'Inodoro'], ['tub', 'Bathtub', 'Bañera'],
+  ['mirrors', 'Mirrors & glass', 'Espejos y vidrios'], ['dust', 'Dust', 'Polvo'],
   ['floor', 'Floor & vacuum', 'Piso y aspirado'], ['trash', 'Trash', 'Basura'], ['towels', 'Towels', 'Toallas'], ['amenities', 'Amenities', 'Amenities'],
-  ['ac', 'A/C', 'A/C'], ['tv', 'TV & remote', 'TV y control'], ['lights', 'Lights', 'Luces'], ['smell', 'Smell', 'Olor']];
+  ['ac', 'A/C', 'A/C'], ['fridge', 'Fridge', 'Nevera'], ['microwave', 'Microwave', 'Microondas'], ['tv', 'TV & remote', 'TV y control'], ['lights', 'Lights', 'Luces'], ['smell', 'Smell', 'Olor']];
 const bdCheckName = k => { const c = BD_CHECK.find(x => x[0] === k); return c ? L2(c[1], c[2]) : k; };
 function bdInspect(id){
   const r = (BD.rooms || []).find(x => x.id === id); if (!r) return;
@@ -15068,7 +15070,8 @@ const pfMonth = ym => new Date(ym + '-15T12:00:00Z').toLocaleDateString(LOC(), {
 const pfHot = id => ['MGT', 'FDT', 'HWY'].includes(id) ? `var(--h-${id})` : 'var(--accent)';
 const pfHotels = () => (S.hotels || []).map(h => h.id).filter(Boolean);
 const PF_ITEM = {ac: ['AC', 'AC'], tv: ['TV', 'TV'], bed: ['Bed', 'Cama'], bath: ['Bathroom', 'Baño'], dust: ['Dust', 'Polvo'], floor: ['Floor', 'Piso'], smell: ['Smell', 'Olor'],
-  trash: ['Trash', 'Basura'], lights: ['Lights', 'Luces'], towels: ['Towels', 'Toallas'], mirrors: ['Mirrors', 'Espejos'], amenities: ['Amenities', 'Amenities']};
+  trash: ['Trash', 'Basura'], lights: ['Lights', 'Luces'], towels: ['Towels', 'Toallas'], mirrors: ['Mirrors', 'Espejos'], amenities: ['Amenities', 'Amenities'],
+  toilet: ['Toilet', 'Inodoro'], tub: ['Bathtub', 'Bañera'], fridge: ['Fridge', 'Nevera'], microwave: ['Microwave', 'Microondas']};
 const PF_KIND = {late: ['Late', 'Llegó tarde'], early: ['Left early', 'Salió temprano'], callout: ['Called out late', 'Llamó tarde para faltar'], noshow: ['No call, no show', 'No llamó y no vino']};
 const PF_KIND_HINT = {late: ['More than 7 minutes late · ½', 'Más de 7 minutos tarde · ½'], early: ['Without approval · ½', 'Sin aprobación · ½'],
   callout: ['Less than 2 hours notice · 1', 'Menos de 2 horas de aviso · 1'], noshow: ['2 points', '2 puntos']};
@@ -22185,5 +22188,11 @@ $('#view-board').addEventListener('click', e => {
   inp.click();
 }, true);
 if (typeof window !== 'undefined') window.__fsBu = {buOpen, buPlan, buRead, buParse, BU};
+[['Bed', 'Cama', 'Kabann'], ['Bathroom', 'Banheiro', 'Twalèt'], ['Toilet', 'Vaso sanitário', 'Klozèt'], ['Bathtub', 'Banheira', 'Benyen'],
+ ['Mirrors & glass', 'Espelhos e vidros', 'Miwa ak vit'], ['Dust', 'Poeira', 'Pousyè'], ['Floor & vacuum', 'Piso e aspirador', 'Planche ak aspiratè'],
+ ['Trash', 'Lixo', 'Fatra'], ['Towels', 'Toalhas', 'Sèvyèt'], ['Amenities', 'Amenities', 'Amenities'], ['A/C', 'Ar-condicionado', 'Èkondisyone'],
+ ['Fridge', 'Geladeira', 'Frijidè'], ['Microwave', 'Micro-ondas', 'Mikwo-ond'], ['TV & remote', 'TV e controle', 'TV ak telekòmand'],
+ ['Lights', 'Luzes', 'Limyè'], ['Smell', 'Cheiro', 'Odè'], ['Mirrors', 'Espelhos', 'Miwa']
+].forEach(([k, p, h]) => { if (XON && !XMAP.has(k)) XMAP.set(k, XI ? h : p); });
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();
