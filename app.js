@@ -2695,7 +2695,8 @@ function menuSet(d){
   if (!S.owner) { const ov = S.secOv; S.menuHid = S.menuHid.filter(k => ov[k] !== 'on').concat(Object.keys(ov).filter(k => ov[k] === 'off' && !S.menuHid.includes(k))); } // the server already does this; kept here so both agree
   const hid = new Set(S.menuHid);
   document.querySelectorAll('button[data-tab]').forEach(b => b.classList.toggle('menuoff', hid.has(b.dataset.tab)));
-  { const td = $('#tdTab'); if (td) td.classList.toggle('menuoff', hid.has('orders') && hid.has('eng')); } // 1.75.0 To-Do: Housekeeping and Front desk, or Maintenance
+  { const td = $('#tdTab'); if (td) td.classList.toggle('menuoff', hid.has('orders') && hid.has('eng')); }
+  { const mt = $('#mtTab'); if (mt) mt.classList.toggle('menuoff', hid.has('eng')); } // 2.25.12 Maintenance To-Do follows To-Do: Maintenance // 1.75.0 To-Do: Housekeeping and Front desk, or Maintenance
   { const gt = $('#gqTab'); if (gt && !soOk('guests', perm('guests'))) gt.classList.add('menuoff'); } // guest check-in: Front desk and the superuser only
   { const pt = $('#pkTab'); if (pt && !soOk('pkgs', perm('pkgs'))) pt.classList.add('menuoff'); } // package log: Front desk, Managers and the superuser
   { const rt = $('#raTab'); if (rt) rt.classList.toggle('menuoff', !soOk('raudit', kpiAllowed())); }
@@ -4670,8 +4671,9 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.11';
+const APP_VERSION = '2.25.12';
 const CHANGES = [
+  {v:'2.25.12', d:'2026-12-18', en:['Menu: new Engineering group with Maintenance To-Do (the To-Do with only Maintenance requests) and Projects, which moved here from Housekeeping. The To-Do under Today stays as it was.'], es:['Menú: nuevo grupo Ingeniería con To-Do Mantenimiento (el To-Do solo con los pedidos de Mantenimiento) y Proyectos, que pasó aquí desde Housekeeping. El To-Do de Hoy sigue igual.']},
   {v:'2.25.11', d:'2026-12-18', en:['Inventory: tap Below par, Thrown out this month or Received this month to see what makes up the number: each item, and each report with its date, who, pieces, note and photos.'], es:['Inventory: toca Bajo el par, Botado este mes o Recibido este mes para ver lo que forma ese número: cada artículo, y cada reporte con su fecha, quién, piezas, nota y fotos.']},
   {v:'2.25.10', d:'2026-12-17', en:['Hotel accounts: the icon picker moved to the end of the account form, after Notes.'], es:['Cuentas del hotel: la sección de íconos pasó al final del formulario de la cuenta, después de Notas.']},
   {v:'2.25.9', d:'2026-12-17', en:['Projects: a Print button on each project prints it on one letter page with the same template as the housekeepers\' Board sheet: engineer, type, status, due date, its rooms with blank In, Out and Insp. columns, the notes and signatures.', 'Laundry Supplies: each product sits in its own panel and its tags wrap to a second line, so nothing runs over the next product. Settings stays at the right.'], es:['Proyectos: un botón Imprimir en cada proyecto lo imprime en una hoja carta con la misma plantilla de la hoja de las housekeepers: ingeniero, tipo, estado, fecha límite, sus habitaciones con columnas Entrada, Salida e Insp. en blanco, las notas y las firmas.', 'Suministros de Laundry: cada producto va en su propio recuadro y sus etiquetas bajan a otra línea, así nada queda encima del siguiente producto. Parámetros queda a la derecha.']},
@@ -17431,11 +17433,11 @@ async function plExport(){
 // 1.29.0: a 'Me' group with what each person asks for themselves
 // 1.75.0: six groups (Arian's idea): Workspace, Shift Log, Front Desk, Housekeeping, Me, Management
 // 2.0.0: eight groups with plain names: Today, Shift, Front Desk, Housekeeping, Revenue, Finance, Team, Me
-const MCATS = [['ops', 'Today', 'Hoy'], ['log', 'Shift', 'Turno'], ['res', 'Front Desk', 'Front Desk'], ['hk', 'Housekeeping', 'Housekeeping'], ['rev', 'Revenue', 'Revenue'], ['fin', 'Finance', 'Finanzas'], ['mgmt', 'Management', 'Gerencia'], ['me', 'Me', 'Yo']];
-const CAT_TABS = {log: ['passon', 'lost', 'srep', 'radio', 'wqa'], res: ['rview', 'guests', 'pkgs', 'resv'], hk: ['board', 'hkhist', 'hkplan', 'laundry', 'linv', 'proj'], rev: ['kpi', 'raudit', 'livefc', 'gss', 'naudit'], fin: ['inv', 'pl'], mgmt: ['smk', 'perf', 'acct', 'team'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm']};
+const MCATS = [['ops', 'Today', 'Hoy'], ['log', 'Shift', 'Turno'], ['res', 'Front Desk', 'Front Desk'], ['hk', 'Housekeeping', 'Housekeeping'], ['mnt', 'Engineering', 'Ingeniería'], ['rev', 'Revenue', 'Revenue'], ['fin', 'Finance', 'Finanzas'], ['mgmt', 'Management', 'Gerencia'], ['me', 'Me', 'Yo']];
+const CAT_TABS = {log: ['passon', 'lost', 'srep', 'radio', 'wqa'], res: ['rview', 'guests', 'pkgs', 'resv'], hk: ['board', 'hkhist', 'hkplan', 'laundry', 'linv'], mnt: ['mtodo', 'proj'], rev: ['kpi', 'raudit', 'livefc', 'gss', 'naudit'], fin: ['inv', 'pl'], mgmt: ['smk', 'perf', 'acct', 'team'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm']};
 const RES_TABS = CAT_TABS.res;
 // 2.17.0: Schedule Maker sits under Shift for anyone who is not a manager, so supervisors never see a Management group
-const catOf = t => t === 'smk' && S.me && !isAdmin() ? 'log' : (Object.keys(CAT_TABS).find(k => CAT_TABS[k].includes(t)) || 'ops');
+const catOf = t => t === 'smk' && S.me && !isAdmin() ? 'log' : t === 'eng' && typeof TD !== 'undefined' && TD.only ? 'mnt' : (Object.keys(CAT_TABS).find(k => CAT_TABS[k].includes(t)) || 'ops');
 const catOk = c => MCATS.some(m => m[0] === c) ? c : 'ops';
 S.cat = catOk(ls.get('sc.cat', 'ops'));
 (function catBuild(){
@@ -17445,6 +17447,7 @@ S.cat = catOk(ls.get('sc.cat', 'ops'));
     log: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>', mgmt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
     ops: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>',
     res: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 15l2 2 4-4"/></svg>',
+    mnt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18h20M4 18v-1a8 8 0 0 1 16 0v1"/><path d="M10 10V5h4v5"/><path d="M4 18v2h16v-2"/></svg>',
     hk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 19v-7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v7M2 15h20M2 19v2M22 19v2M6 10V7a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg>',
     me: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'};
   g.innerHTML = MCATS.map(([k, en, es]) => `<button type="button" class="mcat" data-cat="${k}" aria-pressed="${S.cat === k}" title="${esc(L2(en, es))}"><span class="tic">${ico[k]}<span class="ccnt" hidden></span></span><span class="tl">${esc(L2(en, es))}</span></button>`).join('');
@@ -17634,10 +17637,10 @@ function tdHeadPaint(){
   const scope = all.filter(o => cats.includes(o.category));
   const open = scope.filter(o => o.status === 'open' && !isLater(o)).length, prog = scope.filter(o => o.status === 'in_progress' && !isLater(o)).length;
   const done = scope.filter(o => o.status === 'done' && o.done_at && dayNY(o.done_at) === today).length;
-  const deps = TD_DEPS.filter(([k]) => k === 'mt' ? tdMt() : k === 'all' ? tdHk() : tdHk());
+  const deps = TD.only ? [] : TD_DEPS.filter(([k]) => k === 'mt' ? tdMt() : k === 'all' ? tdHk() : tdHk());
   const live = c => all.filter(o => tdCats(c).includes(o.category) && tdLive(o)).length;
   const nMine = scope.filter(o => tdLive(o) && o.assigned_to === mine).length, nLater = scope.filter(o => isLater(o)).length;
-  const mod = tdMod(), dashOk = DESK_MQ.matches && tdHk(), onDash = TD.dash && dashOk;
+  const mod = tdMod(), dashOk = DESK_MQ.matches && tdHk() && !TD.only, onDash = TD.dash && dashOk;
   const stat = (n, en, es, c) => `<div class="tdst" style="--c:${c}"><b>${n}</b><span>${esc(L2(en, es))}</span></div>`;
   el.className = 'tdhead'; el.setAttribute('data-noi18n', '');
   el.innerHTML = `<div class="tdstats">${stat(open, 'Open', 'Abiertas', 'var(--accent)')}${stat(prog, 'In progress', 'En proceso', 'var(--high)')}${stat(done, 'Completed today', 'Completadas hoy', 'var(--ok)')}
@@ -22015,5 +22018,37 @@ async function liStatOpen(k){
     const b = document.querySelector(`#modalBody [data-libig="${r.id}"][data-n="${n}"]`); if (b) b.innerHTML = liPhImg(r.id, n);
   }
 }
+/* 2.25.12 Engineering group in the menu (Franklin, Dec 18): Maintenance To-Do (the To-Do with only Maintenance requests, no department chips)
+   and Projects, moved from Housekeeping. Today's To-Do stays as it was. Who sees what does not change: Maintenance To-Do follows the
+   'eng' permission (To-Do: Maintenance), Projects its own. */
+[
+  ['Maintenance To-Do', 'To-Do Manutenção', 'To-Do Mentnans'],
+].forEach(([k, p, h]) => { k = k.trim(); if (!XMAP.has(k)) XMAP.set(k, (XI ? h : p).trim()); });
+{ const t = document.querySelector('#mtTab .tl'); if (t) t.textContent = L2('Maintenance To-Do', 'To-Do Mantenimiento'); }
+TD.only = false; TD.dep0 = null;
+function mtSel(){
+  document.querySelectorAll('#tabs button[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === 'mtodo')));
+  try { catPaint(); mnApply(); } catch {}
+}
+const mtRawTab = setTab;
+setTab = function(t){
+  if (t === 'mtodo') {
+    if (!S.me || !tdMt()) return mtRawTab('chat');
+    if (!TD.only) TD.dep0 = TD.dep;
+    TD.only = true; TD.dep = 'mt'; TD.dash = false;
+    const r = mtRawTab('eng');
+    if (S.tab === 'eng') mtSel(); else { TD.only = false; TD.dep = TD.dep0; }
+    return r;
+  }
+  if (TD.only) { TD.only = false; TD.dep = TD.dep0; }
+  return mtRawTab(t);
+};
+const mtRawCount = tdCount;
+tdCount = function(){
+  mtRawCount();
+  const b = document.getElementById('mtCnt'); if (!b || !S.me) return;
+  const n = tdMt() ? (S.orders || []).filter(o => o.category === 'maintenance' && tdLive(o)).length : 0, t = n ? String(n) : '';
+  if (b.textContent !== t) b.textContent = t;
+};
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();
