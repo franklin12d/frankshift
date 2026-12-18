@@ -2588,7 +2588,7 @@ async function loadTeam(){
       rep.map(r => `<tr><td>${esc(r.hotel)}</td><td>${r.open}</td><td>${r.created}</td><td>${r.done}</td><td>${r.avg_minutes == null ? '–' : r.avg_minutes + ' min'}</td><td>${r.lost_held}</td><td>${r.lost_over_90}</td></tr>`).join('');
     $('#staffList').innerHTML = staff.map(s => `<div class="li withav" data-staff="${s.id}"><span class="av${avClass(s.id)}" style="background:${roleColor(s.role)}">${esc(initials(s.first_name + ' ' + s.last_name))}</span><div class="grow">
         <div class="t1">${esc(s.first_name)} ${esc(s.last_name)} <span class="uname">${esc(s.username || '')}</span> ${S.hotel && s.home && s.home !== S.hotel.id ? `<span class="pill from">${esc(tr('From'))} <span data-noi18n>${esc(hotelShort(s.home))}</span></span>` : ''} ${s.reset_requested && s.active ? '<span class="pill ask">Asked for PIN reset</span>' : ''} ${!s.active ? '<span class="pill">Inactive</span>' : s.locked ? '<span class="pill warn">Locked</span>' : s.pin_set ? '<span class="pill ok">PIN set</span>' : s.code_until ? `<span class="pill ask">${esc(tr('Code until'))} <span data-noi18n>${esc(fmtDate(T(s.code_until)) + ' ' + fmtTime(T(s.code_until)))}</span></span>` : '<span class="pill warn">Not active yet</span>'}</div>
-        <div class="t2 posln" data-noi18n>${esc(posName(s.position || s.role))} · ${esc(posChip(posOf(s.position || s.role)))}${!s.active && s.left_at ? ' · ' + esc(L2('Left ', 'Baja ') + fmtDate(T(s.left_at)) + (s.left_reason ? ' · ' + reasonName(s.left_reason) : '') + (s.left_note ? ' · ' + s.left_note : '')) : ''}</div>
+        <div class="t2 posln" data-noi18n>${esc(posNames(s))} · ${esc(posChip(posOf(s.position || s.role)))}${!s.active && s.left_at ? ' · ' + esc(L2('Left ', 'Baja ') + fmtDate(T(s.left_at)) + (s.left_reason ? ' · ' + reasonName(s.left_reason) : '') + (s.left_note ? ' · ' + s.left_note : '')) : ''}</div>
         <div class="t2">${s.last_seen ? 'Last seen ' + fmtDate(T(s.last_seen)) + ' ' + fmtTime(T(s.last_seen)) : 'Never signed in'}</div>${devPills(s)}${s.phone || s.email ? `<div class="t2" data-noi18n>${esc([s.phone, s.email].filter(Boolean).join(' · '))}</div>` : ''}
         ${staffCtl(s)}</div></div>`).join('');
     S.adminStaff = staff;
@@ -2620,7 +2620,7 @@ function staffCtl(s){
   return `<div class="btnrow" style="margin-top:6px"><select class="btn sm" data-role data-noi18n aria-label="${esc(L2('Position', 'Puesto'))}">${posOptions(s.position || s.role, true)}</select>
         <button class="btn sm" data-save>Save</button>${resetBtn}
         ${codeBtn}<button class="btn sm" data-active="${s.active ? 0 : 1}">${s.active ? 'Deactivate' : 'Reactivate'}</button><button class="btn sm" data-photo>Photo</button>${menuBtn}${secBtn}${histBtn}</div>
-        ${depts}${accessHtml(s)}`;
+        ${depts}${xposHtml(s)}${accessHtml(s)}`;
 }
 /* Menu permissions: managers choose which sections each role, or each person, sees. Chat and Manager always show; the superuser always sees everything */
 const MENU_SECS = [['passon', 'Pass-on', 'Entregas'], ['srep', 'Shift Report', 'Shift Report'], ['orders', 'To-Do: Housekeeping and Front desk', 'To-Do: Housekeeping y Recepción'], ['eng', 'To-Do: Maintenance', 'To-Do: Mantenimiento'], ['map', 'Hotel map', 'Mapa del hotel'],
@@ -2639,9 +2639,9 @@ const SO_SECS = [['home', 'Home', 'Inicio', 'app'], ['orders', 'To-Do: Housekeep
   ['inv', 'Invoice', 'Invoice', 'iv'], ['pl', 'P&L', 'P&L', 'iv'], ['gss', 'GSS', 'GSS', 'iv'], ['naudit', 'Night Audit', 'Night Audit', 'iv'], ['perf', 'Performance', 'Performance', 'srv'], ['acct', 'Accounts', 'Cuentas', 'iv']];
 // what Auto gives this person today (position, the Menu managers set, and the role locks). A guide for the superuser; the server decides
 function soBase(s, k){
-  const pid = s.position || s.role, p = posOf(pid), r = s.role, perms = p.perms || [], mg = ['mgr', 'sub'].includes(r);
+  const pid = s.position || s.role, p = posOf(pid), r = s.role, xs = (s.extra_pos || []).map(posOf), perms = [...new Set((p.perms || []).concat(...xs.map(x => x.perms || [])))], mg = ['mgr', 'sub'].includes(r);
   const own = MR.rules && MR.rules.staff && MR.rules.staff[s.id];
-  const hid = new Set(own || (MR.rules && MR.rules.roles && MR.rules.roles[pid]) || p.menu_hidden || []);
+  const hid = new Set(own || ((MR.rules && MR.rules.roles && MR.rules.roles[pid]) || p.menu_hidden || []).filter(k => xs.every(x => ((MR.rules && MR.rules.roles && MR.rules.roles[x.id]) || x.menu_hidden || []).includes(k))));
   hid.add('resv'); if (!perms.includes('guests')) hid.add('guests'); if (!perms.includes('pkgs')) hid.add('pkgs');
   switch (k) {
     case 'inv': case 'pl': case 'gss': case 'naudit': case 'perf': return mg;
@@ -2884,6 +2884,7 @@ const staffRowClick = async e => {
   if (e.target.matches('[data-menu]')) return menuPerson(s);
   if (e.target.matches('[data-secs]')) return secPerson(s);
   if (e.target.matches('[data-hist]')) return logModal(s);
+  if (e.target.matches('[data-xpos]')) return xposModal(s);
   if (e.target.matches('[data-kpiacc]')) {
     const on = !(S.kpiAcc && S.kpiAcc.has(s.id)); e.target.disabled = true;
     try { S.kpiAcc = new Set((await call('sc_kpi_access', {p_staff: s.id, p_on: on})) || []);
@@ -3067,6 +3068,7 @@ function logText(r){
     case 'superuser': return L2('Superuser or all-hotel access changed', 'Cambió el acceso de superusuario o a todos los hoteles');
     case 'locked': return L2('Locked after 5 wrong tries', 'Bloqueado tras 5 intentos equivocados');
     case 'alerts': return L2('Extra alerts changed', 'Cambiaron los avisos extra');
+    case 'extra_pos': return L2('Other positions: ', 'Otras posiciones: ') + ((d.from || []).map(posName).join(', ') || '–') + ' → ' + ((d.to || []).map(posName).join(', ') || '–');
     case 'phone': return L2('Phone changed', 'Teléfono cambiado');
     case 'hotel_added': return L2('Can now use ', 'Ahora puede usar ') + hotelShort(d.hotel);
     case 'hotel_removed': return L2('Can no longer use ', 'Ya no puede usar ') + hotelShort(d.hotel);
@@ -3595,10 +3597,10 @@ function signOut(expired){
 }
 $('#whoBtn').onclick = () => {
   openModal(`<div class="pfrow" style="margin-bottom:14px"><span class="av${avClass(S.me.id)}" style="background:${roleColor(S.me.role)}">${esc(initials(S.me.name))}</span>
-  <div><h2 style="margin:0">${esc(S.me.name)}</h2><p class="lead" style="margin:2px 0 8px"><span data-noi18n>${esc(posName(S.me.position || S.me.role))}</span> · ${esc(S.hotel ? S.hotel.name : '')}${S.me.username ? ` · User <span class="uname">${esc(S.me.username)}</span>` : ''}</p>
+  <div><h2 style="margin:0">${esc(S.me.name)}</h2><p class="lead" style="margin:2px 0 8px"><span data-noi18n>${esc(mePosTxt())}</span> · ${esc(S.hotel ? S.hotel.name : '')}${S.me.username ? ` · User <span class="uname">${esc(S.me.username)}</span>` : ''}</p>
   <div class="btnrow"><button class="btn sm gearbtn" id="mSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span>Settings</span></button><button class="btn sm gearbtn" id="reloadBtn" title="Refresh the app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span>Refresh</span></button></div></div></div>
   <div class="sect" style="margin-top:0;border-top:0;padding-top:0"><h3>Shift</h3><div class="shiftrow"><p class="hint" style="margin:0">${onShift() ? 'On shift: you get the alerts meant for you.' : 'Off shift: you only get urgent alerts.'}</p><button class="btn sm ${onShift() ? '' : 'pri'}" id="mShift">${onShift() ? 'Go off shift' : 'Start shift'}</button></div></div>
-  <div class="sect"><h3>App</h3><p class="hint">${esc(appLabel())}</p>${standalone ? '' : '<button class="btn sm pri" id="mInstall">Install app</button>'}</div>
+  ${workAsHtml()}<div class="sect"><h3>App</h3><p class="hint">${esc(appLabel())}</p>${standalone ? '' : '<button class="btn sm pri" id="mInstall">Install app</button>'}</div>
   <div class="sect" data-noi18n><h3>${esc(L2('Notifications', 'Notificaciones'))}</h3>${nfSectHtml()}</div>
   <div class="sect"><h3>Sounds</h3><p class="hint">FrankShift has its own tone for new orders and a stronger one for urgent orders.</p>
   <div class="sound-test"><button class="btn sm" id="tNormal">Play new order</button><button class="btn sm" id="tUrgent">Play urgent</button><button class="btn sm" id="tPip">Play chat pip</button></div></div>
@@ -4671,8 +4673,9 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.15';
+const APP_VERSION = '2.25.16';
 const CHANGES = [
+  {v:'2.25.16', d:'2026-12-18', en:['Team: a person can have up to 3 other positions besides the main one (Team card, Other positions). They see and can do what each of their positions allows. The main position stays for their name, the Board and Schedule Maker. When the positions are different jobs, like Housekeeper and Houseman, each phone picks which one it works as in the profile.'], es:['Equipo: una persona puede tener hasta 3 posiciones más además de la principal (tarjeta de Equipo, Otras posiciones). Ve y puede hacer lo que permite cada una de sus posiciones. La principal sigue mandando en su nombre, el Board y el Schedule Maker. Cuando son trabajos distintos, como Housekeeper y Houseman, cada teléfono escoge en el perfil como cuál trabaja.']},
   {v:'2.25.15', d:'2026-12-18', en:['Inspection checklist: added Toilet, Bathtub, Fridge and Microwave (16 points; A/C was already there). If the sign-in on a phone has ended, the open window closes and the sign-in screen shows, instead of a red line under the photos.'], es:['Lista de inspección: se agregaron Inodoro, Bañera, Nevera y Microondas (16 puntos; A/C ya estaba). Si la sesión de un teléfono terminó, la ventana abierta se cierra y sale la pantalla para entrar, en vez de una línea roja debajo de las fotos.']},
   {v:'2.25.14', d:'2026-12-18', en:['Board: Upload Boards in place of the Hotel map tab (the map stays in the Menu). Upload the boards file from SynXis: FrankShift reads who has which rooms, shows names that do not match the team and rooms not on the Board, and hands the rooms out after you check it.'], es:['Board: Subir tablas en lugar de la pestaña Hotel map (el mapa sigue en el Menú). Sube el archivo de las tablas de SynXis: FrankShift lee quién tiene qué cuartos, te muestra los nombres que no coinciden con el equipo y los cuartos que no están en el Board, y reparte los cuartos cuando lo revisas.']},
   {v:'2.25.13', d:'2026-12-18', en:['Phone Menu in order: the groups show 3 per row with their icon and name, and the Menu takes the width of the phone. Finance and Me now have their Portuguese and Kreyòl names. With 9 groups the names were piled on one line.'], es:['Menú del teléfono en orden: los grupos salen de 3 en 3 con su ícono y su nombre, y el Menú toma el ancho del teléfono. Finanzas y Yo ya tienen su nombre en portugués y kreyòl. Con 9 grupos los nombres quedaban encimados en una línea.']},
@@ -22194,5 +22197,78 @@ if (typeof window !== 'undefined') window.__fsBu = {buOpen, buPlan, buRead, buPa
  ['Fridge', 'Geladeira', 'Frijidè'], ['Microwave', 'Micro-ondas', 'Mikwo-ond'], ['TV & remote', 'TV e controle', 'TV ak telekòmand'],
  ['Lights', 'Luzes', 'Limyè'], ['Smell', 'Cheiro', 'Odè'], ['Mirrors', 'Espelhos', 'Miwa']
 ].forEach(([k, p, h]) => { if (XON && !XMAP.has(k)) XMAP.set(k, XI ? h : p); });
+/* 2.25.16 More than one position per person. staff.extra_pos holds up to 3 more; the server joins what each one sees and can do.
+   The main position keeps the name, the Board, Schedule Maker and the Team rules. "Working as" (sessions.position_id) switches the role on one phone when the jobs differ */
+const posNames = s => [posName(s.position || s.role)].concat((s.extra_pos || []).map(posName)).join(' + ');
+function mePosTxt(){
+  const a = S.me && Array.isArray(S.me.pos_all) ? S.me.pos_all : null, cur = S.me ? (S.me.position || S.me.role) : '';
+  if (!a || a.length < 2) return posName(cur);
+  return [posName(cur)].concat(a.filter(x => x.id !== cur).map(x => L2(x.name_en, x.name_es))).join(' + ');
+}
+function xposHtml(s){
+  if (!Array.isArray(s.extra_pos) || !s.active) return '';
+  const xs = s.extra_pos;
+  return `<div class="xpos" data-noi18n><span>${esc(L2('Other positions:', 'Otras posiciones:'))}</span>${xs.map(id => `<span class="xchip">${esc(posName(id))}</span>`).join('')}<button class="btn sm" data-xpos>${esc(xs.length ? L2('Change', 'Cambiar') : L2('+ Add', '+ Agregar'))}</button></div>`;
+}
+function xposModal(s){
+  const main = s.position || s.role, cur = s.extra_pos || [];
+  const give = rolesICanGive().filter(p => p.id !== main), ids = new Set(give.map(p => p.id));
+  const fixed = cur.filter(id => !ids.has(id)).map(posOf);
+  const list = give.concat(fixed);
+  const grp = DEPT_ORDER.map(d => { const g = list.filter(p => p.dept === d).sort((a, b) => a.level - b.level || (a.sort || 0) - (b.sort || 0));
+    return g.length ? `<div class="xgrp"><div class="small">${esc(deptName(d))}</div>${g.map(p => `<label class="xopt"><input type="checkbox" data-xp="${esc(p.id)}" ${cur.includes(p.id) ? 'checked' : ''} ${ids.has(p.id) ? '' : 'disabled'}><span>${esc(L2(p.name_en, p.name_es))}</span></label>`).join('')}</div>` : ''; }).join('');
+  openModal(`<div data-noi18n><h2>${esc(L2('Other positions for ', 'Otras posiciones de ') + s.first_name + ' ' + s.last_name)}</h2>
+    <p class="hint">${esc(L2('Main position: ', 'Posición principal: ') + posName(main))}</p>
+    <p class="hint">${esc(L2('They see and can do what each position allows. The main position stays for their name, the Board and Schedule Maker. Up to 3 more.', 'Ve y puede hacer lo que permite cada posición. La principal sigue mandando en su nombre, el Board y el Schedule Maker. Hasta 3 más.'))}</p>
+    ${grp || `<p class="hint">${esc(L2('You cannot give another position.', 'No puedes dar otra posición.'))}</p>`}
+    <div class="err" id="xpErr"></div>
+    <div class="btnrow"><button class="btn pri" id="xpSave">${esc(L2('Save', 'Guardar'))}</button><button class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
+  $('#modalBody').querySelectorAll('[data-xp]').forEach(c => c.addEventListener('change', () => {
+    const n = $('#modalBody').querySelectorAll('[data-xp]:checked').length;
+    if (n > 3) { c.checked = false; $('#xpErr').textContent = L2('Up to 3 other positions.', 'Hasta 3 posiciones más.'); } else $('#xpErr').textContent = '';
+  }));
+  $('#xpSave').onclick = async () => {
+    const pick = [...$('#modalBody').querySelectorAll('[data-xp]:checked')].map(c => c.dataset.xp).sort();
+    if (pick.join() === cur.slice().sort().join()) { closeModal(); toast(esc(L2('Nothing changed', 'No hay cambios'))); return; }
+    $('#xpSave').disabled = true;
+    try {
+      const r = await call('sc_staff_extra', {p_id: s.id, p_pos: pick});
+      s.extra_pos = (r && r.extra_pos) || pick; closeModal();
+      toast(esc(L2('Saved: ', 'Guardado: ') + posNames(s)), 'new'); loadTeamList();
+    } catch (err) {
+      $('#xpSave').disabled = false;
+      const m0 = {OWNER_ONLY: L2('You cannot give that position.', 'No puedes dar ese puesto.'), TOO_MANY_POSITIONS: L2('Up to 3 other positions.', 'Hasta 3 posiciones más.'),
+        BAD_ROLE: L2('Position not found', 'Puesto no encontrado'), NOT_FOUND: L2('That person is not on your list anymore.', 'Esa persona ya no está en tu lista.'),
+        SUB_RESET_ONLY: L2('Your position can only reset PINs, give start codes and add people.', 'Tu puesto solo puede reiniciar PIN, dar códigos de entrada y agregar personas.')};
+      const mk = Object.keys(m0).find(c => err.message === c || err.message === ERR[c]), m = mk && m0[mk];
+      $('#xpErr').textContent = m || (/sc_staff_extra|PGRST202|Could not find/i.test(err.message || '') ? L2('This part is still being turned on. Try again in a few minutes.', 'Esta parte se está activando. Inténtalo de nuevo en unos minutos.') : err.message);
+    }
+  };
+}
+function workAsHtml(){
+  const a = S.me && Array.isArray(S.me.pos_all) ? S.me.pos_all : null;
+  if (!a || a.length < 2 || new Set(a.map(x => x.role)).size < 2) return '';
+  const cur = S.me.position || S.me.role;
+  return `<div class="sect" data-noi18n><h3>${esc(L2('Working as', 'Trabajando como'))}</h3><p class="hint">${esc(L2('Each position has its own lists. This phone works as the one you pick until you change it.', 'Cada posición tiene sus propias listas. Este teléfono trabaja como la que escojas hasta que la cambies.'))}</p>
+    <div class="seg" role="group">${a.map(x => `<button type="button" data-workas="${esc(x.id)}" aria-pressed="${x.id === cur}">${esc(L2(x.name_en, x.name_es))}</button>`).join('')}</div></div>`;
+}
+$('#modalBody').addEventListener('click', async e => {
+  const b = e.target.closest('[data-workas]'); if (!b || !S.me) return;
+  const id = b.dataset.workas; if (id === (S.me.position || S.me.role)) return;
+  b.disabled = true;
+  try {
+    const me = await call('sc_pos_use', {p_pos: id === S.me.main_pos ? null : id});
+    if (me && me.id) { S.me = {...S.me, ...me}; ls.set('sc.me', S.me); }
+    closeModal(); toast(esc(L2('Now working as ', 'Ahora trabajas como ') + posName(id)), 'new'); setTimeout(reloadPage, 700);
+  } catch (err) { b.disabled = false; toast(esc(err.message === 'NOT_ALLOWED' || err.message === ERR.NOT_ALLOWED ? L2('You cannot give that position.', 'No puedes dar ese puesto.') : err.message)); }
+});
+[['Other positions:', 'Outras funções:', 'Lòt pòs:'], ['Change', 'Mudar', 'Chanje'], ['+ Add', '+ Adicionar', '+ Ajoute'],
+ ['Other positions for ', 'Outras funções de ', 'Lòt pòs pou '], ['Main position: ', 'Função principal: ', 'Pòs prensipal: '],
+ ['They see and can do what each position allows. The main position stays for their name, the Board and Schedule Maker. Up to 3 more.', 'Vê e pode fazer o que cada função permite. A principal continua valendo para o nome, o Board e o Schedule Maker. Até 3 a mais.', 'Li wè epi li ka fè sa chak pòs pèmèt. Pòs prensipal la rete pou non li, Board la ak Schedule Maker. Jiska 3 anplis.'],
+ ['You cannot give another position.', 'Você não pode dar outra função.', 'Ou pa ka bay yon lòt pòs.'], ['Up to 3 other positions.', 'Até 3 funções a mais.', 'Jiska 3 lòt pòs.'],
+ ['Saved: ', 'Salvo: ', 'Anrejistre: '], ['Other positions: ', 'Outras funções: ', 'Lòt pòs: '],
+ ['Working as', 'Trabalhando como', 'Ap travay kòm'], ['Each position has its own lists. This phone works as the one you pick until you change it.', 'Cada função tem suas próprias listas. Este telefone trabalha como a que você escolher até você mudar.', 'Chak pòs gen pwòp lis li. Telefòn sa a travay kòm sa ou chwazi a jiskaske ou chanje l.'],
+ ['Now working as ', 'Agora trabalhando como ', 'Kounye a ap travay kòm ']
+].forEach(([k, p, h]) => { k = k.trim(); if (XON && !XMAP.has(k)) XMAP.set(k, (XI ? h : p).trim()); });
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();
