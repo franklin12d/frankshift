@@ -6198,3 +6198,28 @@ a[href^="data:image"]>img,button[data-pz] img{cursor:zoom-in}
 .sppct{flex:none;margin-left:auto;line-height:1.2}
 .spmeta{line-height:1.4;overflow-wrap:anywhere}
 @media (min-width:900px){.sprows{grid-template-columns:repeat(3,minmax(0,1fr))}.sptop b{flex-basis:100%}.sppct{order:-1;position:absolute;right:0;top:0}.spmain{position:relative}.sptop b{padding-right:44px}}
+
+/* 2.25.11 Inventory boxes open their detail */
+button.li-stat{font:inherit;color:var(--ink);text-align:left;cursor:pointer;position:relative;transition:box-shadow .15s,transform .15s}
+button.li-stat:hover{box-shadow:0 6px 18px rgba(40,30,90,.12);transform:translateY(-1px)}
+button.li-stat:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.li-stat::after{content:"›";position:absolute;top:8px;right:12px;font:700 20px/1 var(--f-body);color:var(--ink-3)}
+.lis-mod{max-width:640px}
+.lis-sub{margin:-4px 0 8px;text-transform:none}
+.lis-note{margin:8px 0 12px;padding:12px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-size:14px;line-height:1.45}
+.lis-note.ok{border-color:#12A150;color:#0E7A3D}
+:root[data-theme="dark"] .lis-note.ok{color:#5FD38D}
+.lis-mod .li-tbl .tot td{font-weight:800;border-top:2px solid var(--line)}
+.lis-reps{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.lis-rep{border:1px solid var(--line);border-left:4px solid #F7853F;border-radius:12px;padding:10px 12px;background:var(--surface)}
+.lis-rep.k-receive{border-left-color:var(--accent)}
+.lis-rep.void{opacity:.6}.lis-rep.void .lis-ln{text-decoration:line-through}
+.lis-rh{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:13px;color:var(--ink-3)}
+.lis-rh b{color:var(--ink);font-size:14px}
+.lis-u{margin-left:auto;font-weight:700;color:var(--ink)}
+.lis-ln{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.lis-ln li{padding:2px 0}
+.lis-ln .lis-c{color:var(--ink-3);font-size:12.5px}
+.lis-rep .li-dl{margin:6px 0 0;font-size:13px}
+.lis-phs{margin-top:8px}
+.lis-phs .li-ph{width:72px;height:72px}

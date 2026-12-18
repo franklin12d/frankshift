@@ -4670,8 +4670,9 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.10';
+const APP_VERSION = '2.25.11';
 const CHANGES = [
+  {v:'2.25.11', d:'2026-12-18', en:['Inventory: tap Below par, Thrown out this month or Received this month to see what makes up the number: each item, and each report with its date, who, pieces, note and photos.'], es:['Inventory: toca Bajo el par, Botado este mes o Recibido este mes para ver lo que forma ese número: cada artículo, y cada reporte con su fecha, quién, piezas, nota y fotos.']},
   {v:'2.25.10', d:'2026-12-17', en:['Hotel accounts: the icon picker moved to the end of the account form, after Notes.'], es:['Cuentas del hotel: la sección de íconos pasó al final del formulario de la cuenta, después de Notas.']},
   {v:'2.25.9', d:'2026-12-17', en:['Projects: a Print button on each project prints it on one letter page with the same template as the housekeepers\' Board sheet: engineer, type, status, due date, its rooms with blank In, Out and Insp. columns, the notes and signatures.', 'Laundry Supplies: each product sits in its own panel and its tags wrap to a second line, so nothing runs over the next product. Settings stays at the right.'], es:['Proyectos: un botón Imprimir en cada proyecto lo imprime en una hoja carta con la misma plantilla de la hoja de las housekeepers: ingeniero, tipo, estado, fecha límite, sus habitaciones con columnas Entrada, Salida e Insp. en blanco, las notas y las firmas.', 'Suministros de Laundry: cada producto va en su propio recuadro y sus etiquetas bajan a otra línea, así nada queda encima del siguiente producto. Parámetros queda a la derecha.']},
   {v:'2.25.8', d:'2026-12-17', en:['New Projects in Housekeeping, for maintenance work by room: repair, maintenance, replace, paint or other. Pick the rooms, assign an engineer and follow it like a To-Do order: start, pause, each room done, finish, notes and history.', 'Rooms in an open project show a yellow PM on the Board, My rooms, Check-Outs and Room View, so Housekeeping knows.', 'Managers, Sub managers, HK supervisors and the Chief Engineer create projects. Engineers update them.'],
@@ -14412,9 +14413,9 @@ function liRender(){
   const never = !lc ? `<div class="li-start"><b>${esc(L2('Start with a count.', 'Empieza con un conteo.'))}</b> ${esc(L2('Count what is in each place once. After that, purchases add and discards subtract on their own, and the next count shows what is missing.', 'Cuenta una vez lo que hay en cada lugar. Después, las compras suman y los descartes restan solos, y el próximo conteo te dice lo que falta.'))}</div>` : '';
   const act = liAct(), low = act.filter(liLow), mo = d.month || {};
   const stats = `<div class="li-stats">
-    <div class="li-stat ${low.length ? 'warn' : 'ok'}"><span class="l">${esc(L2('Below par', 'Bajo el par'))}</span><span class="v">${low.length}</span><span class="s">${esc(act.some(i => i.par != null) ? L2('items', 'artículos') : L2('Par not set yet', 'Par sin poner'))}</span></div>
-    <div class="li-stat dis"><span class="l">${esc(L2('Thrown out this month', 'Botado este mes'))}</span><span class="v">${liN(mo.disc_units || 0)}</span><span class="s">${esc(L2('pieces', 'piezas') + (Number(mo.disc_cost) ? ' · ' + liM(mo.disc_cost) : ''))}</span></div>
-    <div class="li-stat in"><span class="l">${esc(L2('Received this month', 'Recibido este mes'))}</span><span class="v">${liN(mo.recv_units || 0)}</span><span class="s">${esc(L2('pieces', 'piezas'))}</span></div></div>`;
+    <button type="button" class="li-stat ${low.length ? 'warn' : 'ok'}" data-listat="par" title="${esc(L2('Tap to see the detail', 'Toca para ver el detalle'))}"><span class="l">${esc(L2('Below par', 'Bajo el par'))}</span><span class="v">${low.length}</span><span class="s">${esc(act.some(i => i.par != null) ? L2('items', 'artículos') : L2('Par not set yet', 'Par sin poner'))}</span></button>
+    <button type="button" class="li-stat dis" data-listat="disc" title="${esc(L2('Tap to see the detail', 'Toca para ver el detalle'))}"><span class="l">${esc(L2('Thrown out this month', 'Botado este mes'))}</span><span class="v">${liN(mo.disc_units || 0)}</span><span class="s">${esc(L2('pieces', 'piezas') + (Number(mo.disc_cost) ? ' · ' + liM(mo.disc_cost) : ''))}</span></button>
+    <button type="button" class="li-stat in" data-listat="recv" title="${esc(L2('Tap to see the detail', 'Toca para ver el detalle'))}"><span class="l">${esc(L2('Received this month', 'Recibido este mes'))}</span><span class="v">${liN(mo.recv_units || 0)}</span><span class="s">${esc(L2('pieces', 'piezas'))}</span></button></div>`;
   const tabs = `<div class="seg li-tabs" role="tablist">${[['stock', L2('Stock', 'Stock')], ['moves', L2('Activity', 'Movimientos')], ['disc', L2('Discards', 'Descartes')]].map(([k, l]) =>
     `<button type="button" role="tab" data-litab="${k}" aria-pressed="${LI.tab === k}">${esc(l)}</button>`).join('')}</div>`;
   box.innerHTML = head + chips + `<div class="card li-top">${band}${acts}</div>` + never + stats + tabs + (LI.err ? `<p class="err">${esc(LI.err)}</p>` : '')
@@ -14790,6 +14791,7 @@ function liLnDiscard(){
     if (at('[data-linewitem]')) { liItemEdit(null); return; }
     if ((b = at('[data-liitem]'))) { liItemOpen(b.dataset.liitem); return; }
     if ((b = at('[data-lirep]'))) { liRepOpen(b.dataset.lirep); return; }
+    if ((b = at('[data-listat]'))) { liStatOpen(b.dataset.listat); return; }
   });
   $('#modalBody').addEventListener('click', e => {
     const b = e.target.closest('[data-liedit],[data-livoid],[data-libig]'); if (!b) return;
@@ -21928,6 +21930,90 @@ function pjPrint(id){
   document.body.classList.add('bwpon');
   const off = () => { document.body.classList.remove('bwpon'); box.innerHTML = ''; pg.textContent = ''; window.removeEventListener('afterprint', off); };
   window.addEventListener('afterprint', off); setTimeout(() => { window.print(); setTimeout(off, 60000); }, 60);
+}
+/* 2.25.11 Inventory: the three boxes under the hotel card (Below par, Thrown out this month, Received this month) open the detail behind their number. */
+[
+  ['Tap to see the detail', 'Toque para ver o detalhe', 'Peze pou wè detay la'],
+  ['Items under their par', 'Itens abaixo do par', 'Atik ki anba par yo'],
+  ['No item has a par yet, so none can be below par.', 'Nenhum item tem par ainda, então nenhum pode estar abaixo do par.', 'Pa gen atik ki gen par ankò, kidonk okenn pa ka anba par.'],
+  ['The par is how many pieces of each item the hotel should have. A manager sets it on each item: tap the item, then Change item.', 'O par é quantas peças de cada item o hotel deve ter. Um gerente define em cada item: toque no item e depois em Alterar item.', 'Par la se konbyen moso chak atik otèl la dwe genyen. Yon manadjè mete l sou chak atik: peze atik la, apre Chanje atik.'],
+  ['What each item has now', 'O que há agora de cada item', 'Sa ki genyen kounye a pou chak atik'],
+  ['Every item with a par is at or above it.', 'Todos os itens com par estão no par ou acima.', 'Tout atik ki gen par yo rive nan par yo oswa plis.'],
+  ['Items with no par yet', 'Itens ainda sem par', 'Atik ki poko gen par'],
+  ['In the hotel', 'No hotel', 'Nan otèl la'],
+  ['Short', 'Faltam', 'Manke'],
+  ['Set par', 'Definir par', 'Mete par'],
+  ['From the 1st of the month to today. Voided reports are not added.', 'Do dia 1 do mês até hoje. Relatórios anulados não são somados.', 'Depi 1ye nan mwa a jiska jodi a. Rapò ki anile yo pa konte.'],
+  ['report', 'relatório', 'rapò'],
+  ['reports', 'relatórios', 'rapò'],
+  ['Nothing thrown out this month yet.', 'Nada descartado este mês ainda.', 'Anyen poko jete mwa sa a.'],
+  ['Nothing received this month yet.', 'Nada recebido este mês ainda.', 'Anyen poko resevwa mwa sa a.'],
+  ['Cost of purchases', 'Custo das compras', 'Pri acha yo'],
+  ['Purchases without a cost are not added', 'Compras sem custo não são somadas', 'Acha ki pa gen pri pa konte'],
+  ['Voided, not added', 'Anulado, não somado', 'Anile, li pa konte'],
+  ['Photo', 'Foto', 'Foto'],
+].forEach(([k, p, h]) => { k = k.trim(); if (!XMAP.has(k)) XMAP.set(k, (XI ? h : p).trim()); });
+async function liCurMonth(){
+  const m = liMonth0();
+  if (LI.mv && LI.mv.hotel === LI.h && LI.mv.month === m) return LI.mv;
+  return call('sc_linv_moves', {p_hotel: LI.h, p_month: m});
+}
+const lisRep = n => n + ' ' + L2(n === 1 ? 'report' : 'reports', n === 1 ? 'reporte' : 'reportes');
+function lisRepCard(r){
+  const k = LI_KIND[r.kind] || [r.kind, r.kind], u = liUnits(r);
+  const facts = [r.kind === 'discard' && (r.reasons || []).length && [L2('Why', 'Por qué'), liReasonTxt(r.reasons)], r.room && [L2('Room', 'Habitación'), r.room],
+    r.vendor && [L2('Vendor', 'Proveedor'), r.vendor], r.po && ['PO', r.po], r.invoice && ['Invoice', r.invoice], r.cost != null && [L2('Total cost', 'Costo total'), liM(r.cost)],
+    r.note && [L2('Note', 'Nota'), r.note]].filter(Boolean);
+  const lines = (r.lines || []).map(l => `<li><b>${r.kind === 'discard' ? '−' : '+'}${liN(l.qty)}</b> ${esc(liFull(liItem(l.item)))}${r.kind === 'discard' && l.unit_cost != null ? ` <span class="lis-c">${esc(liM(l.qty * l.unit_cost))}</span>` : ''}</li>`).join('');
+  const phs = r.photos ? `<div class="li-phs lis-phs">${Array.from({length: r.photos}, (_, n) => `<button type="button" class="li-ph" data-libig="${esc(r.id)}" data-n="${n + 1}" aria-label="${esc(L2('Photo', 'Foto') + ' ' + (n + 1))}">${liPhImg(r.id, n + 1)}</button>`).join('')}</div>` : '';
+  return `<div class="lis-rep k-${esc(r.kind)}${r.void_at ? ' void' : ''}"><div class="lis-rh"><b>${esc(liTs(r.at))}</b><span>${esc(r.by + (r.src === 'laundry' ? ' · Laundry' : ''))}</span>
+      <span class="lis-u">${esc(liPcs(u))}</span>${r.void_at ? `<span class="li-void">${esc(L2('Voided, not added', 'Anulado, no se suma'))}</span>` : ''}</div>
+    <ul class="lis-ln">${lines}</ul>${facts.length ? `<dl class="li-dl">${facts.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>` : ''}${phs}</div>`;
+}
+function lisPar(){
+  const d = LI.d, act = liAct(), withPar = act.filter(i => i.par != null), low = act.filter(liLow).sort((a, b) => (b.par - (b.on_hand || 0)) - (a.par - (a.on_hand || 0))), noPar = act.filter(i => i.par == null);
+  const set = i => d.boss ? `<td class="n"><button type="button" class="btn sm" data-liedit="${esc(i.id)}">${esc(L2('Set par', 'Poner par'))}</button></td>` : '';
+  const head = `<h2>${esc(L2('Below par', 'Bajo el par'))} · ${esc(hotelShort(d.hotel))}</h2>`;
+  if (!withPar.length) return head + `<div class="lis-note"><b>${esc(L2('No item has a par yet, so none can be below par.', 'Ningún artículo tiene par todavía, así que ninguno puede estar bajo el par.'))}</b> ${esc(L2('The par is how many pieces of each item the hotel should have. A manager sets it on each item: tap the item, then Change item.', 'El par es cuántas piezas de cada artículo debe tener el hotel. Un gerente lo pone en cada artículo: toca el artículo y luego Cambiar artículo.'))}</div>
+    <h3 class="li-h3">${esc(L2('What each item has now', 'Lo que hay ahora de cada artículo'))}</h3><div class="scroll-x"><table class="li-tbl"><thead><tr><th>${esc(L2('Item', 'Artículo'))}</th><th class="n">${esc(L2('In the hotel', 'En el hotel'))}</th>${d.boss ? '<th></th>' : ''}</tr></thead>
+    <tbody>${act.map(i => `<tr><td>${esc(liFull(i))}</td><td class="n">${i.on_hand == null ? esc(L2('not counted', 'sin contar')) : liN(i.on_hand)}</td>${set(i)}</tr>`).join('')}</tbody></table></div>`;
+  const lowT = low.length ? `<h3 class="li-h3">${esc(L2('Items under their par', 'Artículos bajo su par'))}</h3><div class="scroll-x"><table class="li-tbl"><thead><tr><th>${esc(L2('Item', 'Artículo'))}</th><th class="n">${esc(L2('In the hotel', 'En el hotel'))}</th><th class="n">Par</th><th class="n">${esc(L2('Short', 'Faltan'))}</th>${d.boss ? '<th></th>' : ''}</tr></thead>
+    <tbody>${low.map(i => `<tr><td>${esc(liFull(i))}</td><td class="n">${liN(i.on_hand)}</td><td class="n">${liN(i.par)}</td><td class="n out">${liN(i.par - i.on_hand)}</td>${set(i)}</tr>`).join('')}</tbody></table></div>`
+    : `<div class="lis-note ok">${esc(L2('Every item with a par is at or above it.', 'Todos los artículos con par están en su par o más.'))}</div>`;
+  const npT = noPar.length ? `<h3 class="li-h3">${esc(L2('Items with no par yet', 'Artículos sin par todavía'))}</h3><div class="scroll-x"><table class="li-tbl"><tbody>${noPar.map(i => `<tr><td>${esc(liFull(i))}</td><td class="n">${i.on_hand == null ? esc(L2('not counted', 'sin contar')) : liN(i.on_hand)}</td>${set(i)}</tr>`).join('')}</tbody></table></div>` : '';
+  return head + lowT + npT;
+}
+function lisMoves(kind, mv){
+  const d = LI.d, dis = kind === 'discard', all = (mv.reports || []).filter(r => r.kind === kind), ok = all.filter(r => !r.void_at);
+  const head = `<h2>${esc(dis ? L2('Thrown out this month', 'Botado este mes') : L2('Received this month', 'Recibido este mes'))} · ${esc(hotelShort(d.hotel))}</h2><p class="small lis-sub">${esc(liMonthName(mv.month || liMonth0()) + ' · ' + L2('From the 1st of the month to today. Voided reports are not added.', 'Del día 1 del mes hasta hoy. Los reportes anulados no se suman.'))}</p>`;
+  if (!all.length) return head + `<div class="lis-note">${esc(dis ? L2('Nothing thrown out this month yet.', 'Nada botado este mes todavía.') : L2('Nothing received this month yet.', 'Nada recibido este mes todavía.'))}</div>`;
+  const by = new Map(), why = new Map(); let pcs = 0, val = 0, miss = false;
+  ok.forEach(r => { (r.reasons || []).forEach(w => why.set(w, (why.get(w) || 0) + 1));
+    if (!dis) { if (r.cost != null) val += +r.cost; else miss = true; }
+    (r.lines || []).forEach(l => { const x = by.get(l.item) || {q: 0, c: 0, n: 0}; x.q += +l.qty; x.n++; if (dis) { if (l.unit_cost != null) { x.c += l.qty * l.unit_cost; val += l.qty * l.unit_cost; } else miss = true; } by.set(l.item, x); pcs += +l.qty; }); });
+  const sum = `<div class="li-dsum"><div class="li-stat ${dis ? 'dis' : 'in'}"><span class="l">${esc(L2('Pieces', 'Piezas'))}</span><span class="v">${liN(pcs)}</span><span class="s">${esc(lisRep(ok.length))}</span></div>
+    <div class="li-stat"><span class="l">${esc(dis ? L2('Value', 'Valor') : L2('Cost of purchases', 'Costo de las compras'))}</span><span class="v">${val ? liM(val) : '—'}</span><span class="s">${esc(dis ? (miss ? L2('Items without a cost are not added', 'Los artículos sin costo no se suman') : L2('at item cost', 'al costo del artículo')) : (miss ? L2('Purchases without a cost are not added', 'Las compras sin costo no se suman') : lisRep(ok.length)))}</span></div></div>`;
+  const chips = LI_WHY.filter(w => why.get(w[0])).map(w => `<span class="li-wc">${esc(L2(w[1], w[2]))} <b>${why.get(w[0])}</b></span>`).join('');
+  const tbl = [...by.entries()].sort((a, b) => b[1].q - a[1].q).map(([id, x]) => `<tr><td>${esc(liFull(liItem(id)))}</td><td class="n">${liN(x.q)}</td><td class="n">${liN(x.n)}</td>${dis ? `<td class="n">${x.c ? liM(x.c) : '—'}</td>` : ''}</tr>`).join('');
+  const t = `<h3 class="li-h3">${esc(L2('By item', 'Por artículo'))}</h3><div class="scroll-x"><table class="li-tbl"><thead><tr><th>${esc(L2('Item', 'Artículo'))}</th><th class="n">${esc(L2('Pieces', 'Piezas'))}</th><th class="n">${esc(L2('Reports', 'Reportes'))}</th>${dis ? `<th class="n">${esc(L2('Value', 'Valor'))}</th>` : ''}</tr></thead><tbody>${tbl}
+    <tr class="tot"><td>Total</td><td class="n">${liN(pcs)}</td><td class="n">${liN(ok.length)}</td>${dis ? `<td class="n">${val ? liM(val) : '—'}</td>` : ''}</tr></tbody></table></div>`;
+  return head + sum + (chips ? `<div class="li-wcs">${chips}</div>` : '') + t + `<h3 class="li-h3">${esc(L2('Reports', 'Reportes'))}</h3><div class="lis-reps">${all.map(lisRepCard).join('')}</div>`;
+}
+async function liStatOpen(k){
+  const d = LI.d; if (!d) return;
+  const wrap = h => `<div data-noi18n class="li-mod lis-mod">${h}<div class="btnrow"><button class="btn" data-close>${esc(L2('Close', 'Cerrar'))}</button></div></div>`;
+  if (k === 'par') { openModal(wrap(lisPar())); return; }
+  const kind = k === 'disc' ? 'discard' : 'receive', h0 = d.hotel;
+  openModal(wrap(`<h2>${esc(k === 'disc' ? L2('Thrown out this month', 'Botado este mes') : L2('Received this month', 'Recibido este mes'))} · ${esc(hotelShort(h0))}</h2><p class="lead">${esc(L2('Loading…', 'Cargando…'))}</p>`));
+  let mv;
+  try { mv = await liCurMonth(); } catch (e) { if ($('#modal').hidden || LI.h !== h0) return; openModal(wrap(`<p class="err">${esc(liE(e))}</p>`)); return; }
+  if ($('#modal').hidden || LI.h !== h0) return;
+  openModal(wrap(lisMoves(kind, mv)));
+  for (const r of (mv.reports || []).filter(x => x.kind === kind && x.photos)) for (let n = 1; n <= r.photos; n++) {
+    if ($('#modal').hidden) return;
+    try { await liPhGet(r.id, n); } catch { continue; }
+    const b = document.querySelector(`#modalBody [data-libig="${r.id}"][data-n="${n}"]`); if (b) b.innerHTML = liPhImg(r.id, n);
+  }
 }
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();
