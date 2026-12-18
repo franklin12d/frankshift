@@ -4671,8 +4671,9 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.12';
+const APP_VERSION = '2.25.13';
 const CHANGES = [
+  {v:'2.25.13', d:'2026-12-18', en:['Phone Menu in order: the groups show 3 per row with their icon and name, and the Menu takes the width of the phone. Finance and Me now have their Portuguese and Kreyòl names. With 9 groups the names were piled on one line.'], es:['Menú del teléfono en orden: los grupos salen de 3 en 3 con su ícono y su nombre, y el Menú toma el ancho del teléfono. Finanzas y Yo ya tienen su nombre en portugués y kreyòl. Con 9 grupos los nombres quedaban encimados en una línea.']},
   {v:'2.25.12', d:'2026-12-18', en:['Menu: new Engineering group with Maintenance To-Do (the To-Do with only Maintenance requests) and Projects, which moved here from Housekeeping. The To-Do under Today stays as it was.'], es:['Menú: nuevo grupo Ingeniería con To-Do Mantenimiento (el To-Do solo con los pedidos de Mantenimiento) y Proyectos, que pasó aquí desde Housekeeping. El To-Do de Hoy sigue igual.']},
   {v:'2.25.11', d:'2026-12-18', en:['Inventory: tap Below par, Thrown out this month or Received this month to see what makes up the number: each item, and each report with its date, who, pieces, note and photos.'], es:['Inventory: toca Bajo el par, Botado este mes o Recibido este mes para ver lo que forma ese número: cada artículo, y cada reporte con su fecha, quién, piezas, nota y fotos.']},
   {v:'2.25.10', d:'2026-12-17', en:['Hotel accounts: the icon picker moved to the end of the account form, after Notes.'], es:['Cuentas del hotel: la sección de íconos pasó al final del formulario de la cuenta, después de Notas.']},
@@ -22050,5 +22051,9 @@ tdCount = function(){
   const n = tdMt() ? (S.orders || []).filter(o => o.category === 'maintenance' && tdLive(o)).length : 0, t = n ? String(n) : '';
   if (b.textContent !== t) b.textContent = t;
 };
+/* 2.25.13 the Finance and Me groups get their Portuguese and Kreyòl names */
+[['Finance', 'Finanças', 'Finans'], ['Me', 'Eu', 'Mwen']].forEach(([k, p, h]) => { k = k.trim(); if (!XMAP.has(k)) XMAP.set(k, (XI ? h : p).trim()); });
+MCATS.filter(m => m[0] === 'fin' || m[0] === 'me').forEach(([k, en, es]) => { const n = L2(en, es), b = document.querySelector(`#mCats [data-cat="${k}"]`), h = document.querySelector(`#tabs .railhd[data-cg="${k}"] .rhl`);
+  if (b) { b.title = n; const t = b.querySelector('.tl'); if (t) t.textContent = n; } if (h) h.textContent = n; });
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();

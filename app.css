@@ -6223,3 +6223,14 @@ button.li-stat::after{content:"›";position:absolute;top:8px;right:12px;font:70
 .lis-rep .li-dl{margin:6px 0 0;font-size:13px}
 .lis-phs{margin-top:8px}
 .lis-phs .li-ph{width:72px;height:72px}
+/* 2.25.13 phone Menu in order: the panel takes the phone's width, and the groups show as a grid of 3 per row
+   (9 groups = 3 rows), each one with its icon over its name and its red number on the icon. Works for any number of groups from 5 up */
+@media (max-width:899px){
+  .app.menu-open .tabs{width:min(460px,calc(100vw - 20px))}
+  .app.menu-open .tabs .mcats:not([hidden]):not([data-n="2"]):not([data-n="3"]):not([data-n="4"]){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin:0 0 8px;overflow:visible}
+  .app.menu-open .tabs .mcats:not([data-n="2"]):not([data-n="3"]):not([data-n="4"]) .mcat:not([hidden]){display:flex!important;flex:none!important;min-width:0!important;width:auto!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:5px!important;padding:8px 4px!important;min-height:62px!important;border-radius:12px!important}
+  .app.menu-open .tabs .mcats:not([data-n="2"]):not([data-n="3"]):not([data-n="4"]) .mcat .tic{width:auto!important;height:auto!important;background:none!important}
+  .app.menu-open .tabs .mcats:not([data-n="2"]):not([data-n="3"]):not([data-n="4"]) .mcat .tic svg{width:22px!important;height:22px!important}
+  .app.menu-open .tabs .mcats:not([data-n="2"]):not([data-n="3"]):not([data-n="4"]) .mcat .tl{display:block!important;flex:none!important;font:600 clamp(11px,3.4vw,12.5px)/1.2 var(--f-body)!important;letter-spacing:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important;text-align:center!important}
+  .app.menu-open .tabs .mcats:not([data-n="2"]):not([data-n="3"]):not([data-n="4"]) .ccnt{top:-6px;right:-12px}
+}
