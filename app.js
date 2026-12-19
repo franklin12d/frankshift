@@ -2644,7 +2644,8 @@ function soBase(s, k){
   const hid = new Set(own || ((MR.rules && MR.rules.roles && MR.rules.roles[pid]) || p.menu_hidden || []).filter(k => xs.every(x => ((MR.rules && MR.rules.roles && MR.rules.roles[x.id]) || x.menu_hidden || []).includes(k))));
   hid.add('resv'); if (!perms.includes('guests')) hid.add('guests'); if (!perms.includes('pkgs')) hid.add('pkgs');
   switch (k) {
-    case 'inv': case 'pl': case 'gss': case 'naudit': case 'perf': return mg;
+    case 'inv': case 'pl': case 'naudit': case 'perf': return mg;
+    case 'gss': return true; // 2.25.17: GSS for everyone (his words "habilita el gss para todos")
     case 'acct': return r === 'mgr';
     case 'linv': case 'hkhist': return mg || r === 'sup';
     case 'wqa': return ['fd', 'sup', 'sub', 'mgr'].includes(r);
@@ -4673,7 +4674,7 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.16';
+const APP_VERSION = '2.25.17';
 const CHANGES = [
   {v:'2.25.16', d:'2026-12-18', en:['Team: a person can have up to 3 other positions besides the main one (Team card, Other positions). They see and can do what each of their positions allows. The main position stays for their name, the Board and Schedule Maker. When the positions are different jobs, like Housekeeper and Houseman, each phone picks which one it works as in the profile.'], es:['Equipo: una persona puede tener hasta 3 posiciones más además de la principal (tarjeta de Equipo, Otras posiciones). Ve y puede hacer lo que permite cada una de sus posiciones. La principal sigue mandando en su nombre, el Board y el Schedule Maker. Cuando son trabajos distintos, como Housekeeper y Houseman, cada teléfono escoge en el perfil como cuál trabaja.']},
   {v:'2.25.15', d:'2026-12-18', en:['Inspection checklist: added Toilet, Bathtub, Fridge and Microwave (16 points; A/C was already there). If the sign-in on a phone has ended, the open window closes and the sign-in screen shows, instead of a red line under the photos.'], es:['Lista de inspección: se agregaron Inodoro, Bañera, Nevera y Microondas (16 puntos; A/C ya estaba). Si la sesión de un teléfono terminó, la ventana abierta se cierra y sale la pantalla para entrar, en vez de una línea roja debajo de las fotos.']},
@@ -17442,7 +17443,7 @@ async function plExport(){
 // 1.75.0: six groups (Arian's idea): Workspace, Shift Log, Front Desk, Housekeeping, Me, Management
 // 2.0.0: eight groups with plain names: Today, Shift, Front Desk, Housekeeping, Revenue, Finance, Team, Me
 const MCATS = [['ops', 'Today', 'Hoy'], ['log', 'Shift', 'Turno'], ['res', 'Front Desk', 'Front Desk'], ['hk', 'Housekeeping', 'Housekeeping'], ['mnt', 'Engineering', 'Ingeniería'], ['rev', 'Revenue', 'Revenue'], ['fin', 'Finance', 'Finanzas'], ['mgmt', 'Management', 'Gerencia'], ['me', 'Me', 'Yo']];
-const CAT_TABS = {log: ['passon', 'lost', 'srep', 'radio', 'wqa'], res: ['rview', 'guests', 'pkgs', 'resv'], hk: ['board', 'hkhist', 'hkplan', 'laundry', 'linv'], mnt: ['mtodo', 'proj'], rev: ['kpi', 'raudit', 'livefc', 'gss', 'naudit'], fin: ['inv', 'pl'], mgmt: ['smk', 'perf', 'acct', 'team'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm']};
+const CAT_TABS = {log: ['passon', 'lost', 'srep', 'radio', 'wqa'], res: ['rview', 'guests', 'pkgs', 'resv'], hk: ['board', 'hkhist', 'hkplan', 'laundry', 'linv'], mnt: ['mtodo', 'proj'], rev: ['kpi', 'raudit', 'livefc', 'naudit'], fin: ['inv', 'pl'], mgmt: ['smk', 'perf', 'acct', 'team'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm']};
 const RES_TABS = CAT_TABS.res;
 // 2.17.0: Schedule Maker sits under Shift for anyone who is not a manager, so supervisors never see a Management group
 const catOf = t => t === 'smk' && S.me && !isAdmin() ? 'log' : t === 'eng' && typeof TD !== 'undefined' && TD.only ? 'mnt' : (Object.keys(CAT_TABS).find(k => CAT_TABS[k].includes(t)) || 'ops');
@@ -19006,7 +19007,8 @@ const GSSP = (function () {
 // The table is read on the device (SheetJS for .xls/.xlsx, HTML tables, or the flattened text) and saved as JSON with sc_gss_save.
 const GS = {d: null, at: 0, loading: false, missing: false, err: '', sel: 'ALL', mon: -1, met: 'Overall Satisfaction', hm: '', year: null, pend: null, busy: false};
 try { GS.sel = ls.get('sc.gsSel', 'ALL') || 'ALL'; } catch {}
-const gsAllowed = () => soOk('gss', !!(S.me && (S.owner || S.me.owner || ['mgr', 'sub'].includes(S.me.role))));
+const gsAllowed = () => soOk('gss', !!S.me); // 2.25.17: everyone sees GSS; only managers upload
+const gsEdit = () => !!(GS.d && GS.d.can_edit !== false);
 const GS_PID = {'58439': 'HWY', '45365': 'FDT', '37370': 'MGT'};
 const GS_BRAND = {HWY: 'Howard Johnson', FDT: 'Travelodge', MGT: 'Baymont'};
 const GS_MES = {es: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'], en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']};
@@ -19016,7 +19018,7 @@ const GS_LBL = {es: {'Overall Satisfaction': 'Satisfacción general', 'Problem I
   'How likely are you to recommend Wyndham Rewards® to a friend, family member, or colleague?': 'NPS de Wyndham Rewards', 'Overall Score': 'Puntaje general', 'Sleep Quality': 'Calidad del sueño', 'Value': 'Valor', 'Rooms': 'Habitaciones', 'Location': 'Ubicación'},
   en: {'Offered Enrollment in Rewards Program at Check-in': 'Offered Rewards enrollment', 'How Valued Felt as Rewards Member': 'Felt valued as a member', 'Acknowledged as Rewards Member at Check-in (Service Excellence Program Incentive Eligible)': 'Acknowledged as member at check-in',
   'How likely are you to recommend Wyndham Rewards® to a friend, family member, or colleague?': 'Wyndham Rewards NPS', 'Problem Incidence %': 'Problem incidence %', 'Value for the Money': 'Value for the money', 'Mini Mart/Sundries Shop': 'Mini mart'}};
-const GS_ERR = {MANAGER_ONLY: ['GSS is for managers and sub managers.', 'GSS es para gerentes y sub gerentes.'], BAD_HOTEL: ["That hotel isn't one of yours.", 'Ese hotel no es tuyo.'],
+const GS_ERR = {NO_ACCESS: ['GSS is turned off for you.', 'GSS está apagado para ti.'], MANAGER_ONLY: ['GSS is for managers and sub managers.', 'GSS es para gerentes y sub gerentes.'], BAD_HOTEL: ["That hotel isn't one of yours.", 'Ese hotel no es tuyo.'],
   BAD_DATA: ['That table came out empty.', 'Esa tabla salió vacía.'], TOO_BIG: ['That table is too big.', 'Esa tabla es demasiado grande.']};
 const gsE = e => { const k = Object.keys(GS_ERR).find(x => String(e && e.message || e).includes(x)); return k ? L2(...GS_ERR[k]) : String(e && e.message || e); };
 const gsMes = () => GS_MES[LANG === 'es' ? 'es' : 'en'];
@@ -19138,9 +19140,9 @@ function gsRender(){
   if (GS.missing) { box.innerHTML = head + `<div class="card li-empty">${esc(L2('GSS turns on with the database update.', 'GSS se activa con la actualización de la base de datos.'))}</div>`; return; }
   const d = GS.d;
   if (!d) { box.innerHTML = head + `<div class="card li-empty">${GS.err ? esc(GS.err) : esc(L2('Loading…', 'Cargando…'))}</div>`; return; }
-  const drop = `<label class="gs-drop" data-gsdrop><input type="file" accept=".xls,.xlsx,.htm,.html,.txt,.csv" multiple hidden data-gsin>${GS_ICO}<span><b>${esc(L2('Drop the Medallia Satisfaction Tables here', 'Suelta aquí las Satisfaction Table de Medallia'))}</b><span>${esc(L2('One per hotel or all together, or click to choose. I recognize the hotel by its property number and show you what I read before saving.', 'Una por hotel o todas juntas, o haz clic para elegir. Reconozco el hotel por el número de propiedad y te enseño qué leí antes de guardar.'))}</span></span></label>`;
+  const drop = !gsEdit() ? '' : `<label class="gs-drop" data-gsdrop><input type="file" accept=".xls,.xlsx,.htm,.html,.txt,.csv" multiple hidden data-gsin>${GS_ICO}<span><b>${esc(L2('Drop the Medallia Satisfaction Tables here', 'Suelta aquí las Satisfaction Table de Medallia'))}</b><span>${esc(L2('One per hotel or all together, or click to choose. I recognize the hotel by its property number and show you what I read before saving.', 'Una por hotel o todas juntas, o haz clic para elegir. Reconozco el hotel por el número de propiedad y te enseño qué leí antes de guardar.'))}</span></span></label>`;
   const has = gsHas();
-  if (!has.length) { box.innerHTML = head + drop + gsCheck() + `<div class="card li-empty">${esc(L2('No table yet. Drop the Satisfaction Table of each hotel above.', 'Todavía no hay tablas. Suelta arriba la Satisfaction Table de cada hotel.'))}</div>` + (GS.err ? `<p class="err">${esc(GS.err)}</p>` : ''); return; }
+  if (!has.length) { box.innerHTML = head + drop + gsCheck() + `<div class="card li-empty">${esc(gsEdit() ? L2('No table yet. Drop the Satisfaction Table of each hotel above.', 'Todavía no hay tablas. Suelta arriba la Satisfaction Table de cada hotel.') : L2('No table yet. A manager uploads them.', 'Todavía no hay tablas. Un gerente las sube.'))}</div>` + (GS.err ? `<p class="err">${esc(GS.err)}</p>` : ''); return; }
   if (!has.includes(GS.hm)) GS.hm = GS.sel !== 'ALL' && has.includes(GS.sel) ? GS.sel : has[0];
   const last = gsLast(); if (GS.mon > last) GS.mon = -1;
   const years = (d.years || []).slice().sort((a, b) => b - a);
@@ -19150,7 +19152,7 @@ function gsRender(){
   const opts = ['Overall Satisfaction', 'NPS', 'Problem Incidence %'].concat([...new Set(has.flatMap(h => gsRows(h, 'kpi').map(r => r[2])))]);
   if (!opts.includes(GS.met)) GS.met = 'Overall Satisfaction';
   const missingH = (d.hotels || []).filter(h => !gsRep(h));
-  const saved = `<p class="gs-saved">${has.map(h => { const r = d.reports[h]; return `<span>${esc(hotelShort(h))}: ${esc(L2('through', 'hasta'))} ${esc(gsDate(r.through) || r.period || '')}${r.by_name ? ' · ' + esc(r.by_name) : ''} <button type="button" class="gs-x" data-gsdel="${esc(h)}" aria-label="${esc(L2('Remove the table of ', 'Quitar la tabla de ') + hotelShort(h))}">${esc(L2('Remove', 'Quitar'))}</button></span>`; }).join('')}${missingH.length ? `<span class="gs-na">${esc(L2('No table yet: ', 'Sin tabla todavía: '))}${missingH.map(h => esc(hotelShort(h))).join(', ')}</span>` : ''}</p>`;
+  const saved = `<p class="gs-saved">${has.map(h => { const r = d.reports[h]; return `<span>${esc(hotelShort(h))}: ${esc(L2('through', 'hasta'))} ${esc(gsDate(r.through) || r.period || '')}${r.by_name ? ' · ' + esc(r.by_name) : ''} ${gsEdit() ? `<button type="button" class="gs-x" data-gsdel="${esc(h)}" aria-label="${esc(L2('Remove the table of ', 'Quitar la tabla de ') + hotelShort(h))}">${esc(L2('Remove', 'Quitar'))}</button>` : ''}</span>`; }).join('')}${missingH.length ? `<span class="gs-na">${esc(L2('No table yet: ', 'Sin tabla todavía: '))}${missingH.map(h => esc(hotelShort(h))).join(', ')}</span>` : ''}</p>`;
   box.innerHTML = head + drop + gsCheck() + yrs + chips + months + `<div class="gs-cards">${gsVis().map(gsCard).join('')}</div>` +
     `<section class="gs-panel"><div class="gs-ph"><div><h3>${esc(L2('Monthly trend', 'Tendencia por mes'))}</h3><p class="gs-sub">${esc(L2('Each hotel, January to December. A hollow dot is a month with fewer than 10 surveys.', 'Cada hotel, enero a diciembre. Un punto vacío es un mes con menos de 10 encuestas.'))}</p></div>
       <select id="gsMet" aria-label="${esc(L2('Metric', 'Métrica'))}">${opts.map(o => `<option value="${esc(o)}"${o === GS.met ? ' selected' : ''}>${esc(gsLb(o))}</option>`).join('')}</select></div>
