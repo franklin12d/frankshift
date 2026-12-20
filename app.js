@@ -4674,8 +4674,9 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.17';
+const APP_VERSION = '2.25.18';
 const CHANGES = [
+  {v:'2.25.18', d:'2026-12-20', en:['Inspection scores: on the phone, each row of Latest shows the housekeeper and the result on one line, and who inspected and when on the line under it, so nothing overlaps.'], es:['Puntajes de inspección: en el teléfono, cada fila de Últimas muestra la housekeeper y el resultado en una línea, y quién inspeccionó y cuándo en la línea de abajo, así nada se monta.']},
   {v:'2.25.16', d:'2026-12-18', en:['Team: a person can have up to 3 other positions besides the main one (Team card, Other positions). They see and can do what each of their positions allows. The main position stays for their name, the Board and Schedule Maker. When the positions are different jobs, like Housekeeper and Houseman, each phone picks which one it works as in the profile.'], es:['Equipo: una persona puede tener hasta 3 posiciones más además de la principal (tarjeta de Equipo, Otras posiciones). Ve y puede hacer lo que permite cada una de sus posiciones. La principal sigue mandando en su nombre, el Board y el Schedule Maker. Cuando son trabajos distintos, como Housekeeper y Houseman, cada teléfono escoge en el perfil como cuál trabaja.']},
   {v:'2.25.15', d:'2026-12-18', en:['Inspection checklist: added Toilet, Bathtub, Fridge and Microwave (16 points; A/C was already there). If the sign-in on a phone has ended, the open window closes and the sign-in screen shows, instead of a red line under the photos.'], es:['Lista de inspección: se agregaron Inodoro, Bañera, Nevera y Microondas (16 puntos; A/C ya estaba). Si la sesión de un teléfono terminó, la ventana abierta se cierra y sale la pantalla para entrar, en vez de una línea roja debajo de las fotos.']},
   {v:'2.25.14', d:'2026-12-18', en:['Board: Upload Boards in place of the Hotel map tab (the map stays in the Menu). Upload the boards file from SynXis: FrankShift reads who has which rooms, shows names that do not match the team and rooms not on the Board, and hands the rooms out after you check it.'], es:['Board: Subir tablas en lugar de la pestaña Hotel map (el mapa sigue en el Menú). Sube el archivo de las tablas de SynXis: FrankShift lee quién tiene qué cuartos, te muestra los nombres que no coinciden con el equipo y los cuartos que no están en el Board, y reparte los cuartos cuando lo revisas.']},
@@ -7883,7 +7884,9 @@ async function bdStats(days){
     ${d.by_item.length ? `<h3 class="srh" style="margin-top:14px">${esc(L2('What fails most', 'Lo que más falla'))}</h3><div class="bdfails">${d.by_item.slice(0, 8).map(i => `<span>${esc(bdCheckName(i.k))} · ${i.n}</span>`).join('')}</div>` : ''}
     ${d.by_insp.length > 1 ? `<p class="hint" style="margin-top:10px">${esc(L2('Inspected by: ', 'Inspeccionó: ') + d.by_insp.map(i => `${i.name} ${i.n} (${i.avg}%)`).join(' · '))}</p>` : ''}
     <h3 class="srh" style="margin-top:14px">${esc(L2('Latest', 'Últimas'))}</h3>
-    ${d.recent.map(x => `<div class="bdrec"><b class="bdnum" style="font-size:15px">${esc(x.room)}</b>${bdScore(x.score)}<span class="grow">${esc((x.hk || '—') + ' · ' + (x.passed ? L2('approved', 'aprobado') : L2('sent back', 'devuelto')) + (x.note ? ' · ' + x.note : ''))}</span><span class="small">${esc(x.by + ' · ' + when(x.at))}</span></div>`).join('')}`;
+    ${d.recent.map(x => `<div class="bdrec"><b class="bdnum" style="font-size:15px">${esc(x.room)}</b><span class="bdrsc">${bdScore(x.score)}</span><div class="bdrt">
+      <div class="bdrn"><span class="bdrh">${esc(x.hk || '—')}</span> <span class="bdrst${x.passed ? '' : ' back'}">${esc(x.passed ? L2('approved', 'aprobado') : L2('sent back', 'devuelto'))}</span></div>
+      ${x.note ? `<div class="bdrnote">${esc(x.note)}</div>` : ''}<div class="small bdrby">${esc([x.by, when(x.at)].filter(Boolean).join(' · '))}</div></div></div>`).join('')}`;
 }
 async function bdPics(id){
   const r = (BD.rooms || []).find(x => x.id === id);
