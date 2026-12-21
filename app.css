@@ -3623,6 +3623,15 @@ em.in,.n.in{color:#12A150}em.out,.n.out{color:#C2262E}
 .ftrow{display:flex;flex-direction:column;gap:7px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:11px 4px;font:inherit;color:var(--ink);cursor:pointer;border-radius:0}
 .ftrow:hover{background:var(--surface-2)}
 .fth+.ftrow{border-top:0}
+.ftitem{border-top:1px solid var(--line)}.fth+.ftitem{border-top:0}.ftitem>.ftrow{border-top:0}
+.ftfb{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:0 4px 11px}
+.ftfb button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font:600 13px var(--f-body);color:var(--ink-2);cursor:pointer}
+.ftfb button svg{width:16px;height:16px;flex:none}
+.ftfb .ftlk.on{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.ftseen{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--ink-2);min-width:0}
+.ftseen svg{width:14px;height:14px;flex:none;color:var(--accent)}
+.ftrev{border-top:1px solid var(--line);padding:10px 0 4px}.ftrev h3{font:700 15px var(--f-body);margin:0 0 8px}.ftrev .ftfb{padding:0 0 8px}
+.ftcoms:empty{display:none}
 .fttop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ftwho{font:600 13.5px var(--f-body);color:var(--ink)}
 .ftsh{display:inline-flex;align-items:center;font:800 12px var(--f-body);padding:3px 10px;border-radius:999px;letter-spacing:.01em;background:var(--surface-2);color:var(--ink-2);border:1px solid transparent}

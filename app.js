@@ -4676,8 +4676,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.20';
+const APP_VERSION = '2.25.21';
 const CHANGES = [
+  {v: '2.25.21', d: '2026-12-21', en: ['Laundry → End of shift: each report has Like and Comment. Whoever sent it gets an alert on the phone when someone likes or comments it, so the laundry team knows it was reviewed. Under the report you see who liked it; tap Comment to read and write comments, and the sender can answer'],
+    es: ['Laundry → Fin de turno: cada reporte tiene Me gusta y Comentar. Quien lo mandó recibe un aviso en el teléfono cuando alguien le da me gusta o comenta, así el equipo de lavandería sabe que se revisó. Debajo del reporte se ve quién le dio me gusta; toca Comentar para leer y escribir comentarios, y quien lo mandó puede responder']},
   {v: '2.25.20', d: '2026-12-21', en: ['Invoice → Debit cards: "Receipts: print or PDF" now also downloads every saved receipt of the month in one PDF file (all cards or one card), with the list of charges and totals per card first, to reconcile the debit card at month end'],
     es: ['Invoice → Debit cards: "Recibos: imprimir o PDF" ahora también descarga todos los recibos guardados del mes en un solo archivo PDF (todas las tarjetas o una), con la lista de cargos y totales por tarjeta al principio, para conciliar la debit card en el cierre de mes']},
   {v:'2.25.19', d:'2026-12-20', en:['New End of the Month section in Management, only for Managers: upload the month-end closing calendar corporate sends (Month End Prop Excel) and each hotel gets its own list of steps. Tap a step to see its detail, who does it, where it goes and the Egnyte folder; mark it ready, upload what you delivered, comment and set a reminder that shows on Home. The bar shows the % of the hotel\'s steps ready; Controller and AP steps are listed apart.'], es:['Nueva sección End of the Month en Gerencia, solo para Gerentes: sube el calendario de cierre de mes que manda corporate (el Excel Month End Prop) y cada hotel tiene su propia lista de pasos. Toca un paso para ver su detalle, quién lo hace, a dónde va y la carpeta de Egnyte; márcalo listo, sube lo que entregaste, comenta y pon un recordatorio que sale en Home. La barra muestra el % de pasos del hotel listos; los pasos de Controller y AP salen aparte.']},
@@ -14962,12 +14964,59 @@ function ftRow(r){
   const strip = pics.slice(0, 5).map(p => `<span class="ftth" data-ftpic="${esc(p.id)}">${ftImg(p.id)}</span>`).join('')
     + (pics.length > 5 ? `<span class="ftth ftmore">+${pics.length - 5}</span>` : '');
   const shared = FT.d && (FT.d.shared || []).length > 1;
-  return `<button type="button" class="ftrow" data-ftopen="${esc(r.id)}"><span class="fttop"><span class="ftsh" data-sh="${esc(r.shift)}">${esc(ftShName(r.shift))}</span>`
+  return `<div class="ftitem"><button type="button" class="ftrow" data-ftopen="${esc(r.id)}"><span class="fttop"><span class="ftsh" data-sh="${esc(r.shift)}">${esc(ftShName(r.shift))}</span>`
     + (shared && r.hotel ? `<span class="lnhot" data-h="${esc(r.hotel)}">${esc(hotelShort(r.hotel))}</span>` : '')
     + `<span class="ftwho">${esc(lnShort(r.by) + ' · ' + fmtTime(t))}</span>${r.done ? '' : `<span class="ftup">${esc(L2('Sending…', 'Enviando…'))}</span>`}</span>`
     + (chips ? `<span class="ftchips">${chips}</span>` : '') + (strip ? `<span class="ftstrip">${strip}</span>` : '')
-    + (r.note ? `<span class="ftnote">${esc(r.note)}</span>` : '') + `</button>`;
+    + (r.note ? `<span class="ftnote">${esc(r.note)}</span>` : '') + `</button>${ftFb(r)}</div>`;
 }
+/* 2.25.21: Like and Comment on a report, so the laundry staff know it was reviewed. The sender gets an alert (notify "lnrev"). */
+const ftMine = r => !!FT.d && (r.likes || []).some(l => l.id === FT.d.me);
+const ftLikeNames = r => { const ns = (r.likes || []).map(l => FT.d && l.id === FT.d.me ? L2('You', 'Tú') : lnShort(l.name));
+  return ns.length <= 3 ? ns.join(', ') : ns.slice(0, 2).join(', ') + L2(` and ${ns.length - 2} more`, ` y ${ns.length - 2} más`); };
+function ftFb(r){
+  const own = !!FT.d && r.by_id === FT.d.me, on = ftMine(r), nl = (r.likes || []).length, nc = (r.comments || []).length;
+  return `<div class="ftfb">${own ? '' : `<button type="button" class="ftlk${on ? ' on' : ''}" data-ftlike="${esc(r.id)}" aria-pressed="${on}">${HM_LIKE_IC}<span>${esc(L2('Like', 'Me gusta'))}</span></button>`}`
+    + `<button type="button" class="ftcmb" data-ftcm="${esc(r.id)}">${HM_CM_IC}<span>${esc(nc ? nc + ' ' + (nc === 1 ? L2('comment', 'comentario') : L2('comments', 'comentarios')) : L2('Comment', 'Comentar'))}</span></button>`
+    + (nl ? `<span class="ftseen">${HM_LIKE_IC}<span>${esc(ftLikeNames(r))}</span></span>` : '') + `</div>`;
+}
+function ftRevHtml(r){
+  const del = c => !!FT.d && (c.by_id === FT.d.me || FT.d.boss);
+  return `<h3>${esc(L2('Likes and comments', 'Me gusta y comentarios'))}</h3>${ftFb(r)}
+    <div class="hmcoms ftcoms">${(r.comments || []).map(c => `<div class="hmcom"><span class="av hmav sm${avClass(c.by_id)}">${esc(initials(c.by))}</span><div class="grow"><b>${esc(c.by)}</b> <span class="hmmeta">${esc(hmAgo(c.at))}</span><div>${esc(c.body).replace(/\n/g, '<br>')}</div></div>${del(c) ? `<button type="button" class="linkbtn" data-ftcdel="${esc(c.id)}">${esc(L2('Delete', 'Borrar'))}</button>` : ''}</div>`).join('')}</div>
+    <form class="hmcform" id="ftCForm" data-r="${esc(r.id)}"><input id="ftCText" maxlength="500" autocomplete="off" placeholder="${esc(L2('Write a comment', 'Escribe un comentario'))}" aria-label="${esc(L2('Write a comment', 'Escribe un comentario'))}"><button class="btn pri sm" type="submit">${esc(L2('Send', 'Enviar'))}</button></form>`;
+}
+// a report changed (like or comment): swap it in the list, the open report and the window
+function ftPut(rep){
+  if (!rep || !rep.id) return;
+  const sw = a => { const i = a.findIndex(x => x.id === rep.id); if (i >= 0) a[i] = Object.assign({}, a[i], rep); };
+  if (FT.d && FT.d.reps) sw(FT.d.reps); sw(FT.older);
+  ftDraw();
+  const box = document.getElementById('ftRev'); if (box && box.dataset.r === rep.id) box.innerHTML = ftRevHtml(ftReps().find(x => x.id === rep.id) || rep);
+}
+const ftNotify = fb => { if (fb) fetch(API + '/functions/v1/notify', {method: 'POST', headers: {'Content-Type': 'application/json', apikey: KEY}, body: JSON.stringify({token: S.token, lnrev: fb})}).catch(() => {}); };
+const ftFbErr = e => /Could not find the function|PGRST202/.test(e.message) ? L2('This needs the server update first.', 'Esto necesita primero la actualización del servidor.')
+  : /OWN_REPORT/.test(e.message) ? L2('You cannot like your own report.', 'No puedes darle me gusta a tu propio reporte.')
+  : /TOO_LONG/.test(e.message) ? L2('Up to 500 letters.', 'Hasta 500 letras.') : /NOT_ALLOWED/.test(e.message) ? L2('Only who wrote it or a manager can delete it.', 'Solo quien lo escribió o un gerente lo puede borrar.') : e.message;
+const FT_BUSY = new Set();
+async function ftLike(id){
+  if (FT_BUSY.has(id)) return; FT_BUSY.add(id);
+  try { const x = await call('sc_ln_rep_like', {p_rep: id}); ftPut(x.rep); ftNotify(x.fb); if (ftMine(x.rep) && navigator.vibrate) navigator.vibrate(12); }
+  catch (e) { toast(esc(ftFbErr(e))); } finally { FT_BUSY.delete(id); }
+}
+document.addEventListener('click', async e => {
+  if (!e.target.closest || !e.target.closest('#modalBody .ftmod')) return;
+  const lk = e.target.closest('[data-ftlike]'); if (lk) { ftLike(lk.dataset.ftlike); return; }
+  if (e.target.closest('[data-ftcm]')) { const n = $('#ftCText'); if (n) n.focus(); return; }
+  const cd = e.target.closest('[data-ftcdel]');
+  if (cd) { cd.disabled = true; try { const x = await call('sc_ln_rep_comment_del', {p_id: cd.dataset.ftcdel}); ftPut(x.rep); } catch (err) { cd.disabled = false; toast(esc(ftFbErr(err))); } }
+});
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'ftCForm') return; e.preventDefault();
+  const t = $('#ftCText'), v = (t.value || '').trim(), rid = e.target.dataset.r; if (!v || t.disabled) return; t.disabled = true;
+  try { const x = await call('sc_ln_rep_comment', {p_rep: rid, p_body: v}); ftPut(x.rep); ftNotify(x.fb); const n = $('#ftCText'); if (n) n.focus(); }
+  catch (err) { t.disabled = false; toast(esc(ftFbErr(err))); }
+});
 function ftDraw(){
   const box = $('#ftBox'); if (!box) return;
   if (FT.missing || !FT.d) { box.hidden = true; return; }
@@ -14992,7 +15041,7 @@ async function ftOlder(){
 }
 
 /* one report, every photo by category; tap a photo to see it big */
-async function ftOpen(id){
+async function ftOpen(id, cm){
   const r = ftReps().find(x => x.id === id); if (!r) return;
   const t = new Date(r.at).getTime(), pics = r.pics || [], cats = r.cats || {};
   const secs = FT_CATS.filter(c => cats[c[0]] || pics.some(p => p.cat === c[0])).map(c => {
@@ -15005,9 +15054,11 @@ async function ftOpen(id){
     <p class="lead">${esc(r.by + ' · ' + fmtDate(t) + ', ' + fmtTime(t))}${FT.d && (FT.d.shared || []).length > 1 && r.hotel ? ` <span class="lnhot" data-h="${esc(r.hotel)}">${esc(hotelShort(r.hotel))}</span>` : ''}</p>
     ${r.note ? `<p class="ftmnote">${esc(r.note)}</p>` : ''}${secs}
     ${gone ? `<p class="small">${esc(L2('Photos are kept 30 days.', 'Las fotos se guardan 30 días.'))}</p>` : ''}
+    <div class="ftrev" id="ftRev" data-r="${esc(r.id)}">${ftRevHtml(r)}</div>
     <div class="btnrow">${ftCanDel(r) ? `<button type="button" class="btn danger" id="ftDel">${esc(L2('Delete', 'Borrar'))}</button>` : ''}<button class="btn" data-close>${esc(L2('Close', 'Cerrar'))}</button></div></div>`);
   $('#modalBody').querySelectorAll('[data-ftzoom]').forEach(b => b.onclick = () => ftZoom(b.dataset.ftzoom, id));
   const d = $('#ftDel'); if (d) d.onclick = () => ftDel(r);
+  if (cm) { const rv = $('#ftRev'), n = $('#ftCText'); if (rv && rv.scrollIntoView) rv.scrollIntoView({block: 'nearest'}); if (n) n.focus(); }
   await ftFetchPics(pics.map(p => p.id)); ftPaint();
 }
 function ftZoom(pid, back){
@@ -15115,6 +15166,8 @@ $('#view-laundry').addEventListener('click', e => {
   const at = s => e.target.closest(s); let b;
   if (at('[data-ftnew]')) { ftNew(); return; }
   if (at('[data-ftolder]')) { ftOlder(); return; }
+  if ((b = at('[data-ftlike]'))) { ftLike(b.dataset.ftlike); return; }
+  if ((b = at('[data-ftcm]'))) { ftOpen(b.dataset.ftcm, true); return; }
   if ((b = at('[data-ftopen]'))) { ftOpen(b.dataset.ftopen); return; }
   if ((b = at('[data-lnppic]'))) { lnPicShow(b.dataset.lnppic); return; }
 });
