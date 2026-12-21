@@ -4676,8 +4676,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.19';
+const APP_VERSION = '2.25.20';
 const CHANGES = [
+  {v: '2.25.20', d: '2026-12-21', en: ['Invoice → Debit cards: "Receipts: print or PDF" now also downloads every saved receipt of the month in one PDF file (all cards or one card), with the list of charges and totals per card first, to reconcile the debit card at month end'],
+    es: ['Invoice → Debit cards: "Recibos: imprimir o PDF" ahora también descarga todos los recibos guardados del mes en un solo archivo PDF (todas las tarjetas o una), con la lista de cargos y totales por tarjeta al principio, para conciliar la debit card en el cierre de mes']},
   {v:'2.25.19', d:'2026-12-20', en:['New End of the Month section in Management, only for Managers: upload the month-end closing calendar corporate sends (Month End Prop Excel) and each hotel gets its own list of steps. Tap a step to see its detail, who does it, where it goes and the Egnyte folder; mark it ready, upload what you delivered, comment and set a reminder that shows on Home. The bar shows the % of the hotel\'s steps ready; Controller and AP steps are listed apart.'], es:['Nueva sección End of the Month en Gerencia, solo para Gerentes: sube el calendario de cierre de mes que manda corporate (el Excel Month End Prop) y cada hotel tiene su propia lista de pasos. Toca un paso para ver su detalle, quién lo hace, a dónde va y la carpeta de Egnyte; márcalo listo, sube lo que entregaste, comenta y pon un recordatorio que sale en Home. La barra muestra el % de pasos del hotel listos; los pasos de Controller y AP salen aparte.']},
   {v:'2.25.18', d:'2026-12-20', en:['Inspection scores: on the phone, each row of Latest shows the housekeeper and the result on one line, and who inspected and when on the line under it, so nothing overlaps.'], es:['Puntajes de inspección: en el teléfono, cada fila de Últimas muestra la housekeeper y el resultado en una línea, y quién inspeccionó y cuándo en la línea de abajo, así nada se monta.']},
   {v:'2.25.16', d:'2026-12-18', en:['Team: a person can have up to 3 other positions besides the main one (Team card, Other positions). They see and can do what each of their positions allows. The main position stays for their name, the Board and Schedule Maker. When the positions are different jobs, like Housekeeper and Houseman, each phone picks which one it works as in the profile.'], es:['Equipo: una persona puede tener hasta 3 posiciones más además de la principal (tarjeta de Equipo, Otras posiciones). Ve y puede hacer lo que permite cada una de sus posiciones. La principal sigue mandando en su nombre, el Board y el Schedule Maker. Cuando son trabajos distintos, como Housekeeper y Houseman, cada teléfono escoge en el perfil como cuál trabaja.']},
@@ -12888,7 +12890,7 @@ function ivRender(){
   const rows = ivRowsAll(), tx = ivTxAll();
   const tabs = `<div class="seg iv-tabs" role="tablist">${[['rows', L2('Orders and services', 'Órdenes y servicios'), rows.length], ['cards', L2('Debit cards', 'Debit cards'), tx.length], ['gl', L2('By GL', 'Por GL'), null]].map(([k, l, n]) =>
     `<button type="button" role="tab" data-ivtab="${k}" aria-pressed="${IV.tab === k}">${esc(l)}${n != null ? ` <span class="iv-n">${n}</span>` : ''}</button>`).join('')}</div>`;
-  const tools = `<div class="iv-tools">${ivHotelChips()}<div class="grow"></div>${IV.tab === 'cards' ? `<button type="button" class="btn sm" data-ivtxprint>${esc(L2('Print receipts', 'Imprimir recibos'))}</button>` : ''}<button type="button" class="btn sm" data-ivcsv>${esc(L2('Download CSV', 'Descargar CSV'))}</button><button type="button" class="btn sm" data-ivgllist>${esc(L2('GL codes', 'Códigos GL'))}</button></div>`;
+  const tools = `<div class="iv-tools">${ivHotelChips()}<div class="grow"></div>${IV.tab === 'cards' ? `<button type="button" class="btn sm" data-ivtxprint>${esc(L2('Receipts: print or PDF', 'Recibos: imprimir o PDF'))}</button>` : ''}<button type="button" class="btn sm" data-ivcsv>${esc(L2('Download CSV', 'Descargar CSV'))}</button><button type="button" class="btn sm" data-ivgllist>${esc(L2('GL codes', 'Códigos GL'))}</button></div>`;
   box.innerHTML = head + tools + tabs + (IV.err ? `<p class="err">${esc(IV.err)}</p>` : '') + (IV.tab === 'cards' ? ivCardsHtml() : IV.tab === 'gl' ? ivGlHtml() : ivRowsHtml());
 }
 function ivRowsHtml(){
@@ -13803,13 +13805,18 @@ function ivTxPrintAsk(){
   const cards = ((IV.d && IV.d.cards) || []).filter(c => !IV.f.hotel || c.hotel === IV.f.hotel), all = ivTxList();
   if (!all.length) { toast(esc(L2('No debit card charges this month.', 'No hay cargos de debit card este mes.'))); return; }
   const opt = [['', L2('All cards', 'Todas las tarjetas'), all]].concat(cards.map(c => [c.id, `*${c.last4} · ${hotelShort(c.hotel)}`, all.filter(t => t.card === c.id)])).filter(o => o[2].length);
-  openModal(`<h2>${esc(L2('Print debit card receipts', 'Imprimir recibos de debit card'))}</h2><p class="lead">${esc(ivMonthName(IV.m))}${IV.f.hotel ? ' · ' + esc(hotelShort(IV.f.hotel)) : ''}</p>
+  openModal(`<h2>${esc(L2('Debit card receipts', 'Recibos de debit card'))}</h2><p class="lead">${esc(ivMonthName(IV.m))}${IV.f.hotel ? ' · ' + esc(hotelShort(IV.f.hotel)) : ''}</p>
     <div class="field"><label>${esc(L2('Card', 'Tarjeta'))}</label><div class="seg" id="ivpC">${opt.map((o, i) => `<button type="button" data-v="${o[0]}" aria-pressed="${i === 0}">${esc(o[1])} <span class="iv-n">${o[2].length}</span></button>`).join('')}</div></div>
     <label class="chk"><input type="checkbox" id="ivpSum" checked> ${esc(L2('Start with a list of the charges and totals', 'Empezar con la lista de cargos y totales'))}</label>
-    <p class="small">${esc(L2('Each receipt prints on its own page with its # from the CSV, card, date, vendor and amount on top.', 'Cada recibo sale en su propia página con su # del CSV, tarjeta, fecha, proveedor y monto arriba.'))}</p>
+    <p class="small">${esc(L2('Each receipt goes on its own page with its # from the CSV, card, date, vendor and amount on top. Print them, or download them all in one PDF file.', 'Cada recibo va en su propia página con su # del CSV, tarjeta, fecha, proveedor y monto arriba. Imprímelos, o descárgalos todos en un solo archivo PDF.'))}</p>
     <p class="small" id="ivpMsg" aria-live="polite"></p>
-    <div class="btnrow"><button class="btn pri" id="ivpGo">${esc(L2('Print', 'Imprimir'))}</button><button class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div>`);
+    <div class="btnrow"><button class="btn pri" id="ivpGo">${esc(L2('Print', 'Imprimir'))}</button><button class="btn" id="ivpPdf">${esc(L2('Download PDF', 'Descargar PDF'))}</button><button class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div>`);
   const seg = $('#ivpC'); seg.onclick = e => { const b = e.target.closest('button'); if (!b) return; seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); };
+  $('#ivpPdf').onclick = async () => { const go = $('#ivpPdf'); if (go.disabled) return; go.disabled = true;
+    const card = (seg.querySelector('[aria-pressed=true]') || {}).dataset.v || '';
+    try { await ivTxPdf(card, $('#ivpSum').checked, m => { const p = $('#ivpMsg'); if (p) p.textContent = m; }); }
+    catch (e) { const p = $('#ivpMsg'); if (p) p.innerHTML = `<span class="err">${esc(ivE(e))}</span>`; }
+    finally { if (go.isConnected) go.disabled = false; } };
   $('#ivpGo').onclick = async () => { const go = $('#ivpGo'); if (go.disabled) return; go.disabled = true;
     const card = (seg.querySelector('[aria-pressed=true]') || {}).dataset.v || '';
     try { await ivTxPrint(card, $('#ivpSum').checked, m => { const p = $('#ivpMsg'); if (p) p.textContent = m; }); }
@@ -13831,6 +13838,66 @@ async function ivTxPages(t){
     await pg.render({canvasContext: g, viewport: v}).promise; out.push(c.toDataURL('image/jpeg', 0.88));
   }
   return out;
+}
+// all the month's receipts in one PDF file: the list first, then each receipt on its own letter page (PDF copies kept sharp, photos as they are)
+const ivAsc = s => String(s == null ? '' : s).replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, '-').replace(/[^\x20-\x7E\xA0-\xFF]/g, '').replace(/\s+/g, ' ').trim();
+const ivUsd = a => a == null || a === '' ? '' : '$' + Number(a).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const ivMdy = d => d ? `${d.slice(5, 7)}/${d.slice(8, 10)}/${d.slice(0, 4)}` : '';
+function ivToJpg(src){ return new Promise((ok, no) => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0); ok(c.toDataURL('image/jpeg', 0.9)); }; im.onerror = no; im.src = src; }); }
+async function ivTxPdf(card, sum, say){
+  const list = ivTxList().filter(t => !card || t.card === card); if (!list.length) throw new Error(L2('No charges to put in the file.', 'No hay cargos para el archivo.'));
+  say(L2('Getting the PDF tool ready…', 'Preparando el PDF…'));
+  await rvLoadScript('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js', () => !!window.PDFLib); const PL = window.PDFLib;
+  const doc = await PL.PDFDocument.create(), F = await doc.embedFont(PL.StandardFonts.Helvetica), B = await doc.embedFont(PL.StandardFonts.HelveticaBold);
+  const W = 612, H = 792, M = 36, ink = PL.rgb(0.07, 0.07, 0.07), grey = PL.rgb(0.35, 0.35, 0.35), red = PL.rgb(0.7, 0, 0);
+  const fit = (s, f, z, w) => { s = ivAsc(s); if (f.widthOfTextAtSize(s, z) <= w) return s; while (s && f.widthOfTextAtSize(s + '...', z) > w) s = s.slice(0, -1); return s + '...'; };
+  const head = (pg, t, k, n) => {
+    const a = [`#${t.n}`, t.last4 ? 'Debit card *' + t.last4 : '', ivAsc(hotelShort(t.hotel)), ivMdy(t.date), t.vendor, ivUsd(t.amount), t.invoice ? 'Invoice ' + t.invoice : ''].filter(Boolean).join('   ');
+    pg.drawText(fit(a, B, 10, W - 2 * M), {x: M, y: H - M - 10, size: 10, font: B, color: ink});
+    const b = [t.gl_code || t.gl_name ? 'GL ' + [t.gl_code, t.gl_name].filter(Boolean).join(' ') : '', t.attr_date ? L2('Attributed to ', 'Atribuido a ') + ivMdy(t.attr_date) : '', n > 1 ? L2('page ', 'pag. ') + k + '/' + n : ''].filter(Boolean).join('   ');
+    if (b) pg.drawText(fit(b, F, 8.5, W - 2 * M), {x: M, y: H - M - 23, size: 8.5, font: F, color: grey});
+    pg.drawLine({start: {x: M, y: H - M - 29}, end: {x: W - M, y: H - M - 29}, thickness: 1, color: ink});
+  };
+  const BOX = {w: W - 2 * M, h: H - 2 * M - 38}, place = (w, h) => { const s = Math.min(BOX.w / w, BOX.h / h); return {width: w * s, height: h * s, x: M + (BOX.w - w * s) / 2, y: H - M - 38 - h * s}; };
+  const miss = [];
+  for (let i = 0; i < list.length; i++) { const t = list[i]; say(L2(`Adding receipt ${i + 1} of ${list.length}…`, `Agregando recibo ${i + 1} de ${list.length}…`));
+    let pic = null; if (t.photo) { const ck = 't:' + t.id; pic = IV_PIC.get(ck);
+      if (!pic) try { const x = await call('sc_iv_photo', {p_id: t.id, p_kind: 'tx'}); pic = x && x.photo; if (pic) IV_PIC.set(ck, pic); } catch (e) { pic = null; } }
+    let done = false;
+    if (pic && /^data:application\/pdf/.test(pic)) {
+      try { const src = await PL.PDFDocument.load(ivUrlBytes(pic), {ignoreEncryption: true}), ix = src.getPageIndices().slice(0, 30), em = await doc.embedPdf(src, ix);
+        em.forEach((e, k) => { const pg = doc.addPage([W, H]); head(pg, t, k + 1, em.length); pg.drawPage(e, place(e.width, e.height)); }); done = em.length > 0; }
+      catch (e) { try { const ims = await ivTxPages(t); for (let k = 0; k < ims.length; k++) { const im = await doc.embedJpg(ivUrlBytes(ims[k])), pg = doc.addPage([W, H]); head(pg, t, k + 1, ims.length); pg.drawImage(im, place(im.width, im.height)); } done = ims.length > 0; } catch (e2) { done = false; } }
+    } else if (pic && /^data:image\//.test(pic)) {
+      try { const im = /^data:image\/jpe?g/.test(pic) ? await doc.embedJpg(ivUrlBytes(pic)) : /^data:image\/png/.test(pic) ? await doc.embedPng(ivUrlBytes(pic)) : await doc.embedJpg(ivUrlBytes(await ivToJpg(pic)));
+        const pg = doc.addPage([W, H]); head(pg, t, 1, 1); pg.drawImage(im, place(im.width, im.height)); done = true; } catch (e) { done = false; }
+    }
+    if (!done) miss.push(t);
+  }
+  if (!doc.getPageCount() && !sum) throw new Error(L2('None of these charges has a receipt saved.', 'Ninguno de estos cargos tiene recibo guardado.'));
+  if (sum) { // the list goes in front
+    const mset = new Set(miss.map(t => t.id)), by = new Map(); list.forEach(t => { const k = (t.last4 ? '*' + t.last4 : '') + ' ' + ivAsc(hotelShort(t.hotel)); by.set(k, (by.get(k) || 0) + (Number(t.amount) || 0)); });
+    const cols = [[M, 26, '#'], [M + 26, 92, L2('Card', 'Tarjeta')], [M + 118, 62, L2('Date', 'Fecha')], [M + 180, 150, L2('Vendor', 'Proveedor')], [M + 330, 70, 'Invoice #'], [M + 400, 106, 'GL'], [W - M, 0, L2('Amount', 'Monto')]];
+    let at = 0, pg = null, y = 0; const RH = 15;
+    const newPg = first => { pg = doc.insertPage(at++, [W, H]); y = H - M;
+      if (first) { pg.drawText(fit(`Debit card consolidation - ${ivMonthName(IV.m)}`, B, 15, W - 2 * M), {x: M, y: y - 15, size: 15, font: B, color: ink}); y -= 31;
+        const sub = [IV.f.hotel ? hotelShort(IV.f.hotel) : L2('All hotels', 'Todos los hoteles'), card ? 'Debit card *' + list[0].last4 : L2('All cards', 'Todas las tarjetas'), `${list.length} ${L2('charges', 'cargos')}`, miss.length ? `${miss.length} ${L2('without a receipt', 'sin recibo')}` : ''].filter(Boolean).join('  -  ');
+        pg.drawText(fit(sub, F, 9.5, W - 2 * M), {x: M, y, size: 9.5, font: F, color: grey}); y -= 18; }
+      cols.forEach(([x, w, l]) => { const s = ivAsc(l); pg.drawText(s, {x: w ? x : x - B.widthOfTextAtSize(s, 8.5), y, size: 8.5, font: B, color: ink}); });
+      y -= 5; pg.drawLine({start: {x: M, y}, end: {x: W - M, y}, thickness: 1, color: ink}); y -= RH - 3; };
+    newPg(true);
+    const row = (vals, f, c) => { if (y < M + RH) newPg(false);
+      vals.forEach((v, i) => { const [x, w] = cols[i]; const s = w ? fit(v, f, 8.5, w - 4) : ivAsc(v); pg.drawText(s, {x: w ? x : x - f.widthOfTextAtSize(s, 8.5), y, size: 8.5, font: f, color: c}); });
+      y -= RH; };
+    list.forEach(t => { const no = mset.has(t.id); row([String(t.n), (t.last4 ? '*' + t.last4 + ' ' : '') + hotelShort(t.hotel), ivMdy(t.date), (t.vendor || '') + (no ? L2(' (no receipt)', ' (sin recibo)') : ''), t.invoice || '', [t.gl_code, t.gl_name].filter(Boolean).join(' '), ivUsd(t.amount)], F, no ? red : ink); });
+    y -= 4; [...by].forEach(([k, v]) => row(['', '', '', L2('Total ', 'Total ') + k, '', '', ivUsd(v)], B, ink));
+    if (by.size > 1) row(['', '', '', L2('Total', 'Total'), '', '', ivUsd(list.reduce((s, t) => s + (Number(t.amount) || 0), 0))], B, ink);
+  }
+  say(L2('Saving the file…', 'Guardando el archivo…'));
+  doc.setTitle(`Debit card receipts ${IV.m.slice(0, 7)}`);
+  const bytes = await doc.save(), name = `frankshift-debit-receipts-${IV.m.slice(0, 7)}${IV.f.hotel ? '-' + IV.f.hotel : ''}${card ? '-' + list[0].last4 : ''}.pdf`;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], {type: 'application/pdf'})); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 120e3);
+  say((miss.length ? L2(`${miss.length} without a receipt: marked in red on the list. `, `${miss.length} sin recibo: salen en rojo en la lista. `) : '') + L2(`Downloaded ${name}`, `Descargado ${name}`));
 }
 async function ivTxPrint(card, sum, say){
   const list = ivTxList().filter(t => !card || t.card === card); if (!list.length) throw new Error(L2('No charges to print.', 'No hay cargos para imprimir.'));
