@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=2.25.18">
+<link rel="stylesheet" href="app.css?v=2.25.19">
 </head>
 <body>
 <div class="app" id="app" hidden>
@@ -68,6 +68,7 @@
     <button role="tab" data-tab="pl" aria-selected="false" id="plTab" class="menuoff"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/><path d="M16 7h4v4"/></svg></span><span class="tl" data-noi18n>P&amp;L</span></button>
     <button role="tab" data-tab="perf" aria-selected="false" id="peTab" class="menuoff"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/><circle cx="19" cy="8" r="1.4" fill="currentColor" stroke="none"/></svg></span><span class="tl" data-noi18n>Performance</span></button>
     <button role="tab" data-tab="acct" aria-selected="false" id="acTab" class="menuoff"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h2M7 12h2M7 16h2M12 8h5M12 12h5M12 16h5"/></svg></span><span class="tl" data-noi18n>Cuentas</span></button>
+    <button role="tab" data-tab="eom" aria-selected="false" id="eoTab" class="menuoff"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg></span><span class="tl" data-noi18n>End of the Month</span></button>
     <button role="tab" data-tab="team" aria-selected="false" id="teamTab" hidden><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="cnt" id="teamCnt"></span></span><span class="tl">Manager</span></button>
   </nav>
   <div class="banner" id="pushBanner" hidden><span class="bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="grow" id="pushText"></span><button class="btn sm pri" id="pushBtn">Turn on</button><button class="linkbtn" id="pushLater">Not now</button></div>
@@ -154,6 +155,7 @@
   <section class="view" id="view-pl" hidden data-noi18n aria-label="P&amp;L"><div class="inner" id="plBody"></div></section>
   <section class="view" id="view-perf" hidden data-noi18n aria-label="Performance"><div class="inner" id="peBody"></div></section>
   <section class="view" id="view-acct" hidden data-noi18n aria-label="Accounts"><div class="inner" id="acBody"></div></section>
+  <section class="view" id="view-eom" hidden data-noi18n aria-label="End of the Month"><div class="inner" id="eoBody"></div></section>
   <section class="view" id="view-xpadm" hidden data-noi18n aria-label="XP"><div class="inner" id="xaBody"></div></section>
 
   <section class="view" id="view-lost" hidden><div class="inner">
@@ -271,7 +273,7 @@
 <input type="file" id="chatPhotoInput" accept="image/*" hidden>
 <style id="avStyles"></style>
 
-<script>window.FS_SHELL='2.25.18';</script>
-<script src="app.js?v=2.25.18"></script>
+<script>window.FS_SHELL='2.25.19';</script>
+<script src="app.js?v=2.25.19"></script>
 </body>
 </html>

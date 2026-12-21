@@ -1119,7 +1119,7 @@ const RPC_READ = new Set(['sc_sync', 'sc_sync_fp', 'sc_home', 'sc_hotels', 'sc_m
   'sc_sched_people', 'sc_room', 'sc_reminders', 'sc_readings', 'sc_ra_list', 'sc_ra_get', 'sc_ra_pickup', 'sc_punch', 'sc_ptt_log',
   'sc_pl_month', 'sc_photos', 'sc_passons', 'sc_map_events', 'sc_login_names', 'sc_live_fc', 'sc_linv', 'sc_linv_moves',
   'sc_lf_history', 'sc_laundry', 'sc_laundry_history', 'sc_insp_stats', 'sc_feed', 'sc_feed_detail', 'sc_days', 'sc_dayoff',
-  'sc_avatars', 'sc_alarms', 'sc_account_log']);
+  'sc_avatars', 'sc_alarms', 'sc_account_log', 'sc_eom', 'sc_eom_home']);
 const rpcSleep = ms => new Promise(z => setTimeout(z, ms));
 function rpcNetErr(kind, write){
   const L2 = (en, es) => { try { return LANG === 'es' ? es : XON ? xl(en) : en; } catch { return en; } };
@@ -2636,7 +2636,7 @@ const SO_SECS = [['home', 'Home', 'Inicio', 'app'], ['orders', 'To-Do: Housekeep
   ['laundry', 'Laundry', 'Laundry', 'app'], ['linv', 'HK Inventory', 'Inventario HK', 'srv'], ['proj', 'Projects', 'Proyectos', 'srv'], ['prof', 'Profile', 'Perfil', 'app'], ['sched', 'Schedules', 'Horarios', 'srv'],
   ['punch', 'Missing Punch', 'Missing Punch', 'app'], ['dayoff', 'Day off request', 'Day off request', 'srv'], ['smk', 'Schedule Maker', 'Schedule Maker', 'noon'],
   ['kpi', 'KPI', 'KPI', 'kpi'], ['raudit', 'Rate Audit', 'Rate Audit', 'kpi'], ['livefc', 'Live Forecast', 'Live Forecast', 'kpi'],
-  ['inv', 'Invoice', 'Invoice', 'iv'], ['pl', 'P&L', 'P&L', 'iv'], ['gss', 'GSS', 'GSS', 'iv'], ['naudit', 'Night Audit', 'Night Audit', 'iv'], ['perf', 'Performance', 'Performance', 'srv'], ['acct', 'Accounts', 'Cuentas', 'iv']];
+  ['inv', 'Invoice', 'Invoice', 'iv'], ['pl', 'P&L', 'P&L', 'iv'], ['gss', 'GSS', 'GSS', 'iv'], ['naudit', 'Night Audit', 'Night Audit', 'iv'], ['perf', 'Performance', 'Performance', 'srv'], ['acct', 'Accounts', 'Cuentas', 'iv'], ['eom', 'End of the Month', 'End of the Month', 'srv']];
 // what Auto gives this person today (position, the Menu managers set, and the role locks). A guide for the superuser; the server decides
 function soBase(s, k){
   const pid = s.position || s.role, p = posOf(pid), r = s.role, xs = (s.extra_pos || []).map(posOf), perms = [...new Set((p.perms || []).concat(...xs.map(x => x.perms || [])))], mg = ['mgr', 'sub'].includes(r);
@@ -2646,7 +2646,7 @@ function soBase(s, k){
   switch (k) {
     case 'inv': case 'pl': case 'naudit': case 'perf': return mg;
     case 'gss': return true; // 2.25.17: GSS for everyone (his words "habilita el gss para todos")
-    case 'acct': return r === 'mgr';
+    case 'acct': case 'eom': return r === 'mgr'; // 2.25.19 End of the Month: managers only (his Dec 20 words)
     case 'linv': case 'hkhist': return mg || r === 'sup';
     case 'wqa': return ['fd', 'sup', 'sub', 'mgr'].includes(r);
     case 'proj': return ['mgr', 'sub', 'sup', 'eng'].includes(r); // 2.25.8 Projects
@@ -2706,6 +2706,7 @@ function menuSet(d){
   { const lt2 = $('#plTab'); if (lt2) lt2.classList.toggle('menuoff', !plAllowed()); if (S.tab === 'pl' && !plAllowed()) setTab('chat'); }
   { const pt = $('#peTab'); if (pt) pt.classList.toggle('menuoff', !peAllowed()); if (S.tab === 'perf' && !peAllowed()) setTab('chat'); }
   { const at = $('#acTab'); if (at) at.classList.toggle('menuoff', !acAllowed()); if (S.tab === 'acct' && !acAllowed()) setTab('chat'); } // 2.23.0 Hotel accounts: Manager and superuser only
+  { const et = $('#eoTab'); if (et) et.classList.toggle('menuoff', !eoAllowed()); if (S.tab === 'eom' && !eoAllowed()) setTab('chat'); } // 2.25.19 End of the Month: Manager and superuser only
   { const li = $('#liTab'); if (li) li.classList.toggle('menuoff', !liAllowed()); if (S.tab === 'linv' && !liAllowed()) setTab('chat'); }
   { const hh = $('#hhTab'); if (hh) hh.classList.toggle('menuoff', !hhAllowed()); if (S.tab === 'hkhist' && !hhAllowed()) setTab('chat'); } // 2.2.0 HK History: supervisors and managers
   { const kt = $('#kpTab'); if (kt) kt.classList.toggle('menuoff', !soOk('kpi', kpiAllowed())); } // KPI: Managers, the superuser and the people the superuser adds
@@ -4204,13 +4205,14 @@ function setTab(t){
   const inMain = t === 'chat' || t === 'orders', dash = desktop && t === 'orders';
   $('#main').hidden = !inMain || dash; $('#main').dataset.tab = t; $('#view-dash').hidden = !dash;
   if (dash) dashLoad();
-  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc','inv','linv','prof','perf','xpadm','pl','hkhist','radio','wqa','gss','smk','naudit','acct','rview','proj'].forEach(v => $('#view-' + v).hidden = t !== v);
+  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc','inv','linv','prof','perf','xpadm','pl','hkhist','radio','wqa','gss','smk','naudit','acct','eom','rview','proj'].forEach(v => $('#view-' + v).hidden = t !== v);
   if (t === 'kpi') setTimeout(kpiShow);
   if (t === 'raudit') setTimeout(raShow);
   if (t === 'livefc') setTimeout(lvShow);
   if (t === 'inv') setTimeout(ivShow);
   if (t === 'perf') setTimeout(peShow);
   if (t === 'acct') setTimeout(acShow); // 2.23.0 Hotel accounts
+  if (t === 'eom') setTimeout(eoShow); // 2.25.19 End of the Month
   if (t === 'pl') setTimeout(plShow);
   if (t === 'xpadm') setTimeout(xaShow);
   if (t === 'linv') setTimeout(liShow);
@@ -4674,8 +4676,9 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.18';
+const APP_VERSION = '2.25.19';
 const CHANGES = [
+  {v:'2.25.19', d:'2026-12-20', en:['New End of the Month section in Management, only for Managers: upload the month-end closing calendar corporate sends (Month End Prop Excel) and each hotel gets its own list of steps. Tap a step to see its detail, who does it, where it goes and the Egnyte folder; mark it ready, upload what you delivered, comment and set a reminder that shows on Home. The bar shows the % of the hotel\'s steps ready; Controller and AP steps are listed apart.'], es:['Nueva sección End of the Month en Gerencia, solo para Gerentes: sube el calendario de cierre de mes que manda corporate (el Excel Month End Prop) y cada hotel tiene su propia lista de pasos. Toca un paso para ver su detalle, quién lo hace, a dónde va y la carpeta de Egnyte; márcalo listo, sube lo que entregaste, comenta y pon un recordatorio que sale en Home. La barra muestra el % de pasos del hotel listos; los pasos de Controller y AP salen aparte.']},
   {v:'2.25.18', d:'2026-12-20', en:['Inspection scores: on the phone, each row of Latest shows the housekeeper and the result on one line, and who inspected and when on the line under it, so nothing overlaps.'], es:['Puntajes de inspección: en el teléfono, cada fila de Últimas muestra la housekeeper y el resultado en una línea, y quién inspeccionó y cuándo en la línea de abajo, así nada se monta.']},
   {v:'2.25.16', d:'2026-12-18', en:['Team: a person can have up to 3 other positions besides the main one (Team card, Other positions). They see and can do what each of their positions allows. The main position stays for their name, the Board and Schedule Maker. When the positions are different jobs, like Housekeeper and Houseman, each phone picks which one it works as in the profile.'], es:['Equipo: una persona puede tener hasta 3 posiciones más además de la principal (tarjeta de Equipo, Otras posiciones). Ve y puede hacer lo que permite cada una de sus posiciones. La principal sigue mandando en su nombre, el Board y el Schedule Maker. Cuando son trabajos distintos, como Housekeeper y Houseman, cada teléfono escoge en el perfil como cuál trabaja.']},
   {v:'2.25.15', d:'2026-12-18', en:['Inspection checklist: added Toilet, Bathtub, Fridge and Microwave (16 points; A/C was already there). If the sign-in on a phone has ended, the open window closes and the sign-in screen shows, instead of a red line under the photos.'], es:['Lista de inspección: se agregaron Inodoro, Bañera, Nevera y Microondas (16 puntos; A/C ya estaba). Si la sesión de un teléfono terminó, la ventana abierta se cierra y sale la pantalla para entrar, en vez de una línea roja debajo de las fotos.']},
@@ -11561,7 +11564,7 @@ function hmRender(){
   box.innerHTML = `<div class="hmhero" style="--hc:${hmHot(hid)}"><div class="grow"><span class="hmhi">${esc(hmHi())},</span><h2>${esc(me.first_name || '')}</h2>
       <span class="hmdate">${esc(new Date().toLocaleDateString(LOC(), {timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric'}))}</span></div>
       <span class="hmhchip big" style="--hc:${hmHot(hid)}">${esc(hotelShort(hid))}</span></div>
-    ${rmCardHtml()}
+    ${rmCardHtml()}${eomHomeHtml()}
     <div class="card hmcard" data-hm="week"><div class="hmhead"><h3 class="srh">${L2('My shifts', 'Mis turnos')}</h3>${typeof catTabOk !== 'function' || catTabOk('sched') ? `<button type="button" class="linkbtn" data-hmgo="sched">${L2('Full schedule', 'Horario completo')} →</button>` : ''}</div>${hmWeekHtml()}</div>
     ${hmKpiHtml()}${hmGoHtml()}${hmFeedHtml()}`;
   hmPhotos();
@@ -11570,6 +11573,7 @@ function hmCnt(){ const c = $('#hmCnt'); if (!c) return; const n = HM.d && S.tab
 async function hmLoad(force){
   if (!S.token || !S.me || HM.busy) return;
   rmLoad(force);
+  try { eoHomeLoad(force); } catch {} // 2.25.19 End of the Month reminders on Home
   if (!force && HM.d && Date.now() - HM.at < 60e3 && HM.hotel === (S.hotel && S.hotel.id)) return;
   HM.busy = true;
   try { const d = await call('sc_home', {}); if (HM.d && HM.d.hotel !== d.hotel) { HM.older = []; HM.more = true; HM.draft.hotels = null; }
@@ -17446,7 +17450,7 @@ async function plExport(){
 // 1.75.0: six groups (Arian's idea): Workspace, Shift Log, Front Desk, Housekeeping, Me, Management
 // 2.0.0: eight groups with plain names: Today, Shift, Front Desk, Housekeeping, Revenue, Finance, Team, Me
 const MCATS = [['ops', 'Today', 'Hoy'], ['log', 'Shift', 'Turno'], ['res', 'Front Desk', 'Front Desk'], ['hk', 'Housekeeping', 'Housekeeping'], ['mnt', 'Engineering', 'Ingeniería'], ['rev', 'Revenue', 'Revenue'], ['fin', 'Finance', 'Finanzas'], ['mgmt', 'Management', 'Gerencia'], ['me', 'Me', 'Yo']];
-const CAT_TABS = {log: ['passon', 'lost', 'srep', 'radio', 'wqa'], res: ['rview', 'guests', 'pkgs', 'resv'], hk: ['board', 'hkhist', 'hkplan', 'laundry', 'linv'], mnt: ['mtodo', 'proj'], rev: ['kpi', 'raudit', 'livefc', 'naudit'], fin: ['inv', 'pl'], mgmt: ['smk', 'perf', 'acct', 'team'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm']};
+const CAT_TABS = {log: ['passon', 'lost', 'srep', 'radio', 'wqa'], res: ['rview', 'guests', 'pkgs', 'resv'], hk: ['board', 'hkhist', 'hkplan', 'laundry', 'linv'], mnt: ['mtodo', 'proj'], rev: ['kpi', 'raudit', 'livefc', 'naudit'], fin: ['inv', 'pl'], mgmt: ['smk', 'perf', 'acct', 'eom', 'team'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm']};
 const RES_TABS = CAT_TABS.res;
 // 2.17.0: Schedule Maker sits under Shift for anyone who is not a manager, so supervisors never see a Management group
 const catOf = t => t === 'smk' && S.me && !isAdmin() ? 'log' : t === 'eng' && typeof TD !== 'undefined' && TD.only ? 'mnt' : (Object.keys(CAT_TABS).find(k => CAT_TABS[k].includes(t)) || 'ops');
@@ -22275,5 +22279,354 @@ $('#modalBody').addEventListener('click', async e => {
  ['Working as', 'Trabalhando como', 'Ap travay kòm'], ['Each position has its own lists. This phone works as the one you pick until you change it.', 'Cada função tem suas próprias listas. Este telefone trabalha como a que você escolher até você mudar.', 'Chak pòs gen pwòp lis li. Telefòn sa a travay kòm sa ou chwazi a jiskaske ou chanje l.'],
  ['Now working as ', 'Agora trabalhando como ', 'Kounye a ap travay kòm ']
 ].forEach(([k, p, h]) => { k = k.trim(); if (XON && !XMAP.has(k)) XMAP.set(k, (XI ? h : p).trim()); });
+/* ---- 2.25.19 End of the Month (Management): corporate's month-end closing calendar (AD1 "Month End Prop.xlsx"), one copy per hotel.
+   Each step opens with the detail from the Notes sheet, who does it, where it goes and the Egnyte folder; the hotel marks it ready,
+   uploads what it delivered (private bucket "eom-files", edge function eom-files), comments and sets a reminder that shows on Home.
+   The % counts the hotel's steps only; Controller / AP steps are listed apart for follow-up. Managers and the superuser only
+   (Franklin, Dec 20: "Solo para gerentes"). The Excel is read here on the device with SheetJS; step numbers repeat, so rows keep their order. ---- */
+const EO = {d: null, at: 0, loading: false, missing: false, err: '', h: '', m: '', f: 'all', open: new Set(), draft: {}, busy: false,
+  home: null, homeAt: 0, homeBusy: false, homeMissing: false};
+try { EO.h = ls.get('sc.eoHotel', '') || ''; } catch {}
+const eoAllowed = () => soOk('eom', !!(S.me && (S.owner || S.me.owner || S.me.role === 'mgr')));
+const EO_P = {
+  check: '<path d="m5 12 5 5L20 7"/>', chev: '<path d="m6 9 6 6 6-6"/>', up: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>', bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  msg: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>', pen: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  folder: '<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2z"/>',
+  send: '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>', user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'};
+const eoI = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${EO_P[k] || ''}</svg>`;
+const EO_ERR = {MANAGER_ONLY: ['Only managers can use End of the Month.', 'Solo los gerentes pueden usar End of the Month.'],
+  WRONG_HOTEL: ["That hotel isn't one of yours.", 'Ese hotel no es de los tuyos.'], NOT_FOUND: ['That step is no longer here. Reload.', 'Ese paso ya no está. Recarga.'],
+  BAD_TIME: ['Pick a time in the next 4 months.', 'Escoge una hora dentro de los próximos 4 meses.'], NEED_TEXT: ['Write the comment first.', 'Escribe el comentario primero.'],
+  TOO_MANY: ['This step already has 20 files.', 'Este paso ya tiene 20 archivos.'], BAD_TYPE: ['That kind of file is not accepted. Use PDF, a photo, Excel, Word or CSV.', 'Ese tipo de archivo no se acepta. Usa PDF, foto, Excel, Word o CSV.'],
+  BAD_MONTH: ["The calendar's month doesn't look right.", 'El mes del calendario no se ve bien.'], NOT_YOURS: ['Only who added it can remove it.', 'Solo quien lo agregó lo puede quitar.'],
+  NO_SCHEDULE: ["Couldn't find the Schedule sheet (the row with DATE and PROCEDURE / PROCESS). Use corporate's Month End Prop Excel.", 'No encontré la hoja Schedule (la fila con DATE y PROCEDURE / PROCESS). Usa el Excel Month End Prop de corporate.'],
+  NO_ROWS: ['The calendar has no steps with a date.', 'El calendario no tiene pasos con fecha.'], BIG: ['That file is bigger than 25 MB.', 'Ese archivo pasa de 25 MB.']};
+const eoE = e => { const s = String(e && e.message || e); const k = Object.keys(EO_ERR).find(x => s.includes(x)); return k ? L2(...EO_ERR[k]) : s; };
+const eoToday = () => new Date(Date.now()).toLocaleDateString('en-CA', {timeZone: TZ});
+const eoDay = d => d ? new Date(d + 'T12:00:00').toLocaleDateString(LOC(), {weekday: 'short', month: 'short', day: 'numeric'}) : '';
+const eoWhen = t => t ? new Date(t).toLocaleString(LOC(), {timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) : '';
+const eoMonthName = p => p ? new Date(p + 'T12:00:00').toLocaleDateString(LOC(), {month: 'long', year: 'numeric'}) : '';
+const eoClock = t => t ? new Date(t).toLocaleTimeString(LOC(), {timeZone: TZ, hour: 'numeric', minute: '2-digit'}) : '';
+const eoSize = n => n == null ? '' : n < 1024 ? n + ' B' : n < 1048576 ? Math.round(n / 1024) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
+const eoExt = n => { const m = /\.([A-Za-z0-9]{1,5})$/.exec(String(n || '')); return m ? m[1].toUpperCase() : 'FILE'; };
+const eoTasks = () => (EO.d && EO.d.tasks) || [];
+const eoItems = id => ((EO.d && EO.d.items) || []).filter(i => i.task_id === id);
+// state of one step: ok (ready), late, today, next
+function eoSt(t){
+  if (t.done_at) return 'ok';
+  const now = Date.now(); if (t.due_at && Date.parse(t.due_at) < now) return 'late';
+  return t.due_date === eoToday() ? 'today' : 'next';
+}
+function eoBadge(t){
+  const s = eoSt(t), tm = t.due_at && t.due_time ? eoClock(t.due_at) : '';
+  if (s === 'ok') return ['ok', L2('Ready', 'Listo')];
+  if (s === 'late') return ['late', L2('Late', 'Atrasado')];
+  if (s === 'today') return ['today', L2('Due today', 'Vence hoy') + (tm ? ' ' + tm : '')];
+  return ['next', eoDay(t.due_date) + (tm ? ' ' + tm : '')];
+}
+async function eoLoad(force, month){
+  if (EO.loading || EO.missing || !S.token || !S.me) return;
+  if (!force && EO.d && Date.now() - EO.at < 30e3) return;
+  EO.loading = true;
+  try { const r = await call('sc_eom', {p_hotel: EO.h || null, p_month: month || EO.m || null}); EO.d = r; EO.err = ''; EO.h = r.hotel || ''; EO.m = r.month ? r.month.id : '';
+    try { ls.set('sc.eoHotel', EO.h); } catch {} }
+  catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) EO.missing = true; else EO.err = eoE(e); }
+  EO.loading = false; EO.at = Date.now(); if (S.tab === 'eom' && $('#modal').hidden) eoRender();
+}
+function eoShow(){ if (!eoAllowed()) { setTab('chat'); return; } eoRender(); eoLoad(true); }
+function eoRender(){
+  const box = $('#eoBody'); if (!box) return;
+  const d = EO.d, m = d && d.month;
+  const head = `<div class="li-head"><div><h1 class="li-h1">End of the Month</h1><p class="li-lead">${esc(L2("Corporate's month-end closing calendar, step by step. Each hotel marks its own.", 'El calendario de cierre de mes de corporate, paso por paso. Cada hotel marca lo suyo.'))}</p></div>`
+    + (d ? `<button type="button" class="btn pri eo-upb" data-eoup>${eoI('up')}<span>${esc(L2('Upload calendar', 'Subir calendario'))}</span></button>` : '') + `</div>`;
+  if (EO.missing) { box.innerHTML = head + `<div class="card li-empty">${esc(L2('End of the Month turns on with the database update.', 'End of the Month se activa con la actualización de la base de datos.'))}</div>`; return; }
+  if (!d) { box.innerHTML = head + `<div class="card li-empty">${EO.err ? esc(EO.err) : esc(L2('Loading…', 'Cargando…'))}</div>`; return; }
+  const hs = d.hotels || [];
+  const chips = hs.length > 1 ? `<div class="li-hch" role="group" aria-label="Hotel">${hs.map(h => `<button type="button" class="li-chip" data-eoh="${esc(h)}" aria-pressed="${h === EO.h}" style="--hc:${liHot(h)}"><i></i>${esc(hotelShort(h))}</button>`).join('')}</div>` : '';
+  const ms = d.months || [];
+  const mbar = m ? `<div class="eo-mbar">${ms.length > 1 ? `<select id="eoMon" aria-label="${esc(L2('Month', 'Mes'))}">${ms.map(x => `<option value="${esc(x.id)}"${x.id === m.id ? ' selected' : ''}>${esc(eoMonthName(x.period))} · ${x.n ? Math.round(x.done * 100 / x.n) : 0}%</option>`).join('')}</select>` : `<b class="eo-mname">${esc(eoMonthName(m.period))}</b>`}
+      <span class="eo-msub">${m.close_date ? esc(L2('Month end ', 'Cierre ') + eoDay(m.close_date)) : ''}${m.loaded_by_name ? ' · ' + esc(L2('loaded by ', 'cargado por ') + m.loaded_by_name) : ''}</span>
+      <button type="button" class="linkbtn eo-mdel" data-eomdel>${esc(L2('Remove month', 'Quitar mes'))}</button></div>` : '';
+  if (!m) {
+    box.innerHTML = head + chips + `<label class="card eo-drop" data-eodrop><span class="eo-dropi">${eoI('cal')}</span><b>${esc(L2(`No month-end calendar at ${hotelShort(EO.h)} yet`, `Todavía no hay calendario de fin de mes en ${hotelShort(EO.h)}`))}</b>
+      <span>${esc(L2("Drop corporate's Month End Prop Excel here, or tap to pick it.", 'Suelta aquí el Excel Month End Prop de corporate, o toca para escogerlo.'))}</span></label>` + (EO.err ? `<p class="err">${esc(EO.err)}</p>` : '');
+    return;
+  }
+  box.innerHTML = head + chips + mbar + `<div class="card eo-top" id="eoTop"></div><div class="eo-filt" id="eoFilt" role="group" aria-label="${esc(L2('Filter', 'Filtro'))}"></div><div id="eoList"></div>` + (EO.err ? `<p class="err">${esc(EO.err)}</p>` : '');
+  eoPaint();
+}
+function eoPass(t){
+  switch (EO.f) { case 'open': return !t.corp && !t.done_at; case 'late': return !t.corp && eoSt(t) === 'late'; case 'ok': return !!t.done_at;
+    case 'corp': return t.corp; default: return true; }
+}
+function eoPaint(headOnly){
+  const all = eoTasks().filter(t => !t.gone), mine = all.filter(t => !t.corp), dn = mine.filter(t => t.done_at).length, pct = mine.length ? Math.round(dn * 100 / mine.length) : 0;
+  const late = mine.filter(t => eoSt(t) === 'late').length, today = mine.filter(t => eoSt(t) === 'today').length, corp = all.filter(t => t.corp), cdn = corp.filter(t => t.done_at).length;
+  const top = $('#eoTop');
+  if (top) top.innerHTML = `<div class="eo-big"><span class="eo-pct">${pct}%</span><span>${esc(L2(`${dn} of ${mine.length} hotel steps ready`, `${dn} de ${mine.length} pasos del hotel listos`))}</span></div>
+    <div class="eo-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
+    <div class="eo-stats">${late ? `<button type="button" class="eo-b late" data-eof="late">${esc(late === 1 ? L2('1 late', '1 atrasado') : L2(`${late} late`, `${late} atrasados`))}</button>` : ''}${today ? `<span class="eo-b today">${esc(L2(`${today} due today`, `${today} vencen hoy`))}</span>` : ''}${corp.length ? `<button type="button" class="eo-b next" data-eof="corp">${esc(L2(`Corporate: ${cdn} of ${corp.length}`, `Corporate: ${cdn} de ${corp.length}`))}</button>` : ''}${pct === 100 ? `<span class="eo-b ok">${esc(L2('All hotel steps ready', 'Todos los pasos del hotel listos'))}</span>` : ''}</div>`;
+  const cnt = k => all.filter(t => { const f = EO.f; EO.f = k; const r = eoPass(t); EO.f = f; return r; }).length;
+  const F = [['all', L2('All', 'Todos')], ['open', L2('To do', 'Pendientes')], ['late', L2('Late', 'Atrasados')], ['ok', L2('Ready', 'Listos')], ['corp', L2('Corporate', 'De corporate')]];
+  const fb = $('#eoFilt'); if (fb) fb.innerHTML = F.map(([k, t]) => `<button type="button" class="ac-f" data-eof="${k}" aria-pressed="${EO.f === k}">${esc(t)} <i>${cnt(k)}</i></button>`).join('');
+  const list = $('#eoList'); if (!list || headOnly) return;
+  const rows = all.filter(eoPass), gone = eoTasks().filter(t => t.gone && EO.f === 'all');
+  let last = '', h = '';
+  for (const t of rows) {
+    const g = t.due_date || '';
+    if (g !== last) { const day = g ? eoDay(g) : L2('No date', 'Sin fecha'); h += `<h2 class="eo-day">${esc(day.charAt(0).toUpperCase() + day.slice(1))}${t.work_day !== null && t.work_day !== undefined && t.work_day !== '' ? ` <span>· ${esc(L2('day ' + t.work_day + ' of the close', 'día ' + t.work_day + ' del cierre'))}</span>` : ''}</h2>`; last = g; }
+    h += eoTaskHtml(t);
+  }
+  if (gone.length) h += `<h2 class="eo-day">${esc(L2('No longer in the calendar', 'Ya no están en el calendario'))}</h2>` + gone.map(eoTaskHtml).join('');
+  list.innerHTML = h || `<div class="card li-empty">${esc(L2('Nothing here with this filter.', 'Nada con este filtro.'))}</div>`;
+}
+function eoTaskHtml(t){
+  const [bc, bt] = eoBadge(t), it = eoItems(t.id), fl = it.filter(i => i.kind === 'file'), cm = it.filter(i => i.kind === 'com'), open = EO.open.has(t.id);
+  const sub = [t.corp ? L2('Corporate', 'Corporate') + (t.who ? ' · ' + t.who : '') : (t.who || L2('Hotel', 'Hotel'))];
+  if (fl.length) sub.push(fl.length === 1 ? L2('1 file', '1 archivo') : L2(`${fl.length} files`, `${fl.length} archivos`));
+  if (cm.length) sub.push(cm.length === 1 ? L2('1 comment', '1 comentario') : L2(`${cm.length} comments`, `${cm.length} comentarios`));
+  if (t.remind_at && !t.done_at) sub.push(L2('reminder ', 'recordatorio ') + eoWhen(t.remind_at));
+  const kv = [[L2('Due', 'Fecha límite'), t.due_date ? eoDay(t.due_date) + (t.due_time ? ' · ' + (t.due_at ? eoClock(t.due_at) : t.due_time) : '') : '—'],
+    [L2('Done by', 'Lo completa'), t.who || '—'], [L2('Deliver to', 'Se entrega a'), t.deliver_to || '—'], [L2('Egnyte folder', 'Carpeta Egnyte'), t.folder || '—']];
+  if (t.step) kv.push(['#', t.step]);
+  const rmin = (() => { const x = new Date(Date.now() + 36e5); x.setMinutes(0, 0, 0); return new Date(x.getTime() - x.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); })();
+  return `<details class="eo-t${t.done_at ? ' done' : ''}${eoSt(t) === 'late' && !t.corp ? ' late' : ''}${t.corp ? ' corp' : ''}${t.gone ? ' gone' : ''}" data-eot="${esc(t.id)}"${open ? ' open' : ''}>
+    <summary><button type="button" class="eo-ck" data-eock="${esc(t.id)}" aria-pressed="${!!t.done_at}" aria-label="${esc(t.done_at ? L2('Take off Ready', 'Quitar listo') : L2('Mark ready', 'Marcar listo'))}">${eoI('check')}</button>
+      <span class="eo-tt"><b>${esc(t.proc)}</b><small>${esc(sub.join(' · '))}</small></span><span class="eo-b ${bc}">${esc(bt)}</span><span class="eo-cv">${eoI('chev')}</span></summary>
+    <div class="eo-bd">${open ? `
+      ${t.done_at ? `<p class="eo-who">${eoI('check')}${esc(L2('Ready · ', 'Listo · ') + (t.done_by_name || '') + ' · ' + eoWhen(t.done_at))}</p>` : ''}
+      <div class="eo-note"><div class="eo-nh"><small>${esc(L2('Detail from the calendar', 'Detalle del calendario'))}</small><button type="button" class="linkbtn" data-eonote="${esc(t.id)}">${eoI('pen')}${esc(t.note ? L2('Edit', 'Editar') : L2('Write it', 'Escribirlo'))}</button></div>
+        ${t.note ? `<p>${esc(t.note)}</p>` : `<p class="eo-mute">${esc(L2('The calendar gives no detail for this step.', 'El calendario no trae detalle para este paso.'))}</p>`}</div>
+      <div class="eo-kv">${kv.map(([k, v]) => `<div><span>${esc(k)}</span>${esc(v)}</div>`).join('')}</div>
+      <h3 class="eo-h3">${eoI('file')}${esc(L2('What was uploaded', 'Lo que se subió'))}</h3>
+      <div class="eo-files">${fl.length ? fl.map(i => `<div class="eo-file"><button type="button" class="eo-fo" data-eofile="${esc(i.id)}"><i>${esc(eoExt(i.fname))}</i><span><b>${esc(i.fname)}</b><small>${esc([i.by_name, eoWhen(i.created_at), eoSize(i.fsize)].filter(Boolean).join(' · '))}</small></span></button>${i.mine || (S.me && S.me.owner) ? `<button type="button" class="pl-ib eo-x" data-eodel="${esc(i.id)}" aria-label="${esc(L2('Remove', 'Quitar'))}">${eoI('x')}</button>` : ''}</div>`).join('') : `<p class="eo-mute">${esc(L2('Nothing yet.', 'Nada todavía.'))}</p>`}</div>
+      <label class="btn eo-upf">${eoI('up')}<span>${esc(L2('Upload file or photo', 'Subir archivo o foto'))}</span><input type="file" data-eoup1="${esc(t.id)}" hidden accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.gif,.xlsx,.xls,.xlsm,.csv,.doc,.docx,.txt,.msg,.eml,.zip,image/*,application/pdf"></label>
+      <h3 class="eo-h3">${eoI('msg')}${esc(L2('Comments', 'Comentarios'))}</h3>
+      ${cm.map(i => `<div class="eo-com"><div><b>${esc(i.by_name || '')}</b> <small>${esc(eoWhen(i.created_at))}</small>${i.mine || (S.me && S.me.owner) ? `<button type="button" class="linkbtn eo-cx" data-eodel="${esc(i.id)}">${esc(L2('Remove', 'Quitar'))}</button>` : ''}</div><p>${esc(i.body)}</p></div>`).join('')}
+      <div class="eo-row"><textarea rows="1" maxlength="2000" data-eocin="${esc(t.id)}" placeholder="${esc(L2('Write a comment', 'Escribe un comentario'))}" aria-label="${esc(L2('Comment', 'Comentario'))}">${esc(EO.draft[t.id] || '')}</textarea><button type="button" class="btn" data-eocom="${esc(t.id)}">${eoI('send')}<span>${esc(L2('Add', 'Agregar'))}</span></button></div>
+      <h3 class="eo-h3">${eoI('bell')}${esc(L2('Reminder', 'Recordatorio'))}</h3>
+      ${t.remind_at ? `<div class="eo-row"><span class="eo-b today">${esc(L2('On Home ', 'En Home ') + eoWhen(t.remind_at))}</span>${t.remind_note ? `<span class="eo-rn">${esc(t.remind_note)}</span>` : ''}<span class="eo-mute">${esc(t.remind_by_name || '')}</span><button type="button" class="linkbtn" data-eormx="${esc(t.id)}">${esc(L2('Remove', 'Quitar'))}</button></div>`
+        : `<div class="eo-row"><input type="datetime-local" data-eorat="${esc(t.id)}" value="${rmin}" aria-label="${esc(L2('Reminder date and time', 'Fecha y hora del recordatorio'))}"><input type="text" maxlength="200" data-eornote="${esc(t.id)}" placeholder="${esc(L2('Note (optional)', 'Nota (opcional)'))}" aria-label="${esc(L2('Reminder note', 'Nota del recordatorio'))}"><button type="button" class="btn" data-eorem="${esc(t.id)}">${eoI('bell')}<span>${esc(L2('Remind', 'Recordar'))}</span></button></div>
+           <p class="eo-mute eo-hint">${esc(L2("It shows on Home for this hotel's managers from that time until the step is ready.", 'Sale en Home para los gerentes de este hotel desde esa hora hasta que el paso esté listo.'))}</p>`}
+      <div class="eo-row eo-mk"><button type="button" class="btn ${t.done_at ? '' : 'pri'}" data-eock="${esc(t.id)}">${eoI('check')}<span>${esc(t.done_at ? L2('Take off Ready', 'Quitar listo') : L2('Mark ready', 'Marcar como listo'))}</span></button></div>` : ''}
+    </div></details>`;
+}
+function eoPatch(t){ const d = EO.d; if (!d) return; const i = d.tasks.findIndex(x => x.id === t.id); if (i >= 0) d.tasks[i] = t; }
+// redraw one step in place (keeps what is typed in the others), then the % and the filter counts
+function eoRepaint(id){
+  const el = document.querySelector(`#eoList details[data-eot="${CSS.escape(id)}"]`), t = eoTasks().find(x => x.id === id);
+  if (el && t) { const tmp = document.createElement('div'); tmp.innerHTML = eoTaskHtml(t); const n = tmp.firstElementChild; if (el.open) n.open = true; el.replaceWith(n); }
+  eoPaint(true);
+}
+/* --- reading corporate's Excel --- */
+const EO_STOP = new Set(['and', 'the', 'of', 'for', 'with', 'in', 'to', 'a', 'w', 'process', 'including', 'last', 'day', 'month', 'through', 'n', 'report', 'reports']);
+const eoTok = s => new Set((String(s || '').toLowerCase().match(/[a-z&]+/g) || []).filter(w => !EO_STOP.has(w)).map(w => w.slice(0, 6)));
+// the Notes sheet names each procedure a little differently from the Schedule ("Accruals - Contract Labor" vs "… w/hours"): best word match
+function eoMatch(proc, to, notes){
+  const a = eoTok(proc), b2 = eoTok(to); let best = null, bs = 0;
+  for (const [k, v] of notes) {
+    const b = eoTok(k); let inter = 0; b.forEach(w => { if (a.has(w)) inter++; }); if (!inter) continue;
+    const uni = new Set([...a, ...b]).size, bv = new Set([...b, ...eoTok(v)]); let x = 0; b2.forEach(w => { if (bv.has(w)) x++; });
+    const s = inter / b.size + inter / uni + .3 * x / Math.max(b2.size, 1);
+    if (s > bs) { bs = s; best = v; }
+  }
+  return bs >= 1 ? best : '';
+}
+// a cell as YYYY-MM-DD: Excel serial number, Date, or text like 2026-11-30 / 11/30/2026
+function eoCellDate(c){
+  if (c instanceof Date && !isNaN(c)) return new Date(c.getTime() - c.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  if (typeof c === 'number' && c > 30000 && c < 80000) return new Date(Date.UTC(1899, 11, 30) + Math.floor(c) * 864e5).toISOString().slice(0, 10);
+  const s = String(c || '').trim(); let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s); if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+  m = /^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/.exec(s); if (m) { const y = m[3].length === 2 ? '20' + m[3] : m[3]; return `${y}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`; }
+  return '';
+}
+// a time cell as [hh:mm for the deadline, text to show]: 0.5 (Excel), 12:00:00, 5PM, 10 AM
+function eoCellTime(c){
+  if (typeof c === 'number' && c >= 0 && c < 1) { const mins = Math.round(c * 1440), h = Math.floor(mins / 60) % 24, mi = mins % 60; const hm = String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0'); return [hm, ((h % 12) || 12) + (mi ? ':' + String(mi).padStart(2, '0') : '') + (h < 12 ? ' AM' : ' PM')]; }
+  const s = String(c || '').trim(); if (!s) return ['', ''];
+  let m = /^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?$/i.exec(s);
+  if (m) { let h = +m[1]; if (m[3]) h = (h % 12) + (/pm/i.test(m[3]) ? 12 : 0); return h < 24 ? [String(h).padStart(2, '0') + ':' + m[2], s] : ['', s]; }
+  m = /^(\d{1,2})\s*(AM|PM)$/i.exec(s); if (m) { const h = (+m[1] % 12) + (/pm/i.test(m[2]) ? 12 : 0); return [String(h).padStart(2, '0') + ':00', s]; }
+  return ['', s];
+}
+const eoCell = c => String(c == null ? '' : c).replace(/\s+/g, ' ').trim();
+function eoParse(wb){
+  const X = window.XLSX, sh = n => X.utils.sheet_to_json(wb.Sheets[n], {header: 1, raw: true, defval: ''});
+  const names = [...wb.SheetNames].sort((a, b) => (/sched/i.test(b) ? 1 : 0) - (/sched/i.test(a) ? 1 : 0));
+  let rows = null, hi = -1;
+  for (const n of names) { const r = sh(n); const i = r.findIndex(x => x.some(c => /procedure/i.test(eoCell(c))) && x.some(c => /^date$/i.test(eoCell(c)))); if (i >= 0) { rows = r; hi = i; break; } }
+  if (!rows) throw new Error('NO_SCHEDULE');
+  const H = rows[hi].map(c => eoCell(c).toUpperCase()), col = rx => H.findIndex(c => rx.test(c));
+  const C = {n: col(/^#$/), d: col(/^DATE$/), t: col(/^TIME$/), wd: col(/^WORK\s*DAY/), p: col(/PROCEDURE/), who: col(/COMPLETED|^BY$/), to: col(/DELIVER/), f: col(/EGNYTE|FOLDER/)};
+  let close = '';
+  rows.slice(0, hi).forEach(r => { const i = r.findIndex(c => /month\s*end\s*date/i.test(eoCell(c))); if (i >= 0 && !close) for (const c of r.slice(i + 1)) { const d = eoCellDate(c); if (d) { close = d; break; } } });
+  const notes = [];
+  const nn = wb.SheetNames.find(n => /note/i.test(n));
+  if (nn) sh(nn).forEach(r => { const c = r.map(eoCell).filter(Boolean); if (c.length >= 2 && !/^procedure/i.test(c[0])) notes.push([c[0], c.slice(1).join(' ')]); });
+  const g = (r, k) => C[k] >= 0 ? r[C[k]] : '';
+  const tasks = [];
+  rows.slice(hi + 1).forEach(r => {
+    const d = eoCellDate(g(r, 'd')), p = eoCell(g(r, 'p')); if (!d || !p) return;
+    const [hm, tt] = eoCellTime(g(r, 't')), who = eoCell(g(r, 'who')), to = eoCell(g(r, 'to'));
+    tasks.push({row_no: tasks.length + 1, step: eoCell(g(r, 'n')).slice(0, 12), due_date: d, due_hm: hm, due_time: tt.slice(0, 20), work_day: eoCell(g(r, 'wd')).slice(0, 10),
+      proc: p.slice(0, 300), who: who.slice(0, 120), deliver_to: to.slice(0, 300), folder: eoCell(g(r, 'f')).slice(0, 200),
+      note: eoMatch(p, to, notes).slice(0, 3000), corp: /^(controller|ap|accounting|asst\.?\s*controller|corporate)$/i.test(who)});
+  });
+  if (!tasks.length) throw new Error('NO_ROWS');
+  const z = tasks.find(t => String(t.work_day) === '0'), ref = close || (z && z.due_date) || tasks.map(t => t.due_date).sort()[0];
+  return {period: ref.slice(0, 8) + '01', close_date: close, tasks};
+}
+async function eoPick(f){
+  if (!f) return;
+  if (!/\.(xlsx|xlsm|xls|csv)$/i.test(f.name)) { toast(esc(L2('Use the Excel file (.xlsx) corporate sends.', 'Usa el archivo de Excel (.xlsx) que manda corporate.'))); return; }
+  let P;
+  try { await rvLoadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js', () => !!window.XLSX);
+    P = eoParse(window.XLSX.read(new Uint8Array(await f.arrayBuffer()), {type: 'array'})); P.src_name = f.name.slice(0, 200); }
+  catch (e) { toast(esc(e && /NO_|XLSX|zip|Unsupported/i.test(String(e.message)) ? eoE(e) : L2("That file couldn't be read.", 'No se pudo leer ese archivo.'))); return; }
+  eoLoadDlg(P);
+}
+function eoLoadDlg(P){
+  const hs = (EO.d && EO.d.hotels) || [], mine = P.tasks.filter(t => !t.corp).length, wn = P.tasks.filter(t => t.note).length;
+  const has = (EO.d && EO.d.months || []).some(x => x.period === P.period);
+  openModal(`<div class="eo-dlg"><h2>${esc(L2('Load the month-end calendar', 'Cargar el calendario de fin de mes'))}</h2>
+    <div class="eo-note"><small>${esc(P.src_name || '')}</small><p><b>${esc(eoMonthName(P.period))}</b>${P.close_date ? ' · ' + esc(L2('month end ', 'cierre ') + eoDay(P.close_date)) : ''}</p>
+      <p>${esc(L2(`${P.tasks.length} steps: ${mine} for the hotel and ${P.tasks.length - mine} for corporate (Controller, AP). ${wn} have detail from the Notes sheet.`, `${P.tasks.length} pasos: ${mine} del hotel y ${P.tasks.length - mine} de corporate (Controller, AP). ${wn} traen detalle de la hoja Notes.`))}</p></div>
+    <fieldset class="eo-dest"><legend>${esc(L2('Load it at', 'Cargarlo en'))}</legend>
+      ${hs.map(h => `<label class="eo-opt"><input type="checkbox" name="eoH" value="${esc(h)}"${h === EO.h ? ' checked' : ''}><span>${esc(hotelShort(h))}</span></label>`).join('')}</fieldset>
+    <p class="eo-mute">${esc(L2('Each hotel gets its own copy to mark. If a hotel already has this month, the steps are updated and what was marked, commented and uploaded stays.', 'Cada hotel recibe su propia copia para marcar. Si un hotel ya tiene este mes, los pasos se actualizan y lo marcado, comentado y subido se queda.'))}</p>
+    ${has ? `<p class="eo-mute"><b>${esc(L2(`${hotelShort(EO.h)} already has ${eoMonthName(P.period)}.`, `${hotelShort(EO.h)} ya tiene ${eoMonthName(P.period)}.`))}</b></p>` : ''}
+    <p class="err" id="eoDlgErr" hidden></p>
+    <div class="eo-row eo-end"><button type="button" class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button><button type="button" class="btn pri" id="eoDlgGo">${esc(L2('Load', 'Cargar'))}</button></div></div>`);
+  $('#eoDlgGo').onclick = async () => {
+    const sel = [...document.querySelectorAll('input[name="eoH"]:checked')].map(x => x.value), er = $('#eoDlgErr');
+    if (!sel.length) { er.textContent = L2('Pick at least one hotel.', 'Escoge al menos un hotel.'); er.hidden = false; return; }
+    $('#eoDlgGo').disabled = true;
+    try { const r = await call('sc_eom_load', {p_hotels: sel, p_m: {period: P.period, close_date: P.close_date || null, src_name: P.src_name || null}, p_tasks: P.tasks});
+      closeModal(); const mm = (r.months || []).find(x => x.hotel === EO.h) || (r.months || [])[0];
+      if (mm) { EO.h = mm.hotel; EO.m = mm.id; }
+      toast(esc(L2(`Calendar loaded at ${sel.map(hotelShort).join(', ')}.`, `Calendario cargado en ${sel.map(hotelShort).join(', ')}.`)), 'new'); EO.f = 'all'; await eoLoad(true, EO.m); eoHomeLoad(true); }
+    catch (e) { er.textContent = eoE(e); er.hidden = false; $('#eoDlgGo').disabled = false; }
+  };
+}
+function eoNoteDlg(id){
+  const t = eoTasks().find(x => x.id === id); if (!t) return;
+  openModal(`<div class="eo-dlg"><h2>${esc(L2('Detail of this step', 'Detalle de este paso'))}</h2><p class="eo-mute">${esc(t.proc)}</p>
+    <textarea id="eoNoteIn" rows="6" maxlength="3000" aria-label="${esc(L2('Detail', 'Detalle'))}">${esc(t.note || '')}</textarea><p class="err" id="eoNoteErr" hidden></p>
+    <div class="eo-row eo-end"><button type="button" class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button><button type="button" class="btn pri" id="eoNoteGo">${esc(L2('Save', 'Guardar'))}</button></div></div>`);
+  $('#eoNoteGo').onclick = async () => { $('#eoNoteGo').disabled = true;
+    try { eoPatch(await call('sc_eom_note', {p_task: t.id, p_note: $('#eoNoteIn').value})); closeModal(); EO.open.add(t.id); eoRepaint(t.id); }
+    catch (e) { const er = $('#eoNoteErr'); er.textContent = eoE(e); er.hidden = false; $('#eoNoteGo').disabled = false; } };
+}
+/* --- proof files (private bucket through the edge function) --- */
+async function eoFiles(body){
+  const r = await fetch(API + '/functions/v1/eom-files', {method: 'POST', headers: {'Content-Type': 'application/json', apikey: KEY}, body: JSON.stringify({token: S.token, ...body})});
+  const j = await r.json().catch(() => ({})); if (!r.ok || !j || j.error) throw new Error((j && j.error) || 'HTTP ' + r.status); return j;
+}
+async function eoUpload(id, f){
+  const t = eoTasks().find(x => x.id === id); if (!t || !f) return;
+  if (f.size > 26214400) { toast(esc(eoE('BIG'))); return; }
+  toast(esc(L2('Uploading ', 'Subiendo ') + f.name + '…'));
+  try { const s = await eoFiles({op: 'up', hotel: t.hotel, task: t.id, name: f.name});
+    const u = await fetch(s.url, {method: 'PUT', headers: {'Content-Type': f.type || 'application/octet-stream'}, body: f}); if (!u.ok) throw new Error('UPLOAD_' + u.status);
+    const it = await call('sc_eom_add', {p_task: t.id, p_kind: 'file', p_body: null, p_path: s.path, p_fname: f.name.slice(0, 200), p_fsize: f.size, p_ftype: (f.type || '').slice(0, 120)});
+    EO.d.items.push(it); EO.open.add(t.id); eoRepaint(t.id); toast(esc(L2('File saved', 'Archivo guardado')), 'new'); }
+  catch (e) { toast(esc(eoE(e))); }
+}
+async function eoOpenFile(iid){
+  const i = ((EO.d && EO.d.items) || []).find(x => x.id === iid); if (!i) return;
+  const w = window.open('', '_blank');
+  try { const {url} = await eoFiles({op: 'get', path: i.path, name: i.fname}); if (w) w.location = url; else location.href = url; }
+  catch (e) { if (w) w.close(); toast(esc(eoE(e))); }
+}
+/* --- Home: reminders due and how far the month is --- */
+async function eoHomeLoad(force){
+  if (EO.homeBusy || EO.homeMissing || !S.token || !S.me) return;
+  if (!eoAllowed()) { EO.home = null; return; }
+  if (!force && EO.home && Date.now() - EO.homeAt < 60e3) return;
+  EO.homeBusy = true;
+  try { EO.home = await call('sc_eom_home', {}); EO.homeAt = Date.now(); }
+  catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) EO.homeMissing = true; }
+  EO.homeBusy = false;
+  const b = $('#hmEom'); if (b && S.tab === 'home') b.outerHTML = eomHomeHtml();
+}
+function eomHomeHtml(){
+  const d = EO.home; if (!d || !d.on || !d.month || !eoAllowed()) return '<div id="hmEom" hidden></div>';
+  const m = d.month, rem = d.rem || [], pct = m.n ? Math.round(m.done * 100 / m.n) : 0;
+  if (!rem.length && !m.late && !m.today) return '<div id="hmEom" hidden></div>';
+  return `<div class="card hmcard eo-hm${m.late ? ' late' : ''}" id="hmEom" data-hm="eom"><div class="hmhead"><h3 class="srh">End of the Month</h3><button type="button" class="linkbtn" data-hmgo="eom">${esc(L2('Open', 'Abrir'))} →</button></div>
+    <div class="eo-hmtop"><b>${pct}%</b><span>${esc(eoMonthName(m.period))}</span>${m.late ? `<span class="eo-b late">${esc(m.late === 1 ? L2('1 late', '1 atrasado') : L2(`${m.late} late`, `${m.late} atrasados`))}</span>` : ''}${m.today ? `<span class="eo-b today">${esc(L2(`${m.today} due today`, `${m.today} vencen hoy`))}</span>` : ''}</div>
+    <div class="eo-bar"><i style="width:${pct}%"></i></div>
+    ${rem.map(r => `<div class="rmrow${Date.parse(r.remind_at) < Date.now() ? ' late' : ''}"><button type="button" class="rmtxt" data-eohgo="${esc(r.id)}"><span><em class="rmtime">${esc(eoClock(r.remind_at))}</em> ${esc(r.proc)}</span><small>${esc([r.remind_note, r.remind_by_name].filter(Boolean).join(' · '))}</small></button><button type="button" class="btn sm okb" data-eohok="${esc(r.id)}">${esc(L2('Done', 'Hecho'))}</button></div>`).join('')}</div>`;
+}
+document.addEventListener('click', async e => {
+  if (!e.target.closest) return;
+  const hm = e.target.closest('#hmEom');
+  if (hm) {
+    const go = e.target.closest('[data-eohgo]'); if (go) { EO.open.add(go.dataset.eohgo); EO.f = 'all'; setTab('eom'); return; }
+    const ok = e.target.closest('[data-eohok]'); if (ok) { ok.disabled = true; try { await call('sc_eom_remind_done', {p_task: ok.dataset.eohok}); await eoHomeLoad(true); } catch (err) { toast(esc(eoE(err))); ok.disabled = false; } }
+    return;
+  }
+  if (!e.target.closest('#eoBody')) return;
+  const q = s => e.target.closest(s);
+  let b;
+  if ((b = q('[data-eoh]'))) { EO.h = b.dataset.eoh; EO.m = ''; EO.d = null; EO.open.clear(); eoRender(); eoLoad(true); return; }
+  if ((b = q('[data-eof]'))) { EO.f = EO.f === b.dataset.eof && b.classList.contains('eo-b') ? 'all' : b.dataset.eof; eoPaint(); return; }
+  if (q('[data-eoup]')) { const i = document.createElement('input'); i.type = 'file'; i.accept = '.xlsx,.xlsm,.xls,.csv'; i.onchange = () => eoPick(i.files && i.files[0]); i.click(); return; }
+  if (q('[data-eomdel]')) {
+    const m = EO.d && EO.d.month; if (!m) return;
+    if (!(await fsConfirm(L2(`Remove ${eoMonthName(m.period)} from ${hotelShort(EO.h)}?`, `¿Quitar ${eoMonthName(m.period)} de ${hotelShort(EO.h)}?`), {yes: L2('Remove', 'Quitar'), danger: true, body: L2('Its steps, marks, comments and files leave this list. Other hotels keep theirs.', 'Sus pasos, marcas, comentarios y archivos salen de esta lista. Los otros hoteles se quedan con los suyos.')}))) return;
+    try { await call('sc_eom_month_del', {p_month: m.id}); EO.m = ''; await eoLoad(true); eoHomeLoad(true); } catch (err) { toast(esc(eoE(err))); }
+    return;
+  }
+  if ((b = q('[data-eock]'))) {
+    e.preventDefault(); e.stopPropagation();
+    const t = eoTasks().find(x => x.id === b.dataset.eock); if (!t || b.disabled) return; b.disabled = true;
+    try { eoPatch(await call('sc_eom_mark', {p_task: t.id, p_done: !t.done_at})); eoRepaint(t.id); eoHomeLoad(true); } catch (err) { toast(esc(eoE(err))); b.disabled = false; }
+    return;
+  }
+  if ((b = q('[data-eofile]'))) { eoOpenFile(b.dataset.eofile); return; }
+  if ((b = q('[data-eodel]'))) {
+    if (!(await fsConfirm(L2('Remove this from the step?', '¿Quitar esto del paso?'), {yes: L2('Remove', 'Quitar'), danger: true}))) return;
+    try { await call('sc_eom_item_del', {p_id: b.dataset.eodel}); const i = EO.d.items.findIndex(x => x.id === b.dataset.eodel), tid = i >= 0 ? EO.d.items[i].task_id : ''; if (i >= 0) EO.d.items.splice(i, 1); if (tid) eoRepaint(tid); } catch (err) { toast(esc(eoE(err))); }
+    return;
+  }
+  if ((b = q('[data-eocom]'))) {
+    const id = b.dataset.eocom, ta = document.querySelector(`[data-eocin="${CSS.escape(id)}"]`), v = ta ? ta.value.trim() : '';
+    if (!v) { toast(esc(eoE('NEED_TEXT'))); return; } b.disabled = true;
+    try { const it = await call('sc_eom_add', {p_task: id, p_kind: 'com', p_body: v}); EO.d.items.push(it); delete EO.draft[id]; eoRepaint(id); } catch (err) { toast(esc(eoE(err))); b.disabled = false; }
+    return;
+  }
+  if ((b = q('[data-eorem]'))) {
+    const id = b.dataset.eorem, at = document.querySelector(`[data-eorat="${CSS.escape(id)}"]`), nt = document.querySelector(`[data-eornote="${CSS.escape(id)}"]`);
+    const v = at && at.value; if (!v) { toast(esc(L2('Pick the day and time.', 'Escoge el día y la hora.'))); return; }
+    const when = new Date(v); if (isNaN(when)) return; b.disabled = true;
+    try { eoPatch(await call('sc_eom_remind', {p_task: id, p_at: when.toISOString(), p_note: nt ? nt.value : null})); eoRepaint(id); eoHomeLoad(true); toast(esc(L2('Reminder set', 'Recordatorio puesto')), 'new'); } catch (err) { toast(esc(eoE(err))); b.disabled = false; }
+    return;
+  }
+  if ((b = q('[data-eormx]'))) { try { eoPatch(await call('sc_eom_remind', {p_task: b.dataset.eormx, p_at: null, p_note: null})); eoRepaint(b.dataset.eormx); eoHomeLoad(true); } catch (err) { toast(esc(eoE(err))); } return; }
+  if ((b = q('[data-eonote]'))) { eoNoteDlg(b.dataset.eonote); return; }
+  if (q('[data-eodrop]')) { e.preventDefault(); const i = document.createElement('input'); i.type = 'file'; i.accept = '.xlsx,.xlsm,.xls,.csv'; i.onchange = () => eoPick(i.files && i.files[0]); i.click(); }
+});
+// a step opens with its detail drawn then (keeps the list light)
+document.addEventListener('toggle', e => {
+  const d = e.target; if (!d || d.tagName !== 'DETAILS' || !d.dataset || !d.dataset.eot) return;
+  const id = d.dataset.eot;
+  if (d.open) { if (!EO.open.has(id)) { EO.open.add(id); const t = eoTasks().find(x => x.id === id); if (t) { const tmp = document.createElement('div'); tmp.innerHTML = eoTaskHtml(t); const n = tmp.firstElementChild; n.open = true; d.replaceWith(n); } } }
+  else EO.open.delete(id);
+}, true);
+document.addEventListener('input', e => { const t = e.target; if (t && t.dataset && t.dataset.eocin) EO.draft[t.dataset.eocin] = t.value; });
+document.addEventListener('change', e => {
+  const t = e.target; if (!t || !t.dataset) return;
+  if (t.dataset.eoup1) { const f = t.files && t.files[0]; t.value = ''; if (f) eoUpload(t.dataset.eoup1, f); return; }
+  if (t.id === 'eoMon') { EO.m = t.value; EO.open.clear(); eoLoad(true, t.value); }
+});
+['dragover', 'drop'].forEach(ev => document.addEventListener(ev, e => {
+  const z = e.target.closest && e.target.closest('[data-eodrop]'); if (!z) return; e.preventDefault();
+  if (ev === 'drop' && e.dataTransfer && e.dataTransfer.files.length) eoPick(e.dataTransfer.files[0]);
+}));
+setInterval(() => { if (S.me && S.tab === 'eom' && !document.hidden && $('#modal').hidden && !document.activeElement.closest('#eoBody textarea, #eoBody input')) eoLoad(true); }, 300e3);
+
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();
