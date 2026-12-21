@@ -1119,7 +1119,7 @@ const RPC_READ = new Set(['sc_sync', 'sc_sync_fp', 'sc_home', 'sc_hotels', 'sc_m
   'sc_sched_people', 'sc_room', 'sc_reminders', 'sc_readings', 'sc_ra_list', 'sc_ra_get', 'sc_ra_pickup', 'sc_punch', 'sc_ptt_log',
   'sc_pl_month', 'sc_photos', 'sc_passons', 'sc_map_events', 'sc_login_names', 'sc_live_fc', 'sc_linv', 'sc_linv_moves',
   'sc_lf_history', 'sc_laundry', 'sc_laundry_history', 'sc_insp_stats', 'sc_feed', 'sc_feed_detail', 'sc_days', 'sc_dayoff',
-  'sc_avatars', 'sc_alarms', 'sc_account_log', 'sc_eom', 'sc_eom_home']);
+  'sc_avatars', 'sc_alarms', 'sc_account_log', 'sc_eom', 'sc_eom_home', 'sc_bf', 'sc_bf_home', 'sc_bf_report', 'sc_bf_photo']);
 const rpcSleep = ms => new Promise(z => setTimeout(z, ms));
 function rpcNetErr(kind, write){
   const L2 = (en, es) => { try { return LANG === 'es' ? es : XON ? xl(en) : en; } catch { return en; } };
@@ -2636,7 +2636,7 @@ const SO_SECS = [['home', 'Home', 'Inicio', 'app'], ['orders', 'To-Do: Housekeep
   ['laundry', 'Laundry', 'Laundry', 'app'], ['linv', 'HK Inventory', 'Inventario HK', 'srv'], ['proj', 'Projects', 'Proyectos', 'srv'], ['prof', 'Profile', 'Perfil', 'app'], ['sched', 'Schedules', 'Horarios', 'srv'],
   ['punch', 'Missing Punch', 'Missing Punch', 'app'], ['dayoff', 'Day off request', 'Day off request', 'srv'], ['smk', 'Schedule Maker', 'Schedule Maker', 'noon'],
   ['kpi', 'KPI', 'KPI', 'kpi'], ['raudit', 'Rate Audit', 'Rate Audit', 'kpi'], ['livefc', 'Live Forecast', 'Live Forecast', 'kpi'],
-  ['inv', 'Invoice', 'Invoice', 'iv'], ['pl', 'P&L', 'P&L', 'iv'], ['gss', 'GSS', 'GSS', 'iv'], ['naudit', 'Night Audit', 'Night Audit', 'iv'], ['perf', 'Performance', 'Performance', 'srv'], ['acct', 'Accounts', 'Cuentas', 'iv'], ['eom', 'End of the Month', 'End of the Month', 'srv']];
+  ['inv', 'Invoice', 'Invoice', 'iv'], ['pl', 'P&L', 'P&L', 'iv'], ['gss', 'GSS', 'GSS', 'iv'], ['naudit', 'Night Audit', 'Night Audit', 'iv'], ['perf', 'Performance', 'Performance', 'srv'], ['acct', 'Accounts', 'Cuentas', 'iv'], ['eom', 'End of the Month', 'End of the Month', 'srv'], ['bfinv', 'Breakfast Inventory', 'Breakfast Inventory', 'srv']];
 // what Auto gives this person today (position, the Menu managers set, and the role locks). A guide for the superuser; the server decides
 function soBase(s, k){
   const pid = s.position || s.role, p = posOf(pid), r = s.role, xs = (s.extra_pos || []).map(posOf), perms = [...new Set((p.perms || []).concat(...xs.map(x => x.perms || [])))], mg = ['mgr', 'sub'].includes(r);
@@ -2646,6 +2646,7 @@ function soBase(s, k){
   switch (k) {
     case 'inv': case 'pl': case 'naudit': case 'perf': return mg;
     case 'gss': return true; // 2.25.17: GSS for everyone (his words "habilita el gss para todos")
+    case 'bfinv': return ['mgr', 'sub', 'sup'].includes(r) || pid === 'p_breakfast' || (s.extra_pos || []).includes('p_breakfast'); // 2.25.22 Breakfast Inventory
     case 'acct': case 'eom': return r === 'mgr'; // 2.25.19 End of the Month: managers only (his Dec 20 words)
     case 'linv': case 'hkhist': return mg || r === 'sup';
     case 'wqa': return ['fd', 'sup', 'sub', 'mgr'].includes(r);
@@ -2707,6 +2708,7 @@ function menuSet(d){
   { const pt = $('#peTab'); if (pt) pt.classList.toggle('menuoff', !peAllowed()); if (S.tab === 'perf' && !peAllowed()) setTab('chat'); }
   { const at = $('#acTab'); if (at) at.classList.toggle('menuoff', !acAllowed()); if (S.tab === 'acct' && !acAllowed()) setTab('chat'); } // 2.23.0 Hotel accounts: Manager and superuser only
   { const et = $('#eoTab'); if (et) et.classList.toggle('menuoff', !eoAllowed()); if (S.tab === 'eom' && !eoAllowed()) setTab('chat'); } // 2.25.19 End of the Month: Manager and superuser only
+  { const bt = $('#bfTab'); if (bt) bt.classList.toggle('menuoff', !bfAllowed()); if (S.tab === 'bfinv' && !bfAllowed()) setTab('chat'); } // 2.25.22 Breakfast Inventory
   { const li = $('#liTab'); if (li) li.classList.toggle('menuoff', !liAllowed()); if (S.tab === 'linv' && !liAllowed()) setTab('chat'); }
   { const hh = $('#hhTab'); if (hh) hh.classList.toggle('menuoff', !hhAllowed()); if (S.tab === 'hkhist' && !hhAllowed()) setTab('chat'); } // 2.2.0 HK History: supervisors and managers
   { const kt = $('#kpTab'); if (kt) kt.classList.toggle('menuoff', !soOk('kpi', kpiAllowed())); } // KPI: Managers, the superuser and the people the superuser adds
@@ -3716,6 +3718,7 @@ function enterApp(){
   if (location.hash === '#dayoff') setTab('dayoff');
   if (location.hash === '#sched') setTab('sched');
   if (location.hash === '#prof') setTab('prof');
+  if (location.hash === '#bfinv') setTimeout(() => { if (bfAllowed()) setTab('bfinv'); }, 600); // 2.25.22 Breakfast Inventory alerts
   if (location.hash === '#perf' && peAllowed()) setTab('perf');
   menuFetch(); if (bdWatch()) bdFetch(true); pfBoot();
   setTimeout(() => { if (location.hash === '#eng' || ((!location.hash || location.hash === '#orders') && engIsMe())) setTab('eng'); });
@@ -4205,7 +4208,7 @@ function setTab(t){
   const inMain = t === 'chat' || t === 'orders', dash = desktop && t === 'orders';
   $('#main').hidden = !inMain || dash; $('#main').dataset.tab = t; $('#view-dash').hidden = !dash;
   if (dash) dashLoad();
-  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc','inv','linv','prof','perf','xpadm','pl','hkhist','radio','wqa','gss','smk','naudit','acct','eom','rview','proj'].forEach(v => $('#view-' + v).hidden = t !== v);
+  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc','inv','linv','prof','perf','xpadm','pl','hkhist','radio','wqa','gss','smk','naudit','acct','eom','bfinv','rview','proj'].forEach(v => $('#view-' + v).hidden = t !== v);
   if (t === 'kpi') setTimeout(kpiShow);
   if (t === 'raudit') setTimeout(raShow);
   if (t === 'livefc') setTimeout(lvShow);
@@ -4213,6 +4216,7 @@ function setTab(t){
   if (t === 'perf') setTimeout(peShow);
   if (t === 'acct') setTimeout(acShow); // 2.23.0 Hotel accounts
   if (t === 'eom') setTimeout(eoShow); // 2.25.19 End of the Month
+  if (t === 'bfinv') setTimeout(bfShow); // 2.25.22 Breakfast Inventory
   if (t === 'pl') setTimeout(plShow);
   if (t === 'xpadm') setTimeout(xaShow);
   if (t === 'linv') setTimeout(liShow);
@@ -4676,8 +4680,9 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.21';
+const APP_VERSION = '2.25.22';
 const CHANGES = [
+  {v:'2.25.22', d:'2026-12-21', en:['New Food & Beverage group with Breakfast Inventory: tap how many cases there are of each breakfast item, mark the cart when it has to be ordered, add a comment or up to 3 photos per line. It can only be sent once every line is reviewed. Each hotel has its own list and history; the managers get an alert with what to order and can copy or print the list. At 10 AM, if today\'s inventory has not been sent, the breakfast team gets a reminder.'], es:['Nuevo grupo Food & Beverage con Breakfast Inventory: toca cuántas cajas hay de cada artículo del desayuno, marca el carrito cuando hay que pedir, agrega un comentario o hasta 3 fotos por línea. Solo se puede enviar cuando todas las líneas están revisadas. Cada hotel tiene su propia lista e historial; los gerentes reciben un aviso con lo que hay que pedir y pueden copiar o imprimir la lista. A las 10 AM, si el inventario de hoy no se ha enviado, al equipo del desayuno le llega un recordatorio.']},
   {v: '2.25.21', d: '2026-12-21', en: ['Laundry → End of shift: each report has Like and Comment. Whoever sent it gets an alert on the phone when someone likes or comments it, so the laundry team knows it was reviewed. Under the report you see who liked it; tap Comment to read and write comments, and the sender can answer'],
     es: ['Laundry → Fin de turno: cada reporte tiene Me gusta y Comentar. Quien lo mandó recibe un aviso en el teléfono cuando alguien le da me gusta o comenta, así el equipo de lavandería sabe que se revisó. Debajo del reporte se ve quién le dio me gusta; toca Comentar para leer y escribir comentarios, y quien lo mandó puede responder']},
   {v: '2.25.20', d: '2026-12-21', en: ['Invoice → Debit cards: "Receipts: print or PDF" now also downloads every saved receipt of the month in one PDF file (all cards or one card), with the list of charges and totals per card first, to reconcile the debit card at month end'],
@@ -6255,6 +6260,7 @@ function goHash(h){
   else if (h === '#board') setTab('board');
   else if (h === '#home') setTab('home');
   else if (h === '#sched') setTab('sched');
+  else if (h === '#bfinv' && bfAllowed()) setTab('bfinv');
 }
 
 /* Shift Report (front desk): Arian's v3 report, same structure; Send puts it in Pass-on */
@@ -11568,7 +11574,7 @@ function hmRender(){
   box.innerHTML = `<div class="hmhero" style="--hc:${hmHot(hid)}"><div class="grow"><span class="hmhi">${esc(hmHi())},</span><h2>${esc(me.first_name || '')}</h2>
       <span class="hmdate">${esc(new Date().toLocaleDateString(LOC(), {timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric'}))}</span></div>
       <span class="hmhchip big" style="--hc:${hmHot(hid)}">${esc(hotelShort(hid))}</span></div>
-    ${rmCardHtml()}${eomHomeHtml()}
+    ${rmCardHtml()}${bfHomeHtml()}${eomHomeHtml()}
     <div class="card hmcard" data-hm="week"><div class="hmhead"><h3 class="srh">${L2('My shifts', 'Mis turnos')}</h3>${typeof catTabOk !== 'function' || catTabOk('sched') ? `<button type="button" class="linkbtn" data-hmgo="sched">${L2('Full schedule', 'Horario completo')} →</button>` : ''}</div>${hmWeekHtml()}</div>
     ${hmKpiHtml()}${hmGoHtml()}${hmFeedHtml()}`;
   hmPhotos();
@@ -11578,6 +11584,7 @@ async function hmLoad(force){
   if (!S.token || !S.me || HM.busy) return;
   rmLoad(force);
   try { eoHomeLoad(force); } catch {} // 2.25.19 End of the Month reminders on Home
+  try { bfHomeLoad(force); } catch {} // 2.25.22 Breakfast Inventory on Home
   if (!force && HM.d && Date.now() - HM.at < 60e3 && HM.hotel === (S.hotel && S.hotel.id)) return;
   HM.busy = true;
   try { const d = await call('sc_home', {}); if (HM.d && HM.d.hotel !== d.hotel) { HM.older = []; HM.more = true; HM.draft.hotels = null; }
@@ -17569,8 +17576,8 @@ async function plExport(){
 // 1.29.0: a 'Me' group with what each person asks for themselves
 // 1.75.0: six groups (Arian's idea): Workspace, Shift Log, Front Desk, Housekeeping, Me, Management
 // 2.0.0: eight groups with plain names: Today, Shift, Front Desk, Housekeeping, Revenue, Finance, Team, Me
-const MCATS = [['ops', 'Today', 'Hoy'], ['log', 'Shift', 'Turno'], ['res', 'Front Desk', 'Front Desk'], ['hk', 'Housekeeping', 'Housekeeping'], ['mnt', 'Engineering', 'Ingeniería'], ['rev', 'Revenue', 'Revenue'], ['fin', 'Finance', 'Finanzas'], ['mgmt', 'Management', 'Gerencia'], ['me', 'Me', 'Yo']];
-const CAT_TABS = {log: ['passon', 'lost', 'srep', 'radio', 'wqa'], res: ['rview', 'guests', 'pkgs', 'resv'], hk: ['board', 'hkhist', 'hkplan', 'laundry', 'linv'], mnt: ['mtodo', 'proj'], rev: ['kpi', 'raudit', 'livefc', 'naudit'], fin: ['inv', 'pl'], mgmt: ['smk', 'perf', 'acct', 'eom', 'team'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm']};
+const MCATS = [['ops', 'Today', 'Hoy'], ['log', 'Shift', 'Turno'], ['res', 'Front Desk', 'Front Desk'], ['hk', 'Housekeeping', 'Housekeeping'], ['mnt', 'Engineering', 'Ingeniería'], ['fb', 'Food & Beverage', 'Food & Beverage'], ['rev', 'Revenue', 'Revenue'], ['fin', 'Finance', 'Finanzas'], ['mgmt', 'Management', 'Gerencia'], ['me', 'Me', 'Yo']];
+const CAT_TABS = {log: ['passon', 'lost', 'srep', 'radio', 'wqa'], res: ['rview', 'guests', 'pkgs', 'resv'], hk: ['board', 'hkhist', 'hkplan', 'laundry', 'linv'], mnt: ['mtodo', 'proj'], fb: ['bfinv'], rev: ['kpi', 'raudit', 'livefc', 'naudit'], fin: ['inv', 'pl'], mgmt: ['smk', 'perf', 'acct', 'eom', 'team'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm']};
 const RES_TABS = CAT_TABS.res;
 // 2.17.0: Schedule Maker sits under Shift for anyone who is not a manager, so supervisors never see a Management group
 const catOf = t => t === 'smk' && S.me && !isAdmin() ? 'log' : t === 'eng' && typeof TD !== 'undefined' && TD.only ? 'mnt' : (Object.keys(CAT_TABS).find(k => CAT_TABS[k].includes(t)) || 'ops');
@@ -17585,6 +17592,7 @@ S.cat = catOk(ls.get('sc.cat', 'ops'));
     res: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 15l2 2 4-4"/></svg>',
     mnt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18h20M4 18v-1a8 8 0 0 1 16 0v1"/><path d="M10 10V5h4v5"/><path d="M4 18v2h16v-2"/></svg>',
     hk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 19v-7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v7M2 15h20M2 19v2M22 19v2M6 10V7a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg>',
+    fb: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><path d="M6 2v2M10 2v2M14 2v2"/></svg>',
     me: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'};
   g.innerHTML = MCATS.map(([k, en, es]) => `<button type="button" class="mcat" data-cat="${k}" aria-pressed="${S.cat === k}" title="${esc(L2(en, es))}"><span class="tic">${ico[k]}<span class="ccnt" hidden></span></span><span class="tl">${esc(L2(en, es))}</span></button>`).join('');
   tabs.insertBefore(g, first);
@@ -22747,6 +22755,339 @@ document.addEventListener('change', e => {
   if (ev === 'drop' && e.dataTransfer && e.dataTransfer.files.length) eoPick(e.dataTransfer.files[0]);
 }));
 setInterval(() => { if (S.me && S.tab === 'eom' && !document.hidden && $('#modal').hidden && !document.activeElement.closest('#eoBody textarea, #eoBody input')) eoLoad(true); }, 300e3);
+
+/* ---- 2.25.22 Food & Beverage > Breakfast Inventory. Franklin, Dec 20: each item, the quantity on hand, comments, "hay que pedir", photos,
+   a 10 AM reminder every day, and every line has to be reviewed before it can be sent, so nothing is forgotten.
+   Each hotel keeps its own list (seeded from his "BREAKFAST inventory to order" sheet) and its own sends. Breakfast Attendant (main or extra
+   position), HK supervisors, sub managers, managers and the superuser; managers and sub managers change the list.
+   What is being counted stays on this phone (localStorage) until it is sent, so closing the app loses nothing. ---- */
+const BF = {d: null, at: 0, loading: false, missing: false, err: '', h: '', view: 'count', only: false, dr: null, dk: '', rep: null, busy: false,
+  home: null, homeAt: 0, homeBusy: false, homeMissing: false, flash: ''};
+try { BF.h = ls.get('sc.bfHotel', '') || ''; } catch {}
+const bfIsBf = () => !!(S.me && ((S.me.position || '') === 'p_breakfast' || (Array.isArray(S.me.pos_all) && S.me.pos_all.some(x => x && x.id === 'p_breakfast')) || (Array.isArray(S.me.extra_pos) && S.me.extra_pos.includes('p_breakfast'))));
+const bfAllowed = () => soOk('bfinv', !!(S.me && (S.owner || S.me.owner || ['mgr', 'sub', 'sup'].includes(S.me.role) || bfIsBf())));
+const BF_CATS = [['frozen', 'Frozen', 'Congelados'], ['dairy', 'Dairy', 'Lácteos'], ['meats', 'Meats', 'Carnes'], ['bev', 'Dispenser beverage', 'Bebidas del dispensador'],
+  ['dry', 'Canned & dry', 'Enlatados y secos'], ['produce', 'Produce', 'Frutas'], ['paper', 'Paper & disposable', 'Papel y desechables'], ['other', 'Other', 'Otros']];
+const BF_UNITS = {cs: ['case', 'cases', 'caja', 'cajas'], pk: ['pack', 'packs', 'paquete', 'paquetes'], bx: ['box', 'boxes', 'caja', 'cajas'], ea: ['unit', 'units', 'unidad', 'unidades'],
+  gal: ['gallon', 'gallons', 'galón', 'galones'], lb: ['lb', 'lb', 'lb', 'lb'], bag: ['bag', 'bags', 'bolsa', 'bolsas']};
+const bfCat = k => { const c = BF_CATS.find(x => x[0] === k); return c ? L2(c[1], c[2]) : k; };
+const bfUnit = (u, n) => { const x = BF_UNITS[u] || BF_UNITS.cs; return n === 1 ? L2(x[0], x[2]) : L2(x[1], x[3]); };
+const bfNum = n => n == null || n === '' ? '' : (Math.round(Number(n) * 100) / 100).toLocaleString(LOC(), {maximumFractionDigits: 2});
+const BF_P = {check: '<path d="m5 12 5 5L20 7"/>', cam: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
+  msg: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>', cart: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>', send: '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>', list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>', pen: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  print: '<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>', coffee: '<path d="M17 8h1a4 4 0 1 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><path d="M6 2v2M10 2v2M14 2v2"/>'};
+const bfI = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BF_P[k] || ''}</svg>`;
+const BF_ERR = {BF_ONLY: ['Breakfast Inventory is for the breakfast team, supervisors and managers.', 'Breakfast Inventory es para el equipo de desayuno, supervisores y gerentes.'],
+  WRONG_HOTEL: ["That hotel isn't one of yours.", 'Ese hotel no es de los tuyos.'], NOT_ALL: ['The list changed while you counted. Reload and check the new lines.', 'La lista cambió mientras contabas. Recarga y revisa las líneas nuevas.'],
+  BAD_ITEM: ['The list changed while you counted. Reload and check the new lines.', 'La lista cambió mientras contabas. Recarga y revisa las líneas nuevas.'],
+  BAD_QTY: ['A quantity is not a number.', 'Una cantidad no es un número.'], TOO_LONG: ['A comment is too long.', 'Un comentario es muy largo.'],
+  BOSS_ONLY: ['Only managers and sub managers change the list.', 'Solo gerentes y subgerentes cambian la lista.'], NEED_NAME: ['Write the name first.', 'Escribe el nombre primero.'],
+  SAME_NAME: ['That item is already on the list.', 'Ese artículo ya está en la lista.'], TOO_MANY: ['That line already has 3 photos.', 'Esa línea ya tiene 3 fotos.'], NOT_FOUND: ['That is no longer here. Reload.', 'Eso ya no está. Recarga.']};
+const bfE = e => { const s = String(e && e.message || e); const k = Object.keys(BF_ERR).find(x => s.includes(x)); return k ? L2(...BF_ERR[k]) : s; };
+const bfWhen = t => t ? new Date(t).toLocaleString(LOC(), {timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) : '';
+const bfClock = t => t ? new Date(t).toLocaleTimeString(LOC(), {timeZone: TZ, hour: 'numeric', minute: '2-digit'}) : '';
+const bfDayName = d => d ? new Date(d + 'T12:00:00').toLocaleDateString(LOC(), {weekday: 'long', month: 'long', day: 'numeric'}) : '';
+const bfItems = () => ((BF.d && BF.d.items) || []).filter(i => i.active);
+/* --- the count in progress, kept on this phone per person, hotel and day --- */
+function bfKey(){ return 'sc.bfd.' + (S.me ? S.me.id : '') + '.' + (BF.h || '') + '.' + ((BF.d && BF.d.today) || ''); }
+function bfDraft(){
+  const k = bfKey(); if (BF.dk === k && BF.dr) return BF.dr;
+  let d = null; try { d = ls.get(k, null); } catch {}
+  BF.dr = d && typeof d === 'object' && d.l ? d : {l: {}, note: ''}; BF.dk = k;
+  // drafts of other days are dropped
+  try { Object.keys(localStorage).filter(x => x.startsWith('sc.bfd.' + (S.me ? S.me.id : '') + '.') && !x.endsWith('.' + ((BF.d && BF.d.today) || ''))).forEach(x => localStorage.removeItem(x)); } catch {}
+  return BF.dr;
+}
+function bfSave(){ const d = BF.dr; if (!d) return; try { ls.set(BF.dk, d); } catch { try { const c = JSON.parse(JSON.stringify(d)); Object.values(c.l).forEach(x => { x.ph = []; }); ls.set(BF.dk, c); } catch {} } }
+const bfLine = id => { const d = bfDraft(); return d.l[id] || (d.l[id] = {q: null, need: false, nt: false, req: null, note: '', ph: [], c: false}); };
+const bfDone = id => { const x = bfDraft().l[id]; return !!x && x.q !== null && x.q !== undefined && x.q !== ''; };
+function bfCounts(){ const it = bfItems(), dn = it.filter(i => bfDone(i.id)).length, need = it.filter(i => bfDone(i.id) && bfDraft().l[i.id].need).length; return {n: it.length, dn, left: it.length - dn, need}; }
+async function bfLoad(force){
+  if (BF.loading || BF.missing || !S.token || !S.me) return;
+  if (!force && BF.d && Date.now() - BF.at < 30e3) return;
+  BF.loading = true;
+  try { const r = await call('sc_bf', {p_hotel: BF.h || null}); BF.d = r; BF.err = ''; BF.h = r.hotel || ''; try { ls.set('sc.bfHotel', BF.h); } catch {} }
+  catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) BF.missing = true; else BF.err = bfE(e); }
+  BF.loading = false; BF.at = Date.now(); if (S.tab === 'bfinv' && $('#modal').hidden && !document.activeElement.closest('#bfBody textarea, #bfBody input')) bfRender();
+}
+function bfShow(){ if (!bfAllowed()) { setTab('chat'); return; } bfRender(); bfLoad(true); }
+function bfRender(){
+  const box = $('#bfBody'); if (!box) return;
+  const d = BF.d;
+  const head = `<div class="li-head"><div><p class="bf-kick">${esc('Food & Beverage')}</p><h1 class="li-h1">Breakfast Inventory</h1><p class="li-lead">${esc(L2("Count what's on hand so we know what to order for tomorrow's breakfast.", 'Cuenta lo que hay para saber qué pedir para el desayuno de mañana.'))}</p></div></div>`;
+  if (BF.missing) { box.innerHTML = head + `<div class="card li-empty">${esc(L2('Breakfast Inventory turns on with the database update.', 'Breakfast Inventory se activa con la actualización de la base de datos.'))}</div>`; return; }
+  if (!d) { box.innerHTML = head + `<div class="card li-empty">${BF.err ? esc(BF.err) : esc(L2('Loading…', 'Cargando…'))}</div>`; return; }
+  const hs = d.hotels || [];
+  const chips = hs.length > 1 ? `<div class="li-hch" role="group" aria-label="Hotel">${hs.map(h => `<button type="button" class="li-chip" data-bfh="${esc(h)}" aria-pressed="${h === BF.h}" style="--hc:${liHot(h)}"><i></i>${esc(hotelShort(h))}</button>`).join('')}</div>` : '';
+  const V = [['count', L2('Count', 'Contar'), 'check'], ['order', L2('To order', 'Para pedir'), 'cart'], ['hist', L2('History', 'Historial'), 'clock']].concat(d.boss ? [['items', L2('Items', 'Artículos'), 'list']] : []);
+  const nOrd = d.last ? d.last.n_order : 0;
+  const tabs = `<div class="bf-tabs" role="tablist">${V.map(([k, t, ic]) => `<button type="button" role="tab" class="bf-tab" data-bfv="${k}" aria-selected="${BF.view === k}">${bfI(ic)}<span>${esc(t)}</span>${k === 'order' && nOrd ? `<i>${nOrd}</i>` : ''}</button>`).join('')}</div>`;
+  box.innerHTML = head + chips + tabs + `<div id="bfMain"></div>` + (BF.err ? `<p class="err">${esc(BF.err)}</p>` : '');
+  bfPaint();
+}
+function bfPaint(){
+  const m = $('#bfMain'); if (!m || !BF.d) return;
+  if (BF.view === 'order') m.innerHTML = bfOrderHtml(BF.d.last, true);
+  else if (BF.view === 'hist') m.innerHTML = bfHistHtml();
+  else if (BF.view === 'items' && BF.d.boss) m.innerHTML = bfItemsHtml();
+  else { BF.view = 'count'; m.innerHTML = bfCountHtml(); }
+}
+/* --- Count --- */
+function bfStatusHtml(){
+  const d = BF.d, t = d.today_rep;
+  if (t) return `<div class="bf-st ok">${bfI('check')}<span><b>${esc(L2('Sent today', 'Enviado hoy'))} ${esc(bfClock(t.sent_at))}</b> · ${esc(t.by_name || '')} · ${esc(t.n_order ? L2(`${t.n_order} to order`, `${t.n_order} para pedir`) : L2('nothing to order', 'nada que pedir'))}</span><button type="button" class="linkbtn" data-bfv="order">${esc(L2('See it', 'Verlo'))}</button></div>`;
+  return d.hour >= 10 ? `<div class="bf-st late">${bfI('clock')}<span><b>${esc(L2("Today's inventory has not been sent", 'El inventario de hoy no se ha enviado'))}</b> · ${esc(L2('it was due at 10 AM', 'tocaba a las 10 AM'))}</span></div>`
+    : `<div class="bf-st">${bfI('clock')}<span>${esc(L2('Send it by 10 AM', 'Envíalo antes de las 10 AM'))}</span></div>`;
+}
+function bfCountHtml(){
+  const it = bfItems(), c = bfCounts(), pct = c.n ? Math.round(c.dn * 100 / c.n) : 0;
+  if (!it.length) return `<div class="card li-empty">${esc(L2('This hotel has no breakfast items yet.', 'Este hotel todavía no tiene artículos de desayuno.'))}${BF.d.boss ? ` <button type="button" class="linkbtn" data-bfv="items">${esc(L2('Add them', 'Agregarlos'))}</button>` : ''}</div>`;
+  const top = `<div class="card bf-top">${bfStatusHtml()}
+    <div class="bf-big"><span class="bf-pct">${c.dn}<small>/${c.n}</small></span><span>${esc(c.left ? L2(`lines reviewed · ${c.left} to go`, `líneas revisadas · faltan ${c.left}`) : L2('All lines reviewed. Ready to send.', 'Todas las líneas revisadas. Listo para enviar.'))}</span></div>
+    <div class="bf-bar${c.left ? '' : ' full'}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
+    <p class="bf-how">${esc(L2('Tap how many cases there are on each line (0 if there are none). Mark the cart when it has to be ordered. Your count stays on this phone until you send it.', 'Toca cuántas cajas hay en cada línea (0 si no hay). Marca el carrito cuando hay que pedir. Lo que cuentas se queda en este teléfono hasta que lo envíes.'))}</p>
+    <div class="bf-cj">${BF_CATS.filter(([k]) => it.some(i => i.cat === k)).map(([k]) => { const a = it.filter(i => i.cat === k), dn = a.filter(i => bfDone(i.id)).length;
+      return `<button type="button" class="bf-cjb${dn === a.length ? ' ok' : ''}" data-bfjump="${k}">${esc(bfCat(k))} <i>${dn}/${a.length}</i></button>`; }).join('')}</div>
+    <label class="bf-only"><input type="checkbox" data-bfonly${BF.only ? ' checked' : ''}><span>${esc(L2('Show only the lines still to review', 'Ver solo las líneas que faltan'))}</span></label></div>`;
+  let h = '';
+  for (const [k] of BF_CATS) {
+    const a = it.filter(i => i.cat === k); if (!a.length) continue;
+    const dn = a.filter(i => bfDone(i.id)).length, show = BF.only ? a.filter(i => !bfDone(i.id)) : a;
+    if (BF.only && !show.length) continue;
+    h += `<section class="bf-cat" data-bfcat="${k}"><h2 class="bf-ch"><span>${esc(bfCat(k))}</span><i class="${dn === a.length ? 'ok' : ''}">${dn}/${a.length}</i></h2>${show.map(bfRowHtml).join('')}</section>`;
+  }
+  if (!h) h = `<div class="card li-empty">${esc(L2('Every line is reviewed.', 'Todas las líneas están revisadas.'))}</div>`;
+  const dr = bfDraft();
+  const send = `<div class="bf-send"><div class="bf-sendin"><span class="bf-sl">${c.left ? esc(L2(`${c.left} lines to go`, `Faltan ${c.left} líneas`)) : esc(c.need ? L2(`${c.need} to order`, `${c.need} para pedir`) : L2('Nothing to order', 'Nada que pedir'))}</span>
+    <button type="button" class="btn pri bf-sb${c.left ? ' wait' : ''}" data-bfsend>${bfI('send')}<span>${esc(c.left ? L2('Go to what is left', 'Ir a lo que falta') : L2('Send inventory', 'Enviar inventario'))}</span></button></div></div>`;
+  return top + `<div id="bfRows">${h}</div>` + `<div class="card bf-gn"><label for="bfNote">${esc(L2('Note for the manager (optional)', 'Nota para el gerente (opcional)'))}</label><textarea id="bfNote" rows="2" maxlength="1000" placeholder="${esc(L2('Anything else they should know', 'Algo más que deban saber'))}">${esc(dr.note || '')}</textarea></div>` + send;
+}
+function bfRowHtml(i){
+  const x = bfDraft().l[i.id] || {}, done = bfDone(i.id), q = done ? Number(x.q) : null, chips = [0, 0.5, 1, 2, 3, 4, 5];
+  const other = done && !chips.includes(q);
+  const ph = x.ph || [], u = bfUnit(i.unit, 2);
+  return `<div class="bf-row${done ? ' done' : ''}${done && x.need ? ' need' : ''}${BF.flash === i.id ? ' flash' : ''}" data-bfrow="${esc(i.id)}">
+    <div class="bf-rt"><span class="bf-dot" aria-hidden="true">${done ? bfI('check') : ''}</span><span class="bf-nm"><b>${esc(i.name)}</b><small>${esc(done ? L2(`${bfNum(q)} ${bfUnit(i.unit, q)} on hand`, `Hay ${bfNum(q)} ${bfUnit(i.unit, q)}`) : L2(`How many ${u}?`, `¿Cuántas ${u} hay?`))}</small></span>
+      <button type="button" class="bf-ib${x.c || x.note ? ' on' : ''}" data-bfcom="${esc(i.id)}" aria-label="${esc(L2('Comment', 'Comentario'))}">${bfI('msg')}</button>
+      <label class="bf-ib${ph.length ? ' on' : ''}" aria-label="${esc(L2('Add photo', 'Agregar foto'))}">${bfI('cam')}${ph.length ? `<i>${ph.length}</i>` : ''}<input type="file" accept="image/*" data-bfph="${esc(i.id)}" hidden></label></div>
+    <div class="bf-q" role="group" aria-label="${esc(L2('Quantity on hand', 'Cantidad que hay'))}">${chips.map(n => `<button type="button" class="bf-qb${done && q === n ? ' on' : ''}${n === 0 ? ' z' : ''}" data-bfq="${esc(i.id)}" data-v="${n}">${n === 0.5 ? '½' : n}</button>`).join('')}
+      <button type="button" class="bf-qb more${other ? ' on' : ''}" data-bfqm="${esc(i.id)}">${other ? esc(bfNum(q)) : esc(L2('More', 'Más'))}</button></div>
+    ${done ? `<div class="bf-nd"><button type="button" class="bf-cart${x.need ? ' on' : ''}" data-bfneed="${esc(i.id)}" aria-pressed="${!!x.need}">${bfI('cart')}<span>${esc(x.need ? L2('Has to be ordered', 'Hay que pedir') : L2('Order this?', '¿Hay que pedir?'))}</span></button>
+      ${x.need ? `<span class="bf-req"><span>${esc(L2('How many to order', 'Cuántas pedir'))}</span><button type="button" data-bfreq="${esc(i.id)}" data-d="-1" aria-label="−">−</button><b>${x.req == null ? '—' : esc(bfNum(x.req))}</b><button type="button" data-bfreq="${esc(i.id)}" data-d="1" aria-label="+">+</button></span>` : ''}</div>` : ''}
+    ${x.c || x.note ? `<textarea class="bf-cm" rows="2" maxlength="500" data-bfnote="${esc(i.id)}" placeholder="${esc(L2('Comment (expires soon, damaged, brand…)', 'Comentario (por vencer, dañado, marca…)'))}">${esc(x.note || '')}</textarea>` : ''}
+    ${ph.length ? `<div class="bf-phs">${ph.map((p, n) => `<span class="bf-ph"><img src="${esc(p)}" alt=""><button type="button" data-bfphx="${esc(i.id)}" data-n="${n}" aria-label="${esc(L2('Remove photo', 'Quitar foto'))}">${bfI('x')}</button></span>`).join('')}</div>` : ''}
+  </div>`;
+}
+function bfRow(id){
+  const el = document.querySelector(`#bfRows [data-bfrow="${CSS.escape(id)}"]`), it = bfItems().find(i => i.id === id); if (!el || !it) return;
+  const tmp = document.createElement('div'); tmp.innerHTML = bfRowHtml(it); el.replaceWith(tmp.firstElementChild);
+  // the top: counts, bar and the send bar
+  const c = bfCounts(), pct = c.n ? Math.round(c.dn * 100 / c.n) : 0;
+  const pc = document.querySelector('#bfMain .bf-pct'); if (pc) pc.innerHTML = `${c.dn}<small>/${c.n}</small>`;
+  const sp = pc && pc.nextElementSibling; if (sp) sp.textContent = c.left ? L2(`lines reviewed · ${c.left} to go`, `líneas revisadas · faltan ${c.left}`) : L2('All lines reviewed. Ready to send.', 'Todas las líneas revisadas. Listo para enviar.');
+  const bar = document.querySelector('#bfMain .bf-bar'); if (bar) { bar.classList.toggle('full', !c.left); bar.setAttribute('aria-valuenow', pct); bar.firstElementChild.style.width = pct + '%'; }
+  const cat = it.cat, a = bfItems().filter(i => i.cat === cat), dn = a.filter(i => bfDone(i.id)).length;
+  const ci = document.querySelector(`#bfRows [data-bfcat="${cat}"] .bf-ch i`); if (ci) { ci.textContent = `${dn}/${a.length}`; ci.classList.toggle('ok', dn === a.length); }
+  const cj = document.querySelector(`#bfMain [data-bfjump="${cat}"]`); if (cj) { cj.querySelector('i').textContent = `${dn}/${a.length}`; cj.classList.toggle('ok', dn === a.length); }
+  const sl = document.querySelector('#bfMain .bf-sl'), sb = document.querySelector('#bfMain [data-bfsend]');
+  if (sl) sl.textContent = c.left ? L2(`${c.left} lines to go`, `Faltan ${c.left} líneas`) : (c.need ? L2(`${c.need} to order`, `${c.need} para pedir`) : L2('Nothing to order', 'Nada que pedir'));
+  if (sb) { sb.classList.toggle('wait', !!c.left); sb.querySelector('span').textContent = c.left ? L2('Go to what is left', 'Ir a lo que falta') : L2('Send inventory', 'Enviar inventario'); }
+}
+function bfSetQ(id, v){
+  const x = bfLine(id), was = bfDone(id);
+  x.q = Math.max(0, Math.min(9999, Math.round(Number(v) * 100) / 100));
+  if (!x.nt) x.need = x.q === 0;              // none left: ordered by default, until they say otherwise
+  bfSave(); bfRow(id);
+  // after the first answer on a line, move on to the next line still to review
+  if (!was) { const nx = bfItems().find(i => !bfDone(i.id)), it = bfItems(), me = it.findIndex(i => i.id === id), after = it.slice(me + 1).find(i => !bfDone(i.id)) || nx;
+    if (BF.only) { bfPaint(); } else if (after) { const el = document.querySelector(`#bfRows [data-bfrow="${CSS.escape(after.id)}"]`), cur = document.querySelector(`#bfRows [data-bfrow="${CSS.escape(id)}"]`);
+      if (el && cur && el.getBoundingClientRect().top > window.innerHeight - 160) try { el.scrollIntoView({block: 'center', behavior: 'smooth'}); } catch {} } }
+}
+function bfGoMissing(){
+  const it = bfItems().find(i => !bfDone(i.id)); if (!it) return;
+  let el = document.querySelector(`#bfRows [data-bfrow="${CSS.escape(it.id)}"]`);
+  if (!el) { BF.only = false; bfPaint(); el = document.querySelector(`#bfRows [data-bfrow="${CSS.escape(it.id)}"]`); }
+  if (!el) return;
+  try { el.scrollIntoView({block: 'center', behavior: 'smooth'}); } catch {}
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  const c = bfCounts(); toast(esc(c.left === 1 ? L2('1 line left to review', 'Falta revisar 1 línea') : L2(`${c.left} lines left to review`, `Faltan ${c.left} líneas por revisar`)));
+}
+function bfQtyDlg(id){
+  const it = bfItems().find(i => i.id === id), x = bfLine(id); if (!it) return;
+  openModal(`<div class="eo-dlg bf-dlg"><h2>${esc(it.name)}</h2><p class="eo-mute">${esc(L2(`How many ${bfUnit(it.unit, 2)} are there? You can use .5 for half.`, `¿Cuántas ${bfUnit(it.unit, 2)} hay? Puedes usar .5 para media.`))}</p>
+    <input id="bfQin" type="number" inputmode="decimal" min="0" max="9999" step="0.5" value="${x.q != null && x.q !== '' ? esc(String(x.q)) : ''}" aria-label="${esc(L2('Quantity', 'Cantidad'))}">
+    <p class="err" id="bfQerr" hidden></p><div class="eo-row eo-end"><button type="button" class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button><button type="button" class="btn pri" id="bfQgo">${esc(L2('Save', 'Guardar'))}</button></div></div>`);
+  const go = () => { const v = String($('#bfQin').value).replace(',', '.').trim(), n = Number(v);
+    if (v === '' || !isFinite(n) || n < 0 || n > 9999) { const e = $('#bfQerr'); e.textContent = L2('Write a number from 0 to 9999.', 'Escribe un número de 0 a 9999.'); e.hidden = false; return; }
+    closeModal(); bfSetQ(id, n); };
+  $('#bfQgo').onclick = go; $('#bfQin').onkeydown = e => { if (e.key === 'Enter') go(); }; setTimeout(() => { const i = $('#bfQin'); if (i) i.focus(); }, 30);
+}
+function bfSendDlg(){
+  const c = bfCounts(); if (c.left) { bfGoMissing(); return; }
+  const dr = bfDraft(), it = bfItems(), ord = it.filter(i => dr.l[i.id].need), nph = it.reduce((s, i) => s + ((dr.l[i.id].ph || []).length), 0), ncm = it.filter(i => (dr.l[i.id].note || '').trim()).length;
+  openModal(`<div class="eo-dlg bf-dlg"><h2>${esc(L2('Send the breakfast inventory?', '¿Enviar el inventario del desayuno?'))}</h2>
+    <p class="eo-mute">${esc(hotelShort(BF.h))} · ${esc(bfDayName(BF.d.today))} · ${esc(L2(`${it.length} lines reviewed`, `${it.length} líneas revisadas`))}${nph ? ' · ' + esc(L2(`${nph} photos`, `${nph} fotos`)) : ''}${ncm ? ' · ' + esc(L2(`${ncm} comments`, `${ncm} comentarios`)) : ''}</p>
+    <h3 class="eo-h3">${bfI('cart')}${esc(ord.length ? L2(`To order (${ord.length})`, `Para pedir (${ord.length})`) : L2('Nothing marked to order', 'Nada marcado para pedir'))}</h3>
+    ${ord.length ? `<ul class="bf-ol">${ord.map(i => { const x = dr.l[i.id]; return `<li><b>${esc(i.name)}</b><span>${esc(L2('on hand ', 'hay ') + bfNum(x.q))}${x.req != null ? ' · ' + esc(L2('order ', 'pedir ') + bfNum(x.req) + ' ' + bfUnit(i.unit, x.req)) : ''}</span></li>`; }).join('')}</ul>` : ''}
+    <p class="eo-mute">${esc(L2("The hotel's managers get an alert with what has to be ordered.", 'Los gerentes del hotel reciben un aviso con lo que hay que pedir.'))}</p>
+    <p class="err" id="bfSerr" hidden></p>
+    <div class="eo-row eo-end"><button type="button" class="btn" data-close>${esc(L2('Keep checking', 'Seguir revisando'))}</button><button type="button" class="btn pri" id="bfSgo">${bfI('send')}<span>${esc(L2('Send', 'Enviar'))}</span></button></div></div>`);
+  $('#bfSgo').onclick = async () => {
+    if (BF.busy) return; BF.busy = true; $('#bfSgo').disabled = true;
+    const lines = it.map(i => { const x = dr.l[i.id]; return {item_id: i.id, qty: Number(x.q), need: !!x.need, req: x.need && x.req != null ? Number(x.req) : null, note: (x.note || '').trim() || null}; });
+    try {
+      const r = await call('sc_bf_send', {p_hotel: BF.h, p_lines: lines, p_note: (dr.note || '').trim() || null});
+      // photos one by one, then the managers' alert
+      const ph = []; it.forEach(i => (dr.l[i.id].ph || []).forEach(p => ph.push([i.id, p])));
+      let bad = 0; for (let k = 0; k < ph.length; k++) { const s = $('#bfSgo span'); if (s) s.textContent = L2(`Photo ${k + 1} of ${ph.length}…`, `Foto ${k + 1} de ${ph.length}…`);
+        try { await call('sc_bf_photo_add', {p_report: r.id, p_item: ph[k][0], p_data: ph[k][1]}); } catch { bad++; } }
+      fetch(API + '/functions/v1/notify', {method: 'POST', headers: {'Content-Type': 'application/json', apikey: KEY}, body: JSON.stringify({token: S.token, bf_sent: r.id})}).catch(() => {});
+      try { localStorage.removeItem(BF.dk); } catch {} BF.dr = null; BF.dk = '';
+      closeModal(); toast(esc(L2('Inventory sent. Thank you!', '¡Inventario enviado. Gracias!') + (bad ? ' ' + L2(`${bad} photos did not go.`, `${bad} fotos no se subieron.`) : '')), 'new');
+      BF.view = 'order'; BF.busy = false; await bfLoad(true); bfRender(); bfHomeLoad(true); try { window.scrollTo(0, 0); } catch {}
+    } catch (e) { BF.busy = false; const er = $('#bfSerr'); if (er) { er.textContent = bfE(e); er.hidden = false; } const b = $('#bfSgo'); if (b) b.disabled = false; if (/NOT_ALL|BAD_ITEM/.test(String(e.message))) bfLoad(true); }
+  };
+}
+/* --- To order: what the last send marked, ready to copy or print --- */
+function bfOrderHtml(r, withHead){
+  if (!r) return `<div class="card li-empty">${esc(L2('No inventory sent at this hotel yet.', 'Todavía no se ha enviado un inventario en este hotel.'))}</div>`;
+  const L = r.lines || [], ord = L.filter(l => l.need), cm = L.filter(l => !l.need && l.note), ph = r.photos || [];
+  const phOf = id => ph.filter(p => p.item_id === id), gen = ph.filter(p => !p.item_id);
+  const phHtml = a => a.length ? `<div class="bf-phs">${a.map(p => `<span class="bf-ph" data-bfpid="${esc(p.id)}"><img src="${esc((BF.phc && BF.phc[p.id]) || 'data:image/gif;base64,R0lGODlhAQABAAAAACw=')}" alt="" data-bfpimg="${esc(p.id)}"></span>`).join('')}</div>` : '';
+  const row = l => `<div class="bf-or"><div><b>${esc(l.name)}</b><small>${esc(bfCat(l.cat))} · ${esc(L2('on hand ', 'hay ') + bfNum(l.qty) + ' ' + bfUnit(l.unit, Number(l.qty)))}</small>${l.note ? `<p>${esc(l.note)}</p>` : ''}${phHtml(phOf(l.item_id))}</div>${l.need ? `<span class="bf-rq">${l.req != null ? `<b>${esc(bfNum(l.req))}</b><small>${esc(bfUnit(l.unit, Number(l.req)))}</small>` : `<small>${esc(L2('order', 'pedir'))}</small>`}</span>` : ''}</div>`;
+  setTimeout(bfPhotosFill);
+  return `<div class="card bf-oh"><div><b>${esc(withHead ? L2('Latest inventory', 'Último inventario') : L2('Inventory', 'Inventario'))}</b> · ${esc(bfWhen(r.sent_at))} · ${esc(r.by_name || '')}</div>
+      <div class="bf-ob">${ord.length ? `<span class="eo-b late">${esc(L2(`${ord.length} to order`, `${ord.length} para pedir`))}</span>` : `<span class="eo-b ok">${esc(L2('Nothing to order', 'Nada que pedir'))}</span>`}
+      <button type="button" class="btn sm" data-bfcopy="${esc(r.id)}">${bfI('copy')}<span>${esc(L2('Copy list', 'Copiar lista'))}</span></button><button type="button" class="btn sm" data-bfprint="${esc(r.id)}">${bfI('print')}<span>${esc(L2('Print', 'Imprimir'))}</span></button></div>
+      ${r.note ? `<p class="bf-rn">${esc(r.note)}</p>` : ''}${phHtml(gen)}</div>
+    ${ord.length ? `<h2 class="bf-ch"><span>${esc(L2('Has to be ordered', 'Hay que pedir'))}</span></h2>${ord.map(row).join('')}` : ''}
+    ${cm.length ? `<h2 class="bf-ch"><span>${esc(L2('Comments on other lines', 'Comentarios en otras líneas'))}</span></h2>${cm.map(row).join('')}` : ''}
+    <details class="bf-all"><summary>${esc(L2(`All ${L.length} lines`, `Las ${L.length} líneas`))}</summary><table class="bf-tb"><thead><tr><th>${esc(L2('Item', 'Artículo'))}</th><th>${esc(L2('On hand', 'Hay'))}</th><th>${esc(L2('Order', 'Pedir'))}</th></tr></thead>
+      <tbody>${L.map(l => `<tr class="${l.need ? 'need' : ''}"><td>${esc(l.name)}</td><td>${esc(bfNum(l.qty))}</td><td>${l.need ? esc(l.req != null ? bfNum(l.req) : '✓') : ''}</td></tr>`).join('')}</tbody></table></details>`;
+}
+BF.phc = {};
+async function bfPhotosFill(){
+  const imgs = [...document.querySelectorAll('#bfBody img[data-bfpimg], #modalBody img[data-bfpimg]')].filter(i => !BF.phc[i.dataset.bfpimg]);
+  for (const im of imgs) { const id = im.dataset.bfpimg;
+    try { const r = await call('sc_bf_photo', {p_id: id}); if (r && r.data) { BF.phc[id] = r.data; document.querySelectorAll(`img[data-bfpimg="${CSS.escape(id)}"]`).forEach(x => { x.src = r.data; }); } } catch {} }
+}
+function bfOrderText(r){
+  const ord = (r.lines || []).filter(l => l.need);
+  return [`Breakfast order · ${hotelShort(r.hotel)} · ${bfWhen(r.sent_at)} · ${r.by_name || ''}`, ''].concat(ord.length ? ord.map(l => `- ${l.name}: ${l.req != null ? bfNum(l.req) + ' ' + bfUnit(l.unit, Number(l.req)) : L2('order', 'pedir')} (${L2('on hand', 'hay')} ${bfNum(l.qty)})${l.note ? ' · ' + l.note : ''}`) : [L2('Nothing to order.', 'Nada que pedir.')])
+    .concat(r.note ? ['', r.note] : []).join('\n');
+}
+function bfPrint(r){
+  const w = window.open('', '_blank'); if (!w) { toast(esc(L2('Allow pop-ups to print.', 'Permite las ventanas emergentes para imprimir.'))); return; }
+  const L = r.lines || [];
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Breakfast order</title><style>body{font:13px/1.35 Inter,Arial,sans-serif;margin:24px;color:#111}h1{font-size:18px;margin:0 0 4px}p{margin:0 0 10px;color:#444}
+    table{width:100%;border-collapse:collapse}th,td{border:1px solid #bbb;padding:4px 6px;text-align:left}td.n,th.n{text-align:right;width:70px}tr.need td{background:#fff3e6;font-weight:600}h2{font-size:12px;margin:12px 0 4px;text-transform:uppercase;color:#555}@page{size:letter;margin:12mm}</style></head><body>
+    <h1>BREAKFAST ORDER · ${esc(hotelShort(r.hotel))}</h1><p>${esc(bfWhen(r.sent_at))} · ${esc(r.by_name || '')}${r.note ? ' · ' + esc(r.note) : ''}</p>
+    ${BF_CATS.filter(([k]) => L.some(l => l.cat === k)).map(([k]) => `<h2>${esc(bfCat(k))}</h2><table><tr><th>${esc(L2('Item', 'Artículo'))}</th><th class="n">${esc(L2('On hand', 'Hay'))}</th><th class="n">${esc(L2('Order', 'Pedir'))}</th><th>${esc(L2('Comment', 'Comentario'))}</th></tr>
+      ${L.filter(l => l.cat === k).map(l => `<tr class="${l.need ? 'need' : ''}"><td>${esc(l.name)}</td><td class="n">${esc(bfNum(l.qty))}</td><td class="n">${l.need ? esc(l.req != null ? bfNum(l.req) : '✓') : ''}</td><td>${esc(l.note || '')}</td></tr>`).join('')}</table>`).join('')}
+    <script>setTimeout(function(){print()},300)<\/script></body></html>`);
+  w.document.close();
+}
+/* --- History --- */
+function bfHistHtml(){
+  const rs = BF.d.reports || [];
+  if (!rs.length) return `<div class="card li-empty">${esc(L2('No inventory sent at this hotel yet.', 'Todavía no se ha enviado un inventario en este hotel.'))}</div>`;
+  return `<div class="bf-hl">${rs.map(r => `<button type="button" class="card bf-hr" data-bfrep="${esc(r.id)}"><span><b>${esc(bfDayName(r.day))}</b><small>${esc(bfClock(r.sent_at))} · ${esc(r.by_name || '')}${r.n_photos ? ' · ' + esc(L2(`${r.n_photos} photos`, `${r.n_photos} fotos`)) : ''}</small></span>
+    ${r.n_order ? `<span class="eo-b late">${esc(L2(`${r.n_order} to order`, `${r.n_order} para pedir`))}</span>` : `<span class="eo-b ok">${esc(L2('Nothing to order', 'Nada que pedir'))}</span>`}</button>`).join('')}</div>`;
+}
+async function bfRepOpen(id){
+  try { const r = await call('sc_bf_report', {p_id: id}); BF.rep = r;
+    openModal(`<div class="bf-dlg bf-repd"><div class="eo-row eo-end"><button type="button" class="pl-ib" data-close aria-label="${esc(L2('Close', 'Cerrar'))}">${bfI('x')}</button></div>${bfOrderHtml(r, false)}</div>`); }
+  catch (e) { toast(esc(bfE(e))); }
+}
+/* --- Items (managers and sub managers) --- */
+function bfItemsHtml(){
+  const all = (BF.d.items || []);
+  return `<div class="card bf-top"><p class="bf-how">${esc(L2(`The list for ${hotelShort(BF.h)}. Changes show the next time someone opens the count. Hidden items stay in the history.`, `La lista de ${hotelShort(BF.h)}. Los cambios salen la próxima vez que alguien abre el conteo. Los artículos ocultos se quedan en el historial.`))}</p>
+    <div class="eo-row bf-add"><input type="text" id="bfNewName" maxlength="80" placeholder="${esc(L2('New item', 'Artículo nuevo'))}" aria-label="${esc(L2('New item', 'Artículo nuevo'))}">
+    <select id="bfNewCat" aria-label="${esc(L2('Group', 'Grupo'))}">${BF_CATS.map(([k]) => `<option value="${k}">${esc(bfCat(k))}</option>`).join('')}</select>
+    <select id="bfNewUnit" aria-label="${esc(L2('Unit', 'Unidad'))}">${Object.keys(BF_UNITS).map(u => `<option value="${u}">${esc(bfUnit(u, 2))}</option>`).join('')}</select>
+    <button type="button" class="btn pri" data-bfadd>${esc(L2('Add', 'Agregar'))}</button></div></div>`
+    + BF_CATS.filter(([k]) => all.some(i => i.cat === k)).map(([k]) => `<h2 class="bf-ch"><span>${esc(bfCat(k))}</span></h2>` + all.filter(i => i.cat === k).map(i => `<div class="bf-it${i.active ? '' : ' off'}">
+      <b>${esc(i.name)}</b><small>${esc(bfUnit(i.unit, 2))}</small><button type="button" class="linkbtn" data-bfedit="${esc(i.id)}">${bfI('pen')}${esc(L2('Edit', 'Editar'))}</button>
+      <button type="button" class="linkbtn" data-bfact="${esc(i.id)}" data-on="${i.active ? 0 : 1}">${esc(i.active ? L2('Hide', 'Ocultar') : L2('Show again', 'Mostrar otra vez'))}</button></div>`).join('')).join('');
+}
+function bfEditDlg(id){
+  const i = (BF.d.items || []).find(x => x.id === id); if (!i) return;
+  openModal(`<div class="eo-dlg bf-dlg"><h2>${esc(L2('Edit item', 'Editar artículo'))}</h2>
+    <label class="bf-fl">${esc(L2('Name', 'Nombre'))}<input id="bfEn" maxlength="80" value="${esc(i.name)}"></label>
+    <label class="bf-fl">${esc(L2('Group', 'Grupo'))}<select id="bfEc">${BF_CATS.map(([k]) => `<option value="${k}"${k === i.cat ? ' selected' : ''}>${esc(bfCat(k))}</option>`).join('')}</select></label>
+    <label class="bf-fl">${esc(L2('Counted in', 'Se cuenta en'))}<select id="bfEu">${Object.keys(BF_UNITS).map(u => `<option value="${u}"${u === i.unit ? ' selected' : ''}>${esc(bfUnit(u, 2))}</option>`).join('')}</select></label>
+    <label class="bf-fl">${esc(L2('Order in the list', 'Orden en la lista'))}<input id="bfEs" type="number" step="1" value="${esc(String(i.sort))}"></label>
+    <p class="err" id="bfEerr" hidden></p><div class="eo-row eo-end"><button type="button" class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button><button type="button" class="btn pri" id="bfEgo">${esc(L2('Save', 'Guardar'))}</button></div></div>`);
+  $('#bfEgo').onclick = async () => { $('#bfEgo').disabled = true;
+    try { await call('sc_bf_item_save', {p_hotel: BF.h, p_id: id, p: {name: $('#bfEn').value, cat: $('#bfEc').value, unit: $('#bfEu').value, sort: $('#bfEs').value}}); closeModal(); await bfLoad(true); bfRender(); }
+    catch (e) { const er = $('#bfEerr'); er.textContent = bfE(e); er.hidden = false; $('#bfEgo').disabled = false; } };
+}
+/* --- Home: from 10 AM, until today's inventory is sent; managers also see who sent it and how many to order --- */
+async function bfHomeLoad(force){
+  if (BF.homeBusy || BF.homeMissing || !S.token || !S.me) return;
+  if (!bfAllowed()) { BF.home = null; return; }
+  if (!force && BF.home && Date.now() - BF.homeAt < 60e3) return;
+  BF.homeBusy = true;
+  try { BF.home = await call('sc_bf_home', {}); BF.homeAt = Date.now(); }
+  catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) BF.homeMissing = true; }
+  BF.homeBusy = false;
+  const b = $('#hmBf'); if (b && S.tab === 'home') b.outerHTML = bfHomeHtml();
+}
+function bfHomeHtml(){
+  const d = BF.home; if (!d || !d.on || !bfAllowed()) return '<div id="hmBf" hidden></div>';
+  if (d.due) return `<div class="card hmcard bf-hm late" id="hmBf" data-hm="bf"><div class="hmhead"><h3 class="srh">Breakfast Inventory</h3></div>
+    <p class="bf-hmt">${bfI('coffee')}<span><b>${esc(L2("Today's breakfast inventory has not been sent", 'El inventario del desayuno de hoy no se ha enviado'))}</b><small>${esc(L2(`${d.items} lines to count · it was due at 10 AM`, `${d.items} líneas por contar · tocaba a las 10 AM`))}</small></span></p>
+    <button type="button" class="btn pri" data-hmgo="bfinv">${esc(L2('Count now', 'Contar ahora'))}</button></div>`;
+  if (d.rep && d.boss) return `<div class="card hmcard bf-hm" id="hmBf" data-hm="bf"><div class="hmhead"><h3 class="srh">Breakfast Inventory</h3><button type="button" class="linkbtn" data-hmbf="order">${esc(L2('Open', 'Abrir'))} →</button></div>
+    <p class="bf-hmt">${bfI('check')}<span><b>${esc(L2('Sent today', 'Enviado hoy'))} ${esc(bfClock(d.rep.sent_at))} · ${esc(d.rep.by_name || '')}</b><small>${esc(d.rep.n_order ? L2(`${d.rep.n_order} to order`, `${d.rep.n_order} para pedir`) : L2('Nothing to order', 'Nada que pedir'))}</small></span></p></div>`;
+  return '<div id="hmBf" hidden></div>';
+}
+document.addEventListener('click', async e => {
+  if (!e.target.closest) return;
+  const hb = e.target.closest('#hmBf [data-hmbf]'); if (hb) { BF.view = hb.dataset.hmbf; setTab('bfinv'); return; }
+  const hg = e.target.closest('#hmBf [data-hmgo="bfinv"]'); if (hg) { BF.view = 'count'; }
+  const inM = e.target.closest('#modalBody');
+  if (inM) { let b;
+    if ((b = e.target.closest('[data-bfcopy]'))) { const r = BF.rep && BF.rep.id === b.dataset.bfcopy ? BF.rep : BF.d && BF.d.last; if (r) { try { await navigator.clipboard.writeText(bfOrderText(r)); toast(esc(L2('List copied', 'Lista copiada')), 'new'); } catch { toast(esc(L2("Couldn't copy.", 'No se pudo copiar.'))); } } return; }
+    if ((b = e.target.closest('[data-bfprint]'))) { const r = BF.rep && BF.rep.id === b.dataset.bfprint ? BF.rep : BF.d && BF.d.last; if (r) bfPrint(r); return; }
+    return; }
+  if (!e.target.closest('#bfBody')) return;
+  const q = s => e.target.closest(s);
+  let b;
+  if ((b = q('[data-bfh]'))) { if (b.dataset.bfh === BF.h) return; BF.h = b.dataset.bfh; BF.d = null; BF.dr = null; BF.dk = ''; bfRender(); bfLoad(true); return; }
+  if ((b = q('[data-bfv]'))) { BF.view = b.dataset.bfv; document.querySelectorAll('#bfBody [data-bfv]').forEach(x => { if (x.classList.contains('bf-tab')) x.setAttribute('aria-selected', x.dataset.bfv === BF.view); }); bfPaint(); try { if (q('.bf-st')) window.scrollTo(0, 0); } catch {} return; }
+  if ((b = q('[data-bfq]'))) { bfSetQ(b.dataset.bfq, Number(b.dataset.v)); return; }
+  if ((b = q('[data-bfqm]'))) { bfQtyDlg(b.dataset.bfqm); return; }
+  if ((b = q('[data-bfneed]'))) { const x = bfLine(b.dataset.bfneed); x.need = !x.need; x.nt = true; bfSave(); bfRow(b.dataset.bfneed); return; }
+  if ((b = q('[data-bfreq]'))) { const x = bfLine(b.dataset.bfreq), d = Number(b.dataset.d); x.req = Math.max(0, Math.min(9999, (x.req == null ? 0 : Number(x.req)) + d)); if (x.req === 0 && d < 0) x.req = null; bfSave(); bfRow(b.dataset.bfreq); return; }
+  if ((b = q('[data-bfcom]'))) { const x = bfLine(b.dataset.bfcom); x.c = true; bfSave(); bfRow(b.dataset.bfcom); const t = document.querySelector(`[data-bfnote="${CSS.escape(b.dataset.bfcom)}"]`); if (t) t.focus(); return; }
+  if ((b = q('[data-bfphx]'))) { const x = bfLine(b.dataset.bfphx); (x.ph || []).splice(Number(b.dataset.n), 1); bfSave(); bfRow(b.dataset.bfphx); return; }
+  if ((b = q('[data-bfjump]'))) { const s = document.querySelector(`#bfRows [data-bfcat="${CSS.escape(b.dataset.bfjump)}"]`); if (s) try { s.scrollIntoView({block: 'start', behavior: 'smooth'}); } catch {} return; }
+  if (q('[data-bfsend]')) { bfSendDlg(); return; }
+  if ((b = q('[data-bfrep]'))) { bfRepOpen(b.dataset.bfrep); return; }
+  if ((b = q('[data-bfcopy]'))) { const r = BF.d && BF.d.last; if (r) { try { await navigator.clipboard.writeText(bfOrderText(r)); toast(esc(L2('List copied', 'Lista copiada')), 'new'); } catch { toast(esc(L2("Couldn't copy.", 'No se pudo copiar.'))); } } return; }
+  if ((b = q('[data-bfprint]'))) { const r = BF.d && BF.d.last; if (r) bfPrint(r); return; }
+  if ((b = q('[data-bfedit]'))) { bfEditDlg(b.dataset.bfedit); return; }
+  if ((b = q('[data-bfact]'))) { b.disabled = true; try { await call('sc_bf_item_save', {p_hotel: BF.h, p_id: b.dataset.bfact, p: {active: b.dataset.on === '1'}}); await bfLoad(true); bfRender(); } catch (err) { toast(esc(bfE(err))); b.disabled = false; } return; }
+  if (q('[data-bfadd]')) { const n = $('#bfNewName'); if (!n || !n.value.trim()) { toast(esc(bfE('NEED_NAME'))); return; }
+    try { await call('sc_bf_item_save', {p_hotel: BF.h, p_id: null, p: {name: n.value.trim(), cat: $('#bfNewCat').value, unit: $('#bfNewUnit').value}}); toast(esc(L2('Item added', 'Artículo agregado')), 'new'); await bfLoad(true); bfRender(); } catch (err) { toast(esc(bfE(err))); } return; }
+});
+document.addEventListener('input', e => {
+  const t = e.target; if (!t || !t.closest || !t.closest('#bfBody')) return;
+  if (t.dataset && t.dataset.bfnote) { const x = bfLine(t.dataset.bfnote); x.note = t.value.slice(0, 500); bfSave(); const ib = document.querySelector(`[data-bfcom="${CSS.escape(t.dataset.bfnote)}"]`); if (ib) ib.classList.toggle('on', !!x.note || x.c); return; }
+  if (t.id === 'bfNote') { bfDraft().note = t.value.slice(0, 1000); bfSave(); }
+});
+document.addEventListener('change', async e => {
+  const t = e.target; if (!t || !t.closest || !t.closest('#bfBody')) return;
+  if (t.dataset && t.dataset.bfonly !== undefined && t.type === 'checkbox') { BF.only = t.checked; bfPaint(); return; }
+  if (t.dataset && t.dataset.bfph) { const id = t.dataset.bfph, f = t.files && t.files[0]; t.value = ''; if (!f) return;
+    const x = bfLine(id); if ((x.ph || []).length >= 3) { toast(esc(bfE('TOO_MANY'))); return; }
+    try { const d = await shrink(f, 1100, .7); x.ph = (x.ph || []).concat(d); bfSave(); bfRow(id); } catch { toast(esc(L2("That photo couldn't be read.", 'No se pudo leer esa foto.'))); } }
+});
+setInterval(() => { if (S.me && S.tab === 'bfinv' && BF.view !== 'count' && !document.hidden && $('#modal').hidden) bfLoad(true); }, 120e3);
 
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();

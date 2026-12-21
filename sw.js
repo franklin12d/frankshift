@@ -170,7 +170,7 @@ self.addEventListener('push', e => {
       badge: 'badge-bell.png',
       timestamp: Date.now(),
       // maintenance alerts open Engineer
-      data: { url: self.registration.scope + (d.kind === 'eng' ? '#eng' : d.hash === '#team' || d.hash === '#passon' || d.hash === '#laundry' || d.hash === '#board' || d.hash === '#sched' || d.hash === '#lost' ? d.hash : '#orders'),
+      data: { url: self.registration.scope + (d.kind === 'eng' ? '#eng' : d.hash === '#team' || d.hash === '#passon' || d.hash === '#laundry' || d.hash === '#board' || d.hash === '#sched' || d.hash === '#lost' || d.hash === '#bfinv' ? d.hash : '#orders'),
         oid: d.oid || null, room: d.room || null, ticket: d.ticket || null, hotel: d.hotel || null, es, l },
     });
   }));
