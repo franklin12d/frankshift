@@ -4680,8 +4680,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.22';
+const APP_VERSION = '2.25.23';
 const CHANGES = [
+  {v: '2.25.23', d: '2026-12-22', en: ['Hotel accounts: new payment method "HOA pays" in How it is paid.', 'Hotel accounts follow your language: the starting accounts and the ideas to add show in English when the app is in English (Electricity, Water, Pest control…). Company names and names you typed stay as written.'],
+    es: ['Cuentas del hotel: nueva forma de pago "Paga el HOA" en Cómo se paga.', 'Cuentas del hotel sigue tu idioma: las cuentas que venían cargadas y las ideas para agregar salen en inglés cuando la app está en inglés (Electricity, Water, Pest control…). Los nombres de compañías y lo que tú escribiste se quedan como están.']},
   {v:'2.25.22', d:'2026-12-21', en:['New Food & Beverage group with Breakfast Inventory: tap how many cases there are of each breakfast item, mark the cart when it has to be ordered, add a comment or up to 3 photos per line. It can only be sent once every line is reviewed. Each hotel has its own list and history; the managers get an alert with what to order and can copy or print the list. At 10 AM, if today\'s inventory has not been sent, the breakfast team gets a reminder.'], es:['Nuevo grupo Food & Beverage con Breakfast Inventory: toca cuántas cajas hay de cada artículo del desayuno, marca el carrito cuando hay que pedir, agrega un comentario o hasta 3 fotos por línea. Solo se puede enviar cuando todas las líneas están revisadas. Cada hotel tiene su propia lista e historial; los gerentes reciben un aviso con lo que hay que pedir y pueden copiar o imprimir la lista. A las 10 AM, si el inventario de hoy no se ha enviado, al equipo del desayuno le llega un recordatorio.']},
   {v: '2.25.21', d: '2026-12-21', en: ['Laundry → End of shift: each report has Like and Comment. Whoever sent it gets an alert on the phone when someone likes or comments it, so the laundry team knows it was reviewed. Under the report you see who liked it; tap Comment to read and write comments, and the sender can answer'],
     es: ['Laundry → Fin de turno: cada reporte tiene Me gusta y Comentar. Quien lo mandó recibe un aviso en el teléfono cuando alguien le da me gusta o comenta, así el equipo de lavandería sabe que se revisó. Debajo del reporte se ve quién le dio me gusta; toca Comentar para leer y escribir comentarios, y quien lo mandó puede responder']},
@@ -20984,7 +20986,7 @@ const AC_KIND = {rec: ['Recurring', 'Recurrente'], ord: ['To order', 'Para orden
 const AC_FREQ = [['week', 'Weekly', 'Semanal'], ['2week', 'Every 2 weeks', 'Cada 2 semanas'], ['month', 'Monthly', 'Mensual'], ['2month', 'Every 2 months', 'Cada 2 meses'], ['quarter', 'Quarterly', 'Trimestral'],
   ['half', 'Every 6 months', 'Cada 6 meses'], ['year', 'Yearly', 'Anual'], ['order', 'When we order', 'Cuando se pide']];
 const AC_PAY = [['auto', 'Autopay', 'Autopago'], ['card', 'Debit card', 'Tarjeta de débito'], ['check', 'Check', 'Cheque'], ['ach', 'ACH / transfer', 'ACH / transferencia'], ['portal', 'Paid in their portal', 'Se paga en su portal'],
-  ['corp', 'Corporate pays', 'Paga corporativo'], ['other', 'Other', 'Otro']];
+  ['corp', 'Corporate pays', 'Paga corporativo'], ['hoa', 'HOA pays', 'Paga el HOA'], ['other', 'Other', 'Otro']];
 const AC_DAYS = () => LANG === 'es' ? ['D', 'L', 'M', 'X', 'J', 'V', 'S'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const AC_DAYN = () => LANG === 'es' ? ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'] : ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 // ideas to add with one tap; "iv" = already paid in Invoice
@@ -20998,6 +21000,14 @@ const AC_SUG = {
     ['Expedia', 'ota', 'Expedia Group', 'iv'], ['Booking.com', 'ota', 'Booking.com', 'iv']],
   ins: [['Seguro de la propiedad', 'shield'], ['Seguro de responsabilidad (liability)', 'shield'], ["Workers' comp", 'shield']],
   other: []};
+// 2.25.23: the starting account names and the ideas are stored in Spanish; show them in the app's language. Names people type are never translated.
+const AC_EN = {'Electricidad': 'Electricity', 'Agua': 'Water', 'Teléfono': 'Phone', 'Recogido de basura': 'Trash pickup', 'Piscina': 'Pool', 'Pozo séptico': 'Septic tank',
+  'Elevadores': 'Elevators', 'Licencia del hotel': 'Hotel license', 'Licencia de desayuno': 'Breakfast license', 'Licencia de piscina': 'Pool license', 'Balcones': 'Balconies',
+  'Bomberos': 'Fire department', 'Franquicia': 'Franchise', 'Alcantarillado': 'Sewer', 'Control de plagas': 'Pest control', 'Aire acondicionado (HVAC)': 'Air conditioning (HVAC)',
+  'Extintores y alarma de incendio': 'Fire extinguishers and alarm', 'Máquinas de hielo': 'Ice machines', 'Lavadoras y secadoras': 'Washers and dryers', 'Seguridad / cámaras': 'Security / cameras',
+  'Uniformes': 'Uniforms', 'Linen / blancos': 'Linen', 'Lavandería de afuera': 'Outside laundry', 'Business Tax Receipt (ciudad / condado)': 'Business Tax Receipt (city / county)',
+  'Seguro de la propiedad': 'Property insurance', 'Seguro de responsabilidad (liability)': 'Liability insurance'};
+const acNm = n => { n = n == null ? '' : String(n); return LANG !== 'es' && AC_EN[n] ? L2(AC_EN[n], n) : n; };
 const AC_DEF_KIND = {util: 'rec', maint: 'rec', supply: 'ord', svc: 'rec', lic: 'lic', tech: 'rec', ins: 'lic', other: 'rec'};
 const AC_ERR = {MANAGER_ONLY: ['Hotel accounts are for managers only.', 'Las cuentas del hotel son solo para gerentes.'], WRONG_HOTEL: ["That hotel isn't one of yours.", 'Ese hotel no es tuyo.'],
   NEED_NAME: ['Write what it is (for example: Electricity).', 'Escribe qué es (por ejemplo: Electricidad).'], NOT_FOUND: ['That account is no longer on the list. Refresh.', 'Esa cuenta ya no está en la lista. Actualiza.'],
@@ -21046,7 +21056,7 @@ function acRender(){
 const acInHotel = a => AC.h === 'ALL' || a.hotel === AC.h;
 function acMatch(a){
   const q = AC.q.trim().toLowerCase(); if (!q) return true;
-  return [a.name, a.company, a.account_no, a.descr, a.rep_name, a.phone, a.phone2, a.email, a.gl_code, a.gl_name, a.notes, acCatName(a.cat), hotelShort(a.hotel)].some(x => String(x || '').toLowerCase().includes(q));
+  return [a.name, acNm(a.name), a.company, a.account_no, a.descr, a.rep_name, a.phone, a.phone2, a.email, a.gl_code, a.gl_name, a.notes, acCatName(a.cat), hotelShort(a.hotel)].some(x => String(x || '').toLowerCase().includes(q));
 }
 function acPass(a){
   switch (AC.f) { case 'rec': return a.kind === 'rec'; case 'ord': return a.kind === 'ord'; case 'lic': return a.kind === 'lic' || !!a.expires;
@@ -21067,14 +21077,14 @@ function acPaint(){
   const rows = all.filter(a => acPass(a) && acMatch(a));
   const searching = !!AC.q.trim() || AC.f !== 'all';
   list.innerHTML = AC_CATS.map(c => {
-    const rs = rows.filter(a => a.cat === c[0]).sort((x, y) => (x.sort - y.sort) || String(x.name).localeCompare(String(y.name)) || String(x.hotel).localeCompare(String(y.hotel)));
+    const rs = rows.filter(a => a.cat === c[0]).sort((x, y) => (x.sort - y.sort) || acNm(x.name).localeCompare(acNm(y.name)) || String(x.hotel).localeCompare(String(y.hotel)));
     const sug = acSugFor(c[0]);
     if (!rs.length && (searching || (c[0] === 'other' && !sug.length))) return '';
     const shut = AC.shut.has(c[0]) && !searching, fill = rs.filter(a => !acMiss(a).length).length;
     return `<section class="ac-cat" style="--cc:${c[3]}"><button type="button" class="ac-ch" data-acshut="${c[0]}" aria-expanded="${!shut}"><span class="ac-ci">${acI(c[4])}</span><span class="ac-ct"><b>${esc(L2(c[1], c[2]))}</b><small>${esc(L2(c[5], c[6]))}</small></span>
       <span class="ac-cn">${rs.length ? `${fill}/${rs.length}` : '0'}</span><span class="ac-cv">${acI('chev')}</span></button>`
       + (shut ? '' : `<div class="ac-rows">${rs.map(acRowHtml).join('') || `<p class="ac-none">${esc(L2('Nothing here yet.', 'Todavía no hay nada aquí.'))}</p>`}</div>`
-      + (sug.length && !searching && AC.h !== 'ALL' ? `<div class="ac-sug"><span>${esc(L2('Ideas to add:', 'Ideas para agregar:'))}</span>${sug.map((s, i) => `<button type="button" class="ac-sb" data-acsug="${c[0]}:${AC_SUG[c[0]].indexOf(s)}" ${s[3] ? `title="${esc(L2('You already pay it in Invoice', 'Ya la pagas en Invoice'))}"` : ''}>${acI(s[1])}<span>${esc(s[0])}</span>${s[3] ? `<em>Invoice</em>` : ''}${acI('plus')}</button>`).join('')}</div>` : '')
+      + (sug.length && !searching && AC.h !== 'ALL' ? `<div class="ac-sug"><span>${esc(L2('Ideas to add:', 'Ideas para agregar:'))}</span>${sug.map((s, i) => `<button type="button" class="ac-sb" data-acsug="${c[0]}:${AC_SUG[c[0]].indexOf(s)}" ${s[3] ? `title="${esc(L2('You already pay it in Invoice', 'Ya la pagas en Invoice'))}"` : ''}>${acI(s[1])}<span>${esc(acNm(s[0]))}</span>${s[3] ? `<em>Invoice</em>` : ''}${acI('plus')}</button>`).join('')}</div>` : '')
       + `<button type="button" class="ac-add" data-acnew="${c[0]}">${acI('plus')}<span>${esc(L2('Add to ' + c[1], 'Agregar en ' + c[2]))}</span></button>`) + `</section>`;
   }).join('') || `<div class="card li-empty">${esc(L2('Nothing matches.', 'Nada coincide.'))}</div>`;
 }
@@ -21097,10 +21107,10 @@ function acRowHtml(a){
   const acts = (tel ? `<a class="ac-act" href="tel:${esc(tel)}" title="${esc(a.phone)}" aria-label="${esc(L2('Call', 'Llamar') + ' ' + a.phone)}">${acI('call')}</a>` : '')
     + (a.email ? `<a class="ac-act" href="mailto:${esc(a.email)}" title="${esc(a.email)}" aria-label="${esc(L2('E-mail', 'Correo') + ' ' + a.email)}">${acI('mail')}</a>` : '')
     + (web ? `<a class="ac-act" href="${esc(web)}" target="_blank" rel="noopener noreferrer" title="${esc(web)}" aria-label="${esc(L2('Open portal', 'Abrir portal'))}">${acI('web')}</a>` : '');
-  const who = [a.company && a.company !== a.name ? a.company : '', a.rep_name].filter(Boolean).join(' · ');
-  return `<article class="ac-row${miss.length ? ' miss' : ''}" data-acid="${esc(a.id)}" tabindex="0" role="button" aria-label="${esc(a.name)}">
+  const who = [a.company && a.company !== a.name && a.company !== acNm(a.name) ? a.company : '', a.rep_name].filter(Boolean).join(' · ');
+  return `<article class="ac-row${miss.length ? ' miss' : ''}" data-acid="${esc(a.id)}" tabindex="0" role="button" aria-label="${esc(acNm(a.name))}">
     <span class="ac-ri" style="--cc:${c[3]}">${acI(a.ico || c[4])}</span>
-    <div class="ac-rb"><div class="ac-rt"><b>${esc(a.name)}</b>${AC.h === 'ALL' ? `<span class="ac-hot" style="--hc:${liHot(a.hotel)}">${esc(hotelShort(a.hotel))}</span>` : ''}${who ? `<span class="ac-who">${esc(who)}</span>` : ''}</div>
+    <div class="ac-rb"><div class="ac-rt"><b>${esc(acNm(a.name))}</b>${AC.h === 'ALL' ? `<span class="ac-hot" style="--hc:${liHot(a.hotel)}">${esc(hotelShort(a.hotel))}</span>` : ''}${who ? `<span class="ac-who">${esc(who)}</span>` : ''}</div>
       <div class="ac-rn">${a.account_no ? `<button type="button" class="ac-no" data-accopy="${esc(a.account_no)}" title="${esc(L2('Copy', 'Copiar'))}"># ${esc(a.account_no)}${acI('copy')}</button>` : `<span class="ac-mi">${esc(L2('Missing: ', 'Falta: ') + miss.join(', '))}</span>`}
         ${a.account_no && miss.length ? `<span class="ac-mi">${esc(L2('Missing: ', 'Falta: ') + miss.join(', '))}</span>` : ''}</div>
       <div class="ac-bs">${badges.join('')}</div></div>
@@ -21114,13 +21124,13 @@ function acOpen(a){
   const glv = a.gl_code || a.gl_name ? (a.gl_code ? a.gl_code + ' · ' : '') + (a.gl_name || '') : '';
   const days = (a.days || []).map(Number);
   const f = (id, label, v, extra) => `<label class="ac-fl"><span>${esc(label)}</span><input id="${id}" value="${esc(v == null ? '' : v)}" ${extra || ''}></label>`;
-  openModal(`<div class="ac-ed" style="--cc:${c[3]}"><div class="ac-eh"><span class="ac-ri" id="acEIco">${acI(a.ico || c[4])}</span><div><h2>${esc(isNew ? L2('New account', 'Nueva cuenta') : a.name)}</h2>
+  openModal(`<div class="ac-ed" style="--cc:${c[3]}"><div class="ac-eh"><span class="ac-ri" id="acEIco">${acI(a.ico || c[4])}</span><div><h2>${esc(isNew ? L2('New account', 'Nueva cuenta') : acNm(a.name))}</h2>
       <p>${esc(isNew ? '' : hotelShort(a.hotel) + ' · ' + acCatName(a.cat))}${!isNew && a.updated_by_name ? ` · ${esc(L2('changed by ', 'cambió ') + a.updated_by_name)}` : ''}</p></div><button type="button" class="iconbtn" data-acx aria-label="${esc(L2('Close', 'Cerrar'))}">✕</button></div>
     <form id="acForm" autocomplete="off">
     <fieldset><legend>${esc(L2('What it is', 'Qué es'))}</legend>
       ${isNew && hs.length > 1 ? `<label class="ac-fl"><span>Hotel</span><select id="acHotel">${hs.map(h => `<option value="${esc(h)}"${h === a.hotel ? ' selected' : ''}>${esc(hotelShort(h))}</option>`).join('')}</select></label>` : ''}
       <label class="ac-fl"><span>${esc(L2('Category', 'Categoría'))}</span><select id="acCat">${opt(AC_CATS, a.cat)}</select></label>
-      ${f('acName', L2('Name (what it is)', 'Nombre (qué es)'), a.name, `maxlength="80" required placeholder="${esc(L2('Electricity', 'Electricidad'))}"`)}
+      ${f('acName', L2('Name (what it is)', 'Nombre (qué es)'), acNm(a.name), `maxlength="80" required placeholder="${esc(L2('Electricity', 'Electricidad'))}"`)}
       ${f('acCo', L2('Company', 'Compañía'), a.company, 'maxlength="100"')}
       <label class="ac-fl wide"><span>${esc(L2('Description: what it is or does', 'Descripción: qué es o qué hace'))}</span><textarea id="acDescr" rows="2" maxlength="500">${esc(a.descr || '')}</textarea></label>
     </fieldset>
@@ -21193,17 +21203,18 @@ async function acSave(a, st){
   if (p.web && !acUrl(p.web)) { acErrShow(L2('The portal must be a web address (https://…).', 'El portal debe ser una dirección web (https://…).')); return; }
   if (/(pass(word)?|contraseña|clave)\s*[:=]/i.test(p.notes + ' ' + p.descr)) { acErrShow(L2("That looks like a password. Don't keep passwords here.", 'Eso parece una contraseña. No guardes contraseñas aquí.')); return; }
   p.web = acUrl(p.web) || '';
+  if (a.name && p.name === acNm(a.name)) p.name = a.name; // kept as stored when shown translated and not changed
   if (a.id) p.id = a.id; else p.hotel = ($('#acHotel') && $('#acHotel').value) || a.hotel;
   AC.busy = true; acErrShow('');
   try { const r = await call('sc_acct_save', {p_a: p}); const L = acRows(), i = L.findIndex(x => x.id === r.id); if (i >= 0) L[i] = r; else L.push(r);
-    closeModal(); toast(esc(L2('Saved: ', 'Guardado: ') + r.name), 'ok'); acPaint(); }
+    closeModal(); toast(esc(L2('Saved: ', 'Guardado: ') + acNm(r.name)), 'ok'); acPaint(); }
   catch (e) { acErrShow(acE(e)); }
   AC.busy = false;
 }
 async function acDel(a){
-  if (!confirm(L2(`Delete "${a.name}" from ${hotelShort(a.hotel)}?`, `¿Borrar "${a.name}" de ${hotelShort(a.hotel)}?`))) return;
+  if (!confirm(L2(`Delete "${acNm(a.name)}" from ${hotelShort(a.hotel)}?`, `¿Borrar "${a.name}" de ${hotelShort(a.hotel)}?`))) return;
   try { await call('sc_acct_del', {p_id: a.id}); AC.d.rows = acRows().filter(x => x.id !== a.id); closeModal(); acPaint();
-    toast(`${esc(L2('Deleted: ', 'Borrada: ') + a.name)} <button type="button" class="btn sm" data-acundo>${esc(L2('Undo', 'Deshacer'))}</button>`);
+    toast(`${esc(L2('Deleted: ', 'Borrada: ') + acNm(a.name))} <button type="button" class="btn sm" data-acundo>${esc(L2('Undo', 'Deshacer'))}</button>`);
     const b = $('#toasts [data-acundo]'); if (b) b.onclick = async () => { b.disabled = true; try { await call('sc_acct_del', {p_id: a.id, p_undo: true}); AC.d.rows.push(a); acPaint(); b.closest('.toast').remove(); } catch (e) { toast(esc(acE(e)), 'err'); } }; }
   catch (e) { acErrShow(acE(e)); }
 }
