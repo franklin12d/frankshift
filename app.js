@@ -4682,8 +4682,9 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.26';
+const APP_VERSION = '2.25.27';
 const CHANGES = [
+  {v:'2.25.27', d:'2026-12-22', en:['Board on a computer: in Not assigned (and in the columns), the small marks next to the room (No svc, sheets, !, N/S) stay on one line and never overlap. The boxes are a bit wider, and if one is still too narrow the marks move under the room number.'], es:['Board en computadora: en Sin asignar (y en las columnas), las marcas pequeñas junto al cuarto (Sin serv., sábanas, !, N/S) quedan en una línea y ya no se montan. Los cuadros son un poco más anchos, y si uno sigue angosto las marcas pasan debajo del número.']},
   {v: '2.25.25', d: '2026-12-22', en: ['Invoice: you can now drop PDFs up to 60 MB (was 10 MB). A big PDF, like a phone scan, is made smaller on your phone before it is read and kept: each page stays sharp and readable at about 200 dpi. Small PDFs are not touched', 'Photos of invoices and receipts are kept sharper (up to 2000 px when they fit)'],
     es: ['Invoice: ahora puedes soltar PDFs de hasta 60 MB (antes 10 MB). Un PDF grande, como un escaneo del teléfono, se comprime en tu teléfono antes de leerlo y guardarlo: cada página queda nítida y legible, a unos 200 dpi. Los PDFs pequeños no se tocan', 'Las fotos de invoices y recibos se guardan más nítidas (hasta 2000 px cuando caben)']},
   {v:'2.25.24', d:'2026-12-22', en:['Breakfast Inventory: Breakfast Attendants and HK supervisors can now open Items too, to add, edit or hide breakfast items for their hotel.'], es:['Breakfast Inventory: las Breakfast Attendant y las supervisoras de HK ya pueden abrir Artículos, para agregar, editar u ocultar artículos del desayuno de su hotel.']},

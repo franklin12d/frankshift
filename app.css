@@ -6523,3 +6523,8 @@ button.eo-b{cursor:pointer;min-height:32px}
 .ahwrap .ahrow .ahoff{font-size:12px;padding:3px 8px;border-radius:999px;background:var(--surface-2);color:var(--ink-3);white-space:nowrap}
 .ahwrap .ahrow .ahgo{font-weight:600;color:var(--accent,#6A4DF4)}
 .ahwrap.ahdone h2{border-left:6px solid var(--c);padding-left:10px}
+
+/* 2.25.27 Board sheet: marks next to the room never squeeze into stacked letters */
+.bwlm{white-space:nowrap;flex-shrink:0;line-height:1.35;display:inline-block}
+.bwlr b{flex-wrap:wrap;row-gap:2px;padding-top:3px;padding-bottom:3px}
+.bwlfl{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
