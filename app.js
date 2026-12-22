@@ -788,6 +788,9 @@ function trSummaryX(k){
 const XCACHE = new Map();
 // one English text (spaces already tidied) -> Portuguese / Haitian Creole, or null when there is none yet (it stays in English)
 // 2.25.1 Room View To-Do orders
+if (XON) [['No rooms match this filter, so there is nothing to print.', 'Nenhum quarto corresponde a este filtro, então não há nada para imprimir.', 'Pa gen chanm ki koresponn ak filt sa a, kidonk pa gen anyen pou enprime.'],
+  ['Search:', 'Busca:', 'Rechèch:'], ['With notes or orders', 'Com notas ou pedidos', 'Ak nòt oswa demann'], ['Column', 'Coluna', 'Kolòn'], ['of', 'de', 'sou'], ['rooms', 'quartos', 'chanm']
+].forEach(([k, p, h]) => { if (!XMAP.has(k)) XMAP.set(k, XI ? h : p); });
 if (XON) [['New To-Do order · room ', 'Novo pedido To-Do · quarto ', 'Nouvo demann To-Do · chanm '],
   ['It goes to To-Do like any other order, with the room filled in. Leave Person empty and the whole department gets it.', 'Vai para o To-Do como qualquer pedido, com o quarto preenchido. Deixe Pessoa vazio e todo o departamento recebe.', 'Li ale nan To-Do tankou nenpòt demann, ak chanm nan deja ladan l. Si ou kite Moun vid, tout depatman an resevwa l.'],
   ['+ New order', '+ Novo pedido', '+ Nouvo demann'], ['Create order', 'Criar pedido', 'Kreye demann'], ['Reassign', 'Reatribuir', 'Bay yon lòt moun'],
@@ -4682,8 +4685,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.27';
+const APP_VERSION = '2.25.28';
 const CHANGES = [
+  {v: '2.25.28', d: '2026-12-22', en: ['Room View: Print follows the filter on screen. With Private, a status, a column or a room search picked, only those rooms are printed, and the sheet says which filter and how many. Without a filter it prints every room as before'],
+    es: ['Room View: Imprimir sigue el filtro de la pantalla. Con Privada, un estado, una columna o una búsqueda puesta, solo salen esas habitaciones, y la hoja dice qué filtro y cuántas son. Sin filtro imprime todas como antes']},
   {v:'2.25.27', d:'2026-12-22', en:['Board on a computer: in Not assigned (and in the columns), the small marks next to the room (No svc, sheets, !, N/S) stay on one line and never overlap. The boxes are a bit wider, and if one is still too narrow the marks move under the room number.'], es:['Board en computadora: en Sin asignar (y en las columnas), las marcas pequeñas junto al cuarto (Sin serv., sábanas, !, N/S) quedan en una línea y ya no se montan. Los cuadros son un poco más anchos, y si uno sigue angosto las marcas pasan debajo del número.']},
   {v: '2.25.25', d: '2026-12-22', en: ['Invoice: you can now drop PDFs up to 60 MB (was 10 MB). A big PDF, like a phone scan, is made smaller on your phone before it is read and kept: each page stays sharp and readable at about 200 dpi. Small PDFs are not touched', 'Photos of invoices and receipts are kept sharper (up to 2000 px when they fit)'],
     es: ['Invoice: ahora puedes soltar PDFs de hasta 60 MB (antes 10 MB). Un PDF grande, como un escaneo del teléfono, se comprime en tu teléfono antes de leerlo y guardarlo: cada página queda nítida y legible, a unos 200 dpi. Los PDFs pequeños no se tocan', 'Las fotos de invoices y recibos se guardan más nítidas (hasta 2000 px cuando caben)']},
@@ -21479,7 +21484,7 @@ function rwBox(r){
     <b>${esc(r.n)}</b>${ic ? `<span class="rw-ic">${ic}</span>` : ''}${bar}${r.o.n ? `<span class="rw-badge${r.o.due ? ' rw-due' : ''}">${r.o.n > 9 ? '9+' : r.o.n}</span>` : ''}</button>`;
 }
 function rwPaint(){
-  const m = $('#rwMain'); if (!m) return;
+  const m = $('#rwMain'); if (!m) return; try { rwPrintLbl(); } catch {}
   if (!RW.d && !RW.b) { m.innerHTML = RW.err ? `<p class="err">${esc(RW.err)}</p>` : `<p class="lead">${esc(L2('Loading the rooms…', 'Cargando las habitaciones…'))}</p>`; return; }
   const all = rwAll(), cnt = {}; all.forEach(r => { const k = rwKey(r); cnt[k] = (cnt[k] || 0) + 1; });
   const alerts = all.filter(r => r.o.n).length, cols = RW_COLS.filter(c => all.some(r => r.col === c));
@@ -21632,11 +21637,23 @@ function rwPrintArea(html, land){
   const off = () => { document.body.classList.remove('rwpon'); box.innerHTML = ''; pg.textContent = ''; window.removeEventListener('afterprint', off); };
   window.addEventListener('afterprint', off); window.print(); setTimeout(off, 60000);
 }
+// 2.25.28: Print follows what is on screen: the status filter, the column tab and the room search; with none, every room
+function rwPrintSel(){ return rwAll().filter(r => rwMatch(r) && (RW.col === 'all' || !RW.col || r.col === RW.col)); }
+function rwPrintTag(){
+  const p = [];
+  if (RW.f && RW.f !== 'all') p.push(RW.f === 'alert' ? L2('With notes or orders', 'Con notas u órdenes') : rwLbl(RW.f));
+  if (RW.col && RW.col !== 'all') p.push(L2('Column ', 'Columna ') + RW.col);
+  if (RW.q && RW.q.trim()) p.push(L2('Search: ', 'Búsqueda: ') + RW.q.trim());
+  return p.join(' · ');
+}
+function rwPrintLbl(){ const b = $('#rwPrint span'); if (!b) return; const tag = rwPrintTag(); b.textContent = tag ? L2('Print', 'Imprimir') + ' (' + rwPrintSel().length + ')' : L2('Print', 'Imprimir'); }
 function rwPrintAll(){
-  const all = rwAll(); if (!all.length) return;
+  const every = rwAll(); if (!every.length) return;
+  const all = rwPrintSel(), tag = rwPrintTag();
+  if (!all.length) { toast(esc(L2('No rooms match this filter, so there is nothing to print.', 'Ninguna habitación cumple este filtro, así que no hay nada que imprimir.'))); return; }
   const cols = RW_COLS.filter(c => all.some(r => r.col === c)), cnt = {}; all.forEach(r => { const k = rwKey(r); cnt[k] = (cnt[k] || 0) + 1; });
   const when = new Date().toLocaleString(LOC(), {timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'});
-  rwPrintArea(`<section class="rwp"><header><b>Room View · ${esc(rwHotel())}</b><span>${esc(when)}</span></header>
+  rwPrintArea(`<section class="rwp"><header><b>Room View · ${esc(rwHotel())}${tag ? ' · ' + esc(tag) : ''}</b><span>${tag ? esc(all.length + ' ' + L2('of', 'de') + ' ' + every.length + ' ' + L2('rooms', 'habitaciones')) + ' · ' : ''}${esc(when)}</span></header>
     <div class="rwp-leg">${RW_ORDER.filter(k => cnt[k]).map(k => `<span><i style="background:${RW_ST[k][0]}"></i>${esc(rwLbl(k))} ${cnt[k]}</span>`).join('')}<span><i class="rwp-dot"></i>${esc(L2('Open notes or orders', 'Notas u órdenes abiertas'))}</span></div>
     <div class="rwp-cols" style="--rvn:${cols.length}">${cols.map(c => `<div><h4>${c}</h4><div class="rwp-g">${all.filter(r => r.col === c).map(r => { const s = RW_ST[rwKey(r)];
       return `<span style="background:${s[0]};color:${s[1]}">${esc(r.n)}${r.o.n ? '<i></i>' : ''}</span>`; }).join('')}</div></div>`).join('')}</div></section>`, true);
