@@ -4680,8 +4680,9 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.23';
+const APP_VERSION = '2.25.24';
 const CHANGES = [
+  {v:'2.25.24', d:'2026-12-22', en:['Breakfast Inventory: Breakfast Attendants and HK supervisors can now open Items too, to add, edit or hide breakfast items for their hotel.'], es:['Breakfast Inventory: las Breakfast Attendant y las supervisoras de HK ya pueden abrir Artículos, para agregar, editar u ocultar artículos del desayuno de su hotel.']},
   {v: '2.25.23', d: '2026-12-22', en: ['Hotel accounts: new payment method "HOA pays" in How it is paid.', 'Hotel accounts follow your language: the starting accounts and the ideas to add show in English when the app is in English (Electricity, Water, Pest control…). Company names and names you typed stay as written.'],
     es: ['Cuentas del hotel: nueva forma de pago "Paga el HOA" en Cómo se paga.', 'Cuentas del hotel sigue tu idioma: las cuentas que venían cargadas y las ideas para agregar salen en inglés cuando la app está en inglés (Electricity, Water, Pest control…). Los nombres de compañías y lo que tú escribiste se quedan como están.']},
   {v:'2.25.22', d:'2026-12-21', en:['New Food & Beverage group with Breakfast Inventory: tap how many cases there are of each breakfast item, mark the cart when it has to be ordered, add a comment or up to 3 photos per line. It can only be sent once every line is reviewed. Each hotel has its own list and history; the managers get an alert with what to order and can copy or print the list. At 10 AM, if today\'s inventory has not been sent, the breakfast team gets a reminder.'], es:['Nuevo grupo Food & Beverage con Breakfast Inventory: toca cuántas cajas hay de cada artículo del desayuno, marca el carrito cuando hay que pedir, agrega un comentario o hasta 3 fotos por línea. Solo se puede enviar cuando todas las líneas están revisadas. Cada hotel tiene su propia lista e historial; los gerentes reciben un aviso con lo que hay que pedir y pueden copiar o imprimir la lista. A las 10 AM, si el inventario de hoy no se ha enviado, al equipo del desayuno le llega un recordatorio.']},
@@ -22770,7 +22771,7 @@ setInterval(() => { if (S.me && S.tab === 'eom' && !document.hidden && $('#modal
 /* ---- 2.25.22 Food & Beverage > Breakfast Inventory. Franklin, Dec 20: each item, the quantity on hand, comments, "hay que pedir", photos,
    a 10 AM reminder every day, and every line has to be reviewed before it can be sent, so nothing is forgotten.
    Each hotel keeps its own list (seeded from his "BREAKFAST inventory to order" sheet) and its own sends. Breakfast Attendant (main or extra
-   position), HK supervisors, sub managers, managers and the superuser; managers and sub managers change the list.
+   position), HK supervisors, sub managers, managers and the superuser; all of them can change the list (2.25.24, Franklin Dec 22).
    What is being counted stays on this phone (localStorage) until it is sent, so closing the app loses nothing. ---- */
 const BF = {d: null, at: 0, loading: false, missing: false, err: '', h: '', view: 'count', only: false, dr: null, dk: '', rep: null, busy: false,
   home: null, homeAt: 0, homeBusy: false, homeMissing: false, flash: ''};
@@ -22794,13 +22795,15 @@ const BF_ERR = {BF_ONLY: ['Breakfast Inventory is for the breakfast team, superv
   WRONG_HOTEL: ["That hotel isn't one of yours.", 'Ese hotel no es de los tuyos.'], NOT_ALL: ['The list changed while you counted. Reload and check the new lines.', 'La lista cambió mientras contabas. Recarga y revisa las líneas nuevas.'],
   BAD_ITEM: ['The list changed while you counted. Reload and check the new lines.', 'La lista cambió mientras contabas. Recarga y revisa las líneas nuevas.'],
   BAD_QTY: ['A quantity is not a number.', 'Una cantidad no es un número.'], TOO_LONG: ['A comment is too long.', 'Un comentario es muy largo.'],
-  BOSS_ONLY: ['Only managers and sub managers change the list.', 'Solo gerentes y subgerentes cambian la lista.'], NEED_NAME: ['Write the name first.', 'Escribe el nombre primero.'],
+  BOSS_ONLY: ['Only the breakfast team, HK supervisors and managers change the list.', 'Solo el equipo del desayuno, las supervisoras de HK y los gerentes cambian la lista.'], NEED_NAME: ['Write the name first.', 'Escribe el nombre primero.'],
   SAME_NAME: ['That item is already on the list.', 'Ese artículo ya está en la lista.'], TOO_MANY: ['That line already has 3 photos.', 'Esa línea ya tiene 3 fotos.'], NOT_FOUND: ['That is no longer here. Reload.', 'Eso ya no está. Recarga.']};
 const bfE = e => { const s = String(e && e.message || e); const k = Object.keys(BF_ERR).find(x => s.includes(x)); return k ? L2(...BF_ERR[k]) : s; };
 const bfWhen = t => t ? new Date(t).toLocaleString(LOC(), {timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) : '';
 const bfClock = t => t ? new Date(t).toLocaleTimeString(LOC(), {timeZone: TZ, hour: 'numeric', minute: '2-digit'}) : '';
 const bfDayName = d => d ? new Date(d + 'T12:00:00').toLocaleDateString(LOC(), {weekday: 'long', month: 'long', day: 'numeric'}) : '';
 const bfItems = () => ((BF.d && BF.d.items) || []).filter(i => i.active);
+// 2.25.24: the item list can also be changed by Breakfast Attendants and HK supervisors (Franklin, Dec 22); the server says who in 'edit'
+const bfEdit = () => !!(BF.d && (BF.d.edit || BF.d.boss));
 /* --- the count in progress, kept on this phone per person, hotel and day --- */
 function bfKey(){ return 'sc.bfd.' + (S.me ? S.me.id : '') + '.' + (BF.h || '') + '.' + ((BF.d && BF.d.today) || ''); }
 function bfDraft(){
@@ -22832,7 +22835,7 @@ function bfRender(){
   if (!d) { box.innerHTML = head + `<div class="card li-empty">${BF.err ? esc(BF.err) : esc(L2('Loading…', 'Cargando…'))}</div>`; return; }
   const hs = d.hotels || [];
   const chips = hs.length > 1 ? `<div class="li-hch" role="group" aria-label="Hotel">${hs.map(h => `<button type="button" class="li-chip" data-bfh="${esc(h)}" aria-pressed="${h === BF.h}" style="--hc:${liHot(h)}"><i></i>${esc(hotelShort(h))}</button>`).join('')}</div>` : '';
-  const V = [['count', L2('Count', 'Contar'), 'check'], ['order', L2('To order', 'Para pedir'), 'cart'], ['hist', L2('History', 'Historial'), 'clock']].concat(d.boss ? [['items', L2('Items', 'Artículos'), 'list']] : []);
+  const V = [['count', L2('Count', 'Contar'), 'check'], ['order', L2('To order', 'Para pedir'), 'cart'], ['hist', L2('History', 'Historial'), 'clock']].concat(bfEdit() ? [['items', L2('Items', 'Artículos'), 'list']] : []);
   const nOrd = d.last ? d.last.n_order : 0;
   const tabs = `<div class="bf-tabs" role="tablist">${V.map(([k, t, ic]) => `<button type="button" role="tab" class="bf-tab" data-bfv="${k}" aria-selected="${BF.view === k}">${bfI(ic)}<span>${esc(t)}</span>${k === 'order' && nOrd ? `<i>${nOrd}</i>` : ''}</button>`).join('')}</div>`;
   box.innerHTML = head + chips + tabs + `<div id="bfMain"></div>` + (BF.err ? `<p class="err">${esc(BF.err)}</p>` : '');
@@ -22842,7 +22845,7 @@ function bfPaint(){
   const m = $('#bfMain'); if (!m || !BF.d) return;
   if (BF.view === 'order') m.innerHTML = bfOrderHtml(BF.d.last, true);
   else if (BF.view === 'hist') m.innerHTML = bfHistHtml();
-  else if (BF.view === 'items' && BF.d.boss) m.innerHTML = bfItemsHtml();
+  else if (BF.view === 'items' && bfEdit()) m.innerHTML = bfItemsHtml();
   else { BF.view = 'count'; m.innerHTML = bfCountHtml(); }
 }
 /* --- Count --- */
@@ -22854,7 +22857,7 @@ function bfStatusHtml(){
 }
 function bfCountHtml(){
   const it = bfItems(), c = bfCounts(), pct = c.n ? Math.round(c.dn * 100 / c.n) : 0;
-  if (!it.length) return `<div class="card li-empty">${esc(L2('This hotel has no breakfast items yet.', 'Este hotel todavía no tiene artículos de desayuno.'))}${BF.d.boss ? ` <button type="button" class="linkbtn" data-bfv="items">${esc(L2('Add them', 'Agregarlos'))}</button>` : ''}</div>`;
+  if (!it.length) return `<div class="card li-empty">${esc(L2('This hotel has no breakfast items yet.', 'Este hotel todavía no tiene artículos de desayuno.'))}${bfEdit() ? ` <button type="button" class="linkbtn" data-bfv="items">${esc(L2('Add them', 'Agregarlos'))}</button>` : ''}</div>`;
   const top = `<div class="card bf-top">${bfStatusHtml()}
     <div class="bf-big"><span class="bf-pct">${c.dn}<small>/${c.n}</small></span><span>${esc(c.left ? L2(`lines reviewed · ${c.left} to go`, `líneas revisadas · faltan ${c.left}`) : L2('All lines reviewed. Ready to send.', 'Todas las líneas revisadas. Listo para enviar.'))}</span></div>
     <div class="bf-bar${c.left ? '' : ' full'}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
