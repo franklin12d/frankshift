@@ -4680,8 +4680,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.24';
+const APP_VERSION = '2.25.25';
 const CHANGES = [
+  {v: '2.25.25', d: '2026-12-22', en: ['Invoice: you can now drop PDFs up to 60 MB (was 10 MB). A big PDF, like a phone scan, is made smaller on your phone before it is read and kept: each page stays sharp and readable at about 200 dpi. Small PDFs are not touched', 'Photos of invoices and receipts are kept sharper (up to 2000 px when they fit)'],
+    es: ['Invoice: ahora puedes soltar PDFs de hasta 60 MB (antes 10 MB). Un PDF grande, como un escaneo del teléfono, se comprime en tu teléfono antes de leerlo y guardarlo: cada página queda nítida y legible, a unos 200 dpi. Los PDFs pequeños no se tocan', 'Las fotos de invoices y recibos se guardan más nítidas (hasta 2000 px cuando caben)']},
   {v:'2.25.24', d:'2026-12-22', en:['Breakfast Inventory: Breakfast Attendants and HK supervisors can now open Items too, to add, edit or hide breakfast items for their hotel.'], es:['Breakfast Inventory: las Breakfast Attendant y las supervisoras de HK ya pueden abrir Artículos, para agregar, editar u ocultar artículos del desayuno de su hotel.']},
   {v: '2.25.23', d: '2026-12-22', en: ['Hotel accounts: new payment method "HOA pays" in How it is paid.', 'Hotel accounts follow your language: the starting accounts and the ideas to add show in English when the app is in English (Electricity, Water, Pest control…). Company names and names you typed stay as written.'],
     es: ['Cuentas del hotel: nueva forma de pago "Paga el HOA" en Cómo se paga.', 'Cuentas del hotel sigue tu idioma: las cuentas que venían cargadas y las ideas para agregar salen en inglés cuando la app está en inglés (Electricity, Water, Pest control…). Los nombres de compañías y lo que tú escribiste se quedan como están.']},
@@ -13962,10 +13964,44 @@ const IV_READ_ERR = {NO_KEY: ["Invoice reading isn't connected yet (the Anthropi
   BAD_KEY: ['The Anthropic key was refused. Check it in Supabase.', 'Anthropic rechazó la clave. Revísala en Supabase.'],
   BUSY: ['Too many reads right now. Try again in a minute.', 'Demasiadas lecturas ahora. Prueba en un minuto.'],
   READ_FAILED: ["Couldn't read this invoice. Fill it in by hand.", 'No pude leer este invoice. Llénalo a mano.'],
-  TOO_BIG: ['Files are too big (10 MB max).', 'Los archivos pesan mucho (máximo 10 MB).'], TOO_MANY_FILES: ['Up to 4 files at a time.', 'Hasta 4 archivos a la vez.'],
+  TOO_BIG: ['That file is too big (60 MB max).', 'Ese archivo pesa mucho (máximo 60 MB).'], SQUEEZE_BIG: ['Even made smaller it is still over 10 MB. Split the PDF in parts and drop them one by one.', 'Aun comprimido pasa de 10 MB. Divide el PDF en partes y suéltalas una por una.'], TOO_MANY_FILES: ['Up to 4 files at a time.', 'Hasta 4 archivos a la vez.'],
   BAD_FILE: ['Use a PDF or photos.', 'Usa un PDF o fotos.'], MANAGER_ONLY: ['Only managers can use Invoice.', 'Solo los gerentes pueden usar Invoice.'],
   SESSION_EXPIRED: ['Your session ended. Sign in again.', 'Tu sesión terminó. Vuelve a entrar.']};
 const ivB64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+// a big PDF (a phone scan, a camera PDF) made small before it is read and kept: each page is drawn again as a sharp JPEG,
+// about 200 dpi on a letter page, at the same page size, so the print stays readable. Small PDFs are never touched.
+const IV_PDF_IN = 60e6, IV_PDF_KEEP = 2.9e6;
+async function ivPdfSqueeze(buf, say){
+  const src = await (await ivPdfLib()).getDocument({data: new Uint8Array(buf.slice(0))}).promise, n = Math.min(src.numPages, 100);
+  await rvLoadScript('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js', () => !!window.PDFLib); const PL = window.PDFLib;
+  let best = null;
+  for (const [px, q] of [[1700, .82], [1400, .76], [1100, .7]]) {
+    const out = await PL.PDFDocument.create();
+    for (let i = 1; i <= n; i++) {
+      if (say) say(n > 1 ? L2(`Making the file smaller: page ${i} of ${n}…`, `Comprimiendo el archivo: página ${i} de ${n}…`) : L2('Making the file smaller…', 'Comprimiendo el archivo…'));
+      const pg = await src.getPage(i), v0 = pg.getViewport({scale: 1});
+      const s = Math.max(.5, Math.min(4, px / v0.width, Math.sqrt(9e6 / (v0.width * v0.height)))), v = pg.getViewport({scale: s}), c = document.createElement('canvas');
+      c.width = Math.round(v.width); c.height = Math.round(v.height); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+      await pg.render({canvasContext: g, viewport: v}).promise;
+      const im = await out.embedJpg(ivUrlBytes(c.toDataURL('image/jpeg', q))); c.width = c.height = 0;
+      out.addPage([v0.width, v0.height]).drawImage(im, {x: 0, y: 0, width: v0.width, height: v0.height});
+    }
+    const b = await out.save(); if (!best || b.byteLength < best.byteLength) best = b;
+    if (b.byteLength <= IV_PDF_KEEP) break; // small enough to keep the whole copy
+  }
+  return best && best.byteLength < buf.byteLength ? best.buffer.slice(best.byteOffset, best.byteOffset + best.byteLength) : buf;
+}
+// a big PDF in, a PDF the reader takes out (60 MB in, under 10 MB out)
+async function ivPdfIn(file, say){
+  let buf = await file.arrayBuffer(); if (buf.byteLength > IV_PDF_IN) throw new Error('TOO_BIG');
+  if (buf.byteLength > IV_PDF_KEEP) { try { buf = await ivPdfSqueeze(buf, say); } catch (e) { /* keep the original */ } }
+  if (buf.byteLength > 10e6) throw new Error('SQUEEZE_BIG');
+  return buf;
+}
+// the copy kept of a photo: as sharp as the saved-copy limit allows
+async function ivKeepPic(f){
+  for (const [m, q] of [[2000, .85], [1700, .8], [1400, .72]]) { const d = await shrink(f, m, q); if (d.length <= 590000 || m === 1400) return d; }
+}
 async function ivPdfPage1(buf, n){
   const doc = await (await ivPdfLib()).getDocument({data: new Uint8Array(buf)}).promise, pg = await doc.getPage(Math.min(Math.max(1, n || 1), doc.numPages)), v0 = pg.getViewport({scale: 1});
   const v = pg.getViewport({scale: Math.min(3, 1400 / Math.max(v0.width, v0.height))}), c = document.createElement('canvas');
@@ -14046,11 +14082,11 @@ function ivDropWire(ph, o){
     try {
       const files = []; let keep = null, one = null;
       for (const f of fs) {
-        if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) { const buf = await f.arrayBuffer(); if (buf.byteLength > 10e6) throw new Error('TOO_BIG');
+        if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) { const buf = await ivPdfIn(f, t => say(t)); say(tx ? L2('Reading the receipt…', 'Leyendo el recibo…') : L2('Reading the invoice…', 'Leyendo el invoice…'));
           files.push({type: 'application/pdf', data: ivB64(buf)}); if (fs.length === 1) one = {file: f, buf: buf.slice(0), b64: files[0].data};
           const full = 'data:application/pdf;base64,' + files[files.length - 1].data;
           if (!keep) keep = full.length <= IV_PDF_MAX ? Promise.resolve(full) : Promise.race([ivPdfPage1(buf.slice(0)), new Promise(r => setTimeout(() => r(null), 15000))]).catch(() => null); }
-        else { const d = await shrink(f, 1800, .82); files.push({type: 'image/jpeg', data: d.split(',')[1]}); if (!keep) keep = shrink(f, 1400, .72).catch(() => null); }
+        else { const d = await shrink(f, 1800, .82); files.push({type: 'image/jpeg', data: d.split(',')[1]}); if (!keep) keep = ivKeepPic(f).catch(() => null); }
       }
       const res = await fetch(API + '/functions/v1/invoice-read', {method: 'POST', headers: {'Content-Type': 'application/json', apikey: KEY},
         body: JSON.stringify({token: S.token, mode: 'multi', files, cards: ivCardsCtx(), ...ivReadCtx()})});
@@ -14138,7 +14174,7 @@ async function ivMulti(file, got){
   try {
     let buf, b64, j;
     if (got) { buf = got.buf; b64 = got.b64; j = {receipts: got.receipts}; }
-    else { buf = await file.arrayBuffer(); if (buf.byteLength > 10e6) throw new Error('TOO_BIG');
+    else { buf = await ivPdfIn(file, t => say(t)); say(L2('Looking for each receipt… a PDF with many can take a minute.', 'Buscando cada recibo… un PDF con muchos puede tardar un minuto.'));
       b64 = ivB64(buf);
       const res = await fetch(API + '/functions/v1/invoice-read', {method: 'POST', headers: {'Content-Type': 'application/json', apikey: KEY},
         body: JSON.stringify({token: S.token, mode: 'multi', files: [{type: 'application/pdf', data: b64}], cards: ivCardsCtx(), ...ivReadCtx()})});
@@ -14231,7 +14267,7 @@ function ivPhotoField(id, has){
 function ivPhotoWire(boxId, getPhoto){
   const st = {photo: null}, box = $('#' + boxId); if (!box) return st;
   box.addEventListener('change', async e => { const f = e.target.files && e.target.files[0]; if (!f) return; box.querySelector('[data-ivphst]').textContent = L2('Reading…', 'Leyendo…');
-    try { st.photo = await shrink(f, 1400, .72); box.querySelector('[data-ivphst]').textContent = L2('Photo ready, it saves with the rest.', 'Foto lista, se guarda con lo demás.'); } catch (er) { box.querySelector('[data-ivphst]').textContent = er.message; } });
+    try { st.photo = /^image\//.test(f.type) ? await ivKeepPic(f) : await shrink(f, 1400, .72); box.querySelector('[data-ivphst]').textContent = L2('Photo ready, it saves with the rest.', 'Foto lista, se guarda con lo demás.'); } catch (er) { box.querySelector('[data-ivphst]').textContent = er.message; } });
   box.addEventListener('click', async e => {
     if (e.target.closest('[data-ivphdel]')) { st.photo = ''; box.querySelector('[data-ivphst]').textContent = L2('The photo comes off when you save.', 'La foto se quita al guardar.'); }
     if (e.target.closest('[data-ivphsee]')) { try { const r = await getPhoto(); if (r && r.photo) ivOpenCopy(r.photo); } catch (er) { toast(esc(ivE(er))); } }
