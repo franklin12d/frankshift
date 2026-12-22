@@ -1767,7 +1767,7 @@ async function refresh(){
         if (fp) { S.syncFp = fp; S.syncTxt = JSON.stringify(rest); } else { S.syncFp = null; S.syncTxt = null; }
       }
     }
-    S.me = d.me; ls.set('sc.me', S.me); if (S.me && S.me.pin_upgrade) setTimeout(pinUpgradeCheck, 800); S.hotel = d.hotel; S.staff = d.staff; S.hotels = d.hotels || (d.hotel ? [d.hotel] : []);
+    S.me = d.me; ls.set('sc.me', S.me); if (S.me && S.me.pin_upgrade) setTimeout(pinUpgradeCheck, 800); S.hotel = d.hotel; S.staff = d.staff; S.hotels = d.hotels || (d.hotel ? [d.hotel] : []); fsHotelStyle();
     S.messages = d.messages.map(m => ({...m, created_at: T(m.created_at)}));
     S.orders = d.orders.map(o => ({...o, created_at: T(o.created_at), done_at: T(o.done_at), started_at: T(o.started_at), scheduled_for: T(o.scheduled_for)}));
     S.lost = d.lost.map(l => ({...l, created_at: T(l.created_at), resolved_at: T(l.resolved_at)}));
@@ -2408,7 +2408,7 @@ function uaErr(err){
   const k = Object.keys(UA_ERR).find(x => m === x || m === ERR[x]);
   return k ? L2(...UA_ERR[k]) : m;
 }
-const uaHot = () => { const v = ls.get('sc.uaHotel', 'all'); return ['all', 'HWY', 'FDT', 'MGT'].includes(v) ? v : 'all'; };
+const uaHot = () => { const v = ls.get('sc.uaHotel', 'all'); return (v === 'all' || fsHotelIds().includes(v)) ? v : 'all'; };
 const uaDep = () => { const v = ls.get('sc.uaDept', 'all'); return v === 'all' || TEAM_DEPTS.some(d => d[0] === v) ? v : 'all'; };
 const uaHotels = s => [...new Set([s.home, ...(s.hotels || [])].filter(Boolean))];
 const uaAt = (s, h) => h === 'all' || s.all_hotels || uaHotels(s).includes(h);
@@ -2424,7 +2424,7 @@ async function uaLoad(){
 function uaRender(){
   const card = $('#uaCard'); if (!card || card.hidden) return;
   const list = UA.list || [], h = uaHot(), d = uaDep();
-  const hotelIds = ['HWY', 'FDT', 'MGT'].filter(x => list.some(s => uaHotels(s).includes(x)) || (S.hotels || []).some(y => y.id === x));
+  const hotelIds = fsHotelIds().filter(x => list.some(s => uaHotels(s).includes(x)) || (S.hotels || []).some(y => y.id === x));
   const byH = list.filter(s => uaAt(s, h)), shown = byH.filter(s => uaInDep(s, d));
   const hb = [['all', L2('All', 'Todos'), list.length]].concat(hotelIds.map(x => [x, hotelShort(x), list.filter(s => uaAt(s, x)).length]))
     .map(([k, l, n]) => `<button type="button" data-uah="${k}" aria-pressed="${k === h}">${k === 'all' ? '' : `<i class="uadot" data-h="${k}"></i>`}${esc(l)} <b>${n}</b></button>`).join('');
@@ -2785,7 +2785,7 @@ function devSummary(){
     + `<button class="btn sm ${S.devMissing ? 'pri' : ''}" id="devMissing">${S.devMissing ? 'Show everyone' : 'Show who is missing alerts'}</button>`;
   $('#devMissing').onclick = () => { S.devMissing = !S.devMissing; devSummary(); filterTeam(); };
 }
-const hotelShort = id => { const h = (S.hotels || []).find(x => x.id === id); return h ? h.name.replace(/^Developer Inn\s+/i, '') : ({MGT: 'Maingate', FDT: 'Fundamental', HWY: 'Highway'})[id] || id; };
+const hotelShort = id => { const h = (S.hotels || []).find(x => x.id === id); return h ? (h.short || h.name.replace(/^Developer Inn\s+/i, '')) : ({MGT: 'Maingate', FDT: 'Fundamental', HWY: 'Highway'})[id] || id; };
 // who may pick the hotels a person can use: the superuser and a manager over all hotels (any hotel), or a Sub Manager / manager (only hotels they use themselves). The server checks the same
 const accTop = () => !!(S.owner || (S.me && S.me.role === 'mgr' && S.me.all_hotels));
 function accessHtml(s){
@@ -3082,6 +3082,8 @@ function logText(r){
     case 'pos_created': return L2('Position created: ', 'Puesto creado: ') + L2(r.who || '', d.name_es || r.who || '');
     case 'pos_changed': return L2('Position changed: ', 'Puesto cambiado: ') + L2(r.who || '', d.name_es || r.who || '');
     case 'pos_deleted': return L2('Position deleted: ', 'Puesto borrado: ') + L2(r.who || '', d.name_es || r.who || '');
+    case 'property_added': return L2('Property added: ', 'Propiedad agregada: ') + (d.name || d.hotel || '');
+    case 'property_changed': return L2('Property changed: ', 'Propiedad cambiada: ') + (d.name || d.hotel || '');
     default: return r.action;
   }
 }
@@ -4680,7 +4682,7 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.25';
+const APP_VERSION = '2.25.26';
 const CHANGES = [
   {v: '2.25.25', d: '2026-12-22', en: ['Invoice: you can now drop PDFs up to 60 MB (was 10 MB). A big PDF, like a phone scan, is made smaller on your phone before it is read and kept: each page stays sharp and readable at about 200 dpi. Small PDFs are not touched', 'Photos of invoices and receipts are kept sharper (up to 2000 px when they fit)'],
     es: ['Invoice: ahora puedes soltar PDFs de hasta 60 MB (antes 10 MB). Un PDF grande, como un escaneo del teléfono, se comprime en tu teléfono antes de leerlo y guardarlo: cada página queda nítida y legible, a unos 200 dpi. Los PDFs pequeños no se tocan', 'Las fotos de invoices y recibos se guardan más nítidas (hasta 2000 px cuando caben)']},
@@ -5157,7 +5159,7 @@ function hpkOpen(on){
   const box = $('#hpk'), hs = S.hotels || [];
   if (on && !(hs.length > 1 && S.hotel)) return;
   if (on) {
-    box.innerHTML = `<h3 id="hpkTitle" data-noi18n>${esc(L2('Choose hotel', 'Elige el hotel'))}</h3><div role="radiogroup" aria-labelledby="hpkTitle">${hs.map(h => `<button type="button" role="radio" data-hid="${esc(h.id)}" aria-checked="${h.id === S.hotel.id}"><span class="hd" data-h="${esc(h.id)}"></span><span class="hn" data-noi18n>${esc(h.name)}</span><svg class="hk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button>`).join('')}</div>`;
+    box.innerHTML = `<h3 id="hpkTitle" data-noi18n>${esc(L2('Choose hotel', 'Elige el hotel'))}</h3><div role="radiogroup" aria-labelledby="hpkTitle">${hs.map(h => `<button type="button" role="radio" data-hid="${esc(h.id)}" aria-checked="${h.id === S.hotel.id}"><span class="hd" data-h="${esc(h.id)}"></span><span class="hn" data-noi18n>${esc(h.name)}</span><svg class="hk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button>`).join('')}</div>${fsHpkOwner()}`;
     menuOpen(false);
   }
   box.hidden = !on; $('#hpkScrim').hidden = !on;
@@ -6997,7 +6999,7 @@ if (S.token && S.me) setTimeout(() => { if (!(S.menuHid || []).includes('dayoff'
 const BD_ROOMS = {"MGT": "100-159,200-259,261", "FDT": "1100-1125,1200-1229,2100-2126,2200-2227,3100-3104,3107-3122,3200-3205,3208-3223,4100-4123,4200-4223", "HWY": "106-136,201-238,301-338"};
 const bdRange = txt => { const out = []; String(txt || '').split(/[\s,;]+/).forEach(p => { const m = p.match(/^(\d{3,4})(?:-(\d{3,4}))?$/); if (!m) return;
   const a = +m[1], b = m[2] ? +m[2] : a; if (b < a || b - a > 400) return; for (let i = a; i <= b; i++) out.push(String(i)); }); return out; };
-const bdHotelRooms = () => bdRange(BD_ROOMS[S.hotel && S.hotel.id] || '');
+const bdHotelRooms = () => bdRange(fsRoomsTxt(S.hotel && S.hotel.id));
 const BD_ST = {dirty: ['To strip', 'Por stripear'], ready: ['Ready to clean', 'Listo para limpiar'], returned: ['Sent back', 'Devuelto'], cleaning: ['Cleaning', 'Limpiando'], paused: ['Paused', 'En pausa'],
   insp: ['Ready to be inspected', 'Listo para inspección'], vacant: ['Vacant/Ready', 'Vacante/Lista'], dnd: ['DND', 'No molestar (DND)'], refused: ['Refused service', 'Rechazó servicio']};
 const BD_ORDER = ['dirty', 'ready', 'returned', 'cleaning', 'paused', 'insp', 'vacant', 'dnd', 'refused'];
@@ -9588,7 +9590,7 @@ function gqListHtml(){
 function gqRender(){
   const box = $('#gqBody'); if (!box) return;
   const days = [['today', 'Today', 'Hoy'], ['yday', 'Yesterday', 'Ayer'], ['all', '30 days', '30 días']];
-  const hs = S.owner ? [['', L2('All hotels', 'Todos')]].concat(['FDT', 'MGT', 'HWY'].map(id => [id, hotelShort(id)])) : [];
+  const hs = S.owner ? [['', L2('All hotels', 'Todos')]].concat(fsHotelIds().map(id => [id, hotelShort(id)])) : [];
   const here = S.owner && GQ.hotel ? GQ.hotel : (S.hotel && S.hotel.id) || '';
   box.innerHTML = `<div class="enghead"><div class="grow"><h2>${L2('Guest check-in', 'Registro de huéspedes')}</h2>
       <div class="sub">${esc(S.owner && !GQ.hotel ? L2('What guests send with the front desk QR, at all three hotels.', 'Lo que los huéspedes mandan con el QR de recepción, en los tres hoteles.') : L2('What guests send with the QR at the front desk of ', 'Lo que los huéspedes mandan con el QR de recepción de ') + gqHotelName(here) + '.')} ${L2('Newest first. Deleted on their own after 30 days.', 'Los más nuevos primero. Se borran solos a los 30 días.')}</div></div></div>
@@ -10161,7 +10163,7 @@ function pkRender(){
   const box = $('#pkBody'); if (!box) return;
   const sts = [['wait', 'Waiting', 'Por entregar'], ['received', 'Received', 'Recibido'], ['notified', 'Notified', 'Notificado'], ['delivered', 'Delivered', 'Entregado'], ['all', 'All', 'Todos']];
   const days = [['today', 'Today', 'Hoy'], ['7', '7 days', '7 días'], ['30', '30 days', '30 días'], ['all', 'All dates', 'Todas las fechas']];
-  const hs = S.owner ? [['', L2('All hotels', 'Todos')]].concat(['FDT', 'MGT', 'HWY'].map(id => [id, hotelShort(id)])) : [];
+  const hs = S.owner ? [['', L2('All hotels', 'Todos')]].concat(fsHotelIds().map(id => [id, hotelShort(id)])) : [];
   const here = S.owner && PK.hotel ? PK.hotel : (S.hotel && S.hotel.id) || '';
   box.innerHTML = `<div class="enghead"><div class="grow"><h2>Package log</h2>
       <div class="sub">${esc(S.owner && !PK.hotel ? L2('Packages that arrived at the three hotels, from arrival to pickup.', 'Los paquetes que llegaron a los tres hoteles, de la llegada a la entrega.') : L2('Packages that arrived at ' + gqHotelName(here) + ', from arrival to pickup.', 'Los paquetes que llegaron a ' + gqHotelName(here) + ', de la llegada a la entrega.'))}</div></div></div>
@@ -10642,7 +10644,7 @@ function kpiLatest(D){
   return by;
 }
 // 1.26.0: each hotel keeps its own color everywhere (the band on its card, its line, its bar, its slice)
-const kpHC = id => ['MGT', 'FDT', 'HWY'].includes(id) ? `var(--h-${id})` : 'var(--accent)';
+const kpHC = id => fsHC(id);
 function kpiRing(v, c){
   const C = 2 * Math.PI * 19, f = Math.max(0, Math.min(100, +v || 0)) / 100;
   return `<svg class="kpring" viewBox="0 0 46 46" aria-hidden="true"><circle class="bg" cx="23" cy="23" r="19"/><circle class="fg" cx="23" cy="23" r="19" style="stroke:${c}" stroke-dasharray="${(C * f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 23 23)"/></svg>`;
@@ -11466,7 +11468,7 @@ const hmAdd = (iso, n) => new Date(Date.parse(iso + 'T12:00:00Z') + n * 864e5).t
 const hmDay = (iso, o) => new Date(iso + 'T12:00:00Z').toLocaleDateString(LOC(), {timeZone: 'UTC', ...(o || {weekday: 'short', month: 'short', day: 'numeric'})});
 function hmClock(m){ const h = Math.floor(m / 60), mi = m % 60; return `${((h + 11) % 12) + 1}:${String(mi).padStart(2, '0')} ${h < 12 ? L2('AM', 'a. m.') : L2('PM', 'p. m.')}`; }
 const hmTime = x => x.start == null ? x.label : hmClock(x.start) + (x.end != null ? ' – ' + hmClock(x.end) : '');
-const hmHot = id => ['MGT', 'FDT', 'HWY'].includes(id) ? `var(--h-${id})` : 'var(--accent)';
+const hmHot = id => fsHC(id);
 // 1.88.0: a post's 'from' is a hotel id or 'ALL' (All Hotels)
 const hmFromName = id => id === 'ALL' ? L2('All Hotels', 'Todos los hoteles') : hotelShort(id);
 function hmAgo(x){
@@ -12864,7 +12866,7 @@ const ivWho = n => { const p = String(n || '').trim().split(/\s+/); return p.len
 const ivGlTxt = (c, n) => c && n ? c + ' · ' + n : c || n || '';
 const ivIsFb = x => x.gl_code === '40170060' || /comp(limentary)?\.?\s*f\s*&\s*b/i.test(x.gl_name || '');
 const ivHotels = () => (IV.d && IV.d.hotels) || [];
-const ivHot = id => ['MGT', 'FDT', 'HWY'].includes(id) ? `var(--h-${id})` : 'var(--accent)';
+const ivHot = id => fsHC(id);
 async function ivLoad(force){
   if (IV.loading || IV.missing || (!force && IV.d && IV.d.month === IV.m && Date.now() - IV.at < 60e3)) return;
   IV.loading = true; const want = IV.m;
@@ -14483,7 +14485,7 @@ const LI_ERR = {INV_ONLY: ['Only supervisors and managers can use Inventory.', '
   NEED_NAME: ['Write the item name.', 'Escribe el nombre del artículo.'], ITEM_EXISTS: ['That item is already on the list.', 'Ese artículo ya está en la lista.'],
   NOT_FOUND: ['It was changed. Refresh.', 'Se cambió. Actualiza.'], ALREADY_VOID: ['It was already voided.', 'Ya estaba anulado.']};
 const liE = e => { const k = Object.keys(LI_ERR).find(x => String(e && e.message || e).includes(x)); return k ? L2(...LI_ERR[k]) : String(e && e.message || e); };
-const liHot = id => ['MGT', 'FDT', 'HWY'].includes(id) ? `var(--h-${id})` : 'var(--accent)';
+const liHot = id => fsHC(id);
 const liSize = s => s === 'Q' ? 'Queen' : s === 'K' ? 'King' : '';
 const liName = i => i ? L2(i.name_en, i.name_es) : '?';
 const liFull = i => i ? liName(i) + (i.size ? ' · ' + liSize(i.size) : '') : '?';
@@ -15244,7 +15246,7 @@ const pfAgo = t => { const m = Math.max(0, Math.round((Date.now() - new Date(t).
 const pfToday = () => new Date().toLocaleDateString('en-CA', {timeZone: TZ});
 const pfAddDays = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 const pfMonth = ym => new Date(ym + '-15T12:00:00Z').toLocaleDateString(LOC(), {timeZone: 'UTC', month: 'long', year: 'numeric'});
-const pfHot = id => ['MGT', 'FDT', 'HWY'].includes(id) ? `var(--h-${id})` : 'var(--accent)';
+const pfHot = id => fsHC(id);
 const pfHotels = () => (S.hotels || []).map(h => h.id).filter(Boolean);
 const PF_ITEM = {ac: ['AC', 'AC'], tv: ['TV', 'TV'], bed: ['Bed', 'Cama'], bath: ['Bathroom', 'Baño'], dust: ['Dust', 'Polvo'], floor: ['Floor', 'Piso'], smell: ['Smell', 'Olor'],
   trash: ['Trash', 'Basura'], lights: ['Lights', 'Luces'], towels: ['Towels', 'Toallas'], mirrors: ['Mirrors', 'Espejos'], amenities: ['Amenities', 'Amenities'],
@@ -16198,7 +16200,7 @@ const peDay = (d, o) => new Date(Date.parse(d + 'T12:00:00Z')).toLocaleDateStrin
 const peN = (v, k) => v == null || !isFinite(v) ? '—' : Number(v).toLocaleString(LOC(), {maximumFractionDigits: k == null ? 1 : k});
 const peMin = m => m == null || !isFinite(m) ? '—' : m >= 90 ? peN(m / 60, 1) + ' h' : Math.round(m) + ' min';
 const pePct = v => v == null || !isFinite(v) ? '—' : Math.round(v * 100) + '%';
-const peHot = id => ['MGT', 'FDT', 'HWY'].includes(id) ? `var(--h-${id})` : 'var(--accent)';
+const peHot = id => fsHC(id);
 const PE_DEPT = [['all', 'Everyone', 'Todos'], ['hk', 'Housekeepers', 'Housekeepers'], ['sup', 'HK supervisors', 'Supervisoras HK'], ['eng', 'Maintenance', 'Mantenimiento'],
   ['hm', 'Houseman', 'Houseman'], ['fd', 'Front desk', 'Front desk'], ['ln', 'Laundry', 'Laundry'], ['bk', 'Breakfast', 'Desayuno']];
 const PE_ACT = ['as', 'dn', 'ip', 'if', 'in', 'od', 'rp', 'po', 'pk', 'ci', 'ld', 'lp', 'dc', 'fr', 'ht', 'er'];
@@ -16904,7 +16906,7 @@ const plMonthName = m => new Date(Date.parse(m + 'T12:00:00Z')).toLocaleDateStri
 const plM = (v, o) => v == null || v === '' || Number.isNaN(Number(v)) ? '—' : (Number(v) < 0 ? '−$' : (o && o.sign && Number(v) > 0 ? '+$' : '$')) + Math.abs(Number(v)).toLocaleString('en-US', {minimumFractionDigits: o && o.c ? 2 : 0, maximumFractionDigits: o && o.c ? 2 : 0});
 const plP = (v, o) => v == null || !Number.isFinite(v) ? '—' : (v < 0 ? '−' : o && o.sign && v > 0 ? '+' : '') + Math.abs(v * 100).toFixed(Math.abs(v) < .1 ? 1 : 0) + '%';
 const plTs = t => t ? new Date(t).toLocaleString(LOC(), {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) : '';
-const plHot = id => ['MGT', 'FDT', 'HWY'].includes(id) ? `var(--h-${id})` : 'var(--accent)';
+const plHot = id => fsHC(id);
 const plHotels = () => (PL.d && PL.d.hotels) || ['MGT', 'FDT', 'HWY'];
 /* variance: positive = good for revenue and profit, bad for expenses */
 function plSt(n){
@@ -19355,7 +19357,7 @@ async function gsReadFile(f){
   for (const sn of wb.SheetNames) { const p = GSSP.parseCells(window.XLSX.utils.sheet_to_json(wb.Sheets[sn], {header: 1, raw: false, defval: ''})); if (p.rows.length) return GSSP.header(p, all()); }
   return GSSP.parseText(text());
 }
-const gsHotelOf = k => GS_PID[k.pid] || (/howard johnson|highway/i.test(k.property || '') ? 'HWY' : /travelodge|fundamental/i.test(k.property || '') ? 'FDT' : /baymont|maingate/i.test(k.property || '') ? 'MGT' : '');
+const gsHotelOf = k => GS_PID[k.pid] || fsHotelByPid(k.pid) || (/howard johnson|highway/i.test(k.property || '') ? 'HWY' : /travelodge|fundamental/i.test(k.property || '') ? 'FDT' : /baymont|maingate/i.test(k.property || '') ? 'MGT' : '');
 async function gsDrop(files){
   files = [...files].filter(Boolean); if (!files.length) return;
   const mine = (GS.d && GS.d.hotels) || [], out = [];
@@ -19578,12 +19580,12 @@ async function naRead(f){
   else if (/Reservation List Report/i.test(all)) { const p = naListParse(pages); Object.assign(x, {kind: 'list', code: p.code, day: p.day, p}); }
   else if (/New Limited View/i.test(all)) { const p = naCreatedParse(pages); Object.assign(x, {kind: 'created', code: p.code, day: p.day, p}); }
   else throw new Error('kind');
-  x.h = NA_CODE[x.code] || '';
+  x.h = NA_CODE[x.code] || fsHotelByCode(x.code) || '';
   return x;
 }
 function naCheckOne(x){
   const mine = (S.hotels || []).map(h => h.id);
-  if (!x.h) return L2(`Hotel ${x.code} is not one of our 3.`, `El hotel ${x.code} no es de los 3.`);
+  if (!x.h) return L2(`Hotel ${x.code} is not a property in FrankShift. Add its PMS hotel ID to the property first.`, `El hotel ${x.code} no es una propiedad de FrankShift. Primero pon su ID del PMS en la propiedad.`);
   if (!(S.owner || (S.me && S.me.owner)) && !mine.includes(x.h)) return L2(`${hotelShort(x.h)} isn't one of your hotels.`, `${hotelShort(x.h)} no es uno de tus hoteles.`);
   const t = naToday();
   if (x.kind === 'list') {
@@ -21399,7 +21401,7 @@ const rwLast = () => { const m = {}; ((RW.d && RW.d.last) || []).forEach(r => { 
 // the rooms of the hotel: the list from the database, else the Board's room list
 function rwRooms(){
   const own = (RW.d && RW.d.rooms) || [];
-  const list = own.length ? own.map(r => String(r.room)) : bdRange(BD_ROOMS[S.hotel && S.hotel.id] || '');
+  const list = own.length ? own.map(r => String(r.room)) : bdRange(fsRoomsTxt(S.hotel && S.hotel.id));
   const set = new Set(list); Object.keys(rwBoard()).forEach(k => { if (!set.has(k)) { set.add(k); list.push(k); } });
   return list.sort((a, b) => +a - +b);
 }
@@ -23138,6 +23140,164 @@ document.addEventListener('change', async e => {
     try { const d = await shrink(f, 1100, .7); x.ph = (x.ph || []).concat(d); bfSave(); bfRow(id); } catch { toast(esc(L2("That photo couldn't be read.", 'No se pudo leer esa foto.'))); } }
 });
 setInterval(() => { if (S.me && S.tab === 'bfinv' && BF.view !== 'count' && !document.hidden && $('#modal').hidden) bfLoad(true); }, 120e3);
+
+/* ===== 2.25.26: properties. The hotels come from the database (color, rooms, codes); the superuser adds or edits them
+   from the hotel picker. Nothing here assumes there are only 3 hotels. ===== */
+const FS_BASE3 = ['MGT', 'FDT', 'HWY'];
+const fsHotel = id => (S.hotels || []).find(h => h.id === id) || null;
+// every hotel the app knows: the 3 first (their order everywhere), then the others by name
+function fsHotelIds(){
+  const extra = (S.hotels || []).map(h => h.id).filter(id => !FS_BASE3.includes(id));
+  return ['HWY', 'FDT', 'MGT'].concat(extra);
+}
+// a hotel's color as a CSS value: the 3 keep their theme colors (light and dark); a new one uses its own color
+function fsHC(id){ return FS_BASE3.includes(id) || (fsHotel(id) || {}).color ? `var(--h-${id})` : 'var(--accent)'; }
+const fsHotelByCode = c => { const h = c && (S.hotels || []).find(x => x.code && String(x.code) === String(c)); return h ? h.id : ''; };
+const fsHotelByPid = c => { const h = c && (S.hotels || []).find(x => x.pid && String(x.pid) === String(c)); return h ? h.id : ''; };
+// colors for hotels added after the first 3: one small style tag, rebuilt only when the list changes
+function fsHotelStyle(){
+  const hs = (S.hotels || []).filter(h => !FS_BASE3.includes(h.id) && /^#[0-9A-Fa-f]{6}$/.test(h.color || '') && /^[A-Z]{3}$/.test(h.id));
+  const key = hs.map(h => h.id + h.color).join();
+  let el = document.getElementById('fsHotelCss');
+  if (el && el.dataset.key === key) return;
+  if (!el) { el = document.createElement('style'); el.id = 'fsHotelCss'; document.head.appendChild(el); }
+  el.dataset.key = key;
+  el.textContent = hs.map(h => { const c = h.color, i = h.id;
+    return `:root{--h-${i}:${c}}[data-hotel="${i}"]{--hotel:${c};--hotel-soft:color-mix(in srgb,${c} 15%,var(--surface,#fff))}`
+      + `[data-h="${i}"],.uahot[data-h="${i}"],.lnhot[data-h="${i}"]{--hc:${c}}.hpk .hd[data-h="${i}"]{background:${c}}`; }).join('\n');
+}
+// the room list of the hotel: the Board's own list for the 3, the database's for the rest
+const fsRoomsTxt = id => BD_ROOMS[id] || (fsHotel(id) || {}).rooms || '';
+
+/* the superuser's part of the hotel picker */
+function fsHpkOwner(){
+  if (!S.owner) return '';
+  return `<div class="hpkadd" data-noi18n><button type="button" class="hpkplus" data-hact="add"><span class="hpi" aria-hidden="true">+</span><span>${esc(L2('Add property', 'Agregar propiedad'))}</span></button>`
+    + `<button type="button" class="hpkedit" data-hact="list">${esc(L2('Edit properties', 'Editar propiedades'))}</button></div>`;
+}
+document.getElementById('hpk').addEventListener('click', e => {
+  const b = e.target.closest('[data-hact]'); if (!b || !S.owner) return;
+  hpkOpen(false);
+  if (b.dataset.hact === 'add') ahForm(null); else ahList();
+});
+
+const AH = {list: null};
+const AH_PMS = [['SynXis', 'SynXis', 'SynXis'], ['Opera', 'Opera', 'Opera'], ['Choice Advantage', 'Choice Advantage', 'Choice Advantage'],
+  ['OnQ', 'OnQ (Hilton)', 'OnQ (Hilton)'], ['Other', 'Other', 'Otro'], ['', 'Not known yet', 'Todavía no se sabe']];
+const AH_COLORS = ['#7C3AED', '#F59E0B', '#0EA5E9', '#EC4899', '#14B8A6', '#F97316', '#64748B', '#84CC16'];
+const AH_ERR = {OWNER_ONLY: ['Only the superuser can do this.', 'Solo el superusuario puede hacer esto.'],
+  BAD_ID: ['The code is 3 letters, like KSM.', 'El código son 3 letras, como KSM.'],
+  ID_TAKEN: ['Another property already has that code.', 'Otra propiedad ya tiene ese código.'],
+  NOT_FOUND: ['That property is not in FrankShift.', 'Esa propiedad no está en FrankShift.'],
+  BAD_NAME: ['Write the name (3 to 60 letters).', 'Escribe el nombre (de 3 a 60 letras).'],
+  NAME_TAKEN: ['Another property already has that name.', 'Otra propiedad ya tiene ese nombre.'],
+  BAD_SHORT: ['The short name is up to 24 letters.', 'El nombre corto es de hasta 24 letras.'],
+  BAD_COLOR: ['Pick a color.', 'Escoge un color.'],
+  BAD_CODE: ['The PMS hotel ID is 2 to 12 letters or numbers.', 'El ID del hotel en el PMS son de 2 a 12 letras o números.'],
+  CODE_TAKEN: ['Another property already has that PMS hotel ID.', 'Otra propiedad ya tiene ese ID del PMS.'],
+  BAD_PID: ['The brand property number is 2 to 12 letters or numbers.', 'El número de propiedad de la marca son de 2 a 12 letras o números.'],
+  PID_TAKEN: ['Another property already has that brand property number.', 'Otra propiedad ya tiene ese número de propiedad.'],
+  BAD_ROOMS: ['Check the rooms: numbers of 3 or 4 digits, ranges like 101-130, separated by commas.', 'Revisa las habitaciones: números de 3 o 4 dígitos, rangos como 101-130, separados por comas.'],
+  TOO_MANY_ROOMS: ['That is more than 2000 rooms.', 'Son más de 2000 habitaciones.'],
+  NO_ROOMS: ['Write the rooms, like 101-130, 201-230.', 'Escribe las habitaciones, como 101-130, 201-230.']};
+const ahErr = m => { const k = Object.keys(AH_ERR).find(x => String(m || '').indexOf(x) >= 0); return k ? L2(AH_ERR[k][0], AH_ERR[k][1]) : String(m || ''); };
+function ahRoomCount(txt){
+  const bad = String(txt || '').split(/[\s,;]+/).filter(p => p && !/^\d{3,4}(-\d{3,4})?$/.test(p));
+  return {n: new Set(bdRange(txt)).size, bad};
+}
+// after a change: forget the saved copy of the hotel list so the next check brings the new one
+function ahResync(){ S.syncFp = null; S.syncTxt = null; try { refresh(); } catch (_) { /* next tick picks it up */ } }
+
+async function ahList(){
+  openModal(`<div data-noi18n class="ahwrap"><h2>${esc(L2('Properties', 'Propiedades'))}</h2>
+    <p class="hint">${esc(L2('Only you see this. Each property has its own team, rooms and lists.', 'Solo tú ves esto. Cada propiedad tiene su propio equipo, habitaciones y listas.'))}</p>
+    <div id="ahRows"><div class="small">…</div></div>
+    <div class="btnrow" style="margin-top:12px"><button class="btn pri" id="ahNew">${esc(L2('Add property', 'Agregar propiedad'))}</button><button class="btn" data-close>${esc(L2('Close', 'Cerrar'))}</button></div></div>`);
+  $('#ahNew').onclick = () => ahForm(null);
+  try { AH.list = (await call('sc_hotel_admin', {})).hotels || []; }
+  catch (err) { if ($('#ahRows')) $('#ahRows').innerHTML = `<div class="err">${esc(/sc_hotel_admin/.test(err.message || '') ? L2('This still needs its database change. Ask Claude to apply it.', 'Esto todavía necesita su cambio en la base de datos. Pídele a Claude que lo aplique.') : ahErr(err.message))}</div>`; return; }
+  if (!$('#ahRows')) return;
+  $('#ahRows').innerHTML = AH.list.map(h => `<button type="button" class="ahrow" data-ah="${esc(h.id)}" style="--c:${esc(h.color || '#6A4DF4')}">
+      <i aria-hidden="true"></i><span class="ahn"><b>${esc(h.name)}</b><small>${esc(h.id)} · ${esc(String(h.n_rooms))} ${esc(L2('rooms', 'habitaciones'))} · ${esc(String(h.n_staff))} ${esc(L2('people', 'personas'))}${h.pms ? ' · ' + esc(h.pms) : ''}${h.code ? ' ' + esc(h.code) : ''}</small></span>
+      ${h.live ? '' : `<span class="ahoff">${esc(L2('Not on sign-in yet', 'Aún no en la entrada'))}</span>`}<span class="ahgo">${esc(L2('Edit', 'Editar'))}</span></button>`).join('');
+  $('#ahRows').onclick = e => { const b = e.target.closest('[data-ah]'); if (b) ahForm(AH.list.find(h => h.id === b.dataset.ah)); };
+}
+
+function ahForm(h){
+  const isNew = !h; h = h || {color: AH_COLORS.find(c => !(S.hotels || []).some(x => (x.color || '').toUpperCase() === c)) || AH_COLORS[0], live: false};
+  const others = (S.hotels || []).filter(x => !h.id || x.id !== h.id);
+  const pmsKnown = AH_PMS.some(p => p[0] === (h.pms || '')), pmsVal = pmsKnown ? (h.pms || '') : 'Other';
+  openModal(`<div data-noi18n class="ahwrap"><h2>${esc(isNew ? L2('Add property', 'Agregar propiedad') : L2('Edit ', 'Editar ') + h.name)}</h2>
+    <p class="hint">${esc(isNew ? L2('Only you see this option. After saving, you can switch to the new property from the hotel picker and add its team in Team.', 'Solo tú ves esta opción. Al guardar, puedes cambiarte a la propiedad nueva desde el selector de hoteles y darle de alta a su equipo en Equipo.') : L2('Changes reach every phone within a few minutes.', 'Los cambios llegan a todos los teléfonos en unos minutos.'))}</p>
+    <div class="ahgrid">
+      <div class="field"><label for="ahName">${esc(L2('Name', 'Nombre'))}</label><input id="ahName" maxlength="60" autocomplete="off" value="${esc(h.name || '')}" placeholder="Developer Inn Kissimmee"></div>
+      <div class="field"><label for="ahId">${esc(L2('Code (3 letters)', 'Código (3 letras)'))}</label><input id="ahId" maxlength="3" autocomplete="off" spellcheck="false" value="${esc(h.id || '')}" ${isNew ? '' : 'disabled'} placeholder="KSM" style="text-transform:uppercase"></div>
+      <div class="field"><label for="ahShort">${esc(L2('Short name', 'Nombre corto'))}</label><input id="ahShort" maxlength="24" autocomplete="off" value="${esc(h.short || '')}" placeholder="Kissimmee"></div>
+    </div>
+    <div class="field"><label>${esc(L2('Color', 'Color'))}</label><div class="ahcolors" role="radiogroup" aria-label="${esc(L2('Color', 'Color'))}">${AH_COLORS.concat(FS_BASE3.map(i => (fsHotel(i) || {}).color).filter(Boolean)).filter((c, i, a) => a.indexOf(c) === i).map(c => `<button type="button" role="radio" data-col="${c}" aria-checked="${(h.color || '').toUpperCase() === c.toUpperCase()}" style="--c:${c}" aria-label="${c}"></button>`).join('')}<input type="color" id="ahColor" value="${esc(h.color || '#6A4DF4')}" aria-label="${esc(L2('Other color', 'Otro color'))}"></div></div>
+    <div class="field"><label for="ahRooms">${esc(L2('Rooms', 'Habitaciones'))}</label><textarea id="ahRooms" rows="2" spellcheck="false" placeholder="101-130, 201-230, 301-330">${esc(h.rooms || '')}</textarea><div class="small" id="ahRoomsN"></div></div>
+    <div class="ahgrid">
+      <div class="field"><label for="ahPms">${esc(L2('PMS', 'PMS'))}</label><select id="ahPms">${AH_PMS.map(p => `<option value="${esc(p[0])}" ${p[0] === pmsVal ? 'selected' : ''}>${esc(L2(p[1], p[2]))}</option>`).join('')}</select></div>
+      <div class="field" id="ahPmsOtherF" ${pmsVal === 'Other' ? '' : 'hidden'}><label for="ahPmsOther">${esc(L2('Which PMS', 'Cuál PMS'))}</label><input id="ahPmsOther" maxlength="40" value="${esc(pmsKnown ? '' : (h.pms || ''))}"></div>
+      <div class="field"><label for="ahCode">${esc(L2('Hotel ID in the PMS (optional)', 'ID del hotel en el PMS (opcional)'))}</label><input id="ahCode" maxlength="12" autocomplete="off" spellcheck="false" value="${esc(h.code || '')}" placeholder="91790"></div>
+    </div>
+    <p class="small ahnote">${esc(L2('The PMS hotel ID is the number printed on its reports, like "Hotel: Developer Inn Maingate (91790)". With it, reports mailed to report@frankshift.app load into this property. You can add it later.', 'El ID del hotel en el PMS es el número que sale en sus reportes, como "Hotel: Developer Inn Maingate (91790)". Con él, los reportes que lleguen a report@frankshift.app se cargan en esta propiedad. Lo puedes poner después.'))}</p>
+    <div class="ahgrid">
+      <div class="field"><label for="ahPid">${esc(L2('Brand property number (optional)', 'Número de propiedad de la marca (opcional)'))}</label><input id="ahPid" maxlength="12" autocomplete="off" spellcheck="false" value="${esc(h.pid || '')}" placeholder="37370"></div>
+      <div class="field"><label for="ahBrand">${esc(L2('Brand name (optional)', 'Nombre de la marca (opcional)'))}</label><input id="ahBrand" maxlength="100" autocomplete="off" value="${esc(h.brand || '')}" placeholder="Days Inn by Wyndham …"></div>
+    </div>
+    ${isNew ? `<div class="field"><label for="ahCopy">${esc(L2('Start its lists from', 'Empezar sus listas con las de'))}</label><select id="ahCopy"><option value="">${esc(L2('Nothing, start empty', 'Nada, empezar vacías'))}</option>${others.map(x => `<option value="${esc(x.id)}" ${x.id === 'MGT' ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
+      <div class="small">${esc(L2('Copies the item names of HK Inventory and Breakfast Inventory, the engineering readings, the radio channels, the schedule shifts and the laundry chemical settings. No counts, people, costs or history. You can change them after.', 'Copia los nombres de artículos de HK Inventory y Breakfast Inventory, las lecturas de ingeniería, los canales de radio, los turnos del horario y el ajuste de químicos de lavandería. Sin conteos, personas, costos ni historial. Los puedes cambiar después.'))}</div></div>` : ''}
+    <label class="ahchk"><input type="checkbox" id="ahLive" ${h.live ? 'checked' : ''}> <span>${esc(L2('Show it on the sign-in screen', 'Mostrarla en la pantalla de entrada'))}</span></label>
+    <p class="small">${esc(L2('Leave it off while you set it up. You see the property either way.', 'Déjalo apagado mientras la preparas. Tú ves la propiedad de todas formas.'))}</p>
+    <div class="err" id="ahErr"></div>
+    <div class="btnrow" style="margin-top:12px"><button class="btn pri" id="ahSave">${esc(isNew ? L2('Add property', 'Agregar propiedad') : L2('Save changes', 'Guardar cambios'))}</button><button class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
+  const setCol = c => { $('#ahColor').value = c; document.querySelectorAll('.ahcolors [data-col]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.col.toUpperCase() === c.toUpperCase()))); };
+  document.querySelector('.ahcolors').onclick = e => { const b = e.target.closest('[data-col]'); if (b) setCol(b.dataset.col); };
+  $('#ahColor').oninput = () => setCol($('#ahColor').value);
+  $('#ahPms').onchange = () => { $('#ahPmsOtherF').hidden = $('#ahPms').value !== 'Other'; };
+  const cnt = () => { const r = ahRoomCount($('#ahRooms').value);
+    $('#ahRoomsN').textContent = r.bad.length ? L2('Not understood: ', 'No se entiende: ') + r.bad.slice(0, 3).join(', ') : r.n ? r.n + ' ' + L2('rooms', 'habitaciones') : L2('Numbers and ranges, like 101-130, 201-230.', 'Números y rangos, como 101-130, 201-230.');
+    $('#ahRoomsN').classList.toggle('errt', !!r.bad.length); };
+  $('#ahRooms').oninput = cnt; cnt();
+  if (isNew) $('#ahName').oninput = () => { // suggest a code and a short name from the name until they type their own
+    const words = $('#ahName').value.replace(/^developer inn\s+/i, '').trim();
+    if (!$('#ahShort').dataset.own) $('#ahShort').value = words.slice(0, 24);
+    if (!$('#ahId').dataset.own) $('#ahId').value = words.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase();
+  };
+  $('#ahShort').addEventListener('input', () => { $('#ahShort').dataset.own = '1'; });
+  $('#ahId').addEventListener('input', () => { $('#ahId').dataset.own = '1'; $('#ahId').value = $('#ahId').value.toUpperCase().replace(/[^A-Z]/g, ''); });
+  $('#ahSave').onclick = async () => {
+    const pms = $('#ahPms').value === 'Other' ? ($('#ahPmsOther').value.trim() || 'Other') : $('#ahPms').value;
+    const p = {new: isNew, id: ($('#ahId').value || '').trim().toUpperCase(), name: $('#ahName').value.trim(), short: $('#ahShort').value.trim(),
+      color: $('#ahColor').value.toUpperCase(), rooms: $('#ahRooms').value.trim(), pms, code: $('#ahCode').value.trim(), pid: $('#ahPid').value.trim(),
+      brand: $('#ahBrand').value.trim(), live: $('#ahLive').checked, copy_from: isNew ? $('#ahCopy').value : ''};
+    const err = m => { $('#ahErr').textContent = m; };
+    if (!/^[A-Z]{3}$/.test(p.id)) return err(ahErr('BAD_ID'));
+    if (p.name.length < 3) return err(ahErr('BAD_NAME'));
+    const rc = ahRoomCount(p.rooms); if (rc.bad.length) return err(ahErr('BAD_ROOMS')); if (isNew && !rc.n) return err(ahErr('NO_ROOMS'));
+    $('#ahSave').disabled = true; err('');
+    try {
+      const r = await call('sc_hotel_save', {p});
+      AH.list = r.hotels || AH.list; ahResync();
+      if (!isNew) { closeModal(); toast(esc(L2('Saved: ', 'Guardado: ') + p.name), 'new'); return; }
+      const c = r.copied || {}, bits = [['linen', 'HK Inventory items', 'artículos de HK Inventory'], ['breakfast', 'breakfast items', 'artículos de desayuno'],
+        ['eng', 'engineering readings', 'lecturas de ingeniería'], ['radio', 'radio channels', 'canales de radio'], ['shifts', 'schedule shifts', 'turnos del horario']]
+        .filter(b => c[b[0]]).map(b => c[b[0]] + ' ' + L2(b[1], b[2]));
+      openModal(`<div data-noi18n class="ahwrap ahdone" style="--c:${esc(p.color)}"><h2>${esc(L2('Added: ', 'Agregada: ') + p.name)}</h2>
+        <p>${esc(String(r.rooms_added || 0) + ' ' + L2('rooms', 'habitaciones'))}${bits.length ? ' · ' + esc(bits.join(', ')) : ''}.</p>
+        <p class="hint">${esc(L2('Next: switch to it and add its team in Team (Also works at, or as their home hotel). Turn on "Show it on the sign-in screen" when they are ready to sign in.', 'Siguiente: cámbiate a ella y da de alta a su equipo en Equipo (Trabaja también en, o como su hotel base). Activa "Mostrarla en la pantalla de entrada" cuando ya vayan a entrar.'))}</p>
+        <div class="btnrow" style="margin-top:12px"><button class="btn pri" id="ahGo">${esc(L2('Go to ', 'Ir a ') + (p.short || p.name))}</button><button class="btn" data-close>${esc(L2('Stay here', 'Quedarme aquí'))}</button></div></div>`);
+      $('#ahGo').onclick = async () => { $('#ahGo').disabled = true;
+        try { await call('sc_switch_hotel', {p_hotel: p.id}); toast(esc(L2('Switching to ', 'Cambiando a ') + p.name + '…')); setTimeout(() => reloadPage(), 250); }
+        catch (e2) { $('#ahGo').disabled = false; toast(esc(e2.message)); } };
+    } catch (e) {
+      if ($('#ahSave')) $('#ahSave').disabled = false;
+      err(/sc_hotel_save/.test(e.message || '') ? L2('This still needs its database change. Ask Claude to apply it.', 'Esto todavía necesita su cambio en la base de datos. Pídele a Claude que lo aplique.') : ahErr(e.message));
+    }
+  };
+  setTimeout(() => { const f = isNew ? $('#ahName') : $('#ahShort'); if (f) f.focus(); }, 30);
+}
 
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();

@@ -6502,3 +6502,24 @@ button.eo-b{cursor:pointer;min-height:32px}
   .bf-sb{padding:0 14px}
   .bf-pct{font-size:38px}
 }
+/* 2.25.26 properties: the superuser's buttons under the hotel list, the list and the form */
+.hpk .hpkadd{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.hpk .hpkadd .hpkplus{color:var(--accent,#6A4DF4);font-weight:600}
+.hpk .hpkadd .hpi{width:24px;height:24px;flex:none;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--accent,#6A4DF4) 14%,transparent);font:700 18px/1 var(--f-body)}
+.hpk .hpkadd .hpkedit{min-height:40px;font-size:14px;color:var(--ink-3);padding-left:48px}
+.ahwrap .ahgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
+.ahwrap .ahcolors{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ahwrap .ahcolors button{width:34px;height:34px;border-radius:50%;border:3px solid var(--surface);background:var(--c);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.ahwrap .ahcolors button[aria-checked="true"]{box-shadow:0 0 0 2px var(--ink)}
+.ahwrap .ahcolors input[type="color"]{width:40px;height:34px;padding:0;border:1px solid var(--line);border-radius:10px;background:none;cursor:pointer}
+.ahwrap .ahchk{display:flex;align-items:center;gap:10px;margin-top:10px;font-weight:600;cursor:pointer}
+.ahwrap .ahchk input{width:20px;height:20px}
+.ahwrap .ahnote{margin-top:-4px}
+.ahwrap .errt{color:var(--danger,#D92D20)}
+.ahwrap .ahrow{display:flex;align-items:center;gap:12px;width:100%;padding:12px;margin-bottom:8px;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:14px;background:var(--surface);color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+.ahwrap .ahrow>i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.ahwrap .ahrow .ahn{flex:1;min-width:0;display:flex;flex-direction:column}
+.ahwrap .ahrow .ahn small{color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ahwrap .ahrow .ahoff{font-size:12px;padding:3px 8px;border-radius:999px;background:var(--surface-2);color:var(--ink-3);white-space:nowrap}
+.ahwrap .ahrow .ahgo{font-weight:600;color:var(--accent,#6A4DF4)}
+.ahwrap.ahdone h2{border-left:6px solid var(--c);padding-left:10px}
