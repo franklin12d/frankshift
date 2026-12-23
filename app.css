@@ -6633,3 +6633,11 @@ header.top .brand .bt small#hotelName.multi::after,.brand small#hotelName.multi:
 .bf-pseg button{border:0;background:transparent;color:var(--ink-2);font:600 13.5px var(--f-body);min-height:36px;padding:0 12px;border-radius:999px;cursor:pointer}
 .bf-pseg button[aria-pressed="true"]{background:var(--accent);color:#fff}
 .bf-pr .btn{display:inline-flex;align-items:center;gap:6px}.bf-pr .btn svg{width:16px;height:16px}
+
+/* 2.25.32 Projects: hotel areas */
+.pj-zh{margin:-2px 0 6px}
+.pj-zgrp{margin:4px 0 8px}.pj-zgrp .pj-h4{margin:0 0 6px}
+.pj-zl{display:flex;flex-wrap:wrap;gap:6px}
+.pj-z{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 12px;font:600 13.5px var(--f-body);min-height:36px;cursor:pointer}
+.pj-z.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.pj-rms i.zn{font-style:normal}

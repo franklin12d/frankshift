@@ -4688,8 +4688,9 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.31';
+const APP_VERSION = '2.25.32';
 const CHANGES = [
+  {v: '2.25.32', d: '2026-12-23', en:['Projects: a project can be in hotel areas that are not rooms, like the parking lot, the street and driveway, the lobby or the pool. Mark them in the new Hotel areas list when you create or edit it. A project can have areas, rooms or both, and each area is ticked off like a room.'], es:['Proyectos: un proyecto puede ser en zonas del hotel que no son habitaciones, como el estacionamiento, la calle y entrada, el lobby o la piscina. Márcalas en la lista nueva Zonas del hotel al crearlo o editarlo. Un proyecto puede tener zonas, habitaciones o las dos, y cada zona se marca como lista igual que una habitación.']},
   {v:'2.25.31', d:'2026-12-23', en:['Breakfast Inventory: when you print the BREAKFAST ORDER you can pick Only what is ordered (the lines marked to order, with their quantity and comment) or Everything, as before. The phone remembers your pick.'], es:['Breakfast Inventory: al imprimir el BREAKFAST ORDER puedes escoger Solo lo que se pide (las líneas marcadas para pedir, con su cantidad y comentario) o Todo, como antes. El teléfono recuerda lo que escogiste.']},
   {v: '2.25.30', d: '2026-12-22', en:['Team & users: the red number in the menu now has its list at the top of Team, under Pending. Each one says who asked for a new PIN (or whose account locked) and when, with Reset PIN or Not needed. Someone who signs in with their own PIN after asking no longer counts.'], es:['Equipo y usuarios: el número rojo del menú ahora tiene su lista arriba en Equipo, en Pendiente. Cada uno dice quién pidió un PIN nuevo (o a quién se le bloqueó la cuenta) y cuándo, con Reiniciar PIN o Ya no hace falta. Quien entra con su propio PIN después de pedirlo ya no cuenta.']},
   {v: '2.25.29', d: '2026-12-22', en: ['The phone looks cleaner: the Radio button sits low on the right above the bottom bar, with its channel on one line; the date, time and shift stay still on one line; line icons in place of emojis on the Board; room cards always show the room, type and service first, then time, score and the buttons in the same place; one Assign rooms button and one banner at the top of the Board; a small round Back to top button; the 4 languages in one row when you sign in.'], es: ['El teléfono se ve más limpio: el botón de Radio queda abajo a la derecha encima de la barra, con su canal en una línea; la fecha, la hora y el turno quedan quietos en una línea; íconos de línea en vez de emojis en el Board; las tarjetas de los cuartos muestran siempre primero el cuarto, el tipo y el servicio, y después la hora, el puntaje y los botones en el mismo sitio; un solo botón Asignar cuartos y un solo aviso arriba del Board; un botón redondo pequeño para volver arriba; los 4 idiomas en una fila al entrar.']},
@@ -21920,7 +21921,7 @@ const PJ_ERR = {PROJ_ONLY: ['Projects is for managers, HK supervisors and mainte
   PROJ_BOSS: ['Only managers, HK supervisors and the chief engineer can do that.', 'Solo gerentes, supervisoras de HK y el jefe de mantenimiento pueden hacer eso.'],
   PROJ_WORK: ['Only maintenance, supervisors and managers can update a project.', 'Solo mantenimiento, supervisoras y gerentes pueden actualizar un proyecto.'],
   NEED_TITLE: ['Write the project name.', 'Escribe el nombre del proyecto.'], BAD_KIND: ['Pick the type of work.', 'Escoge el tipo de trabajo.'],
-  NEED_ROOMS: ['Pick at least one room.', 'Escoge al menos una habitación.'], BAD_ROOM: ["That room isn't in this hotel's list.", 'Esa habitación no está en la lista del hotel.'],
+  NEED_ROOMS: ['Pick at least one room or area.', 'Escoge al menos una habitación o zona.'], BAD_ROOM: ["That room or area isn't in this hotel's list.", 'Esa habitación o zona no está en la lista del hotel.'],
   BAD_ENGINEER: ["That person isn't in maintenance at this hotel.", 'Esa persona no es de mantenimiento en este hotel.'], NOT_FOUND: ['That project is gone. Refresh.', 'Ese proyecto ya no está. Actualiza.'],
   NOT_NOW: ['The project changed. Refresh and try again.', 'El proyecto cambió. Actualiza e intenta otra vez.'], NEED_NOTE: ['Write the note first.', 'Escribe la nota primero.'],
   TOO_MANY_ROOMS: ['Too many rooms for one project.', 'Demasiadas habitaciones para un proyecto.']};
@@ -21932,6 +21933,17 @@ const pjActive = p => ['open', 'work', 'paused'].includes(p.status);
 const pjLate = p => pjActive(p) && p.due && p.due < pjToday();
 const pjMine = p => !!(S.me && p.to === S.me.id);
 const pjDone = p => (p.rooms || []).filter(r => r.done_at).length;
+/* 2.25.32 Projects in hotel areas that are not rooms (Franklin, Dec 23). Same list for the 3 hotels; the server keeps the same keys (fs_proj_zones) */
+const PJ_ZONES = [['all', 'Whole property', 'Toda la propiedad', 'out'], ['parking', 'Parking lot', 'Estacionamiento', 'out'], ['street', 'Street and driveway', 'Calle y entrada de carros', 'out'],
+  ['walk', 'Outside walkways and stairs', 'Pasillos exteriores y escaleras', 'out'], ['green', 'Landscaping', 'Áreas verdes', 'out'], ['pool', 'Pool', 'Piscina', 'out'], ['roof', 'Roof', 'Techo', 'out'],
+  ['facade', 'Building exterior', 'Fachada del edificio', 'out'], ['dumpster', 'Dumpster area', 'Área de basura', 'out'], ['signs', 'Signs and outside lights', 'Letreros y luces exteriores', 'out'],
+  ['lobby', 'Lobby', 'Lobby', 'in'], ['frontdesk', 'Front desk', 'Recepción', 'in'], ['restrooms', 'Public restrooms', 'Baños públicos', 'in'], ['breakfast', 'Breakfast area', 'Área de desayuno', 'in'],
+  ['hall', 'Inside hallways', 'Pasillos interiores', 'in'], ['elevator', 'Elevator', 'Elevador', 'in'], ['laundry', 'Laundry', 'Lavandería', 'in'], ['storage', 'Storage rooms', 'Almacenes', 'in'],
+  ['office', 'Offices', 'Oficinas', 'in'], ['shop', 'Maintenance shop', 'Taller de mantenimiento', 'in'], ['mech', 'Mechanical and electrical rooms', 'Cuartos de máquinas y eléctricos', 'in'],
+  ['vending', 'Ice and vending machines', 'Máquinas de hielo y vending', 'in']];
+const pjIsZ = r => String(r || '').startsWith('z:');
+const pjLbl = r => { if (!pjIsZ(r)) return String(r); const z = PJ_ZONES.find(x => 'z:' + x[0] === r); return z ? L2(z[1], z[2]) : String(r).slice(2); };
+const pjUnit = p => (p.rooms || []).some(r => pjIsZ(r.room)) ? L2('places', 'lugares') : L2('rooms', 'hab.');
 function pjWorkS(p){ if (!p.started_at) return 0; const end = p.done_at ? T(p.done_at) : p.paused_at ? T(p.paused_at) : Date.now() + (BDOff || 0); return Math.max(0, (end - T(p.started_at)) / 1000 - (p.paused_s || 0)); }
 function pjDur(s){ const m = Math.round(s / 60); if (m < 60) return m + ' min'; const h = Math.floor(m / 60); if (h < 24) return h + ' h ' + (m % 60) + ' min'; return Math.floor(h / 24) + ' d ' + (h % 24) + ' h'; }
 const pjFloor = r => r.length > 2 ? r.slice(0, -2) : '0';
@@ -21979,19 +21991,19 @@ function pjListHtml(ps){
 }
 function pjCard(p){
   const n = (p.rooms || []).length, dn = pjDone(p), pct = n ? Math.round(dn / n * 100) : 0, open = PJ.open === p.id, late = pjLate(p);
-  const chips = (p.rooms || []).slice(0, 16).map(r => `<i class="${r.done_at ? 'ok' : ''}">${esc(r.room)}</i>`).join('') + (n > 16 ? `<i class="more">+${n - 16}</i>` : '');
+  const chips = (p.rooms || []).slice(0, 16).map(r => `<i class="${r.done_at ? 'ok' : ''}${pjIsZ(r.room) ? ' zn' : ''}">${esc(pjLbl(r.room))}</i>`).join('') + (n > 16 ? `<i class="more">+${n - 16}</i>` : '');
   return `<div class="card pj-card s-${esc(p.status)}${late ? ' late' : ''}${open ? ' open' : ''}" data-pjid="${esc(p.id)}">
     <button type="button" class="pj-h" data-pjopen="${esc(p.id)}" aria-expanded="${open}">
       <span class="pj-l1"><span class="pj-k k-${esc(p.kind)}">${pjKI(p.kind)} ${esc(pjKind(p.kind))}</span><span class="pj-pill s-${esc(p.status)}">${esc(pjSt(p.status))}</span></span>
       <b class="pj-t">${esc(p.title)}</b>
       <span class="pj-meta">👷 ${esc(p.to_name || L2('Not assigned', 'Sin asignar'))}${p.due ? ` · <span class="${late ? 'pj-late' : ''}">${esc(L2('Due ', 'Para el ') + pjDay(p.due) + (late ? L2(' (late)', ' (vencido)') : ''))}</span>` : ''}</span>
-      <span class="pj-prog"><span class="pj-pbar" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${dn}" aria-label="${esc(L2('Rooms', 'Habitaciones'))}"><i style="width:${pct}%"></i></span><b>${dn}/${n} ${esc(L2('rooms', 'hab.'))}</b></span>
+      <span class="pj-prog"><span class="pj-pbar" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${dn}" aria-label="${esc(L2('Rooms', 'Habitaciones'))}"><i style="width:${pct}%"></i></span><b>${dn}/${n} ${esc(pjUnit(p))}</b></span>
       ${open ? '' : `<span class="pj-rms">${chips}</span>`}</button>${open ? pjBody(p) : ''}</div>`;
 }
 function pjBody(p){
   const d = PJ.d || {}, work = !!d.work, boss = !!d.boss, a = pjActive(p), can = work && a;
-  const rooms = `<p class="hint">${esc(can ? L2('Tap a room when the work is done there.', 'Toca una habitación cuando el trabajo esté hecho ahí.') : '')}</p><div class="pj-rg" role="group" aria-label="${esc(L2('Rooms', 'Habitaciones'))}">${(p.rooms || []).map(r =>
-    `<button type="button" class="pj-r${r.done_at ? ' ok' : ''}" data-pjroom="${esc(r.room)}" aria-pressed="${!!r.done_at}" ${can ? '' : 'disabled'} title="${esc(r.done_at ? (r.done_by || '') + ' · ' + pjTs(r.done_at) : '')}" aria-label="${esc((r.done_at ? L2('Room done: ', 'Habitación lista: ') : L2('Room pending: ', 'Habitación pendiente: ')) + r.room)}">${r.done_at ? '✓ ' : ''}${esc(r.room)}</button>`).join('')}</div>`;
+  const rooms = `<p class="hint">${esc(can ? L2('Tap a room or area when the work is done there.', 'Toca una habitación o zona cuando el trabajo esté hecho ahí.') : '')}</p><div class="pj-rg" role="group" aria-label="${esc(L2('Rooms', 'Habitaciones'))}">${(p.rooms || []).map(r =>
+    `<button type="button" class="pj-r${r.done_at ? ' ok' : ''}" data-pjroom="${esc(r.room)}" aria-pressed="${!!r.done_at}" ${can ? '' : 'disabled'} title="${esc(r.done_at ? (r.done_by || '') + ' · ' + pjTs(r.done_at) : '')}" aria-label="${esc((r.done_at ? L2('Done: ', 'Listo: ') : L2('Pending: ', 'Pendiente: ')) + pjLbl(r.room))}">${r.done_at ? '✓ ' : ''}${esc(pjLbl(r.room))}</button>`).join('')}</div>`;
   const b = [];
   if (work && ['open', 'paused'].includes(p.status)) b.push(`<button type="button" class="btn pri" data-pjact="start">▶ ${esc(L2('Start', 'Empezar'))}</button>`);
   if (work && p.status === 'work') b.push(`<button type="button" class="btn" data-pjact="pause">⏸ ${esc(L2('Pause', 'Pausar'))}</button>`);
@@ -22018,8 +22030,8 @@ function pjEv(e){
     case 'done': return L2('Finished the project', 'Terminó el proyecto') + (e.body ? ' · ' + e.body : '');
     case 'reopen': return L2('Reopened', 'Reabrió');
     case 'cancel': return L2('Cancelled', 'Canceló') + (e.body ? ' · ' + e.body : '');
-    case 'room_done': return L2('Room ', 'Habitación ') + e.room + L2(' done', ' lista') + (e.body ? ' · ' + e.body : '');
-    case 'room_undo': return L2('Room ', 'Habitación ') + e.room + L2(' back to pending', ' otra vez pendiente');
+    case 'room_done': return (pjIsZ(e.room) ? pjLbl(e.room) + L2(' done', ': listo') : L2('Room ', 'Habitación ') + e.room + L2(' done', ' lista')) + (e.body ? ' · ' + e.body : '');
+    case 'room_undo': return (pjIsZ(e.room) ? pjLbl(e.room) : L2('Room ', 'Habitación ') + e.room) + L2(' back to pending', ' otra vez pendiente');
     case 'note': return L2('Note: ', 'Nota: ') + (e.body || '');
     default: return e.type;
   }
@@ -22054,33 +22066,38 @@ function pjEdit(id, pre){
     <label class="pj-lb" for="pjDt">${esc(L2('Details', 'Detalles'))}</label><textarea id="pjDt" rows="2" maxlength="2000" placeholder="${esc(L2('What has to be done, materials, anything the engineer should know', 'Qué hay que hacer, materiales, lo que el ingeniero deba saber'))}">${esc(p && p.details || '')}</textarea>
     <div class="pj-2"><div><label class="pj-lb" for="pjEn">${esc(L2('Engineer', 'Ingeniero'))}</label><select id="pjEn"><option value="">${esc(L2('Not assigned', 'Sin asignar'))}</option>${(d.engineers || []).map(e => `<option value="${esc(e.id)}" ${p && p.to === e.id ? 'selected' : ''}>${esc(e.name)}</option>`).join('')}</select></div>
       <div><label class="pj-lb" for="pjDu">${esc(L2('Due date', 'Fecha límite'))}</label><input id="pjDu" type="date" value="${esc(p && p.due || '')}"></div></div>
+    <span class="pj-lb">${esc(L2('Hotel areas', 'Zonas del hotel'))} <b id="pjZc"></b></span><p class="hint pj-zh">${esc(L2('For work outside the rooms. You can mark areas, rooms, or both.', 'Para trabajos fuera de las habitaciones. Puedes marcar zonas, habitaciones o las dos.'))}</p><div id="pjZg" class="pj-zg"></div>
     <span class="pj-lb">${esc(L2('Rooms', 'Habitaciones'))} <b id="pjSc"></b></span>
     <div class="pj-add"><input id="pjRi" type="text" inputmode="numeric" autocomplete="off" placeholder="${esc(L2('Add rooms: 101-110, 215', 'Agregar: 101-110, 215'))}" aria-label="${esc(L2('Add rooms: 101-110, 215', 'Agregar: 101-110, 215'))}"><button type="button" class="btn" data-pje="add">${esc(L2('Add', 'Agregar'))}</button><button type="button" class="btn" data-pje="clr">${esc(L2('Clear', 'Borrar'))}</button></div>
     <div id="pjEg" class="pj-eg"></div>
     <p class="err" id="pjEe" role="alert"></p>
     <div class="btnrow"><button type="button" class="btn pri" data-pje="save">${esc(p ? L2('Save', 'Guardar') : L2('Create project', 'Crear proyecto'))}</button><button type="button" class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
   const paintK = () => { const g = $('#pjKg'); if (g) g.innerHTML = PJ_KO.map(k => `<button type="button" class="btn pj-kb k-${k}" data-pjk="${k}" aria-pressed="${st.kind === k}">${pjKI(k)} ${esc(pjKind(k))}</button>`).join(''); };
-  const paintR = () => { const g = $('#pjEg'); if (!g) return; $('#pjSc').textContent = st.sel.size ? '· ' + st.sel.size + ' ' + L2('selected', 'escogidas') : '';
+  const paintZ = () => { const g = $('#pjZg'); if (!g) return; const nz = [...st.sel].filter(pjIsZ).length; $('#pjZc').textContent = nz ? '· ' + nz + ' ' + L2('selected', 'escogidas') : '';
+    g.innerHTML = [['out', L2('Outside', 'Afuera')], ['in', L2('Inside', 'Adentro')]].map(([gk, gl]) => `<div class="pj-zgrp"><h4 class="pj-h4">${esc(gl)}</h4><div class="pj-zl">${PJ_ZONES.filter(z => z[3] === gk).map(z => { const k = 'z:' + z[0];
+      return `<button type="button" class="pj-z${st.sel.has(k) ? ' on' : ''}" data-pjz="${esc(k)}" aria-pressed="${st.sel.has(k)}">${st.sel.has(k) ? '✓ ' : ''}${esc(L2(z[1], z[2]))}</button>`; }).join('')}</div></div>`).join(''); };
+  const paintR = () => { const g = $('#pjEg'); if (!g) return; const nr = [...st.sel].filter(x => !pjIsZ(x)).length; $('#pjSc').textContent = nr ? '· ' + nr + ' ' + L2('selected', 'escogidas') : '';
     g.innerHTML = pjFloors(all).map(([f, rs]) => `<div class="pj-fl"><div class="pj-flh"><h4 class="pj-h4">${esc(L2('Floor ', 'Piso ') + f)}</h4><button type="button" class="linkbtn" data-pjfl="${esc(f)}">${esc(L2('Whole floor', 'Todo el piso'))}</button></div><div class="pj-rgrid sm">${rs.map(r => { const o = PMAP[r], other = o && (!p || o.id !== p.id);
       return `<button type="button" class="pj-cell${st.sel.has(r) ? ' on' : ''}${other ? ' oth' : ''}" data-pjer="${esc(r)}" aria-pressed="${st.sel.has(r)}"${other ? ` title="${esc(pmTip(o))}"` : ''}><b>${esc(r)}</b>${other ? '<span class="pmtag">PM</span>' : ''}</button>`; }).join('')}</div></div>`).join(''); };
-  paintK(); paintR();
+  paintK(); paintZ(); paintR();
   const err = t => { const e = $('#pjEe'); if (e) e.textContent = t; };
   $('#modalBody').querySelector('.pjed').onclick = async e => {
     const k = e.target.closest('[data-pjk]'); if (k) { st.kind = k.dataset.pjk; paintK(); return; }
+    const z = e.target.closest('[data-pjz]'); if (z) { const v = z.dataset.pjz; st.sel.has(v) ? st.sel.delete(v) : st.sel.add(v); paintZ(); err(''); return; }
     const r = e.target.closest('[data-pjer]'); if (r) { const v = r.dataset.pjer; st.sel.has(v) ? st.sel.delete(v) : st.sel.add(v); paintR(); return; }
     const fl = e.target.closest('[data-pjfl]'); if (fl) { const rs = all.filter(x => pjFloor(x) === fl.dataset.pjfl), on = rs.every(x => st.sel.has(x)); rs.forEach(x => on ? st.sel.delete(x) : st.sel.add(x)); paintR(); return; }
     const a = e.target.closest('[data-pje]'); if (!a) return;
     if (a.dataset.pje === 'add') { const x = pjParse($('#pjRi').value, all); x.rooms.forEach(v => st.sel.add(v)); $('#pjRi').value = x.bad.join(', '); err(x.bad.length ? L2("That room isn't in this hotel's list.", 'Esa habitación no está en la lista del hotel.') + ' ' + x.bad.join(', ') : ''); paintR(); return; }
-    if (a.dataset.pje === 'clr') { st.sel.clear(); paintR(); return; }
+    if (a.dataset.pje === 'clr') { [...st.sel].filter(x => !pjIsZ(x)).forEach(x => st.sel.delete(x)); paintR(); return; }
     if (a.dataset.pje === 'save') {
       const title = $('#pjTi').value.trim();
       if (!title) { err(L2('Write the project name.', 'Escribe el nombre del proyecto.')); $('#pjTi').focus(); return; }
       if (!st.kind) { err(L2('Pick the type of work.', 'Escoge el tipo de trabajo.')); return; }
       { const x = pjParse($('#pjRi').value, all); x.rooms.forEach(v => st.sel.add(v)); }
-      if (!st.sel.size) { err(L2('Pick at least one room.', 'Escoge al menos una habitación.')); return; }
+      if (!st.sel.size) { err(L2('Pick at least one room or area.', 'Escoge al menos una habitación o zona.')); return; }
       if (st.busy) return; st.busy = true; a.disabled = true; err('');
       try {
-        const res = await call('sc_proj_save', {p_id: p ? p.id : null, p: {title, kind: st.kind, details: $('#pjDt').value, to: $('#pjEn').value || null, due: $('#pjDu').value || null, rooms: all.filter(x => st.sel.has(x))}});
+        const res = await call('sc_proj_save', {p_id: p ? p.id : null, p: {title, kind: st.kind, details: $('#pjDt').value, to: $('#pjEn').value || null, due: $('#pjDu').value || null, rooms: all.filter(x => st.sel.has(x)).concat(PJ_ZONES.map(z => 'z:' + z[0]).filter(x => st.sel.has(x)))}});
         pjSet(res); closeModal(); if (!p) { PJ.sel.clear(); PJ.v = 'list'; PJ.f = 'act'; const nw = (res.projects || []).filter(pjActive).sort((x, y) => T(y.at) - T(x.at))[0]; if (nw) PJ.open = nw.id; }
         toast(esc(p ? L2('Saved', 'Guardado') : L2('Project created', 'Proyecto creado')), 'new'); pjRender(); pmRepaint();
       } catch (er) { st.busy = false; a.disabled = false; err(pjE(er)); }
@@ -22128,14 +22145,14 @@ if (XON) [['Print', 'Imprimir', 'Enprime'], ['Type', 'Tipo', 'Kalite'], ['Status
   ['No due date', 'Sem prazo', 'Pa gen dat limit'], ['Time worked', 'Tempo trabalhado', 'Tan travay'], ['Created', 'Criado', 'Kreye'], ['Started', 'Iniciado', 'Kòmanse'], ['Finished', 'Concluído', 'Fini']
 ].forEach(([k, p, h]) => { k = k.trim(); if (!XMAP.has(k)) XMAP.set(k, (XI ? h : p).trim()); });
 function pjpSheet(p){
-  const rooms = (p.rooms || []).slice().sort((a, b) => String(a.room).localeCompare(String(b.room), undefined, {numeric: true}));
+  const rooms = (p.rooms || []).slice().sort((a, b) => (pjIsZ(a.room) - pjIsZ(b.room)) || String(a.room).localeCompare(String(b.room), undefined, {numeric: true}));
   const done = rooms.filter(r => r.done_at).length, notes = (p.ev || []).filter(e => e.type === 'note' || ((e.type === 'room_done' || e.type === 'done' || e.type === 'cancel') && e.body)).slice().reverse();
   const k = PJ_K[p.kind] || PJ_K.other, hotel = (S.hotel && S.hotel.name) || '';
   let day = ''; try { day = new Date().toLocaleDateString(LOCALE, {timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}); } catch {}
   const rh = Math.min(12, Math.max(6, 118 / (rooms.length + 2 + Math.min(notes.length, 6) / 2))).toFixed(1);
   const box = (l, v) => `<span><small>${esc(l)}</small><b>${esc(v)}</b></span>`;
   const row = (r, i) => !r ? `<tr class="bwpblank"><td>${i}</td><td></td><td class="bwpok"><i></i></td><td></td><td></td><td></td><td class="bwpok"><i></i></td></tr>`
-    : `<tr><td>${i}</td><td class="bwprm">${esc(r.room)}</td><td class="pjp-st">${r.done_at ? `<b>✓ ${esc(L2('Done', 'Lista'))}</b><small>${esc((r.done_by || '') + ' · ' + pjTs(r.done_at))}</small>` : '<i class="pjp-bx"></i>'}</td><td></td><td></td><td></td><td class="bwpok"><i></i></td></tr>`;
+    : `<tr><td>${i}</td><td class="bwprm">${esc(pjLbl(r.room))}</td><td class="pjp-st">${r.done_at ? `<b>✓ ${esc(L2('Done', 'Lista'))}</b><small>${esc((r.done_by || '') + ' · ' + pjTs(r.done_at))}</small>` : '<i class="pjp-bx"></i>'}</td><td></td><td></td><td></td><td class="bwpok"><i></i></td></tr>`;
   const rows = rooms.map((r, i) => row(r, i + 1)).join('') + row(null, rooms.length + 1) + row(null, rooms.length + 2);
   const info = [L2('Created', 'Creado') + ': ' + (p.by || '—') + ' · ' + pjTs(p.at)];
   if (p.started_at) info.push(L2('Started', 'Empezó') + ': ' + pjTs(p.started_at));
@@ -23407,6 +23424,17 @@ async function teamPendClick(e){
  ['Reset PIN', 'Redefinir PIN', 'Reyinisyalize PIN'], ['Not needed', 'Não precisa mais', 'Pa bezwen ankò'], ['Done: ', 'Pronto: ', 'Fini: '],
  ['your request is closed', 'seu pedido foi fechado', 'demann ou an fèmen'], [' keeps their PIN', ' continua com o PIN', ' kenbe PIN li'],
  ['PIN request closed: no longer needed', 'Pedido de PIN fechado: não precisava mais', 'Demann PIN fèmen: pa t bezwen ankò']
+].forEach(([k, p, h]) => { k = k.trim(); if (XON && !XMAP.has(k)) XMAP.set(k, (XI ? h : p).trim()); });
+[['Whole property', 'Toda a propriedade', 'Tout pwopriyete a'], ['Parking lot', 'Estacionamento', 'Pakin'], ['Street and driveway', 'Rua e entrada de carros', 'Lari ak antre machin'],
+ ['Outside walkways and stairs', 'Corredores externos e escadas', 'Koridò deyò ak eskalye'], ['Landscaping', 'Áreas verdes', 'Zòn vèt'], ['Pool', 'Piscina', 'Pisin'], ['Roof', 'Telhado', 'Twati'],
+ ['Building exterior', 'Fachada do prédio', 'Deyò bilding nan'], ['Dumpster area', 'Área do lixo', 'Zòn fatra'], ['Signs and outside lights', 'Placas e luzes externas', 'Pankat ak limyè deyò'],
+ ['Lobby', 'Lobby', 'Lobi'], ['Front desk', 'Recepção', 'Resepsyon'], ['Public restrooms', 'Banheiros públicos', 'Twalèt piblik'], ['Breakfast area', 'Área do café da manhã', 'Zòn manje maten'],
+ ['Inside hallways', 'Corredores internos', 'Koridò anndan'], ['Elevator', 'Elevador', 'Asansè'], ['Laundry', 'Lavanderia', 'Lesiv'], ['Storage rooms', 'Depósitos', 'Depo'], ['Offices', 'Escritórios', 'Biwo'],
+ ['Maintenance shop', 'Oficina de manutenção', 'Atelye antretyen'], ['Mechanical and electrical rooms', 'Salas de máquinas e elétricas', 'Chanm machin ak elektrik'], ['Ice and vending machines', 'Máquinas de gelo e vending', 'Machin glas ak vending'],
+ ['Hotel areas', 'Áreas do hotel', 'Zòn otèl la'], ['For work outside the rooms. You can mark areas, rooms, or both.', 'Para trabalhos fora dos quartos. Você pode marcar áreas, quartos ou os dois.', 'Pou travay deyò chanm yo. Ou ka make zòn, chanm, oswa toude.'],
+ ['Outside', 'Fora', 'Deyò'], ['Inside', 'Dentro', 'Anndan'], ['places', 'lugares', 'kote'], ['Done: ', 'Pronto: ', 'Fini: '], ['Pending: ', 'Pendente: ', 'Annatant: '],
+ ['Tap a room or area when the work is done there.', 'Toque em um quarto ou área quando o trabalho estiver feito ali.', 'Peze yon chanm oswa yon zòn lè travay la fini la.'],
+ ['Pick at least one room or area.', 'Escolha pelo menos um quarto ou área.', 'Chwazi omwen yon chanm oswa yon zòn.'], ["That room or area isn't in this hotel's list.", 'Esse quarto ou área não está na lista do hotel.', 'Chanm oswa zòn sa a pa nan lis otèl la.']
 ].forEach(([k, p, h]) => { k = k.trim(); if (XON && !XMAP.has(k)) XMAP.set(k, (XI ? h : p).trim()); });
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();
