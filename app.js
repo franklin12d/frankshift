@@ -1817,6 +1817,7 @@ async function refresh(){
       S.knownReset.add(rk);
     });
     $('#teamCnt').textContent = S.resets.length || '';
+    teamPendRender();
     if (newSound) chime(newSound); else if (editSound) chime('edit'); else if (doneSound) fx('done'); else if (startSound) fx('start'); else if (newMsg && pipOn() && onShift()) pip();
     syncAvatars();
     const sig = JSON.stringify(d);
@@ -2595,6 +2596,7 @@ async function loadTeam(){
         <div class="t2">${s.last_seen ? 'Last seen ' + fmtDate(T(s.last_seen)) + ' ' + fmtTime(T(s.last_seen)) : 'Never signed in'}</div>${devPills(s)}${s.phone || s.email ? `<div class="t2" data-noi18n>${esc([s.phone, s.email].filter(Boolean).join(' · '))}</div>` : ''}
         ${staffCtl(s)}</div></div>`).join('');
     S.adminStaff = staff;
+    teamPendRender();
     teamFiltRender();
     devSummary();
     teamArrange();
@@ -3069,6 +3071,7 @@ function logText(r){
     case 'reactivated': return L2('Reactivated', 'Reactivado');
     case 'deleted': return L2('Deleted from FrankShift', 'Eliminado de FrankShift') + (d.reason ? ' · ' + reasonName(d.reason) : '') + (d.note ? ' · ' + d.note : '');
     case 'pin_reset': return L2('PIN reset', 'PIN reiniciado');
+    case 'reset_dismissed': return L2('PIN request closed: no longer needed', 'Pedido de PIN cerrado: ya no hacía falta');
     case 'pin_set': return L2('Picked their own PIN', 'Eligió su propio PIN') + (d.digits ? ` (${d.digits} ${L2('digits', 'números')})` : '');
     case 'code': return L2('Start code given', 'Código de entrada dado') + (d.until ? ' · ' + L2('until ', 'hasta el ') + untilTxt(d.until) : '');
     case 'home_hotel': return L2('Home hotel: ', 'Hotel base: ') + hotelShort(d.from) + ' → ' + hotelShort(d.to);
@@ -4685,8 +4688,9 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.29';
+const APP_VERSION = '2.25.30';
 const CHANGES = [
+  {v: '2.25.30', d: '2026-12-22', en:['Team & users: the red number in the menu now has its list at the top of Team, under Pending. Each one says who asked for a new PIN (or whose account locked) and when, with Reset PIN or Not needed. Someone who signs in with their own PIN after asking no longer counts.'], es:['Equipo y usuarios: el número rojo del menú ahora tiene su lista arriba en Equipo, en Pendiente. Cada uno dice quién pidió un PIN nuevo (o a quién se le bloqueó la cuenta) y cuándo, con Reiniciar PIN o Ya no hace falta. Quien entra con su propio PIN después de pedirlo ya no cuenta.']},
   {v: '2.25.29', d: '2026-12-22', en: ['The phone looks cleaner: the Radio button sits low on the right above the bottom bar, with its channel on one line; the date, time and shift stay still on one line; line icons in place of emojis on the Board; room cards always show the room, type and service first, then time, score and the buttons in the same place; one Assign rooms button and one banner at the top of the Board; a small round Back to top button; the 4 languages in one row when you sign in.'], es: ['El teléfono se ve más limpio: el botón de Radio queda abajo a la derecha encima de la barra, con su canal en una línea; la fecha, la hora y el turno quedan quietos en una línea; íconos de línea en vez de emojis en el Board; las tarjetas de los cuartos muestran siempre primero el cuarto, el tipo y el servicio, y después la hora, el puntaje y los botones en el mismo sitio; un solo botón Asignar cuartos y un solo aviso arriba del Board; un botón redondo pequeño para volver arriba; los 4 idiomas en una fila al entrar.']},
   {v: '2.25.28', d: '2026-12-22', en: ['Room View: Print follows the filter on screen. With Private, a status, a column or a room search picked, only those rooms are printed, and the sheet says which filter and how many. Without a filter it prints every room as before'],
     es: ['Room View: Imprimir sigue el filtro de la pantalla. Con Privada, un estado, una columna o una búsqueda puesta, solo salen esas habitaciones, y la hoja dice qué filtro y cuántas son. Sin filtro imprime todas como antes']},
@@ -23357,5 +23361,44 @@ function ptNavB(){
 }
 setInterval(() => { try { ptPlace(); } catch {} }, 1500);
 try { if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { try { ptPlace(); } catch {} }); } catch {}
+/* 2.25.30 Pending in Team: the red number on Team & users is S.resets (PIN reset requests from the sign-in screen and accounts locked after 5 wrong PINs).
+   Its list goes at the top of Team, each with Reset PIN or Not needed (sc_reset_dismiss). Signing in with one's own PIN clears the request on the server */
+function teamPendRender(){
+  const inner = document.querySelector('#view-team .inner'); if (!inner) return;
+  let box = $('#teamPend');
+  if (!box) { box = document.createElement('div'); box.className = 'card tpend'; box.id = 'teamPend'; box.setAttribute('data-noi18n', ''); inner.insertBefore(box, inner.firstChild); box.addEventListener('click', teamPendClick); }
+  const list = S.resets || []; box.hidden = !list.length; if (!list.length) { box.innerHTML = ''; return; }
+  const when = x => { try { return fmtDate(T(x)) + ', ' + fmtTime(T(x)); } catch { return ''; } };
+  box.innerHTML = `<h2>${esc(L2('Pending', 'Pendiente'))} <span class="tpn">${list.length}</span></h2>
+    <p class="small tph">${esc(L2('This is the red number in the menu: people who tapped "Forgot your PIN?" on the sign-in screen, or whose account locked after 5 wrong PINs.', 'Es el número rojo del menú: personas que tocaron "¿Olvidaste tu PIN?" en la pantalla de entrada, o a quienes se les bloqueó la cuenta tras 5 PIN equivocados.'))}</p>
+    ${list.map(x => { const me = S.me && x.id === S.me.id;
+      const what = x.locked ? L2('Account locked after 5 wrong PINs · ', 'Cuenta bloqueada tras 5 PIN equivocados · ') + when(x.at)
+        : me ? L2('You asked for a new PIN · ', 'Pediste un PIN nuevo · ') + when(x.at) : L2('Asked for a new PIN · ', 'Pidió un PIN nuevo · ') + when(x.at);
+      return `<div class="tprow" data-pid="${esc(x.id)}"><div class="grow"><b>${esc(me ? L2('You', 'Tú') : x.name)}</b> <span class="uname">${esc(x.user || '')}</span><div class="small">${esc(what)}</div>
+        ${me && !x.locked ? `<div class="small">${esc(L2('If you already remember it, tap Not needed.', 'Si ya lo recuerdas, toca Ya no hace falta.'))}</div>` : ''}</div>
+        <div class="btnrow">${me ? '' : `<button type="button" class="btn sm pri" data-pr>${esc(L2('Reset PIN', 'Reiniciar PIN'))}</button>`}${x.locked ? '' : `<button type="button" class="btn sm" data-pd>${esc(L2('Not needed', 'Ya no hace falta'))}</button>`}</div></div>`; }).join('')}`;
+}
+async function teamPendClick(e){
+  const b = e.target.closest('[data-pr],[data-pd]'), row = b && b.closest('[data-pid]'); if (!row) return;
+  const id = row.dataset.pid, x = (S.resets || []).find(r => r.id === id) || {id}, s = (S.adminStaff || []).find(r => r.id === id) || {id, first_name: (x.name || '').split(' ')[0], username: x.user};
+  b.disabled = true;
+  try {
+    if (b.matches('[data-pr]')) { await call('sc_staff_set', {p_id: id, p: {reset_pin: true}}); S.resets = (S.resets || []).filter(r => r.id !== id); teamPendRender(); $('#teamCnt').textContent = S.resets.length || ''; await loadTeam(); giveCode(s); refresh(); return; }
+    await call('sc_reset_dismiss', {p_id: id});
+    S.resets = (S.resets || []).filter(r => r.id !== id || r.locked); teamPendRender(); $('#teamCnt').textContent = S.resets.length || '';
+    toast(esc(L2('Done: ', 'Listo: ') + (S.me && id === S.me.id ? L2('your request is closed', 'tu pedido quedó cerrado') : (x.name || '') + L2(' keeps their PIN', ' sigue con su PIN'))), 'new');
+    loadTeam(); refresh();
+  } catch (err) { b.disabled = false;
+    toast(esc(/sc_reset_dismiss|PGRST202|Could not find/i.test(err.message || '') ? L2('This part is still being turned on. Try again in a few minutes.', 'Esta parte se está activando. Inténtalo de nuevo en unos minutos.') : err.message)); }
+}
+[['Pending', 'Pendente', 'Annatant'],
+ ['This is the red number in the menu: people who tapped "Forgot your PIN?" on the sign-in screen, or whose account locked after 5 wrong PINs.', 'É o número vermelho do menu: pessoas que tocaram em "Esqueceu seu PIN?" na tela de entrada, ou cuja conta foi bloqueada após 5 PINs errados.', 'Se nimewo wouj ki nan meni an: moun ki peze "Ou bliye PIN ou?" sou ekran pou konekte a, oswa moun kont yo bloke apre 5 PIN ki pa bon.'],
+ ['Account locked after 5 wrong PINs · ', 'Conta bloqueada após 5 PINs errados · ', 'Kont bloke apre 5 PIN ki pa bon · '],
+ ['You asked for a new PIN · ', 'Você pediu um PIN novo · ', 'Ou mande yon nouvo PIN · '], ['Asked for a new PIN · ', 'Pediu um PIN novo · ', 'Mande yon nouvo PIN · '],
+ ['You', 'Você', 'Ou'], ['If you already remember it, tap Not needed.', 'Se você já lembra, toque em Não precisa mais.', 'Si ou sonje l deja, peze Pa bezwen ankò.'],
+ ['Reset PIN', 'Redefinir PIN', 'Reyinisyalize PIN'], ['Not needed', 'Não precisa mais', 'Pa bezwen ankò'], ['Done: ', 'Pronto: ', 'Fini: '],
+ ['your request is closed', 'seu pedido foi fechado', 'demann ou an fèmen'], [' keeps their PIN', ' continua com o PIN', ' kenbe PIN li'],
+ ['PIN request closed: no longer needed', 'Pedido de PIN fechado: não precisava mais', 'Demann PIN fèmen: pa t bezwen ankò']
+].forEach(([k, p, h]) => { k = k.trim(); if (XON && !XMAP.has(k)) XMAP.set(k, (XI ? h : p).trim()); });
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();

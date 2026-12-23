@@ -6617,3 +6617,12 @@ header.top .brand .bt small#hotelName.multi::after,.brand small#hotelName.multi:
   .loginlogo .langsw button{min-width:44px;min-height:36px}
   .ftbox .lnpbar .btn{flex:1 1 100%}
 }
+
+/* 2.25.30 Pending at the top of Team */
+.tpend{border:1px solid var(--urgent-soft)}
+.tpend h2{display:flex;align-items:center;gap:8px}
+.tpend .tpn{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--urgent);color:#fff;font-size:13px;font-weight:800}
+.tpend .tph{margin:-4px 0 8px}
+.tprow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.tprow .grow{flex:1;min-width:180px}
+.tprow .btnrow{margin:0}
