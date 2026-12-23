@@ -4688,8 +4688,9 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.30';
+const APP_VERSION = '2.25.31';
 const CHANGES = [
+  {v:'2.25.31', d:'2026-12-23', en:['Breakfast Inventory: when you print the BREAKFAST ORDER you can pick Only what is ordered (the lines marked to order, with their quantity and comment) or Everything, as before. The phone remembers your pick.'], es:['Breakfast Inventory: al imprimir el BREAKFAST ORDER puedes escoger Solo lo que se pide (las líneas marcadas para pedir, con su cantidad y comentario) o Todo, como antes. El teléfono recuerda lo que escogiste.']},
   {v: '2.25.30', d: '2026-12-22', en:['Team & users: the red number in the menu now has its list at the top of Team, under Pending. Each one says who asked for a new PIN (or whose account locked) and when, with Reset PIN or Not needed. Someone who signs in with their own PIN after asking no longer counts.'], es:['Equipo y usuarios: el número rojo del menú ahora tiene su lista arriba en Equipo, en Pendiente. Cada uno dice quién pidió un PIN nuevo (o a quién se le bloqueó la cuenta) y cuándo, con Reiniciar PIN o Ya no hace falta. Quien entra con su propio PIN después de pedirlo ya no cuenta.']},
   {v: '2.25.29', d: '2026-12-22', en: ['The phone looks cleaner: the Radio button sits low on the right above the bottom bar, with its channel on one line; the date, time and shift stay still on one line; line icons in place of emojis on the Board; room cards always show the room, type and service first, then time, score and the buttons in the same place; one Assign rooms button and one banner at the top of the Board; a small round Back to top button; the 4 languages in one row when you sign in.'], es: ['El teléfono se ve más limpio: el botón de Radio queda abajo a la derecha encima de la barra, con su canal en una línea; la fecha, la hora y el turno quedan quietos en una línea; íconos de línea en vez de emojis en el Board; las tarjetas de los cuartos muestran siempre primero el cuarto, el tipo y el servicio, y después la hora, el puntaje y los botones en el mismo sitio; un solo botón Asignar cuartos y un solo aviso arriba del Board; un botón redondo pequeño para volver arriba; los 4 idiomas en una fila al entrar.']},
   {v: '2.25.28', d: '2026-12-22', en: ['Room View: Print follows the filter on screen. With Private, a status, a column or a room search picked, only those rooms are printed, and the sheet says which filter and how many. Without a filter it prints every room as before'],
@@ -23033,6 +23034,8 @@ function bfSendDlg(){
   };
 }
 /* --- To order: what the last send marked, ready to copy or print --- */
+// 2.25.31: what the printed BREAKFAST ORDER shows: only the lines marked to order (default), or every line as before
+const bfPO = () => { try { return ls.get('sc.bfPrint', 'need') === 'all' ? 'all' : 'need'; } catch { return 'need'; } };
 function bfOrderHtml(r, withHead){
   if (!r) return `<div class="card li-empty">${esc(L2('No inventory sent at this hotel yet.', 'Todavía no se ha enviado un inventario en este hotel.'))}</div>`;
   const L = r.lines || [], ord = L.filter(l => l.need), cm = L.filter(l => !l.need && l.note), ph = r.photos || [];
@@ -23042,7 +23045,9 @@ function bfOrderHtml(r, withHead){
   setTimeout(bfPhotosFill);
   return `<div class="card bf-oh"><div><b>${esc(withHead ? L2('Latest inventory', 'Último inventario') : L2('Inventory', 'Inventario'))}</b> · ${esc(bfWhen(r.sent_at))} · ${esc(r.by_name || '')}</div>
       <div class="bf-ob">${ord.length ? `<span class="eo-b late">${esc(L2(`${ord.length} to order`, `${ord.length} para pedir`))}</span>` : `<span class="eo-b ok">${esc(L2('Nothing to order', 'Nada que pedir'))}</span>`}
-      <button type="button" class="btn sm" data-bfcopy="${esc(r.id)}">${bfI('copy')}<span>${esc(L2('Copy list', 'Copiar lista'))}</span></button><button type="button" class="btn sm" data-bfprint="${esc(r.id)}">${bfI('print')}<span>${esc(L2('Print', 'Imprimir'))}</span></button></div>
+      <button type="button" class="btn sm" data-bfcopy="${esc(r.id)}">${bfI('copy')}<span>${esc(L2('Copy list', 'Copiar lista'))}</span></button></div>
+      <div class="bf-pr"><span class="bf-prl">${esc(L2('Print', 'Imprimir'))}</span><span class="bf-pseg" role="group" aria-label="${esc(L2('What the sheet shows', 'Qué sale en la hoja'))}"><button type="button" data-bfpo="need" aria-pressed="${bfPO() === 'need'}">${esc(L2('Only what is ordered', 'Solo lo que se pide'))} · ${ord.length}</button><button type="button" data-bfpo="all" aria-pressed="${bfPO() === 'all'}">${esc(L2('Everything', 'Todo'))} · ${L.length}</button></span>
+      <button type="button" class="btn sm" data-bfprint="${esc(r.id)}">${bfI('print')}<span>${esc(L2('Print', 'Imprimir'))}</span></button></div>
       ${r.note ? `<p class="bf-rn">${esc(r.note)}</p>` : ''}${phHtml(gen)}</div>
     ${ord.length ? `<h2 class="bf-ch"><span>${esc(L2('Has to be ordered', 'Hay que pedir'))}</span></h2>${ord.map(row).join('')}` : ''}
     ${cm.length ? `<h2 class="bf-ch"><span>${esc(L2('Comments on other lines', 'Comentarios en otras líneas'))}</span></h2>${cm.map(row).join('')}` : ''}
@@ -23062,12 +23067,13 @@ function bfOrderText(r){
 }
 function bfPrint(r){
   const w = window.open('', '_blank'); if (!w) { toast(esc(L2('Allow pop-ups to print.', 'Permite las ventanas emergentes para imprimir.'))); return; }
-  const L = r.lines || [];
+  const all = r.lines || [], only = bfPO() === 'need', L = only ? all.filter(l => l.need) : all;
+  const sub = only ? ' · ' + (L.length ? L2(`Only what is ordered: ${L.length} of ${all.length}`, `Solo lo que se pide: ${L.length} de ${all.length}`) : L2('Nothing to order', 'Nada que pedir')) : '';
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Breakfast order</title><style>body{font:13px/1.35 Inter,Arial,sans-serif;margin:24px;color:#111}h1{font-size:18px;margin:0 0 4px}p{margin:0 0 10px;color:#444}
     table{width:100%;border-collapse:collapse}th,td{border:1px solid #bbb;padding:4px 6px;text-align:left}td.n,th.n{text-align:right;width:70px}tr.need td{background:#fff3e6;font-weight:600}h2{font-size:12px;margin:12px 0 4px;text-transform:uppercase;color:#555}@page{size:letter;margin:12mm}</style></head><body>
-    <h1>BREAKFAST ORDER · ${esc(hotelShort(r.hotel))}</h1><p>${esc(bfWhen(r.sent_at))} · ${esc(r.by_name || '')}${r.note ? ' · ' + esc(r.note) : ''}</p>
+    <h1>BREAKFAST ORDER · ${esc(hotelShort(r.hotel))}</h1><p>${esc(bfWhen(r.sent_at))} · ${esc(r.by_name || '')}${esc(sub)}${r.note ? ' · ' + esc(r.note) : ''}</p>
     ${BF_CATS.filter(([k]) => L.some(l => l.cat === k)).map(([k]) => `<h2>${esc(bfCat(k))}</h2><table><tr><th>${esc(L2('Item', 'Artículo'))}</th><th class="n">${esc(L2('On hand', 'Hay'))}</th><th class="n">${esc(L2('Order', 'Pedir'))}</th><th>${esc(L2('Comment', 'Comentario'))}</th></tr>
-      ${L.filter(l => l.cat === k).map(l => `<tr class="${l.need ? 'need' : ''}"><td>${esc(l.name)}</td><td class="n">${esc(bfNum(l.qty))}</td><td class="n">${l.need ? esc(l.req != null ? bfNum(l.req) : '✓') : ''}</td><td>${esc(l.note || '')}</td></tr>`).join('')}</table>`).join('')}
+      ${L.filter(l => l.cat === k).map(l => `<tr class="${l.need ? 'need' : ''}"><td>${esc(l.name)}</td><td class="n">${esc(bfNum(l.qty))}</td><td class="n">${l.need ? esc(l.req != null ? bfNum(l.req) : '✓') : ''}</td><td>${esc(l.note || '')}</td></tr>`).join('')}</table>`).join('')}${only && !L.length ? `<p>${esc(L2('Nothing was marked to order.', 'No se marcó nada para pedir.'))}</p>` : ''}
     <script>setTimeout(function(){print()},300)<\/script></body></html>`);
   w.document.close();
 }
@@ -23127,6 +23133,8 @@ function bfHomeHtml(){
     <p class="bf-hmt">${bfI('check')}<span><b>${esc(L2('Sent today', 'Enviado hoy'))} ${esc(bfClock(d.rep.sent_at))} · ${esc(d.rep.by_name || '')}</b><small>${esc(d.rep.n_order ? L2(`${d.rep.n_order} to order`, `${d.rep.n_order} para pedir`) : L2('Nothing to order', 'Nada que pedir'))}</small></span></p></div>`;
   return '<div id="hmBf" hidden></div>';
 }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-bfpo]'); if (!b) return; // 2.25.31 print choice
+  try { ls.set('sc.bfPrint', b.dataset.bfpo); } catch {} document.querySelectorAll('[data-bfpo]').forEach(x => x.setAttribute('aria-pressed', x.dataset.bfpo === b.dataset.bfpo)); });
 document.addEventListener('click', async e => {
   if (!e.target.closest) return;
   const hb = e.target.closest('#hmBf [data-hmbf]'); if (hb) { BF.view = hb.dataset.hmbf; setTab('bfinv'); return; }

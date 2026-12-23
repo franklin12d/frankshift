@@ -6626,3 +6626,10 @@ header.top .brand .bt small#hotelName.multi::after,.brand small#hotelName.multi:
 .tprow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
 .tprow .grow{flex:1;min-width:180px}
 .tprow .btnrow{margin:0}
+/* 2.25.31 Breakfast Inventory print choice */
+.bf-pr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.bf-prl{font:600 14px var(--f-body);color:var(--ink-2)}
+.bf-pseg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.bf-pseg button{border:0;background:transparent;color:var(--ink-2);font:600 13.5px var(--f-body);min-height:36px;padding:0 12px;border-radius:999px;cursor:pointer}
+.bf-pseg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.bf-pr .btn{display:inline-flex;align-items:center;gap:6px}.bf-pr .btn svg{width:16px;height:16px}
