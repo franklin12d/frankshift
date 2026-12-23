@@ -6528,3 +6528,92 @@ button.eo-b{cursor:pointer;min-height:32px}
 .bwlm{white-space:nowrap;flex-shrink:0;line-height:1.35;display:inline-block}
 .bwlr b{flex-wrap:wrap;row-gap:2px;padding-top:3px;padding-bottom:3px}
 .bwlfl{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+/* ===== 2.25.29 "top" on the phone ===== */
+/* one set of line icons */
+.fti{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em;display:inline-block}
+.bdrepi .fti{width:20px;height:20px;vertical-align:middle}
+.bdrepi{display:inline-grid;place-items:center;min-width:40px;min-height:40px;color:var(--ink-2)}
+.bdrepi.on,.bdflag.on{color:#7C3AED}
+.bdsnd{display:inline-grid;place-items:center;color:var(--accent)}
+.bdsnd .fti{width:22px;height:22px}
+.bdpv button .fti{width:18px;height:18px}
+.bdb .fti{width:14px;height:14px;margin-right:3px;vertical-align:-2px}
+.bdhkn .fti{width:15px;height:15px;margin-right:3px;vertical-align:-3px}
+.bdasgn>.fti{width:18px;height:18px;color:var(--accent);margin-top:1px}
+.bdinsn .fti,.bdinsb .fti{width:16px;height:16px;margin-right:4px}
+.bwpb,#bdStats,.bdinsb{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.bwpb .fti,#bdStats .fti{width:18px;height:18px}
+.hmpinb .fti,.hmchip .fti{width:15px;height:15px;margin-right:3px;vertical-align:-3px}
+/* the date, time and shift: one still line, nothing cut */
+.ticker{-webkit-mask-image:none;mask-image:none;justify-content:center;padding:0 12px}
+.ticker .tk-track{animation:none!important;transform:none!important;width:100%;max-width:100%;justify-content:center;min-width:0}
+.ticker .tk-i:not(:first-child){display:none}
+.ticker .tk-i{padding:0;gap:7px;min-width:0;max-width:100%}
+.ticker .tk-i>i:last-child{display:none}
+.ticker .tk-d,.ticker .tk-t{flex:none}
+.ticker .tk-s{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* hotel chip: the switch-hotel mark is a clear chevron, not a loose dot */
+header.top .brand .bt small#hotelName.multi::after,.brand small#hotelName.multi::after{width:12px;height:12px;border:0;transform:none;margin:0 0 0 2px;flex:none;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/12px 12px no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/12px 12px no-repeat}
+/* Radio button: docked low on the right, channel name on one line beside it */
+.ptfab .ptflab{position:absolute;top:50%;right:72px;left:auto;transform:translateY(-50%);margin:0;width:max-content;max-width:min(52vw,220px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font:700 13px/1.2 var(--f-body);padding:6px 11px;border-radius:999px}
+.ptfab.l .ptflab{left:72px;right:auto;margin:0}
+.ptflab:empty{display:none}
+.ptflab .ptwav{display:inline-flex;vertical-align:middle;margin-left:6px}
+/* room left free at the end of a page so the docked button never sits on the last row */
+.view>.inner::after{content:"";display:block;grid-column:1/-1;height:calc(var(--ptdock,0) * 84px)}
+/* Back to top: a small round button on the right, above the Radio button when it is docked */
+.fs-top{left:auto;right:16px;transform:none;width:48px;height:48px;min-height:48px;padding:0;justify-content:center;border-radius:50%}
+.fs-top .fs-top-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.fs-top svg{width:22px;height:22px}
+.fs-top{bottom:calc(env(safe-area-inset-bottom,0px) + 24px + var(--ptdock,0) * 76px)}
+.app.rdnav-on .fs-top{bottom:calc(env(safe-area-inset-bottom,0px) + 76px + var(--ptdock,0) * 76px)}
+/* Laundry: the end-of-shift button keeps its camera beside the words */
+.ftbox .lnpbar .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.ftbox .lnpbar .btn svg{margin-right:0}
+/* Room cards: row 1 room, type, service; row 2 time, score and the icons at the right; row 3 the status */
+.bdr1,.bdr2,.bdr3{display:contents}
+@media (max-width:700px){
+  #bdBody .bdrow{flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:6px;padding:10px 10px 10px 12px}
+  #bdBody .bdr1,#bdBody .bdr2,#bdBody .bdr3{display:flex;align-items:center;gap:8px;min-width:0}
+  #bdBody .bdr1{flex-wrap:wrap;row-gap:6px}
+  #bdBody .bdr2{flex-wrap:nowrap;min-height:40px;margin:-2px 0}
+  #bdBody .bdr2 .grow{flex:1 1 auto}
+  #bdBody .bdr2 .bdrepi{margin:0 -2px}
+  #bdBody .bdr3 .bdsel{flex:1 1 auto;min-width:0;min-height:44px;font-size:16px}
+  #bdBody .bdr3 .bdx{flex:none;min-width:44px;min-height:44px}
+  #bdBody .bdr3 .bdinsb{flex:none}
+  #bdBody .bdrow .bdkind{min-height:36px}
+  #bdBody .bdrow>.bdhkn,#bdBody .bdrow>.bdrnote,#bdBody .bdrow>.bdasgn{margin:0}
+  /* the top of the Board: the words get the full width, then the day and the sound */
+  #bdBody>.enghead{flex-wrap:wrap;align-items:center;gap:10px}
+  #bdBody>.enghead>.grow{flex:1 1 100%}
+  #bdBody>.enghead .sub{font-size:15px;line-height:1.4;color:var(--ink-2);margin-top:2px}
+  #bdBody>.enghead .bddate{order:1;flex:1 1 auto;min-width:0;min-height:44px;font-size:16px}
+  #bdBody>.enghead .bdsnd{order:2}
+  #bdBody .bdpv button{flex:1 1 auto;white-space:nowrap;padding:0 8px;gap:5px;min-width:0}
+  #bdBody .bdpv i{min-width:20px;padding:0 6px;line-height:20px;font-size:12px}
+  #bdBody .bdasgw .btn{min-height:44px}
+  #bdBody .bdmaster .bdhead{flex-wrap:wrap;row-gap:8px}
+  #bdBody .bdmaster .bdhead .srh{flex:1 1 100%}
+  #bdBody .bdmaster .bdhead .btn{min-height:40px}
+  /* the 5 numbers of the day: whole words, no arrows */
+  #bdBody .bdflow{gap:4px}
+  #bdBody .bdstep{padding:8px 1px 7px}
+  #bdBody .bdstep::after{display:none}
+  #bdBody .bdstep span{white-space:normal;overflow:visible;text-overflow:clip;font-size:11.5px;letter-spacing:-.01em;line-height:1.15;overflow-wrap:normal}
+}
+@media (max-width:399px){
+  #bdBody .bdpv button>.fti{display:none}
+  #bdBody .bdpv button{font-size:14px}
+}
+/* sign in: the four languages in one row, under the name */
+@media (max-width:520px){
+  .loginlogo{flex-wrap:wrap;row-gap:12px}
+  .loginlogo>div:not(.langsw){flex:1 1 calc(100% - 64px);min-width:0}
+  .loginlogo .langsw{flex:none;flex-wrap:nowrap;margin:0;align-self:auto}
+  .loginlogo .langsw button{min-width:44px;min-height:36px}
+  .ftbox .lnpbar .btn{flex:1 1 100%}
+}

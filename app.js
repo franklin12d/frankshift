@@ -1741,7 +1741,7 @@ $('#hotelSel').addEventListener('change', async e => {
 /* ===== ticker: today's date, the time and the shift ===== */
 function tickTicker(){
   const now = Date.now(), loc = LOCALE;
-  let d = new Date(now).toLocaleDateString(loc, {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ});
+  let d = new Date(now).toLocaleDateString(loc, window.innerWidth < 600 ? {weekday: 'short', day: 'numeric', month: 'short', timeZone: TZ} : {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ});
   d = d.charAt(0).toUpperCase() + d.slice(1);
   const t = fmtTime(now), sh = tr(shiftOf(now));
   document.querySelectorAll('#ticker .tk-i').forEach(x => {
@@ -4095,7 +4095,7 @@ function bdSvcY(r){
 }
 const bdSvcTitle = w => w === 'arr' ? L2('The guest arrived yesterday: the room was cleaned for the arrival', 'El huésped llegó ayer: el cuarto se limpió para su llegada')
   : L2('This room was cleaned yesterday', 'Este cuarto se limpió ayer');
-const bdSvcBadge = r => { const w = bdSvcY(r); return w ? `<span class="bdb bdby" title="${esc(bdSvcTitle(w))}">🧹 ${esc(L2('Cleaned yesterday', 'Limpia ayer'))}</span>` : ''; };
+const bdSvcBadge = r => { const w = bdSvcY(r); return w ? `<span class="bdb bdby" title="${esc(bdSvcTitle(w))}">${ftIco('broom')}${esc(L2('Cleaned yesterday', 'Limpia ayer'))}</span>` : ''; };
 // 2.23.3 (Franklin): stayovers are serviced every other day counted from check-in, nights 2, 4, 6…; the linens change on
 // nights 4, 8, 12…. n = nights since check-in (the arrival night is night 1 on the next morning)
 function bwSvc(r){
@@ -4164,8 +4164,8 @@ function bdInspHtml(desk){
 function bdPvHtml(){
   const n = (BD.rooms || []).filter(r => r.status === 'insp').length;
   return `<div class="bdpv" role="group" aria-label="${esc(L2('View', 'Vista'))}"><button type="button" data-bdpv="board" aria-pressed="${BDPV === 'board'}">${esc(L2('Board', 'Board'))}</button>`
-    + `<button type="button" data-bdpv="insp" aria-pressed="${BDPV === 'insp'}">🔍 ${esc(L2('To inspect', 'Inspeccionar'))}${n ? `<i>${n}</i>` : ''}</button>`
-    + `<button type="button" data-bdpv="hm" aria-pressed="${BDPV === 'hm'}">🧹 Houseman${hxOn() && hxOpenN() ? `<i class="hxn">${hxOpenN()}</i>` : ''}</button></div>`;
+    + `<button type="button" data-bdpv="insp" aria-pressed="${BDPV === 'insp'}">${ftIco('search')}<span>${esc(L2('To inspect', 'Inspeccionar'))}</span>${n ? `<i>${n}</i>` : ''}</button>`
+    + `<button type="button" data-bdpv="hm" aria-pressed="${BDPV === 'hm'}">${ftIco('broom')}<span>Houseman</span>${hxOn() && hxOpenN() ? `<i class="hxn">${hxOpenN()}</i>` : ''}</button></div>`;
 }
 function bdPvSet(v){
   if (bwOn()) { BW.tab = v === 'insp' ? 'insp' : v === 'hm' ? 'hm' : 'live'; pip(); return bdRender(); }
@@ -4685,8 +4685,9 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.28';
+const APP_VERSION = '2.25.29';
 const CHANGES = [
+  {v: '2.25.29', d: '2026-12-22', en: ['The phone looks cleaner: the Radio button sits low on the right above the bottom bar, with its channel on one line; the date, time and shift stay still on one line; line icons in place of emojis on the Board; room cards always show the room, type and service first, then time, score and the buttons in the same place; one Assign rooms button and one banner at the top of the Board; a small round Back to top button; the 4 languages in one row when you sign in.'], es: ['El teléfono se ve más limpio: el botón de Radio queda abajo a la derecha encima de la barra, con su canal en una línea; la fecha, la hora y el turno quedan quietos en una línea; íconos de línea en vez de emojis en el Board; las tarjetas de los cuartos muestran siempre primero el cuarto, el tipo y el servicio, y después la hora, el puntaje y los botones en el mismo sitio; un solo botón Asignar cuartos y un solo aviso arriba del Board; un botón redondo pequeño para volver arriba; los 4 idiomas en una fila al entrar.']},
   {v: '2.25.28', d: '2026-12-22', en: ['Room View: Print follows the filter on screen. With Private, a status, a column or a room search picked, only those rooms are printed, and the sheet says which filter and how many. Without a filter it prints every room as before'],
     es: ['Room View: Imprimir sigue el filtro de la pantalla. Con Privada, un estado, una columna o una búsqueda puesta, solo salen esas habitaciones, y la hoja dice qué filtro y cuántas son. Sin filtro imprime todas como antes']},
   {v:'2.25.27', d:'2026-12-22', en:['Board on a computer: in Not assigned (and in the columns), the small marks next to the room (No svc, sheets, !, N/S) stay on one line and never overlap. The boxes are a bit wider, and if one is still too narrow the marks move under the room number.'], es:['Board en computadora: en Sin asignar (y en las columnas), las marcas pequeñas junto al cuarto (Sin serv., sábanas, !, N/S) quedan en una línea y ya no se montan. Los cuadros son un poco más anchos, y si uno sigue angosto las marcas pasan debajo del número.']},
@@ -7067,12 +7068,12 @@ function bdBadges(r){
   const b = [], sv = r.kind === 'so' ? bwSvc(r) : null;
   if (PMAP[r.room]) b.push(pmTag(r.room));
   if (r.dirtyY) b.push(bdYestTag(r, 'bd'));
-  if (sv) b.push(sv.linen ? `<span class="bdb bdbln${sv.done ? ' ok' : ''}" title="${esc(bwSvcWhy(sv))}">🛏 ${esc(sv.done ? L2('Sheets changed', 'Sábanas cambiadas') : L2('Service + sheets', 'Servicio + sábanas'))}</span>`
+  if (sv) b.push(sv.linen ? `<span class="bdb bdbln${sv.done ? ' ok' : ''}" title="${esc(bwSvcWhy(sv))}">${ftIco('bed')}${esc(sv.done ? L2('Sheets changed', 'Sábanas cambiadas') : L2('Service + sheets', 'Servicio + sábanas'))}</span>`
     : sv.svc ? `<span class="bdb bdbsv" title="${esc(bwSvcWhy(sv))}">${esc(L2('Regular service', 'Servicio regular'))}</span>` : `<span class="bdb bdbnsv" title="${esc(bwSvcWhy(sv))}">${esc(L2('No service today', 'Hoy sin servicio'))}</span>`);
-  else if (r.kind === 'so' && r.linen_at) b.push(`<span class="bdb bdbln ok">🛏 ${esc(L2('Sheets changed', 'Sábanas cambiadas'))}</span>`);
+  else if (r.kind === 'so' && r.linen_at) b.push(`<span class="bdb bdbln ok">${ftIco('bed')}${esc(L2('Sheets changed', 'Sábanas cambiadas'))}</span>`);
   if (r.noshow) b.push(bdNsBadge(r));
   if (r.verify) b.push(`<span class="bdb bdbv">${esc(L2('To verify', 'Por verificar'))}</span>`);
-  if (r.ext === 'pending') b.push(`<span class="bdb bdbx" title="${esc(r.ext_req_by ? L2('Asked by ', 'Lo pidió ') + r.ext_req_by : '')}">⏳ ${esc(L2('Pending check out', 'Pending check out'))}</span>`);
+  if (r.ext === 'pending') b.push(`<span class="bdb bdbx" title="${esc(r.ext_req_by ? L2('Asked by ', 'Lo pidió ') + r.ext_req_by : '')}">${ftIco('wait')}${esc(L2('Pending check out', 'Pending check out'))}</span>`);
   else if (r.ext === 'yes') b.push(`<span class="bdb">${esc(L2('Extended', 'Extendida'))}</span>`);
   if (bdLateOn(r)) b.push(`<span class="bdb bdbl">${esc(L2('Late ', 'Late ') + bdHM(r.late_at))}</span>`);
   if (r.kind === 'co' && r.status === 'dirty') b.push(r.occ === 'vacant' ? `<span class="bdb bdbok">${esc(L2('Vacant', 'Vacía'))}</span>` : (!r.verify ? `<span class="bdb">${esc(L2('Occupied', 'Ocupada'))}</span>` : ''));
@@ -7096,6 +7097,7 @@ function bdRender(){
   if (a && box.contains(a) && (a.tagName === 'SELECT' || a.tagName === 'INPUT')) { BDPend = true; return; }
   BDPend = false;
   if (!BD) { box.innerHTML = `<div class="enghead"><div class="grow"><h2>Board</h2></div></div><div class="small" style="margin-top:12px">…</div>`; return; }
+  FT_WARN = false;
   if (bwOn()) return bwPaint(box);
   const boss = BD.boss, mine = bdMine(), hm = !boss && BD.strip, fd = !boss && !hm && BD.fd, hk = !boss && !hm && !fd && (S.me.role === 'hk' || mine.length > 0);
   const sub = boss ? L2('Give each housekeeper her rooms. Follow the day in order: check-outs, strip, clean, inspect.', 'Dale a cada housekeeper sus cuartos. Sigue el día en orden: salidas, stripear, limpiar, inspeccionar.')
@@ -7103,13 +7105,13 @@ function bdRender(){
     : fd ? L2('Today’s check-outs. Tap Vacant as soon as the guest leaves, so housekeeping can start.', 'Las salidas de hoy. Toca Vacía en cuanto el huésped salga, para que housekeeping empiece.')
     : hk ? L2('Your rooms for today. Tap a room to go in.', 'Tus cuartos de hoy. Toca un cuarto para entrar.')
     : L2('Housekeeping rooms of the day, live.', 'Los cuartos de housekeeping del día, en vivo.');
-  const snd = `<button class="bdsnd" type="button" id="bdSnd" aria-pressed="${!!S.sound}" aria-label="${esc(S.sound ? L2('Sound on', 'Sonido activado') : L2('Sound off', 'Sonido apagado'))}">${S.sound ? '🔔' : '🔕'}</button>`;
+  const snd = `<button class="bdsnd" type="button" id="bdSnd" aria-pressed="${!!S.sound}" aria-label="${esc(S.sound ? L2('Sound on', 'Sonido activado') : L2('Sound off', 'Sonido apagado'))}">${ftIco(S.sound ? 'bell' : 'belloff')}</button>`;
   let h = `<div class="enghead"><div class="grow"><h2>${esc(hk && !boss ? L2('My rooms', 'Mis cuartos') : 'Board')}</h2><div class="sub">${esc(sub)}</div></div>${snd}${boss ? `<input type="date" id="bdDate" class="bddate" value="${esc(BD.date)}" aria-label="${esc(L2('Day', 'Día'))}">` : ''}</div>`;
   if (boss) h += bdPvHtml();
   if (BD.date !== BD.today) h += `<div class="bdday"><span>${esc(L2('Showing ', 'Viendo ') + bdDay(BD.date))}</span><button class="linkbtn" type="button" data-bdtoday>${esc(L2('Back to today', 'Volver a hoy'))}</button></div>`;
   if (boss && BDPV === 'insp') { box.innerHTML = h + bdInspHtml(false); return; }
   if (boss && BDPV === 'hm') { box.innerHTML = h + hzReqHtml() + hxBossHtml(false); return; }
-  if (boss) h += bdAsgWarn(false);
+  if (boss) { const w = bdAsgWarn(false); FT_WARN = !!w; h += w; }
   const rcr = BDRoom && mine.find(r => r.id === BDRoom && !rcFin(r));
   if (BDRoom && !rcr) BDRoom = null;
   if (rcr) { box.innerHTML = h + rcRoomHtml(rcr); return; }
@@ -7490,7 +7492,7 @@ function bdFdBadges(r){
   if (r.noshow) b.push(bdNsBadge(r));
   if (nsvList(r).length) b.push(nsvBadge(r));
   if (r.verify) b.push(`<span class="bdb bdbv">${esc(r.late_at ? L2('Late ' + bdHM(r.late_at) + ' passed', 'Late ' + bdHM(r.late_at) + ' vencido') : L2('To verify', 'Por verificar'))}</span>`);
-  if (r.ext === 'pending') b.push(`<span class="bdb bdbx" title="${esc(r.ext_req_by ? L2('Asked by ', 'Lo pidió ') + r.ext_req_by : '')}">⏳ ${esc(L2('Pending check out', 'Pending check out'))}</span>`);
+  if (r.ext === 'pending') b.push(`<span class="bdb bdbx" title="${esc(r.ext_req_by ? L2('Asked by ', 'Lo pidió ') + r.ext_req_by : '')}">${ftIco('wait')}${esc(L2('Pending check out', 'Pending check out'))}</span>`);
   else if (r.ext === 'yes') b.push(`<span class="bdb">${esc(L2('Extended', 'Extendida'))}</span>`);
   if (r.returns && r.status !== 'returned') b.push(`<span class="bdb">${esc(L2('Sent back ', 'Devuelto ') + r.returns + '×')}</span>`);
   return b.join('');
@@ -7563,12 +7565,12 @@ function bdMasterHtml(){
     : !shown.length ? `<div class="small">${esc(L2('No rooms at this step.', 'No hay cuartos en este paso.'))}</div>`
     : gs.map(([id, g]) => { const all = rooms.filter(r => (r.to || '') === id), avg = bdAvg(all), now = all.find(r => r.status === 'cleaning');
         const ib = id && BD.insp_by ? BD.insp_by[id] : null, ins = BD.inspectors || [];
-        const isel = boss && id && ins.length ? `<select class="bdinssel" data-bdins="${esc(id)}" aria-label="${esc(L2('Inspector for ', 'Inspectora de ') + g.name)}"><option value="">${esc(L2('Inspector: any', 'Inspectora: cualquiera'))}</option>${ins.map(t => `<option value="${esc(t.id)}" ${ib && ib.id === t.id ? 'selected' : ''}>🔍 ${esc(t.name)}</option>`).join('')}</select>`
-          : ib ? `<span class="bdinsn">🔍 ${esc(ib.name)}</span>` : '';
+        const isel = boss && id && ins.length ? `<select class="bdinssel" data-bdins="${esc(id)}" aria-label="${esc(L2('Inspector for ', 'Inspectora de ') + g.name)}"><option value="">${esc(L2('Inspector: any', 'Inspectora: cualquiera'))}</option>${ins.map(t => `<option value="${esc(t.id)}" ${ib && ib.id === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select>`
+          : ib ? `<span class="bdinsn">${ftIco('search')}${esc(ib.name)}</span>` : '';
         return `<div class="bdgrp"><div class="bdgh"><b>${esc(g.name)}</b><span>${esc(L2(`${bdDone(all)} of ${all.length} done`, `${bdDone(all)} de ${all.length} listos`) + ' · ' + bdCrTxt(bdCrSum(all)) + (avg != null ? ' · MPR ' + avg + ' min' : '') + (now ? ' · ' + L2('cleaning ', 'limpiando la ') + now.room : ''))}</span>${bdScore(bdAvgScore(all))}${isel}</div>${g.rooms.map(r => bdRow(r, boss)).join('')}</div>`; }).join('');
   const v = rooms.filter(r => r.verify).length;
-  return `<div class="card bdmaster"><div class="bdhead"><h3 class="srh">${esc(boss ? L2('Master board', 'Master board') : L2('All rooms', 'Todos los cuartos'))}</h3>${boss ? bwpBtn() : ''}${bwOn() ? `<div class="seg bwlsw" role="group" aria-label="${esc(L2('View', 'Vista'))}"><button type="button" data-bwlv="sheet" aria-pressed="false">${esc(L2('Sheet', 'Hoja'))}</button><button type="button" data-bwlv="list" aria-pressed="true">${esc(L2('List', 'Lista'))}</button></div>` : ''}${boss ? `<button class="btn sm" type="button" id="bdStats">📊 ${esc(L2('Scores', 'Puntajes'))}</button><button class="btn pri sm" type="button" id="bdAssign">${esc(L2('Assign rooms', 'Asignar cuartos'))}</button>` : ''}</div>
-    ${cnt('insp') ? `<button type="button" class="bdinsp" data-bdpv="insp">${esc(L2(`${cnt('insp')} ready to be inspected. Tap to see them.`, `${cnt('insp')} listos para inspección. Toca para verlos.`))}</button>` : ''}
+  return `<div class="card bdmaster"><div class="bdhead"><h3 class="srh">${esc(boss ? L2('Master board', 'Master board') : L2('All rooms', 'Todos los cuartos'))}</h3>${boss ? bwpBtn() : ''}${bwOn() ? `<div class="seg bwlsw" role="group" aria-label="${esc(L2('View', 'Vista'))}"><button type="button" data-bwlv="sheet" aria-pressed="false">${esc(L2('Sheet', 'Hoja'))}</button><button type="button" data-bwlv="list" aria-pressed="true">${esc(L2('List', 'Lista'))}</button></div>` : ''}${boss ? `<button class="btn sm" type="button" id="bdStats">${ftIco('chart')}${esc(L2('Scores', 'Puntajes'))}</button>${FT_WARN ? '' : `<button class="btn pri sm" type="button" id="bdAssign">${esc(L2('Assign rooms', 'Asignar cuartos'))}</button>`}` : ''}</div>
+    ${cnt('insp') && !FT_WARN ? `<button type="button" class="bdinsp" data-bdpv="insp">${esc(L2(`${cnt('insp')} ready to be inspected. Tap to see them.`, `${cnt('insp')} listos para inspección. Toca para verlos.`))}</button>` : ''}
     ${boss && v && BDView !== 'f:out' ? `<button type="button" class="bdverify" data-bdflow="out">${esc(L2(`${v} check-outs to verify. Tap to see them.`, `${v} salidas por verificar. Toca para verlas.`))}</button>` : ''}
     ${flow ? `<div class="bdday"><span>${esc(L2('Step: ', 'Paso: ') + L2(flow[1], flow[2]))}</span><button class="linkbtn" type="button" data-bdv="all">${esc(L2('See all', 'Ver todos'))}</button></div>` : rooms.length ? chips : ''}${body}</div>`;
 }
@@ -7576,12 +7578,12 @@ function bdRow(r, boss){
   const st = r.status, id = esc(r.id), clock = st === 'cleaning' || st === 'paused';
   const time = clock ? `<span class="bdclock" data-bdclock="${id}">${bdClock(bdSecs(r))}</span>` : r.mpr != null ? `<span class="bdmpr">${r.mpr} min</span>` : '';
   const opts = (['dirty', 'ready', 'insp', 'vacant', 'dnd', 'refused'].includes(st) ? [] : [st]).concat(['dirty', 'ready', 'insp', 'vacant', 'dnd', 'refused']);
-  const ctl = boss ? (st === 'insp' ? `<button class="btn sm bdinsb" type="button" data-bdinsp="${id}">🔍 ${esc(L2('Inspect', 'Inspeccionar'))}</button>` : '')
+  const ctl = boss ? (st === 'insp' ? `<button class="btn sm bdinsb" type="button" data-bdinsp="${id}">${ftIco('search')}${esc(L2('Inspect', 'Inspeccionar'))}</button>` : '')
       + `<select class="bdsel" data-bdset="${id}" data-st="${st}" aria-label="${esc(L2('Status of ', 'Estatus de la ') + r.room)}">${opts.map(k => `<option value="${k}" ${k === st ? 'selected' : ''}>${esc(bdSt(k))}</option>`).join('')}</select>`
       + `<button class="bdx" type="button" data-bdrm="${id}" aria-label="${esc(L2('Take off the board', 'Quitar del board'))}">×</button>`
     : `<span class="bdst" data-st="${st}">${esc(bdSt(st))}</span>`;
   const note = (st === 'returned' && r.note ? `<div class="bdrnote">↩ ${esc(r.note)}${r.photos ? ` · <button class="linkbtn" type="button" data-bdpics="${id}">${esc(L2(r.photos + (r.photos > 1 ? ' photos' : ' photo'), r.photos + (r.photos > 1 ? ' fotos' : ' foto')))}</button>` : ''}</div>` : '') + bdHkLine(r);
-  return `<div class="bdrow" data-st="${r.verify ? 'verify' : st}" data-bdid="${id}"><b class="bdnum">${esc(r.room)}</b>${boss ? `<select class="bdkind" data-bdkind="${id}" aria-label="${esc(L2('Check-out or Stayover, room ', 'Check-out o Stayover, cuarto ') + r.room)}">${['co', 'so'].map(k => `<option value="${k}" ${r.kind === k ? 'selected' : ''}>${bdKind(k)}</option>`).join('')}</select>` : `<span class="bdkind">${r.kind === 'so' ? 'SO' : 'CO'}</span>`}${bdBadges(r)}${time}${bdScore(r.score)}<span class="grow"></span>${bdFlagBtn(r)}${boss && r.to ? bdNoteBtn(r) : ''}<button class="bdrepi" type="button" data-bdrep="pick" data-room="${esc(r.room)}" aria-label="${esc(L2('Report for room ', 'Reportar en el cuarto ') + r.room)}" title="${esc(L2('Report maintenance or a lost item', 'Reportar mantenimiento u objeto olvidado'))}">🔧</button>${ctl}${note}${bdAsgNoteHtml(r)}</div>`;
+  return `<div class="bdrow" data-st="${r.verify ? 'verify' : st}" data-bdid="${id}"><div class="bdr1"><b class="bdnum">${esc(r.room)}</b>${boss ? `<select class="bdkind" data-bdkind="${id}" aria-label="${esc(L2('Check-out or Stayover, room ', 'Check-out o Stayover, cuarto ') + r.room)}">${['co', 'so'].map(k => `<option value="${k}" ${r.kind === k ? 'selected' : ''}>${bdKind(k)}</option>`).join('')}</select>` : `<span class="bdkind">${r.kind === 'so' ? 'SO' : 'CO'}</span>`}${bdBadges(r)}</div><div class="bdr2">${time}${bdScore(r.score)}<span class="grow"></span>${bdFlagBtn(r)}${boss && r.to ? bdNoteBtn(r) : ''}<button class="bdrepi" type="button" data-bdrep="pick" data-room="${esc(r.room)}" aria-label="${esc(L2('Report for room ', 'Reportar en el cuarto ') + r.room)}" title="${esc(L2('Report maintenance or a lost item', 'Reportar mantenimiento u objeto olvidado'))}">${ftIco('wrench')}</button></div><div class="bdr3">${ctl}</div>${note}${bdAsgNoteHtml(r)}</div>`;
 }
 // the red number on the Board: what waits on this person now
 function bdWaiting(d){
@@ -7783,7 +7785,7 @@ function bdHkLine(r){
   if (!(r.hk_note || n || nb || nn || r.nophoto || nsvList(r).length) || ['dirty', 'ready'].includes(r.status)) return '';
   const id = esc(r.id), ph = [nn ? L2('No service ', 'No quiere servicio ') + nn : '', nb ? L2('Before ', 'Antes ') + nb : '', n ? L2('After ', 'Después ') + n : ''].filter(Boolean).join(' · ');
   const ng = r.hk_note && bdBoss() && !norOrder(r) ? `<button class="linkbtn norgo" type="button" data-norgo="${id}">➜ ${esc(L2('Make it an order', 'Crear orden'))}</button>` : '';
-  return `<div class="bdhkn">${nsvLine(r)}${nsvLine(r) && (r.nophoto || r.hk_note || nn || nb || n) ? ' · ' : ''}${r.nophoto ? `<b class="bdnoph">📷✕ ${esc(L2('No photo: ', 'Sin foto: ') + r.nophoto)}</b>${r.hk_note || ph ? ' · ' : ''}` : ''}${r.hk_note ? `<b>⚠ ${esc(r.hk_note)}</b>` : ''}${ng}${r.hk_note && ph ? ' · ' : ''}${ph ? `<button class="linkbtn" type="button" data-bdpics="${id}">📷 ${esc(ph)}</button>` : ''}</div>`;
+  return `<div class="bdhkn">${nsvLine(r)}${nsvLine(r) && (r.nophoto || r.hk_note || nn || nb || n) ? ' · ' : ''}${r.nophoto ? `<b class="bdnoph">${ftIco('camoff')}${esc(L2('No photo: ', 'Sin foto: ') + r.nophoto)}</b>${r.hk_note || ph ? ' · ' : ''}` : ''}${r.hk_note ? `<b>${ftIco('alert')}${esc(r.hk_note)}</b>` : ''}${ng}${r.hk_note && ph ? ' · ' : ''}${ph ? `<button class="linkbtn" type="button" data-bdpics="${id}">${ftIco('camera')}${esc(ph)}</button>` : ''}</div>`;
 }
 function bdHkBox(r){
   const nb = +r.before_photos || 0;
@@ -8133,7 +8135,7 @@ function bwHead(){
     <label class="bwhotel"><span class="bwdot" aria-hidden="true"></span><span><small>Hotel</small>${hotel}</span></label>
     <div class="bwday"><b>${esc(day)}</b><span>${esc(L2(`${rooms.length} rooms on the board`, `${rooms.length} habitaciones en el board`) + (BD.date !== BD.today ? ' · ' + L2('not today', 'no es hoy') : ''))}</span></div>
     <div class="bwtabs" role="tablist" aria-label="Board">${tabs.map(([k, en, es, n, c]) => `<button type="button" role="tab" data-bwtab="${k}" aria-selected="${BW.tab === k}">${esc(L2(en, es))}${n ? `<i data-c="${c}">${n}</i>` : ''}</button>`).join('')}<button type="button" class="bwup" data-bwup>⬆ ${esc(L2('Upload Boards', 'Subir tablas'))}</button></div>
-    <div class="bwtools">${lang}<input type="date" id="bdDate" class="bddate" value="${esc(BD.date)}" aria-label="${esc(L2('Day', 'Día'))}"><button class="bdsnd" type="button" id="bdSnd" aria-pressed="${!!S.sound}" aria-label="${esc(S.sound ? L2('Sound on', 'Sonido activado') : L2('Sound off', 'Sonido apagado'))}">${S.sound ? '🔔' : '🔕'}</button></div>
+    <div class="bwtools">${lang}<input type="date" id="bdDate" class="bddate" value="${esc(BD.date)}" aria-label="${esc(L2('Day', 'Día'))}"><button class="bdsnd" type="button" id="bdSnd" aria-pressed="${!!S.sound}" aria-label="${esc(S.sound ? L2('Sound on', 'Sonido activado') : L2('Sound off', 'Sonido apagado'))}">${ftIco(S.sound ? 'bell' : 'belloff')}</button></div>
   </div>${BD.date !== BD.today ? `<div class="bdday"><span>${esc(L2('Showing ', 'Viendo ') + bdDay(BD.date))}</span><button class="linkbtn" type="button" data-bdtoday>${esc(L2('Back to today', 'Volver a hoy'))}</button></div>` : ''}`;
 }
 function bwAsgHtml(){
@@ -8331,7 +8333,7 @@ function bwlSheetHtml(){
    2) Vacant ready for Front desk: when the supervisor passes a check-out in inspection, Front desk gets "vacant and ready to sell",
       and HK Game Plan has a "Vacant ready" filter and a card with the rooms ready to sell, newest first. */
 const bwpTeam = () => { const rooms = (BD && BD.rooms) || []; return bwCols().filter(c => rooms.some(r => r.to === c.id)); };
-const bwpBtn = () => `<button type="button" class="btn sm bwpb" data-bwp="pick">🖨 ${esc(L2('Print', 'Imprimir'))}</button>`;
+const bwpBtn = () => `<button type="button" class="btn sm bwpb" data-bwp="pick">${ftIco('print')}${esc(L2('Print', 'Imprimir'))}</button>`;
 function bwpNote(r){
   const n = [], sv = bwSvc(r);
   if (sv && !sv.svc) n.push(L2('No service today', 'Sin servicio hoy')); else if (sv && sv.lim) n.push(L2('Limited service (2-night stay)', 'Servicio limitado (estancia de 2 noches)'));
@@ -11550,7 +11552,7 @@ function hmPostHtml(p){
   return `<article class="hmpost${p.pinned ? ' pin' : ''}${fresh ? ' fresh' : ''}" data-hmp="${esc(p.id)}">
     <header><span class="av hmav${avClass(p.staff_id)}">${esc(initials(p.author))}</span><div class="grow"><b>${esc(p.author)}${from ? ` <span class="hmhchip${from === 'ALL' ? ' all' : ''}" style="--hc:${hmHot(from)}">${esc(hmFromName(from))}</span>` : ''}</b>
       <span class="hmmeta">${esc(hmAgo(p.at))}${p.edited ? ' · ' + esc(L2('edited', 'editado')) : ''}</span></div>
-      ${p.pinned ? `<span class="hmpinb">📌 ${esc(L2('Pinned', 'Fijado'))}</span>` : ''}${fresh ? `<span class="hmnew">${esc(L2('New', 'Nuevo'))}</span>` : ''}
+      ${p.pinned ? `<span class="hmpinb">${ftIco('pin')}${esc(L2('Pinned', 'Fijado'))}</span>` : ''}${fresh ? `<span class="hmnew">${esc(L2('New', 'Nuevo'))}</span>` : ''}
       ${p.can_edit || p.can_delete ? `<button type="button" class="iconbtn hmmore" data-hmmore aria-label="${esc(L2('Post options', 'Opciones'))}">⋯</button>` : ''}</header>
     <div class="hmbody">${esc(p.body).replace(/\n/g, '<br>')}</div>
     ${p.photo ? `<div class="hmph">${ph ? `<img src="${esc(ph)}" alt="${esc(L2('Photo', 'Foto'))}" data-hmzoom>` : `<div class="hmphl">${esc(L2('Loading photo…', 'Cargando foto…'))}</div>`}</div>` : ''}
@@ -11562,7 +11564,7 @@ function hmComposerHtml(){
   return `<form class="hmcomp" id="hmComp"><textarea id="hmText" rows="2" maxlength="2000" placeholder="${esc(L2('Share an announcement with the team…', 'Comparte un anuncio con el equipo…'))}">${esc(dr.body)}</textarea>
     ${dr.photo ? `<div class="hmprev"><img src="${esc(dr.photo)}" alt=""><button type="button" class="linkbtn" data-hmphdel>${esc(L2('Remove photo', 'Quitar foto'))}</button></div>` : ''}
     <div class="hmcrow"><button type="button" class="iconbtn" data-hmphoto aria-label="${esc(L2('Add a photo', 'Agregar foto'))}" title="${esc(L2('Add a photo', 'Agregar foto'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
-      <button type="button" class="hmchip${dr.pin ? ' on' : ''}" data-hmpin aria-pressed="${dr.pin}">📌 ${esc(L2('Pin', 'Fijar'))}</button>
+      <button type="button" class="hmchip${dr.pin ? ' on' : ''}" data-hmpin aria-pressed="${dr.pin}">${ftIco('pin')}${esc(L2('Pin', 'Fijar'))}</button>
       <span class="grow"></span><button type="submit" class="btn pri sm" ${HM.sending ? 'disabled' : ''}>${esc(L2('Post', 'Publicar'))}</button></div>
     ${d.can_post_all ? `<div class="hmfrom hmfromsel" role="radiogroup" aria-label="${esc(L2('Post from', 'Publicar desde'))}"><span>${esc(L2('Post from', 'Publicar desde'))}</span>
       <button type="button" role="radio" class="hmchip hot${dr.all ? '' : ' on'}" style="--hc:${hmHot(d.hotel)}" data-hmall="0" aria-checked="${!dr.all}">${esc(hotelShort(d.hotel))}</button>
@@ -12573,7 +12575,7 @@ function bdFlagBtn(r){
   if (!S.me || !(bdBoss() || bdDesk() || r.to === S.me.id)) return '';
   if (!('noshow' in r) && r.kind !== 'co' && r.ext === 'none') return '';               // before the database update: only Pending check out
   const on = r.noshow || r.ext === 'pending' || r.status === 'refused', t = (bdDesk() || bdBoss()) && r.kind === 'so' ? 'DND · No Show' : 'No Show · Pending check out';
-  return `<button class="bdrepi bdflag${on ? ' on' : ''}" type="button" data-bdflag="${esc(r.id)}" aria-label="${esc(t + ' · ' + L2('room ', 'cuarto ') + r.room)}" title="${esc(t)}">⚑</button>`;
+  return `<button class="bdrepi bdflag${on ? ' on' : ''}" type="button" data-bdflag="${esc(r.id)}" aria-label="${esc(t + ' · ' + L2('room ', 'cuarto ') + r.room)}" title="${esc(t)}">${ftIco('flag')}</button>`;
 }
 function bdFlag(id){
   const r = (BD && BD.rooms || []).find(x => x.id === id); if (!r) return;
@@ -12664,11 +12666,11 @@ const BD_NOTE_PRE = [['Full service', 'Full service'], ['Extra towels', 'Extra t
 function bdHasNote(){ return !!BD && (BD.rooms || []).some(r => 'asg_note' in r); }
 function bdAsgNoteHtml(r){
   if (!r || !r.asg_note) return '';
-  return `<div class="bdasgn"><span aria-hidden="true">💬</span><span class="grow"><b>${esc(r.asg_note)}</b>${r.asg_note_by ? `<small>${esc(hxFirst(r.asg_note_by))}</small>` : ''}</span></div>`;
+  return `<div class="bdasgn">${ftIco('msg')}<span class="grow"><b>${esc(r.asg_note)}</b>${r.asg_note_by ? `<small>${esc(hxFirst(r.asg_note_by))}</small>` : ''}</span></div>`;
 }
 function bdNoteBtn(r){
   if (!bdHasNote()) return '';
-  return `<button class="bdrepi bdntb${r.asg_note ? ' on' : ''}" type="button" data-bdnote="${esc(r.id)}" aria-label="${esc(L2('Comment for room ', 'Comentario para el cuarto ') + r.room)}" title="${esc(r.asg_note || L2('Add a comment for the housekeeper', 'Poner un comentario para la housekeeper'))}">💬</button>`;
+  return `<button class="bdrepi bdntb${r.asg_note ? ' on' : ''}" type="button" data-bdnote="${esc(r.id)}" aria-label="${esc(L2('Comment for room ', 'Comentario para el cuarto ') + r.room)}" title="${esc(r.asg_note || L2('Add a comment for the housekeeper', 'Poner un comentario para la housekeeper'))}">${ftIco('msg')}</button>`;
 }
 function bdNoteEdit(ids){
   if (!bdHasNote()) return toast(esc(L2('Comments turn on with the database update.', 'Los comentarios se activan con la actualización de la base de datos.')));
@@ -18435,7 +18437,7 @@ document.addEventListener('click', e => {
 const PT = {on: false, key: '', boot: null, chans: [], prefs: {}, cur: null, scope: 'one', hotel: null, tab: 'ch', s: 'idle',
   ws: null, ref: 0, jref: {}, hb: null, retry: 0, floor: {}, pres: {}, queue: [], playing: null, log: null, logMore: true, q: '', fch: '',
   missed: 0, rec: null, stream: null, streamT: null, t0: 0, secT: null, pend: false, pri: false, mine: null, label: '', nextTry: 0};
-const PT_PREF0 = {floating_button_enabled: true, floating_position_json: {edge: 'right', y_percent: 72}, ptt_mode: 'hold', roger_beeps_enabled: true,
+const PT_PREF0 = {floating_button_enabled: true, floating_position_json: {edge: 'right', dock: true, v: 2}, ptt_mode: 'hold', roger_beeps_enabled: true,
   haptics_enabled: true, dnd_mode: 'off', rx_volume: 0.9, default_channel_id: null, monitor_channel_ids: []};
 function ptAllowed(){ return !!(S.me && S.token && !(S.menuHid || []).includes('radio')); } // a declaration: the menu may ask before this line runs
 const ptP = () => ({...PT_PREF0, ...(PT.prefs || {})});
@@ -18705,11 +18707,15 @@ function ptFab(){
   }
   f.hidden = !PT.on || !ptP().floating_button_enabled; ptPlace(); ptLabel();
 }
-function ptPos(){ let p = null; try { p = JSON.parse(localStorage.getItem('fsptt.pos') || 'null'); } catch {} return p && p.edge ? p : (ptP().floating_position_json || {edge: 'right', y_percent: 72}); }
+function ptPos(){ let p = null; try { p = JSON.parse(localStorage.getItem('fsptt.pos') || 'null'); } catch {} if (p && p.edge && p.v === 2) return p; const s = ptP().floating_position_json; return s && s.edge && s.v === 2 ? s : {edge: 'right', dock: true, v: 2}; }
 function ptPlace(){
-  const f = $('#ptFab'); if (!f || f.hidden) return; const p = ptPos(), W = window.innerWidth, Hh = window.innerHeight;
-  f.classList.toggle('l', p.edge === 'left'); f.style.left = (p.edge === 'left' ? 12 : W - 76) + 'px';
-  f.style.top = Math.max(70, Math.min(Hh - 170, (Number(p.y_percent) || 72) / 100 * Hh)) + 'px';
+  const f = $('#ptFab'), root = document.documentElement; if (!f) return;
+  if (f.hidden) { root.style.setProperty('--ptdock', '0'); return; }
+  if (f.classList.contains('drag')) return;
+  const p = ptPos(), W = window.innerWidth, Hh = window.innerHeight, nb = ptNavB();
+  f.classList.toggle('l', p.edge === 'left'); f.classList.toggle('dock', !!p.dock); f.style.left = (p.edge === 'left' ? 12 : W - 76) + 'px';
+  f.style.top = (p.dock ? Hh - nb - 64 : Math.max(70, Math.min(Hh - nb - 64, (Number(p.y_percent) || 72) / 100 * Hh))) + 'px';
+  root.style.setProperty('--ptdock', p.dock && p.edge !== 'left' ? '1' : '0');
 }
 function ptLabel(){
   const f = $('#ptFab'), l = $('#ptFlab'); if (!f || !l) return;
@@ -18740,7 +18746,8 @@ function ptFabWire(f){
   const up = () => {
     if (!down) return; down = null;
     if (drag) { drag = false; f.classList.remove('drag');
-      const p = {edge: f.offsetLeft + 32 < window.innerWidth / 2 ? 'left' : 'right', y_percent: Math.round(f.offsetTop / window.innerHeight * 100)};
+      const right = f.offsetLeft + 32 >= window.innerWidth / 2, low = f.offsetTop + 64 > window.innerHeight - ptNavB() - 90;
+      const p = right && low ? {edge: 'right', dock: true, v: 2} : {edge: right ? 'right' : 'left', y_percent: Math.round(f.offsetTop / window.innerHeight * 100), v: 2};
       try { localStorage.setItem('fsptt.pos', JSON.stringify(p)); } catch {} ptPlace(); ptPrefSave({floating_position_json: p}, true); return; }
     if (ptP().ptt_mode === 'hold') { if (holdT) { clearTimeout(holdT); holdT = null; ptQuick(); } else ptStop(false); }
     else { if (PT.s === 'tx' || PT.pend) ptStop(false); else ptStart(); }
@@ -18909,7 +18916,7 @@ function ptWire(box){
     if (k === 'rx_volume') v = Number(v) / 100; if (k === 'default_channel_id' && !v) v = null;
     ptPrefSave({[k]: v}); if (k === 'dnd_mode') PT.missed = 0; ptFab(); if (k === 'rx_volume') ptTone(PT_RX);
   });
-  const rs = $('#ptReset'); if (rs) rs.onclick = () => { try { localStorage.removeItem('fsptt.pos'); } catch {} ptPrefSave({floating_position_json: {edge: 'right', y_percent: 72}}); ptPlace(); };
+  const rs = $('#ptReset'); if (rs) rs.onclick = () => { try { localStorage.removeItem('fsptt.pos'); } catch {} ptPrefSave({floating_position_json: {edge: 'right', dock: true, v: 2}}); ptPlace(); };
   const mt = $('#ptMicTest'); if (mt) mt.onclick = () => ptMicTest(mt);
   const ms = $('#ptMicSel'); if (ms) ms.onchange = () => { try { localStorage.setItem('fsptt.mic', ms.value); localStorage.setItem('fsptt.micfb', '0'); } catch {} ptMicClose(); toast(esc(L2('Saved on this device', 'Guardado en este equipo')), 'new'); };
 }
@@ -20592,7 +20599,8 @@ function smPrint(){
   // Back to top: shows on a list scrolled far down, hides at the top and when you change sections
   const app = $('#app'), btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'fs-top'; btn.hidden = true; btn.setAttribute('data-noi18n', '');
-  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>' + esc(L2('Back to top', 'Volver arriba'));
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span class="fs-top-t">' + esc(L2('Back to top', 'Volver arriba')) + '</span>';
+  btn.setAttribute('aria-label', L2('Back to top', 'Volver arriba')); btn.title = L2('Back to top', 'Volver arriba');
   if (app) app.appendChild(btn);
   const SKIP = '#feed, #tabs, .tabs, #modal, .hpk, .rdnav, [role="dialog"], [aria-modal="true"]';
   let tgt = null, raf = 0;
@@ -23317,5 +23325,37 @@ function ahForm(h){
   setTimeout(() => { const f = isNew ? $('#ahName') : $('#ahShort'); if (f) f.focus(); }, 30);
 }
 
+/* ===== 2.25.29 "top" on the phone (Franklin, Dec 22: "hagamos que se vea top"): no new look, the live screens polished.
+   One set of line icons in place of emojis, the Radio button docked low on the right above the bottom bar with its channel on one line,
+   a small round Back to top above it, room cards with a fixed layout, one Assign button and one banner at the top of the Board ===== */
+function ftIco(k, c){
+  const P = {
+    search: '<circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.2-4.2"/>',
+    broom: '<path d="m20 3-6.6 6.6"/><path d="M10.9 8.6 15.4 13l-1.5 1.6c-1.8 1.8-5 3-9.4 3.5.5-4.4 1.7-7.7 3.5-9.4z"/><path d="m8.6 15.4-2.2 2.2M11.6 16.8 10 19"/>',
+    bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+    belloff: '<path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.7 4.7 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/>',
+    print: '<path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/>',
+    chart: '<path d="M3 3v18h18"/><path d="M8 17v-4M13 17V8M18 17v-7"/>',
+    flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
+    msg: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+    camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
+    camoff: '<path d="m2 2 20 20"/><path d="M7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16"/><path d="M9.5 4h5L17 7h3a2 2 0 0 1 2 2v7.5"/><path d="M14.1 15.1a3 3 0 1 1-4.2-4.2"/>',
+    alert: '<path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4M12 17h.01"/>',
+    bed: '<path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/>',
+    wait: '<path d="M5 22h14M5 2h14"/><path d="M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2"/>',
+    pin: '<path d="M12 17v5"/><path d="M9 10.8a2 2 0 0 1-1.1 1.8l-1.8.9A2 2 0 0 0 5 15.2v.8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.8a2 2 0 0 0-1.1-1.8l-1.8-.9a2 2 0 0 1-1.1-1.8V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>'
+  };
+  return `<svg class="fti${c ? ' ' + c : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k] || ''}</svg>`;
+}
+// true while the orange "rooms with no housekeeper" banner is on the Board: then the Master board keeps no second Assign button and no yellow banner
+var FT_WARN = false;
+// the Radio button sits above the phone's bottom bar; the bar can come and go (keyboard, sign in), so it is placed again now and then
+function ptNavB(){
+  const n = document.querySelector('.app:not([hidden]) .rdnav'), r = n && n.getClientRects().length ? n.getBoundingClientRect() : null;
+  return (r && r.height ? Math.max(0, window.innerHeight - r.top) : 0) + 14;
+}
+setInterval(() => { try { ptPlace(); } catch {} }, 1500);
+try { if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { try { ptPlace(); } catch {} }); } catch {}
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();
