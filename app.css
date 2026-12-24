@@ -6957,3 +6957,5 @@ html.rb2 .bwcol .bwr,html.rb2 .bwfree .bwr{background:var(--in)}
 html.rb2 .bwcol .bwr[aria-pressed="true"],html.rb2 .bwfree .bwr[aria-pressed="true"]{background:var(--accent-soft)}
 html.rb2 .tdc .order{border-radius:16px}
 @media (min-width:900px){html.rb2 #view-home .inner{max-width:1320px;padding-bottom:30px}}
+/* 2.25.36 list of sounds */
+.fsxp .nfrow{width:100%}.fsxb{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#6A4DF4;color:#fff}

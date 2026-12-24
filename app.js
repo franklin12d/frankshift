@@ -1665,53 +1665,99 @@ function toast(html, cls){
   while ($('#toasts').children.length > 4) $('#toasts').lastChild.remove();
 }
 let actx = null;
-function audio(){ try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); return actx; } catch { return null; } }
-['pointerdown','keydown','touchend'].forEach(ev => document.addEventListener(ev, () => audio(), {once:true, passive:true}));
+function audio(){ try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state !== 'running') { const p = actx.resume(); if (p && p.catch) p.catch(() => {}); } return actx; } catch { return null; } }
+['pointerdown','keydown','touchend'].forEach(ev => document.addEventListener(ev, () => { if (!actx || actx.state !== 'running') audio(); }, {passive:true}));
 function note(c, t, f, dur, vol, type){
   const o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), g2 = c.createGain();
   o.type = type || 'sine'; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 2.01; g2.gain.value = .22;
   g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
   o.connect(g); o2.connect(g2).connect(g); g.connect(c.destination); o.start(t); o2.start(t); o.stop(t + dur + .05); o2.stop(t + dur + .05);
 }
-// FrankShift signature: a soft three-note bell, G5 - D6 - G6. Urgent: a sharper two-tone call, played twice.
-function chime(kind, force){
-  if (!S.sound && !force) return;
-  const c = audio(); if (!c) return; const t = c.currentTime + .03;
-  if (kind === 'eng' || kind === 'engUrgent') {
-    // engineering: three quick knocks and a rising ring, like a hammer on a pipe; twice when urgent
-    const reps = kind === 'engUrgent' ? [0, 1.05] : [0];
-    reps.forEach(o => { [0, .11, .22].forEach(d => note(c, t + o + d, 392, .09, .24, 'square'));
-      note(c, t + o + .4, 784, .55, .2, 'triangle'); note(c, t + o + .4, 1175, .5, .08); });
-    if (navigator.vibrate) navigator.vibrate(kind === 'engUrgent' ? [90, 70, 90, 70, 90, 220, 650, 300, 90, 70, 90, 70, 90, 220, 900] : [90, 70, 90, 70, 90, 220, 650]);
-  } else if (kind === 'edit') {
-    // an order changed: two quick rising pings, a light double tap
-    [[988, 0], [1319, .12], [988, .34], [1319, .46]].forEach(([f, d]) => note(c, t + d, f, .16, .14, 'triangle'));
-    if (navigator.vibrate) navigator.vibrate([60, 50, 60, 50, 60]);
-  } else if (kind === 'urgent') {
-    [0, .16, .32, .62, .78, .94].forEach((d, i) => note(c, t + d, i % 2 ? 1175 : 1568, .14, .22, 'triangle'));
-    if (navigator.vibrate) navigator.vibrate([200, 90, 200, 90, 400]);
-  } else {
-    [[784, 0], [1175, .09], [1568, .18]].forEach(([f, d], i) => note(c, t + d, f, i === 2 ? .9 : .5, .16));
-    if (navigator.vibrate) navigator.vibrate(120);
+/* FrankShift sounds: original, made by math at the moment they are needed (no audio files).
+   A sound is a list of strokes [start s, pitch Hz, length s, strength, instrument, end pitch Hz (optional glide)].
+   lv = final peak (0 to 1), dr = how much it is pushed (denser = louder in a noisy room). */
+const FSX_I = { // instrument: partials [ratio, strength, length], a = attack s, hold = steady tone, n = noise share
+  bell:  {p: [[.5, .18, 1.1], [1, 1, 1], [2, .6, .65], [2.76, .42, .4], [4.07, .22, .2]], a: .002},
+  glass: {p: [[1, 1, 1], [2.01, .35, .5], [5.2, .14, .1]], a: .002},
+  mar:   {p: [[1, 1, 1], [3.93, .4, .25], [9.2, .12, .07]], a: .002},
+  wood:  {p: [[1, 1, 1], [1.62, .55, .6], [2.7, .3, .35]], a: .001, n: .5},
+  pipe:  {p: [[1, 1, 1], [2.76, .75, .7], [5.4, .45, .4], [8.93, .18, .2]], a: .001},
+  brush: {p: [], a: .03, n: 1, hold: 1},
+  flute: {p: [[1, 1, 1], [2, .16, 1], [3, .06, 1]], a: .018, hold: 1, n: .02},
+  sq:    {p: [[1, 1, 1], [3, .33, 1], [5, .2, 1], [7, .1, 1]], a: .003, hold: 1}
+};
+function fsxRender(s, sr){
+  const end = Math.max(...s.n.map(x => x[0] + x[2])) + .06, N = Math.ceil(end * sr), out = new Float32Array(N);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 1073741823.5 - 1;
+  for (const [t, f, d, v, k, f2] of s.n) {
+    const I = FSX_I[k], i0 = Math.round(t * sr), n = Math.min(N - i0, Math.round((I.hold ? d : d * 1.05) * sr)), rel = Math.min(.035, d * .3);
+    const env = (x, m) => { const a = Math.min(1, x / I.a); return I.hold ? a * Math.min(1, Math.max(0, (d - x) / rel)) : a * Math.exp(-5.2 * x / (d * m)) * Math.min(1, Math.max(0, (d * 1.05 - x) / .01)); };
+    for (const [r, amp, m] of I.p) {
+      if (Math.max(f, f2 || 0) * r > sr * .45) continue;
+      let ph = 0; const w = 2 * Math.PI * r / sr;
+      for (let i = 0; i < n; i++) { const x = i / sr; ph += w * (f2 ? f * Math.pow(f2 / f, x / d) : f); out[i0 + i] += v * amp * env(x, m) * Math.sin(ph); }
+    }
+    if (I.n) { // noise shaped around the pitch
+      const q = 2 * Math.sin(Math.PI * Math.min(f, sr / 7) / sr); let lo = 0, bp = 0; const m = I.hold ? 1 : .25;
+      for (let i = 0; i < n; i++) { const hi = rnd() - lo - .55 * bp; bp += q * hi; lo += q * bp; out[i0 + i] += v * I.n * 1.4 * env(i / sr, m) * bp; }
+    }
   }
+  const pk0 = out.reduce((m, x) => Math.max(m, Math.abs(x)), 0) || 1, dr = s.dr || 1.6; let pk = 0;
+  for (let i = 0; i < N; i++) { out[i] = Math.tanh(out[i] / pk0 * dr); pk = Math.max(pk, Math.abs(out[i])); }
+  for (let i = 0; i < N; i++) out[i] *= s.lv / pk;
+  return out;
 }
-const beep = () => chime('normal');
-// which tone wins when several things arrive at once: urgent, then engineering, then the usual bell
-const SRANK = {normal: 1, eng: 2, urgent: 3, engUrgent: 4};
-function pickSound(cur, o, u){ const k = o.category === 'maintenance' ? (u ? 'engUrgent' : 'eng') : u ? 'urgent' : 'normal'; return !cur || SRANK[k] > SRANK[cur] ? k : cur; }
-const pipOn = () => ls.get('sc.pip', true);
-function pip(force){
+const fsxRep = (n, at, up) => at.flatMap((o, i) => n.map(x => { const y = x.slice(), m = up ? Math.pow(up, i) : 1; y[0] += o; y[1] *= m; if (y[5]) y[5] *= m; return y; }));
+const FSX_KNOCK = [[0, 620, .16, 1, 'pipe'], [.13, 620, .16, 1, 'pipe'], [.26, 620, .16, 1, 'pipe'], [.46, 930, .75, 1, 'pipe']];
+const FSX_ALA = [0, .11, .22].flatMap(t => [[t, 1319, .2, 1, 'bell'], [t, 1319, .09, .7, 'sq']]).concat([[.33, 1976, .45, 1, 'bell'], [.33, 1976, .22, .7, 'sq']]);
+const FSX = {
+  urgent: {lv: .92, dr: 3, n: fsxRep(FSX_ALA, [0, .62, 1.24])},
+  engUrgent: {lv: .92, dr: 3, n: FSX_KNOCK.map(x => x[0] === .46 ? [.46, 930, .4, 1, 'pipe'] : x).concat(fsxRep(FSX_ALA, [.86, 1.48]))},
+  alarm: {lv: .95, dr: 2.6, n: [0, .85].flatMap(o => Array.from({length: 13}, (_, i) => [o + i * .045, i % 2 ? 2093 : 1865, .09, 1, 'bell']))},
+  guest: {lv: .81, dr: 2, n: [[0, 1318, .7, 1, 'bell'], [.3, 988, .8, 1, 'bell'], [.75, 1318, .3, .8, 'glass'], [.9, 1661, .8, 1, 'bell']]},
+  mine: {lv: .49, dr: 1.6, n: [[0, 1100, .2, 1, 'flute', 2000], [.3, 1500, .13, 1, 'flute', 2350], [.47, 2350, .26, 1, 'flute', 1400]]},
+  normal: {lv: .77, dr: 1.9, n: [[0, 784, .3, .9, 'bell'], [.1, 1175, .35, 1, 'bell'], [.2, 1568, .5, 1, 'bell'], [.42, 1976, .9, 1, 'bell']]},
+  eng: {lv: .95, dr: 2, n: FSX_KNOCK},
+  mention: {lv: .91, dr: 1.8, n: [[0, 1050, .08, 1, 'wood'], [.13, 1400, .08, 1, 'wood'], [.3, 2093, .5, .8, 'glass']]},
+  insp: {lv: .64, dr: 1.8, n: [1047, 1319, 1568, 2093, 2637, 3136].map((f, i) => [i * .055, f, i === 5 ? .7 : .2, 1, 'glass'])},
+  clean: {lv: .83, dr: 1.8, n: [[0, 3600, .13, 1, 'brush'], [.2, 3600, .13, 1, 'brush'], [.42, 1397, .6, 1, 'mar'], [.42, 1760, .6, .8, 'mar']]},
+  back: {lv: .93, dr: 2, n: fsxRep([[0, 1568, .2, 1, 'mar'], [.13, 1245, .2, 1, 'mar'], [.26, 932, .3, 1, 'mar']], [0, .5])},
+  laundry: {lv: .67, dr: 2, n: [0, .22, .4, .55, .68, .79, .88].map((t, i) => [t, i % 2 ? 1175 : 784, .16, 1, 'mar']).concat([[1.02, 1568, .9, 1, 'bell']])},
+  edit: {lv: .67, dr: 1.7, n: [[0, 1760, .12, 1, 'mar'], [.1, 1175, .12, 1, 'mar'], [.32, 1175, .12, 1, 'mar'], [.42, 1760, .3, 1, 'mar']]},
+  offline: {lv: .87, dr: 1.7, n: [[0, 740, .3, 1, 'mar'], [.28, 554, .35, 1, 'mar'], [.56, 392, .5, 1, 'mar']]},
+  start: {lv: .42, dr: 1.4, n: [[0, 1047, .14, .9, 'mar'], [.08, 1568, .3, 1, 'mar']]},
+  done: {lv: .44, dr: 1.5, n: [[0, 1319, .16, .9, 'glass'], [.07, 1568, .18, 1, 'glass'], [.14, 2093, .3, 1, 'glass'], [.24, 2637, .7, 1, 'bell']]},
+  chat: {lv: .22, dr: 1.4, n: [[0, 900, .055, 1, 'flute', 1500], [.09, 1200, .055, .8, 'flute', 1800]]},
+  tap: {lv: .22, dr: 1.2, n: [[0, 1800, .03, 1, 'wood']]},
+  scan: {lv: .34, dr: 1.6, n: [[0, 2100, .09, 1, 'sq']]}
+};
+// vibration for each one (Android); taps and chat do not vibrate
+const FSX_VIB = {urgent: [200, 90, 200, 90, 400], eng: [90, 70, 90, 70, 90, 220, 650], engUrgent: [90, 70, 90, 70, 90, 220, 650, 300, 90, 70, 90, 70, 90, 220, 900],
+  alarm: [500, 200, 500], guest: [160, 90, 260], mine: [60, 50, 60, 50, 200], normal: 120, mention: [60, 60, 60], insp: [60, 50, 160], clean: [60, 50, 160],
+  back: [60, 50, 60, 50, 60], laundry: [250, 120, 250], edit: [60, 50, 60, 50, 60], start: 40, done: [30, 40, 60], scan: 70};
+const FSX_SOFT = new Set(['start', 'done', 'chat', 'tap', 'scan']), FSX_BUF = {}; let fsxEnd = 0, fsxNode = null;
+// plays one sound. Two notices at the same moment wait for each other instead of ringing on top; a soft sound never waits
+function fsxPlay(k, force){
   if (!S.sound && !force) return;
-  const c = audio(); if (!c) return;
-  note(c, c.currentTime + .02, 880, .07, .07);
+  const s = FSX[k] || FSX.normal, c = audio(); if (!c) return;
+  if (FSX_VIB[k] && navigator.vibrate) navigator.vibrate(FSX_VIB[k]);
+  const asked = Date.now(), go = () => { try {
+    if (Date.now() - asked > 1500) return; // the browser woke the sound up too late: a late ring only confuses
+    let b = FSX_BUF[k]; if (!b) { const x = fsxRender(s, 44100); b = c.createBuffer(1, x.length, 44100); b.getChannelData(0).set(x); FSX_BUF[k] = b; }
+    let t = c.currentTime + .03; if (!FSX_SOFT.has(k)) { const w = fsxEnd + .15; if (w > t) { if (w - t > 4 && !/rgent|alarm/.test(k)) return; t = Math.min(w, t + 6); } fsxEnd = t + b.duration; }
+    const n = c.createBufferSource(); n.buffer = b; n.connect(c.destination); n.start(t); fsxNode = n; } catch {} };
+  if (c.state === 'running') go(); else { try { const p = c.resume(); if (p && p.then) p.then(go, () => {}); else go(); } catch {} }
 }
-// "I'm on it": two quick rising notes. "Done": a bright three-note sparkle.
-function fx(kind){
-  if (!S.sound) return;
-  const c = audio(); if (!c) return; const t = c.currentTime + .02;
-  if (kind === 'start') { [[1047, 0], [1568, .08]].forEach(([f, d], i) => note(c, t + d, f, i ? .32 : .16, .14)); if (navigator.vibrate) navigator.vibrate(40); }
-  else { [[1319, 0], [1568, .07], [2093, .14]].forEach(([f, d], i) => note(c, t + d, f, i === 2 ? .7 : .22, .15, 'triangle')); if (navigator.vibrate) navigator.vibrate([30, 40, 60]); }
-}
+const chime = (kind, force) => fsxPlay(kind, force);
+const beep = () => chime('normal');
+// which sound wins when several things arrive at once: the most pressing one
+const SRANK = {mention: 1, normal: 2, mine: 3, guest: 4, eng: 5, urgent: 6, engUrgent: 7};
+const topSound = (cur, k) => !cur || SRANK[k] > SRANK[cur] ? k : cur;
+function pickSound(cur, o, u, mine){ return topSound(cur, o.category === 'maintenance' ? (u ? 'engUrgent' : 'eng') : u ? 'urgent' : o.guest ? 'guest' : mine ? 'mine' : 'normal'); }
+const pipOn = () => ls.get('sc.pip', true);
+// a tap on a button: a tiny click, so it is never mistaken for a chat message
+const pip = force => fsxPlay('tap', force);
+const fx = kind => fsxPlay(kind === 'start' ? 'start' : 'done');
 function setSoundIcon(){ $('#soundWave').style.display = S.sound ? '' : 'none'; const sl = S.sound ? L2('Sound for new orders: on', 'Sonido de órdenes nuevas: activado') : L2('Sound for new orders: off', 'Sonido de órdenes nuevas: apagado'); $('#soundBtn').setAttribute('aria-label', sl); $('#soundBtn').title = sl; }
 
 /* ===== hotel switch: only for people who can work in more than one hotel ===== */
@@ -1786,7 +1832,7 @@ async function refresh(){
         const pa = S.knownAsg.get(o.id);
         if (prev !== undefined && prev === o.status && pa !== S.me.id && o.assigned_to === S.me.id && (o.status === 'open' || o.status === 'in_progress') && !isLater(o)) {
           const u = prioOf(o).level === 'urgent';
-          if ((onShift() || u) && (u || nfOn('order'))) { toast(`<b>Assigned to you · ${esc(o.ticket)}</b> ${esc(o.summary)}`, u ? 'new urgent' : 'new'); newSound = pickSound(newSound, o, u); } }
+          if ((onShift() || u) && (u || nfOn('order'))) { toast(`<b>Assigned to you · ${esc(o.ticket)}</b> ${esc(o.summary)}`, u ? 'new urgent' : 'new'); newSound = pickSound(newSound, o, u, true); } }
         if (prev === 'open' && o.status === 'in_progress' && o.created_by === S.me.id && o.assigned_to !== S.me.id && nfOn('status')) {
           toast(`<b>${esc(o.assigned_name || 'Someone')} is on it</b> ${esc(o.ticket)} · ${esc(o.summary)}`, 'new'); startSound = true; }
         if ((prev === 'open' || prev === 'in_progress') && o.status === 'dismissed' && o.created_by === S.me.id && o.done_by_id !== S.me.id && nfOn('status')) {
@@ -1803,7 +1849,7 @@ async function refresh(){
       if (!S.firstLoad && !S.knownMsg.has(m.id) && m.staff_id !== S.me.id) newMsg = true;
       if (!S.firstLoad && !S.knownMsg.has(m.id) && mentionsMe(m)) {
         const u = msgUrgent(m);
-        if ((onShift() || u) && (u || nfOn('mention'))) { toast(`<b>@ ${esc(m.author)}</b> ${esc(!m.body ? 'Sent a photo' : m.body.length > 90 ? m.body.slice(0, 90) + '…' : m.body)}`, u ? 'new urgent' : 'new'); newSound = u ? 'urgent' : (newSound || 'normal'); }
+        if ((onShift() || u) && (u || nfOn('mention'))) { toast(`<b>@ ${esc(m.author)}</b> ${esc(!m.body ? 'Sent a photo' : m.body.length > 90 ? m.body.slice(0, 90) + '…' : m.body)}`, u ? 'new urgent' : 'new'); newSound = topSound(newSound, u ? 'urgent' : 'mention'); }
       }
       S.knownMsg.add(m.id);
     });
@@ -1813,12 +1859,12 @@ async function refresh(){
       if (!S.firstLoad && !S.knownReset.has(rk) && nfOn('reset')) {
         if (x.locked) toast(`<span data-noi18n><b>${esc(L2('Account locked', 'Cuenta bloqueada'))}</b> ${esc(x.name)} (${esc(x.user)}). ${esc(L2('Too many wrong PINs. If it was not them, nothing to do; if it was, reset the PIN in Manager.', 'Muchos PIN equivocados. Si no fue esa persona, no hay que hacer nada; si fue, reinicia el PIN en Gerente.'))}</span>`, 'new');
         else toast(`<b>PIN reset request</b> ${esc(x.name)} (${esc(x.user)}). Open Manager to reset it.`, 'new');
-        newSound = newSound || 'normal'; }
+        newSound = topSound(newSound, 'mention'); }
       S.knownReset.add(rk);
     });
     $('#teamCnt').textContent = S.resets.length || '';
     teamPendRender();
-    if (newSound) chime(newSound); else if (editSound) chime('edit'); else if (doneSound) fx('done'); else if (startSound) fx('start'); else if (newMsg && pipOn() && onShift()) pip();
+    if (newSound) chime(newSound); else if (editSound) chime('edit'); else if (doneSound) fx('done'); else if (startSound) fx('start'); else if (newMsg && pipOn() && onShift()) chime('chat');
     syncAvatars();
     const sig = JSON.stringify(d);
     if (S.firstLoad || sig !== S.lastSig) { S.lastSig = sig; render(); }
@@ -3615,7 +3661,7 @@ $('#whoBtn').onclick = () => {
   ${workAsHtml()}<div class="sect"><h3>App</h3><p class="hint">${esc(appLabel())}</p>${standalone ? '' : '<button class="btn sm pri" id="mInstall">Install app</button>'}</div>
   <div class="sect" data-noi18n><h3>${esc(L2('Notifications', 'Notificaciones'))}</h3>${nfSectHtml()}</div>
   <div class="sect"><h3>Sounds</h3><p class="hint">FrankShift has its own tone for new orders and a stronger one for urgent orders.</p>
-  <div class="sound-test"><button class="btn sm" id="tNormal">Play new order</button><button class="btn sm" id="tUrgent">Play urgent</button><button class="btn sm" id="tPip">Play chat pip</button></div></div>
+  <div class="sound-test"><button class="btn sm" id="tNormal">Play new order</button><button class="btn sm" id="tUrgent">Play urgent</button><button class="btn sm" id="tPip">Play chat pip</button><button class="btn sm" type="button" data-fsxopen data-noi18n>${esc(L2('Hear all the sounds', 'Oír todos los sonidos'))}</button></div></div>
   <p class="small">On a shared phone or computer, sign out at the end of your shift.</p>
   <div class="btnrow"><button class="btn pri" id="soBtn">Sign out</button><button class="btn" data-close>Close</button></div>`);
   $('#soBtn').onclick = () => { closeModal(); signOut(false); };
@@ -3629,7 +3675,7 @@ $('#whoBtn').onclick = () => {
   };
   $('#tNormal').onclick = () => chime('normal', true);
   $('#tUrgent').onclick = () => chime('urgent', true);
-  $('#tPip').onclick = () => pip(true);
+  $('#tPip').onclick = () => chime('chat', true);
   wireAlerts();
 };
 function openChangePin(){
@@ -3670,7 +3716,7 @@ function openSettings(){
     </form></div>
   <div class="sect setsect" data-noi18n><h3>${esc(L2('Notifications', 'Notificaciones'))}</h3>${nfSectHtml()}</div>
   <div class="sect setsect"><h3>Security</h3><p class="hint">Change your PIN any time. Other phones signed in as you are signed out.</p><button class="btn sm" id="sPin">Change PIN</button></div>
-  <div class="sect setsect"><h3>Chat pip</h3><p class="hint">A soft pip for each new chat message. Alerts meant for you keep their own tone.</p>${segHtml('pip', pipOn() ? 'on' : 'off', [['on', 'On'], ['off', 'Off']])}</div>
+  <div class="sect setsect"><h3>Chat pip</h3><p class="hint">A soft pip for each new chat message. Alerts meant for you keep their own tone.</p>${segHtml('pip', pipOn() ? 'on' : 'off', [['on', 'On'], ['off', 'Off']])}<div class="btnrow" style="margin-top:10px"><button class="btn sm" type="button" data-fsxopen data-noi18n>${esc(L2('Hear all the sounds', 'Oír todos los sonidos'))}</button></div></div>
   <div class="sect setsect"><h3>Language</h3><div data-noi18n>${segHtml('lang', LANG, [['en', 'English'], ['es', 'Español'], ['pt', 'Português'], ['ht', 'Kreyòl']])}</div></div>
   <div class="sect setsect"><h3>Appearance</h3><p class="hint">Auto follows your phone: light by day, dark if your phone is in dark mode. The whole app, chat included, uses the same colors.</p>${segHtml('theme', THEME, [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']])}</div>
   ${S.owner ? `<div class="sect setsect xa-sect" data-noi18n><h3>${esc(L2('XP and motivation', 'XP y motivación'))}</h3><p class="hint">${esc(L2('Only your account sees this. XP per task, promos, challenges, and tasks that give or take XP, by department, position or person.', 'Solo tu cuenta ve esto. XP por tarea, promos, retos y tareas que dan o quitan XP, por departamento, puesto o persona.'))}</p><button type="button" class="btn sm pri" data-xaopen>${esc(L2('Open', 'Abrir'))}</button></div>` : ''}
@@ -3920,7 +3966,7 @@ function renderAlarmBar(){
     <button type="button" class="btn sm okb" data-al="done" data-aid="${a.id}">Done</button><button type="button" class="btn sm" data-al="snooze" data-aid="${a.id}">10 more min</button><button type="button" class="btn sm" data-al="open">Open</button>`;
   bar.hidden = false;
   const key = a.id + ':' + a.due_at, last = S.alarmRung.get(key) || 0;
-  if (now - last > 60000) { S.alarmRung.set(key, now); chime('urgent', true); }
+  if (now - last > 60000) { S.alarmRung.set(key, now); chime('alarm', true); }
 }
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-al]'); if (!b) return;
@@ -4688,8 +4734,9 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.35';
+const APP_VERSION = '2.25.36';
 const CHANGES = [
+  {v: '2.25.36', d: '2026-12-24', en: ['New sounds: each kind of notice has its own, louder and easier to tell apart in a noisy hotel. Urgent is now the loudest. Hear all the sounds, in Settings, plays each one and says what it means.'], es: ['Sonidos nuevos: cada tipo de aviso tiene el suyo, más fuerte y más fácil de distinguir con ruido. Lo urgente ahora es lo más fuerte. Oír todos los sonidos, en Ajustes, toca cada uno y dice qué significa.']},
   {v: '2.25.32', d: '2026-12-23', en:['Projects: a project can be in hotel areas that are not rooms, like the parking lot, the street and driveway, the lobby or the pool. Mark them in the new Hotel areas list when you create or edit it. A project can have areas, rooms or both, and each area is ticked off like a room.'], es:['Proyectos: un proyecto puede ser en zonas del hotel que no son habitaciones, como el estacionamiento, la calle y entrada, el lobby o la piscina. Márcalas en la lista nueva Zonas del hotel al crearlo o editarlo. Un proyecto puede tener zonas, habitaciones o las dos, y cada zona se marca como lista igual que una habitación.']},
   {v:'2.25.31', d:'2026-12-23', en:['Breakfast Inventory: when you print the BREAKFAST ORDER you can pick Only what is ordered (the lines marked to order, with their quantity and comment) or Everything, as before. The phone remembers your pick.'], es:['Breakfast Inventory: al imprimir el BREAKFAST ORDER puedes escoger Solo lo que se pide (las líneas marcadas para pedir, con su cantidad y comentario) o Todo, como antes. El teléfono recuerda lo que escogiste.']},
   {v: '2.25.30', d: '2026-12-22', en:['Team & users: the red number in the menu now has its list at the top of Team, under Pending. Each one says who asked for a new PIN (or whose account locked) and when, with Reset PIN or Not needed. Someone who signs in with their own PIN after asking no longer counts.'], es:['Equipo y usuarios: el número rojo del menú ahora tiene su lista arriba en Equipo, en Pendiente. Cada uno dice quién pidió un PIN nuevo (o a quién se le bloqueó la cuenta) y cuándo, con Reiniciar PIN o Ya no hace falta. Quien entra con su propio PIN después de pedirlo ya no cuenta.']},
@@ -5462,7 +5509,7 @@ function lnTick(){
       flip = true;
       const mine = S.me && l.by_id === S.me.id;
       if (mine || S.tab === 'laundry') {
-        chime('normal', mine);
+        chime('laundry', mine);
         toast(`<b>${esc(lnName(l.machine))}</b> <span>${esc(L2('finished. Ready to unload.', 'terminó. Lista para sacar.'))}</span>`);
       }
     }
@@ -7621,7 +7668,7 @@ function bdSet(d, quiet){
       if (ver.length) toast(esc(L2('To verify (past check-out time): ', 'Por verificar (pasó la hora de salida): ') + list(ver)), 'new');
       if (rest.length) toast(esc((d.boss ? L2('Ready to be inspected: ', 'Listo para inspección: ') : d.strip ? L2('Vacant, ready to strip: ', 'Vacía, lista para stripear: ') : L2('Ready to clean: ', 'Listo para limpiar: ')) + list(rest)), 'new');
       if (d.boss) rest.filter(r => r.status === 'insp' && r.hk_note).forEach(r => toast(esc(L2('Detail in room ', 'Detalle en el cuarto ') + r.room + ': ' + r.hk_note), 'new'));
-      chime(back.length || ver.length ? 'edit' : 'normal');
+      chime(back.length || ver.length ? 'back' : d.boss ? 'insp' : 'clean');
     }
   }
   BDSeen = now;
@@ -9990,11 +10037,7 @@ function pkFrame(video, max){
   const k = Math.min(1, max / Math.max(vw, vh)), c = document.createElement('canvas');
   c.width = Math.round(vw * k); c.height = Math.round(vh * k); c.getContext('2d').drawImage(video, 0, 0, c.width, c.height); return c;
 }
-function pkBeep(){
-  try { if (navigator.vibrate) navigator.vibrate(70); } catch {}
-  try { const a = PK.audio; if (!a) return; const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 1320; g.gain.value = .08;
-    o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .09); } catch {}
-}
+function pkBeep(){ chime('scan', true); }
 function pkStopCam(){
   const s = PK.cam; PK.cam = null; PK.scanOn = false; clearTimeout(PK.scanT);
   if (s) try { s.getTracks().forEach(t => t.stop()); } catch {}
@@ -21694,7 +21737,7 @@ async function rwDue(){
   const fresh = due.filter(x => x.ring && !RW.rung.has(x.id));
   if (!fresh.length) { if (due.length && S.tab === 'rview') rwLoad(true); return; }
   fresh.forEach(x => RW.rung.add(x.id));
-  chime('urgent', true);
+  chime('alarm', true);
   fresh.forEach(x => { if (!x.rang_at) call('sc_rv_note_act', {p_id: x.id, p_act: 'rang'}).catch(() => {}); });
   if (S.tab === 'rview') rwLoad(true);
   const x = fresh[0];
@@ -23638,5 +23681,44 @@ const RBI = (() => { const ic = p => `<svg viewBox="0 0 24 24" fill="none" strok
   const rn0 = render; render = function(){ const r = rn0.apply(this, arguments); if (S.tab === 'home') { ordPaint(); actPaint(); chartPaint(); } return r; };
   let rz = null; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (S.tab === 'home') chartPaint(); }, 120); });
 })();
+/* ===== Sounds: the list where each person hears what every sound means (Settings and account) ===== */
+const FSX_LIST = [
+  ['urgent', 'Urgent', 'Urgente', 'An urgent order or mention.', 'Una orden o mención urgente.', 'Um pedido ou menção urgente.', 'Yon kòmand oswa mansyon ijan.'],
+  ['engUrgent', 'Urgent maintenance', 'Mantenimiento urgente', 'An urgent maintenance order.', 'Una orden urgente de mantenimiento.', 'Um pedido urgente de manutenção.', 'Yon kòmand antretyen ijan.'],
+  ['alarm', 'Alarm and reminder', 'Alarma y recordatorio', 'A Pass-on alarm or a room reminder.', 'Una alarma de Entregas o el recordatorio de una habitación.', 'Um alarme de Pass-on ou o lembrete de um quarto.', 'Yon alam Pass-on oswa rapèl yon chanm.'],
+  ['guest', 'Asked by a guest', 'Pedido de un huésped', 'A new order that a guest asked for.', 'Una orden nueva que pidió un huésped.', 'Um pedido novo feito por um hóspede.', 'Yon nouvo kòmand yon kliyan mande.'],
+  ['mine', 'Assigned to you', 'Asignada a ti', 'Someone gave you an order.', 'Alguien te asignó una orden.', 'Alguém passou um pedido para você.', 'Yon moun ba ou yon kòmand.'],
+  ['normal', 'New order', 'Pedido nuevo', 'A new order for your department.', 'Una orden nueva de tu departamento.', 'Um pedido novo do seu departamento.', 'Yon nouvo kòmand pou depatman ou.'],
+  ['eng', 'Maintenance', 'Mantenimiento', 'A new maintenance order.', 'Una orden nueva de mantenimiento.', 'Um pedido novo de manutenção.', 'Yon nouvo kòmand antretyen.'],
+  ['mention', 'You are mentioned', 'Te mencionan', 'Someone wrote @ to you in the chat.', 'Alguien te escribió con @ en el chat.', 'Alguém escreveu @ para você no chat.', 'Yon moun ekri ou ak @ nan chat la.'],
+  ['insp', 'Ready to inspect', 'Listo para inspección', 'A room waits for the supervisor.', 'Un cuarto espera a la supervisora.', 'Um quarto espera a supervisora.', 'Yon chanm ap tann sipèvizè a.'],
+  ['clean', 'Ready to clean', 'Listo para limpiar', 'A room is waiting for you on the Board.', 'Un cuarto te espera en el Board.', 'Um quarto espera por você no Board.', 'Yon chanm ap tann ou sou Board la.'],
+  ['back', 'Sent back or to verify', 'Devuelto o por verificar', 'A room has to be fixed or checked.', 'Hay que corregir o verificar un cuarto.', 'É preciso corrigir ou verificar um quarto.', 'Fòk yo korije oswa verifye yon chanm.'],
+  ['laundry', 'Load finished', 'Carga terminada', 'A washer or dryer is ready to unload.', 'Una lavadora o secadora está lista para sacar.', 'Uma lavadora ou secadora está pronta para esvaziar.', 'Yon machin lave oswa sechwa pare pou vide.'],
+  ['edit', 'Order changed', 'Orden cambiada', 'Someone changed an order of yours.', 'Alguien cambió una orden tuya.', 'Alguém mudou um pedido seu.', 'Yon moun chanje yon kòmand ou.'],
+  ['offline', 'No connection', 'Sin conexión', 'The internet went away.', 'Se fue el internet.', 'A internet caiu.', 'Entènèt la ale.'],
+  ['start', "I'm on it", 'Voy', 'An order or room was started.', 'Se empezó una orden o un cuarto.', 'Um pedido ou quarto foi começado.', 'Yo kòmanse yon kòmand oswa yon chanm.'],
+  ['done', 'Done', 'Hecho', 'An order or room was finished.', 'Se terminó una orden o un cuarto.', 'Um pedido ou quarto foi concluído.', 'Yo fini yon kòmand oswa yon chanm.'],
+  ['chat', 'Chat message', 'Mensaje de chat', 'A new message in the chat.', 'Un mensaje nuevo en el chat.', 'Uma mensagem nova no chat.', 'Yon nouvo mesaj nan chat la.']];
+if (XON) [...FSX_LIST.map(x => [x[3], x[5], x[6]]), ['Urgent', 'Urgente', 'Ijan'], ['Urgent maintenance', 'Manutenção urgente', 'Antretyen ijan'], ['Alarm and reminder', 'Alarme e lembrete', 'Alam ak rapèl'], ['Asked by a guest', 'Pedido de um hóspede', 'Yon kliyan mande'],
+  ['Assigned to you', 'Atribuído a você', 'Asiyen ba ou'], ['New order', 'Pedido novo', 'Nouvo kòmand'], ['Maintenance', 'Manutenção', 'Antretyen'], ['You are mentioned', 'Mencionaram você', 'Yo mansyone ou'], ['Ready to inspect', 'Pronto para inspeção', 'Pare pou enspeksyon'],
+  ['Ready to clean', 'Pronto para limpar', 'Pare pou netwaye'], ['Sent back or to verify', 'Devolvido ou a verificar', 'Retounen oswa pou verifye'], ['Load finished', 'Carga terminada', 'Chaj la fini'], ['Order changed', 'Pedido alterado', 'Kòmand chanje'], ['No connection', 'Sem conexão', 'Pa gen koneksyon'],
+  ["I'm on it", 'Estou indo', 'M ap vini'], ['Done', 'Concluído', 'Fini'], ['Chat message', 'Mensagem de chat', 'Mesaj chat'], ['Sounds', 'Sons', 'Son yo'], ['Hear all the sounds', 'Ouvir todos os sons', 'Tande tout son yo'], ['Play', 'Tocar', 'Jwe'],
+  ['Tap one to hear it. They are the same for everyone.', 'Toque em um para ouvir. São iguais para todos.', 'Tape youn pou tande li. Yo menm pou tout moun.'],
+  ['With FrankShift closed, the phone rings with its own tone.', 'Com o FrankShift fechado, o telefone toca com o próprio tom.', 'Lè FrankShift fèmen, telefòn nan sonnen ak pwòp ton pa li.']]
+  .forEach(x => { if (!XMAP.has(x[0])) XMAP.set(x[0], x[1 + XI]); });
+function openSounds(){
+  openModal(`<div data-noi18n class="fsxp"><h2>${esc(L2('Sounds', 'Sonidos'))}</h2><p class="lead">${esc(L2('Tap one to hear it. They are the same for everyone.', 'Toca uno para oírlo. Son los mismos para todos.'))}</p>
+    ${FSX_LIST.map(x => `<button type="button" class="nfrow" data-fsx="${x[0]}"><span class="nftx"><b>${esc(L2(x[1], x[2]))}</b><span>${esc(L2(x[3], x[4]))}</span></span><span class="fsxb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M8 5v14l11-7z"/></svg></span></button>`).join('')}
+    <p class="hint" style="margin-top:12px">${esc(L2('With FrankShift closed, the phone rings with its own tone.', 'Con FrankShift cerrado, el teléfono suena con su propio tono.'))}</p>
+    <div class="btnrow"><button class="btn pri" data-close>${esc(L2('Done', 'Listo'))}</button></div></div>`);
+  $('#modalBody').querySelectorAll('[data-fsx]').forEach(b => b.onclick = () => { try { if (fsxNode) fsxNode.stop(); } catch {} fsxEnd = 0; fsxPlay(b.dataset.fsx, true); });
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-fsxopen]')) openSounds(); });
+// the internet went away: one low sound, only if it is still away after 4 seconds, and at most every 5 minutes
+let fsxOffAt = 0;
+window.addEventListener('offline', () => setTimeout(() => {
+  if (navigator.onLine !== false || document.visibilityState !== 'visible' || !S.token || !S.me || !onShift() || Date.now() - fsxOffAt < 300e3) return;
+  fsxOffAt = Date.now(); fsxPlay('offline'); }, 4000));
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();
