@@ -4688,7 +4688,7 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.33';
+const APP_VERSION = '2.25.34';
 const CHANGES = [
   {v: '2.25.32', d: '2026-12-23', en:['Projects: a project can be in hotel areas that are not rooms, like the parking lot, the street and driveway, the lobby or the pool. Mark them in the new Hotel areas list when you create or edit it. A project can have areas, rooms or both, and each area is ticked off like a room.'], es:['Proyectos: un proyecto puede ser en zonas del hotel que no son habitaciones, como el estacionamiento, la calle y entrada, el lobby o la piscina. Márcalas en la lista nueva Zonas del hotel al crearlo o editarlo. Un proyecto puede tener zonas, habitaciones o las dos, y cada zona se marca como lista igual que una habitación.']},
   {v:'2.25.31', d:'2026-12-23', en:['Breakfast Inventory: when you print the BREAKFAST ORDER you can pick Only what is ordered (the lines marked to order, with their quantity and comment) or Everything, as before. The phone remembers your pick.'], es:['Breakfast Inventory: al imprimir el BREAKFAST ORDER puedes escoger Solo lo que se pide (las líneas marcadas para pedir, con su cantidad y comentario) o Todo, como antes. El teléfono recuerda lo que escogiste.']},
@@ -23511,6 +23511,133 @@ const RBI = (() => { const ic = p => `<svg viewBox="0 0 24 24" fill="none" strok
   // the phone's own bar takes the color of the frame
   const th0 = applyTheme; applyTheme = function(){ th0.apply(this, arguments); document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', themeNow() === 'dark' ? '#15131F' : '#5838E0')); }; applyTheme();
   try { paintMenu(); } catch {}
+})();
+/* ===== New frame, part 2: Home shows the day at a glance from data the app already loads, and keeps every card it had ===== */
+[['Through the day, against yesterday', 'Ao longo do dia, contra ontem', 'Pandan jounen an, parapò ak yè'], ['Through the day', 'Ao longo do dia', 'Pandan jounen an'], ['vs yesterday', 'vs. ontem', 'parapò ak yè'], ['Rooms today', 'Quartos hoje', 'Chanm jodi a'], ['Who has it', 'Quem está com ele', 'Kiyès ki genyen l'], [' · Room ', ' · Quarto ', ' · Chanm '], ['Nobody yet', 'Ninguém ainda', 'Pèsonn poko genyen l'], ['4 AM SynXis forecast', 'Previsão do SynXis, 4 AM', 'Previzyon SynXis, 4 AM'], ['Day off request', 'Pedir folga', 'Mande jou konje'], ['Pace of the day', 'Ritmo do dia', 'Rit jounen an'], ['Open Board', 'Abrir Board', 'Louvri Board'], ['Rooms by status', 'Quartos por estado', 'Chanm selon eta yo'], ['Rooms finished', 'Quartos terminados', 'Chanm ki fini'], ['Minutes per room', 'Minutos por quarto', 'Minit pou chak chanm'], ['Requests closed', 'Pedidos fechados', 'Demann ki fèmen'], ['rooms ready now', 'quartos prontos agora', 'chanm ki pare kounye a'], ['still occupied', 'ainda ocupados', 'toujou okipe'], ['serviced today', 'com serviço feito', 'ki jwenn sèvis jodi a']].forEach(([k, p, h]) => { if (XON && !XMAP.has(k)) XMAP.set(k, XI ? h : p); });
+(function fsRb2(){
+  const on = () => document.documentElement.classList.contains('rb2'), I = RBI; if (!on()) return;
+  const RB = {metric: 'ready', seg: 'all', yb: null, yk: ''};
+  /* ---- Home ---- */
+  const seesBoard = () => catTabOk('board') && BD && BD.h === (S.hotel && S.hotel.id) && BD.date === BD.today && (BD.rooms || []).length > 0;
+  const seesOrders = () => catTabOk('todo');
+  const minOf = ms => { const p = new Intl.DateTimeFormat('en-US', {timeZone: TZ, hour: 'numeric', minute: 'numeric', hour12: false}).formatToParts(new Date(ms)), g = k => +p.find(x => x.type === k).value; return g('hour') % 24 * 60 + g('minute'); };
+  async function yLoad(){ // yesterday's Board, once a day, only for who can already look at another day
+    if (!seesBoard() || !BD.boss) return; const k = BD.h + BD.today; if (RB.yk === k) return; RB.yk = k; RB.yb = null;
+    try { const y = await call('sc_board', {p_date: hmAdd(BD.today, -1)}); if (y && y.date !== BD.today) { RB.yb = y; if (S.tab === 'home') chartPaint(); } } catch {}
+  }
+  async function bLoad(){ // who can open the Board but doesn't get it in the background (sub manager): bring it for Home, at most once a minute, with no sounds
+    const h = S.hotel && S.hotel.id; if (!h || !catTabOk('board') || (typeof bdWatch === 'function' && bdWatch()) || BDDate || (RB.bh === h && Date.now() - RB.bt < 60000)) return; RB.bh = h; RB.bt = Date.now();
+    try { const d = await call('sc_board', {p_date: null}); if (d && S.hotel && S.hotel.id === h) bdSet(d, true); } catch {}
+  }
+  const fin = d => ((d && d.rooms) || []).filter(r => r.finished_at && r.mpr != null).map(r => ({m: minOf(bdT(r.finished_at)), v: +r.mpr}));
+  const ordDone = day => (S.orders || []).filter(o => o.status === 'done' && o.done_at && new Date(o.done_at).toLocaleDateString('en-CA', {timeZone: TZ}) === day).map(o => ({m: minOf(o.done_at), v: 1}));
+  const HRS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
+  function metrics(){
+    const now = minOf(Date.now()), day = mpToday(), out = [];
+    const cum = (l, m) => l.filter(x => x.m <= m).length, avg = (l, m) => { const a = l.filter(x => x.m <= m); return a.length ? Math.round(a.reduce((s, x) => s + x.v, 0) / a.length * 10) / 10 : null; };
+    const mk = (k, en, es, T0, Y0, f, less) => { const pts = l => HRS.map(h => f(l, h * 60)), t = HRS.map((h, i) => h * 60 <= now ? pts(T0)[i] : null), a = f(T0, now), b = Y0 ? f(Y0, now) : null;
+      out.push({k, n: L2(en, es), v: a, t, last: {m: now, v: a}, y: Y0 ? pts(Y0) : null, d: a != null && b != null ? Math.round((a - b) * 10) / 10 : null, less}); };
+    if (seesBoard()) { const a = fin(BD), y = RB.yb ? fin(RB.yb) : null; mk('ready', 'Rooms finished', 'Cuartos terminados', a, y, cum); if (BD.boss) mk('mpr', 'Minutes per room', 'Minutos por cuarto', a, y, avg, true); } // the hotel's average is for who runs the Board
+    // no yesterday here: the app only gets the requests of the last hours, so yesterday could come out short
+    if (seesOrders()) mk('ord', 'Requests closed', 'Pedidos cerrados', ordDone(day), null, cum);
+    return out;
+  }
+  const smooth = p => typeof kpiSmooth === 'function' ? kpiSmooth(p) : 'M' + p.map(x => x.join(' ')).join('L');
+  function chartPaint(){
+    const box = $('#rbChart'); if (!box) return; const M = metrics(); if (!M.length) return;
+    const c = M.find(x => x.k === RB.metric) || M[0], W = Math.max(280, Math.round(box.clientWidth || 600)), H = 230, L = 30, R = 10, T = 12, B = 26;
+    const all = (c.t || []).concat(c.y || [], [c.v]).filter(v => v != null), top = Math.max(4, ...all), st = [1, 2, 5, 10, 20, 25, 50, 100].find(s => top / s <= 5) || 200, hi = Math.ceil(top / st) * st;
+    const x = m => L + (m - HRS[0] * 60) / ((HRS.length - 1) * 60) * (W - L - R), y = v => T + (1 - v / hi) * (H - T - B);
+    const line = a => a.map((v, i) => v == null ? null : [x(HRS[i] * 60), y(v)]).filter(Boolean), tp = line(c.t); if (c.last.v != null && c.last.m > HRS[0] * 60 && c.last.m < 18 * 60) tp.push([x(c.last.m), y(c.last.v)]);
+    const yp = c.y ? line(c.y) : [], hl = h => new Date(2000, 0, 1, h).toLocaleTimeString(LOCALE, {hour: 'numeric'}), e = tp[tp.length - 1], every = W < 420 ? 2 : 1; let grid = ''; for (let v = 0; v <= hi; v += st) grid += `<line class="g" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+    const lab = h => hl(h).replace(/\s*[ap]\.?\s*m\.?/i, '') + (h < 12 ? 'a' : 'p');
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(c.n + '. ' + L2('Now', 'Ahora') + ': ' + (c.v ?? '—'))}"><defs><linearGradient id="rbGr" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.26"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:.04"/></linearGradient></defs>
+      ${grid}${HRS.map((h, i) => i % every ? '' : `<text x="${x(h * 60)}" y="${H - 6}" text-anchor="middle">${esc(lab(h))}</text>`).join('')}
+      ${tp.length > 1 ? `<path d="${smooth(tp)} L${e[0]} ${y(0)} L${tp[0][0]} ${y(0)} Z" fill="url(#rbGr)"/>` : ''}
+      ${yp.length > 1 ? `<path d="${smooth(yp)}" fill="none" style="stroke:var(--ink-3)" stroke-width="1.8" stroke-dasharray="4 4"/>` : ''}
+      ${tp.length > 1 ? `<path d="${smooth(tp)}" fill="none" style="stroke:var(--accent)" stroke-width="2.4" stroke-linecap="round"/>` : ''}
+      ${e ? `<circle cx="${e[0]}" cy="${e[1]}" r="5" style="fill:var(--accent);stroke:var(--in)" stroke-width="2.5"/>` : ''}<g id="rbHv" visibility="hidden"><line y1="${T}" y2="${H - B}" style="stroke:var(--ink-3)" stroke-dasharray="3 3"/><circle r="4.5" style="fill:var(--in);stroke:var(--accent)" stroke-width="2.4"/><circle r="4" style="fill:var(--ink-3)"/></g></svg><div class="rbtip" hidden></div>`;
+    const lg = $('#rbLg'); if (lg) lg.innerHTML = `<span>${esc(c.y ? L2('Through the day, against yesterday', 'Durante el día, contra ayer') : L2('Through the day', 'Durante el día'))}</span><span><i></i>${esc(L2('Today', 'Hoy'))}</span>${c.y ? `<span><i class="y"></i>${esc(L2('Yesterday', 'Ayer'))}</span>` : ''}`;
+    const hv = box.querySelector('#rbHv'), tip = box.querySelector('.rbtip');
+    const move = ev => { const r = box.getBoundingClientRect(), px = (ev.clientX - r.left) / (r.width || W) * W, i = Math.max(0, Math.min(HRS.length - 1, Math.round((px - L) / ((W - L - R) / (HRS.length - 1))))), h = HRS[i], a = c.t[i], b = c.y ? c.y[i] : null, X = x(h * 60); if (a == null && b == null) return;
+      hv.setAttribute('visibility', 'visible'); const [ln, c1, c2] = hv.children; ln.setAttribute('x1', X); ln.setAttribute('x2', X); [[c1, a], [c2, b]].forEach(([n, v]) => { n.setAttribute('visibility', v == null ? 'hidden' : 'inherit'); if (v != null) { n.setAttribute('cx', X); n.setAttribute('cy', y(v)); } });
+      tip.innerHTML = `<b>${esc(hl(h))}</b>${a != null ? `<span>${esc(L2('Today', 'Hoy'))}: <b>${a}</b></span>` : ''}${b != null ? `<span>${esc(L2('Yesterday', 'Ayer'))}: <b>${b}</b></span>` : ''}`; tip.hidden = false;
+      const s = (r.width || W) / W, tw = tip.offsetWidth || 110; tip.style.left = Math.max(0, Math.min((r.width || W) - tw, X * s + (X > W * .6 ? -tw - 12 : 12))) + 'px'; tip.style.top = '18px'; };
+    const out = () => { hv.setAttribute('visibility', 'hidden'); tip.hidden = true; };
+    const sv = box.firstElementChild; sv.addEventListener('pointermove', move); sv.addEventListener('pointerdown', move); sv.addEventListener('pointerleave', out);
+    const mb = $('#rbM'); if (mb) mb.innerHTML = M.map(m => { const good = m.d == null || !m.d ? '' : (m.less ? m.d < 0 : m.d > 0) ? ' class="up"' : ' class="dn"';
+      return `<button type="button" data-rbm="${m.k}" aria-pressed="${m.k === c.k}"><span>${esc(m.n)}</span><b>${m.v ?? '—'}</b>${m.d == null ? '' : `<em${good}>${m.d > 0 ? '↗ +' : m.d < 0 ? '↘ −' : ''}${Math.abs(m.d)} ${esc(L2('vs yesterday', 'vs. ayer'))}</em>`}</button>`; }).join('');
+  }
+  // rooms of the day by where they are now
+  const ST = [['ok', 'Ready', 'Listos', 'var(--ok)', r => r.status === 'vacant'], ['insp', 'To inspect', 'Por inspeccionar', '#D97706', r => r.status === 'insp'], ['cln', 'Cleaning', 'Limpiando', 'var(--accent)', r => ['cleaning', 'paused', 'returned'].includes(r.status)],
+    ['todo', 'Waiting', 'Por limpiar', '#C3B6F7', r => ['dirty', 'ready'].includes(r.status)], ['off', 'No service', 'Sin servicio', '#64748B', r => ['dnd', 'refused'].includes(r.status)]];
+  function ringPaint(){
+    const box = $('#rbRing'); if (!box || !seesBoard()) return; const rs = BD.rooms, N = rs.length, Rr = 70, C = 2 * Math.PI * Rr, gap = 5; let at = 0;
+    const L = ST.map(s => [...s, rs.filter(s[4]).length]).filter(s => s[5]), ver = rs.filter(r => r.verify).length;
+    const arcs = L.map(s => { const len = s[5] / N * C, a = `<circle cx="86" cy="86" r="${Rr}" fill="none" style="stroke:${s[3]}" stroke-width="15" stroke-dasharray="${Math.max(2, len - gap).toFixed(1)} ${(C - Math.max(2, len - gap)).toFixed(1)}" stroke-dashoffset="${(-at - gap / 2).toFixed(1)}" transform="rotate(-90 86 86)"/>`; at += len; return a; }).join('');
+    box.innerHTML = `<svg viewBox="0 0 172 172" role="img" aria-label="${esc(L.map(s => L2(s[1], s[2]) + ' ' + s[5]).join(', '))}">${arcs}<text class="s" x="86" y="80">${esc(L2('Rooms today', 'Cuartos hoy'))}</text><text x="86" y="107">${N}</text></svg>
+      <div class="rbls">${L.map(s => `<button type="button" data-hmgo="board"><i style="--c:${s[3]}"></i><span>${esc(L2(s[1], s[2]))}</span><span>${s[5]}</span><b>${Math.round(s[5] / N * 100)}%</b></button>`).join('')}</div>
+      ${ver ? `<button type="button" class="rbal" data-hmgo="board">${I.clock}<span>${esc(L2(ver + (ver === 1 ? ' check-out to verify' : ' check-outs to verify'), ver + (ver === 1 ? ' salida por verificar' : ' salidas por verificar')))}</span><b>${esc(L2('Review', 'Revisar'))}</b></button>` : ''}`;
+  }
+  const OST = {open: ['New', 'Nuevo', 'var(--high)'], in_progress: ['In progress', 'En proceso', 'var(--accent)'], paused: ['Paused', 'En pausa', 'var(--ink-3)'], done: ['Done', 'Listo', 'var(--ok)']}, OC = {housekeeping: ['var(--accent)', 'bed'], maintenance: ['#C2410C', 'tool'], frontdesk: ['#2563EB', 'bell']};
+  function ordPaint(){
+    const box = $('#rbOrd'); if (!box) return; const cats = tdCats('all'), day = mpToday(), sees = (S.orders || []).filter(o => cats.includes(o.category) && !isLater(o)), today = o => o.done_at && new Date(o.done_at).toLocaleDateString('en-CA', {timeZone: TZ}) === day;
+    const F = [['all', 'All', 'Todos', o => tdLive(o) || (o.status === 'done' && today(o))], ['open', 'New', 'Nuevos', o => o.status === 'open'], ['in_progress', 'In progress', 'En proceso', o => o.status === 'in_progress'], ['done', 'Done', 'Listos', o => o.status === 'done' && today(o)]];
+    const f = F.find(x => x[0] === RB.seg) || F[0], rank = {open: 0, in_progress: 1, done: 2}, l = sees.filter(f[3]).sort((a, b) => rank[a.status] - rank[b.status] || (a.status === 'done' ? b.done_at - a.done_at : prioOf(b).score - prioOf(a).score || a.created_at - b.created_at)).slice(0, 7);
+    const sg = $('#rbSeg'); if (sg) sg.innerHTML = F.map(x => `<button type="button" data-rbs="${x[0]}" aria-pressed="${x[0] === f[0]}">${esc(L2(x[1], x[2]))}</button>`).join('');
+    box.innerHTML = l.length ? `<div class="rbtr h"><span>${esc(L2('Request', 'Pedido'))}</span><span class="n" style="font-weight:500;color:inherit">${esc(L2('Room', 'Cuarto'))}</span><span class="w">${esc(L2('Who has it', 'Quién lo tiene'))}</span><span class="s">${esc(L2('Status', 'Estado'))}</span><span class="t">${esc(L2('Time', 'Hora'))}</span></div>` + l.map(o => { const s = OST[isPaused(o) ? 'paused' : o.status] || OST.open, c = OC[o.category] || OC.housekeeping, w = fdWhat(o.summary || '');
+      return `<button type="button" class="rbtr" data-rbo="${esc(o.id)}"><span class="o" style="--c:${c[0]}"><i>${I[c[1]]}</i><span><b>${esc(w.charAt(0).toUpperCase() + w.slice(1))}</b><small>${esc(o.ticket)}${window.innerWidth < 700 && o.room ? esc(L2(' · Room ', ' · Cuarto ') + o.room) : ''}${o.guest ? ' · ' + esc(L2('Guest', 'Huésped')) : ''}</small></span></span><span class="n">${esc(o.room || '—')}</span><span class="w">${esc(o.assigned_name || L2('Nobody yet', 'Nadie todavía'))}</span><span class="s"><span class="rbst" style="--c:${s[2]}">${esc(L2(s[0], s[1]))}</span></span><span class="t">${esc(fmtTime(o.done_at && o.status === 'done' ? o.done_at : o.created_at))}</span></button>`; }).join('')
+      : `<div class="rbno">${esc(L2('Nothing here right now.', 'Nada aquí por ahora.'))}</div>`;
+  }
+  const FC = {urg: ['#DC2626', 'bell'], eng: ['#C2410C', 'tool'], new: ['var(--accent)', 'bell'], start: ['var(--high)', 'play'], done: ['var(--ok)', 'ok'], closed: ['var(--ink-3)', 'ok'], edit: ['var(--ink-3)', 're'], at: ['var(--accent)', 'chat'], chat: ['#2563EB', 'chat'], lost: ['#0E7490', 'box']};
+  function actPaint(){ const box = $('#rbAct'); if (!box) return; const l = fdItems().slice(0, 6);
+    box.innerHTML = l.length ? l.map(x => { const c = FC[x.c] || FC.new; return `<button type="button" ${x.oid ? `data-rbo="${esc(x.oid)}"` : x.mid ? `data-rbmsg="${esc(x.mid)}"` : 'data-hmgo="lost"'}><i style="--c:${c[0]}">${I[c[1]]}</i><span><b>${esc(x.t)}</b><span>${esc(x.s)}</span><em>${esc(fdAgo(x.at))}</em></span></button>`; }).join('') : `<div class="rbno">${esc(L2('Nothing in the last 24 hours.', 'Nada en las últimas 24 horas.'))}</div>`; }
+  function kpiRow(){
+    const d = HM.d; if (!d || !d.kpi_ok) return ''; const k = d.kpi, rs = seesBoard() ? BD.rooms : null, n = f => rs.filter(f).length, line = (a, en, es) => a == null ? '' : `<div class="rbkd"><b>${a}</b> ${esc(L2(en, es))}</div>`;
+    const head = `<header><h3>${esc(L2('Today at the hotel', 'Hoy en el hotel'))}</h3><small>${esc(L2('4 AM SynXis forecast', 'Pronóstico de SynXis, 4 AM'))}</small><span class="sp"></span>${d.kpi_full ? `<button type="button" class="rbbt" data-hmgo="kpi">${esc(L2('See KPI', 'Ver KPI'))}</button>` : ''}</header>`;
+    if (!k) return `<section class="rbf">${head}<div class="rbin"><div class="rbno">${esc(L2('Today’s numbers come in with the 4 AM report. Not here yet.', 'Los números de hoy llegan con el reporte de las 4 AM. Todavía no han llegado.'))}</div></div></section>`;
+    const cell = (i, c, en, es, v, sub) => `<div><div class="rbkl"><i style="--c:${c}">${I[i]}</i>${esc(L2(en, es))}</div><div class="rbkn">${v}</div>${sub}</div>`;
+    return `<section class="rbf" data-hm="kpi">${head}<div class="rbin rbk">${cell('pie', 'var(--accent)', 'Occupancy', 'Ocupación', esc(kpiPct(k.occ)), line(hotelShort(d.hotel), '', ''))}
+      ${cell('inn', '#0E7490', 'Check-ins', 'Check-ins', esc(kpiInt(k.arr)), rs ? line(n(r => r.status === 'vacant'), 'rooms ready now', 'cuartos listos ahora') : '')}
+      ${cell('out', '#C2410C', 'Check-outs', 'Check-outs', esc(kpiInt(k.dep)), rs ? line(n(r => bdOut(r)), 'still occupied', 'todavía ocupados') : '')}
+      ${cell('bed', 'var(--ok)', 'Stayovers', 'Stayovers', esc(kpiInt(k.stay)), rs ? line(n(r => r.kind === 'so' && ['vacant', 'insp'].includes(r.status)), 'serviced today', 'con servicio hecho') : '')}</div></section>`;
+  }
+  function shiftsHtml(){
+    const ds = hmDays().slice(0, 4); if (!ds.length) return `<div class="rbno">${esc(L2('Loading…', 'Cargando…'))}</div>`;
+    return ds.map((x, i) => `<div class="rbsh" style="--sc:${(x.work.length && hmShColor(x.work[0])) || 'var(--frl)'}"><i></i><span><b>${esc(i ? i === 1 ? L2('Tomorrow', 'Mañana') : hmDay(x.date, {weekday: 'long'}) : L2('Today', 'Hoy'))}</b></span><em>${hmDayWhat(x)}${x.work.length && x.work[0].hotel && x.work[0].hotel !== (S.hotel && S.hotel.id) ? ` <span class="hmhchip" style="--hc:${hmHot(x.work[0].hotel)}">${esc(hotelShort(x.work[0].hotel))}</span>` : ''}</em></div>`).join('')
+      + (catTabOk('dayoff') ? `<button type="button" class="rblk" data-hmgo="dayoff">${esc(L2('Day off request', 'Pedir día libre'))}</button>` : '');
+  }
+  const bh0 = hmRender;
+  hmRender = function(){
+    const box = $('#hmBody'); if (!on() || !box || HM.missing || !HM.d) { if (box) box.classList.remove('rbhome'); return bh0.apply(this, arguments); }
+    const keep = $('#hmText') ? $('#hmText').value : null; if (keep !== null) HM.draft.body = keep;
+    const b = seesBoard(), o = seesOrders(), m = b || o; box.classList.add('rbhome');
+    const extra = rmCardHtml() + bfHomeHtml() + eomHomeHtml();
+    const dayS = new Date().toLocaleDateString(LOC(), {timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric'});
+    box.innerHTML = `<div class="rbhi"><div class="rbhn"><h2>${esc(hmHi())}, ${esc((S.me || {}).first_name || '')}</h2><span>${esc(dayS.charAt(0).toUpperCase() + dayS.slice(1))}</span></div><div id="hmToday"></div></div>
+      ${extra.trim() ? `<div class="rbx">${extra}</div>` : ''}
+      <div class="rbg rs"><div class="rbcol">${kpiRow()}
+        ${m ? `<div class="rbr2${b ? ' two' : ''}"><section class="rbf"><header><h3>${esc(L2('Pace of the day', 'Ritmo del día'))}</h3><span class="sp"></span>${b ? `<button type="button" class="rbbt" data-hmgo="board">${esc(L2('Open Board', 'Abrir Board'))}</button>` : ''}</header><div class="rbin"><div class="rbm" id="rbM"></div>
+          <div class="rbcl" id="rbLg"></div><div class="rbch" id="rbChart"></div></div></section>
+          ${b ? `<section class="rbf"><header><h3>${esc(L2('Rooms by status', 'Cuartos por estado'))}</h3></header><div class="rbin rbdn" id="rbRing"></div></section>` : ''}</div>` : ''}
+        ${o ? `<section class="rbf"><header><h3>${esc(L2('Requests', 'Pedidos'))}</h3><span class="sp"></span><div class="rbseg" id="rbSeg" role="group" aria-label="${esc(L2('Filter', 'Filtrar'))}"></div><button type="button" class="rblk" data-hmgo="todo">${esc(L2('See all', 'Ver todos'))}</button></header><div class="rbin rbtb" id="rbOrd"></div></section>` : ''}
+        ${hmFeedHtml()}</div>
+      <div class="rbcol"><section class="rbf" data-hm="week"><header><h3>${esc(L2('My shifts', 'Mis turnos'))}</h3><span class="sp"></span>${catTabOk('sched') ? `<button type="button" class="rblk" data-hmgo="sched">${esc(L2('Full schedule', 'Horario'))}</button>` : ''}</header><div class="rbin" style="padding-block:8px">${shiftsHtml()}</div></section>
+        <section class="rbf"><header><h3>${esc(L2('Latest', 'Lo último'))}</h3><span class="sp"></span><button type="button" class="rblk" data-hmgo="chat">Chat</button></header><div class="rbin rbtl" id="rbAct" style="padding:10px 12px"></div></section></div></div>`;
+    try { window.fsTodayPaint(); } catch {}
+    ringPaint(); ordPaint(); actPaint(); chartPaint(); hmPhotos(); yLoad(); bLoad();
+  };
+  $('#hmBody').addEventListener('click', e => {
+    const q = s => e.target.closest(s); let b;
+    if ((b = q('[data-rbm]'))) { RB.metric = b.dataset.rbm; chartPaint(); const n = $('#hmBody').querySelector(`[data-rbm="${RB.metric}"]`); if (n) n.focus({preventScroll: true}); }
+    else if ((b = q('[data-rbs]'))) { RB.seg = b.dataset.rbs; ordPaint(); }
+    else if ((b = q('[data-rbo]'))) orderDetail(b.dataset.rbo);
+    else if ((b = q('[data-rbmsg]'))) fdGoMsg(b.dataset.rbmsg);
+  });
+  // the parts of Home follow the live data without redrawing the box where someone may be writing
+  const bs0 = bdSet; bdSet = function(){ const had = !!$('#rbRing'), r = bs0.apply(this, arguments); if (S.tab === 'home' && HM.d) { if (!had && seesBoard()) { if (document.activeElement !== $('#hmText')) hmRender(); } else { ringPaint(); chartPaint(); } } return r; };
+  const rn0 = render; render = function(){ const r = rn0.apply(this, arguments); if (S.tab === 'home') { ordPaint(); actPaint(); chartPaint(); } return r; };
+  let rz = null; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (S.tab === 'home') chartPaint(); }, 120); });
 })();
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();
