@@ -4688,7 +4688,7 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.34';
+const APP_VERSION = '2.25.35';
 const CHANGES = [
   {v: '2.25.32', d: '2026-12-23', en:['Projects: a project can be in hotel areas that are not rooms, like the parking lot, the street and driveway, the lobby or the pool. Mark them in the new Hotel areas list when you create or edit it. A project can have areas, rooms or both, and each area is ticked off like a room.'], es:['Proyectos: un proyecto puede ser en zonas del hotel que no son habitaciones, como el estacionamiento, la calle y entrada, el lobby o la piscina. Márcalas en la lista nueva Zonas del hotel al crearlo o editarlo. Un proyecto puede tener zonas, habitaciones o las dos, y cada zona se marca como lista igual que una habitación.']},
   {v:'2.25.31', d:'2026-12-23', en:['Breakfast Inventory: when you print the BREAKFAST ORDER you can pick Only what is ordered (the lines marked to order, with their quantity and comment) or Everything, as before. The phone remembers your pick.'], es:['Breakfast Inventory: al imprimir el BREAKFAST ORDER puedes escoger Solo lo que se pide (las líneas marcadas para pedir, con su cantidad y comentario) o Todo, como antes. El teléfono recuerda lo que escogiste.']},
@@ -23489,13 +23489,13 @@ const RBI = (() => { const ic = p => `<svg viewBox="0 0 24 24" fill="none" strok
   const st0 = setTab; setTab = function(){ const r = st0.apply(this, arguments); RB.open = here(); RB.shut = false; try { paintMenu(); topPaint(); } catch {} return r; };
   document.querySelectorAll('#tabs .railhd').forEach(h => { h.tabIndex = 0; h.setAttribute('role', 'button'); h.title = ''; h.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === h) { e.preventDefault(); h.click(); } }); });
 
-  /* ---- the bar on top: where you are, search, light or dark, bell, hotel, you ---- */
-  const dt = document.querySelector('.desktitle'), cr = document.createElement('nav'), sr = document.createElement('button'), th = document.createElement('button'), me = document.createElement('button');
-  cr.className = 'rbcr'; sr.type = th.type = me.type = 'button'; sr.className = 'rbsr'; th.className = 'rbic'; me.className = 'rbme';
-  dt.prepend(cr); cr.after(sr); sr.after(th); dt.append(me);
+  /* ---- the bar on top: where you are, light or dark, bell, hotel, search ---- */
+  const dt = document.querySelector('.desktitle'), cr = document.createElement('nav'), sr = document.createElement('button'), th = document.createElement('button');
+  cr.className = 'rbcr'; sr.type = th.type = 'button'; sr.className = 'rbsr'; th.className = 'rbic';
+  // the search closes the bar on the right; you are only at the bottom of the menu, with your photo (Franklin, Dec 24)
+  dt.prepend(cr); cr.after(th); dt.append(sr);
   sr.onclick = e => { e.stopPropagation(); const g = $('#gkRail'); if (g) g.click(); };
   th.onclick = () => { THEME = themeNow() === 'dark' ? 'light' : 'dark'; ls.set('sc.theme', THEME); applyTheme(); topPaint(); };
-  me.onclick = () => $('#whoBtn').click();
   cr.addEventListener('click', e => { const b = e.target.closest('[data-rbgo]'); if (b) b.dataset.rbgo === 'g' ? (RB.open = here(), RB.shut = false, paintMenu()) : setTab('home'); });
   function topPaint(){
     if (!S.me) return; dt.hidden = false;
@@ -23505,7 +23505,6 @@ const RBI = (() => { const ic = p => `<svg viewBox="0 0 24 24" fill="none" strok
     const dark = themeNow() === 'dark', k = dark ? 'd' : 'l'; if (th.dataset.k !== k) { th.dataset.k = k; th.innerHTML = dark ? I.sun : I.moon; }
     th.title = dark ? L2('Light mode', 'Modo claro') : L2('Dark mode', 'Modo oscuro'); th.setAttribute('aria-label', th.title);
     if (!sr.innerHTML) sr.innerHTML = `${I.search}<span>${esc(L2('Go to…', 'Ir a…'))}</span><kbd>${/Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘' : 'Ctrl'} K</kbd>`; sr.setAttribute('aria-label', L2('Go to a section', 'Ir a una sección'));
-    const a = $('#whoAv'); me.textContent = a.textContent; me.style.cssText = a.style.cssText; me.className = 'rbme ' + a.className.replace(/\bav\b/, ''); me.setAttribute('aria-label', L2('Your account', 'Tu cuenta'));
   }
   const ds0 = deskSync; deskSync = function(){ ds0.apply(this, arguments); try { topPaint(); } catch {} };
   // the phone's own bar takes the color of the frame

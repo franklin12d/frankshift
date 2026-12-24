@@ -6750,15 +6750,15 @@ html.rb #tabs .mned .mngl{color:#fff}
   html.rb .rbcr button:hover{color:var(--accent)}
   html.rb .rbcr button:focus-visible{outline:2px solid var(--accent);border-radius:4px}
   html.rb .rbcr strong{font-weight:650;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  html.rb .rbsr{white-space:nowrap;flex:none;display:flex;align-items:center;gap:8px;height:36px;padding:0 10px 0 12px;border:1px solid var(--frl);border-radius:999px;background:var(--in);color:var(--ink-3);font:500 13px var(--f-body);cursor:pointer}
+  html.rb .rbsr{order:9;margin-left:4px;min-width:176px;white-space:nowrap;flex:none;display:flex;align-items:center;gap:8px;height:36px;padding:0 10px 0 12px;border:1px solid var(--frl);border-radius:999px;background:var(--in);color:var(--ink-3);font:500 13px var(--f-body);cursor:pointer}
   html.rb .rbsr:hover{border-color:var(--accent);color:var(--accent)}
   html.rb .rbsr svg{width:15px;height:15px}
+  html.rb .rbsr span{flex:1;text-align:left}
   html.rb .rbsr kbd{font:600 11.5px var(--f-body);padding:1px 6px;border-radius:6px;background:var(--fr)}
   html.rb .rbic,html.rb .desktitle .fdbell{display:grid;place-items:center;width:36px;height:36px;padding:0;margin:0;border:0;border-radius:50%;background:none;color:var(--ink-2);cursor:pointer;flex:none}
   html.rb .rbic:hover,html.rb .desktitle .fdbell:hover{background:var(--accent-soft);color:var(--accent)}
   html.rb .rbic svg,html.rb .desktitle .fdbell svg{width:18px;height:18px}
   html.rb .desktitle .dth{white-space:nowrap;margin-left:2px;height:36px;padding:0 13px;border:1px solid color-mix(in srgb,var(--hotel) 28%,var(--in));background:var(--hotel-soft);color:var(--ink)}
-  html.rb .rbme{width:36px;height:36px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;color:#fff;font:700 12.5px var(--f-body);cursor:pointer;background-size:cover;background-position:center;box-shadow:0 0 0 2px var(--in),0 0 0 3px var(--frl);margin-left:4px}
   html.rb .view{background:none;border-radius:0 0 var(--rad) var(--rad);padding-block:20px;padding-left:22px;padding-right:22px;scrollbar-width:thin;scrollbar-color:var(--frl) transparent}
   html.rb .view.mapview{padding:0;overflow:hidden}
   html.rb .main{border-radius:0 0 var(--rad) var(--rad);overflow:hidden}
