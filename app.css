@@ -6641,3 +6641,182 @@ header.top .brand .bt small#hotelName.multi::after,.brand small#hotelName.multi:
 .pj-z{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 12px;font:600 13.5px var(--f-body);min-height:36px;cursor:pointer}
 .pj-z.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
 .pj-rms i.zn{font-style:normal}
+
+/* ===== New frame (Franklin, Dec 24: "me gustaria que frankshift tuviera el menu asi", "mantengamos nuestros colores"):
+   the content is a light sheet over the purple, the open group of the menu is a tab joined to that sheet, cards sit in a pale frame.
+   Colors are the ones already live (purple rail, hotel colors, status colors). Everything hangs from html.rb ===== */
+html.rb{--sheet:#FBFAFF;--fr:#F4F1FC;--frl:#E6E0F5;--in:#FFFFFF;--rad:22px;--rbw:236px;
+  --rbbg:radial-gradient(46% 34% at 4% 20%,rgba(255,255,255,.08),transparent 72%),radial-gradient(38% 30% at 22% 66%,rgba(180,75,235,.30),transparent 74%),radial-gradient(60% 40% at 0% 104%,rgba(47,107,255,.30),transparent 72%),linear-gradient(180deg,#5838E0 0%,#4526C4 100%);
+  --rbink:#FFFFFF;--rbink2:rgba(255,255,255,.95);--rbink3:rgba(255,255,255,.86);--rbbox:rgba(255,255,255,.11);--rbln:rgba(255,255,255,.20);--rbtab:var(--sheet);--rbtabink:#4F2FDB}
+html.rb[data-theme="dark"]{--sheet:#1A1824;--fr:#211F2D;--frl:#312E42;--in:#1A1824;
+  --rbbg:radial-gradient(46% 34% at 4% 20%,rgba(140,116,255,.20),transparent 72%),radial-gradient(38% 30% at 22% 66%,rgba(180,75,235,.13),transparent 74%),linear-gradient(180deg,#15131F 0%,#0C0B11 100%);
+  --rbink2:rgba(244,242,250,.84);--rbink3:rgba(244,242,250,.62);--rbbox:rgba(140,116,255,.13);--rbln:rgba(160,140,255,.22);--rbtabink:#B9A9FF}
+html.rb body{background-color:#4F31D8;background-image:var(--rbbg);background-attachment:fixed}
+html.rb[data-theme="dark"] body{background-color:#0C0B11}
+html.rb,html.rb[data-theme="dark"]{--bg:var(--sheet)}
+
+/* cards: a white card inside a pale frame */
+html.rb .view .card{border:1px solid var(--frl);border-radius:14px;box-shadow:0 0 0 4px var(--fr),0 0 0 5px var(--frl),0 10px 24px -14px rgba(42,22,120,.16);margin-left:5px;margin-right:5px}
+html.rb .view>.inner{gap:22px}
+html.rb .srh{font:650 14.5px var(--f-body);letter-spacing:0;text-transform:none;color:var(--ink)}
+
+/* ---- the menu: groups with their icon, the sections of the open one in a see-through box ---- */
+html.rb #tabs .mcats{display:none!important}
+html.rb #tabs .raillogo b{display:block!important;color:#fff;font:700 17px var(--f-body)}
+html.rb #tabs .rbttl{flex:none;padding:14px 12px 5px;font:600 12px var(--f-body);letter-spacing:.05em;text-transform:uppercase;color:var(--rbink3)}
+html.rb #tabs .rbttl[hidden]{display:none}
+html.rb #tabs .railhd.railhd.railhd{position:relative;display:flex;align-items:center;gap:9px;flex:none;width:auto;height:40px;margin:1px 11px 1px 0;padding:0 6px 0 11px;border-radius:12px;background:none;font:500 14px var(--f-body);letter-spacing:0;text-transform:none;color:var(--rbink2);cursor:pointer}
+html.rb #tabs .railhd.railhd.railhd[hidden]{display:none!important}
+html.rb #tabs .railhd .rhic{display:grid!important;place-items:center;flex:none}
+html.rb #tabs .railhd .rhic svg{width:18px;height:18px}
+html.rb #tabs .railhd .rhl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.rb #tabs .railhd .rhcnt:not([hidden]){display:block;flex:none;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:rgba(255,255,255,.22);color:#fff;font:700 12px/20px var(--f-body);text-align:center}
+html.rb #tabs .railhd .rhtog{display:grid!important;place-items:center;flex:none;width:20px;height:28px;margin:0;border:0;background:none;color:inherit}
+html.rb #tabs .railhd .rhtog svg{width:15px;height:15px;transform:none;transition:transform .2s}
+html.rb #tabs .railhd.rbopen .rhtog svg{transform:rotate(180deg)}
+@media (hover:hover){html.rb #tabs .railhd.railhd.railhd:not(.rbcur):hover{background:var(--rbbox);color:#fff}}
+html.rb #tabs .railhd.railhd.rbopen:not(.rbcur){color:#fff;font-weight:600}
+/* the tab joined to the sheet */
+html.rb #tabs .railhd.railhd.railhd.rbcur{margin-right:0;background:var(--rbtab);color:var(--rbtabink);font-weight:650;border-radius:14px 0 0 14px;z-index:1}
+html.rb #tabs .railhd.rbcur::before,html.rb #tabs .railhd.rbcur::after{content:"";position:absolute;right:0;width:14px;height:14px;pointer-events:none}
+html.rb #tabs .railhd.rbcur::before{top:-14px;background:radial-gradient(circle at 0 0,transparent 13.5px,var(--rbtab) 14px)}
+html.rb #tabs .railhd.rbcur::after{bottom:-14px;background:radial-gradient(circle at 0 100%,transparent 13.5px,var(--rbtab) 14px)}
+html.rb #tabs .railhd.rbcur .rhcnt:not([hidden]){background:var(--accent-soft);color:var(--accent)}
+/* sections */
+html.rb #tabs button[data-tab]{display:none!important}
+html.rb #tabs button[data-tab].rbshow{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:11px!important;flex:none!important;width:auto!important;height:36px!important;line-height:1.2;min-height:0!important;margin:0 14px 0 3px!important;padding:0 10px 0 14px!important;border:0!important;border-radius:0!important;background:var(--rbbox)!important;box-shadow:none!important;color:var(--rbink2)!important;position:relative;text-align:left}
+html.rb #tabs button[data-tab].rbshow::after{display:none!important}
+html.rb #tabs button[data-tab].rbfirst{margin-top:7px!important;border-radius:13px 13px 0 0!important;height:41px!important;padding-top:5px!important}
+html.rb #tabs button[data-tab].rblast{margin-bottom:7px!important;border-radius:0 0 13px 13px!important;height:41px!important;padding-bottom:5px!important}
+html.rb #tabs button[data-tab].rbfirst.rblast{border-radius:13px!important;height:44px!important}
+html.rb #tabs button[data-tab] .tic,html.rb #tabs button[data-tab][aria-selected="true"] .tic{position:static!important;width:auto!important;height:auto!important;background:none!important;color:inherit!important;border-radius:0}
+html.rb #tabs button[data-tab] .tic svg{display:block!important;width:17px!important;height:17px!important}
+html.rb #tabs button[data-tab]::before{display:none}
+html.rb #tabs button[data-tab] .tl{display:block!important;flex:1 1 auto!important;min-width:0;max-width:none!important;text-align:left!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;font:500 14px var(--f-body)!important;color:inherit}
+html.rb #tabs button[data-tab][aria-selected="true"]{color:#fff!important}
+html.rb #tabs button[data-tab][aria-selected="true"] .tl{font-weight:700!important}
+html.rb #tabs button[data-tab][aria-selected="true"]::before{content:"";display:block;position:absolute;left:5px;top:50%;bottom:auto;width:3px;height:16px;margin-top:-8px;border-radius:3px;background:#fff}
+html.rb #tabs button[data-tab] .tic .cnt:not([hidden]):not(:empty){position:absolute!important;right:10px!important;left:auto!important;top:50%!important;transform:translateY(-50%)!important;min-width:20px;height:20px;padding:0 6px!important;border-radius:999px;background:rgba(255,255,255,.92);color:#4F2FDB;font:700 12px/20px var(--f-body)!important;text-align:center;box-shadow:none!important}
+@media (hover:hover){html.rb #tabs button[data-tab].rbshow:hover{color:#fff!important;background:rgba(255,255,255,.2)!important}}
+html.rb #tabs .gkrail,html.rb #tabs .mnone{display:none!important}
+html.rb #tabs #tdTab:not(.rbshow)+.tdmini{display:none!important}
+html.rb #tabs .mtools{flex:none;margin:14px 12px 4px 0!important;padding-top:10px!important;border-top:1px solid var(--rbln)!important}
+html.rb #tabs .mtools button.iconbtn{color:var(--rbink2)!important;background:var(--rbbox)!important;border:0!important;box-shadow:none!important;border-radius:12px!important}
+html.rb #tabs .rdbk-rail{margin:2px 12px 6px 0;background:var(--rbbox);color:#fff}
+/* reorder mode keeps working: everything shows, flat */
+html.rb #tabs.mnon button[data-tab].rbshow{border-radius:10px!important;margin:1px 14px 1px 3px!important;height:38px!important;padding:0 6px 0 14px!important}
+html.rb #tabs .mned{margin-right:12px;background:rgba(255,255,255,.12)!important;border-color:var(--rbln)!important;color:#fff}
+html.rb #tabs .mned .mngl{color:#fff}
+
+/* ---- computer ---- */
+@media (min-width:900px){
+  html.rb body{isolation:isolate}
+  html.rb .app{position:relative;padding:10px 10px 10px var(--rbw);background:none}
+  html.rb .app::before{content:"";position:absolute;z-index:-1;top:10px;right:10px;bottom:10px;left:var(--rbw);background:var(--sheet);border-radius:var(--rad)}
+  html.rb #tabs#tabs{left:0!important;top:0!important;bottom:78px!important;width:var(--rbw)!important;padding:14px 0 18px 12px!important;gap:0!important;background:none!important;border:0!important;scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 26px),transparent)}
+  html.rb #tabs .raillogo{order:-3;margin:4px 14px 6px 8px;height:36px}
+  html.rb #tabs .raillogo svg.mark{width:30px;height:30px}
+  html.rb #tabs .raillogo .railtog{color:#fff!important;background:var(--rbbox)!important;width:28px!important;height:28px!important}
+  html.rb .app>.railme{left:12px;bottom:14px;width:calc(var(--rbw) - 26px);height:54px;padding:0 10px;border:1px solid var(--rbln);border-radius:16px;background:var(--rbbox);color:#fff}
+  html.rb .app>.railme:hover{background:rgba(255,255,255,.2)}
+  html.rb .app>.railme .av{width:34px;height:34px;font-size:12.5px;box-shadow:0 0 0 2px rgba(255,255,255,.55)}
+  html.rb .app>.railme .rmn b{font-size:13.5px}
+  html.rb .app>.railme .rmn small{color:var(--rbink3)}
+  html.rb .app:not(.railmin) #tabs .tdmini:not([hidden]){margin:0 14px 0 3px;padding:3px 8px 9px;border:0;border-radius:0;background:var(--rbbox)}
+  html.rb .app:not(.railmin) #tabs #tdTab .tic .cnt:not([hidden]):not(:empty){right:34px!important}
+  html.rb .app:not(.railmin) #tabs #tdTab .tdtog{right:7px;width:24px;height:24px}
+  html.rb .app.railmin #tabs .tdmini,html.rb .app.railmin #tabs .tdtog{display:none!important}
+  html.rb .app:not(.railmin) #tabs #lnTab .lnst,html.rb .app:not(.railmin) #tabs #lnTab .spst{margin-left:0!important}
+  /* small menu */
+  html.rb .app.railmin{--rbw:76px}
+  html.rb .app.railmin #tabs#tabs{align-items:stretch}
+  html.rb .app.railmin #tabs .raillogo{margin:4px 12px 6px 0}
+  html.rb .app.railmin #tabs .rbttl{height:1px;margin:8px 20px 8px 8px;padding:0;font-size:0;background:var(--rbln)}
+  html.rb .app.railmin #tabs .railhd.railhd.railhd{justify-content:center;padding:0;margin:1px 12px 1px 0}
+  html.rb .app.railmin #tabs .railhd.railhd.railhd.rbcur{margin-right:0;padding-right:10px}
+  html.rb .app.railmin #tabs .railhd .rhl,html.rb .app.railmin #tabs .railhd .rhtog,html.rb .app.railmin #tabs .railhd .rhcnt{display:none!important}
+  html.rb .app.railmin #tabs button[data-tab].rbshow{justify-content:center!important;padding:0!important;margin-left:0!important;margin-right:12px!important}
+  html.rb .app.railmin #tabs button[data-tab] .tl{display:none!important}
+  html.rb .app.railmin #tabs button[data-tab] .tic .cnt:not([hidden]):not(:empty){top:3px!important;right:3px!important;transform:none!important}
+  html.rb .app.railmin>.railme{width:52px;padding:0;justify-content:center}
+
+  /* top bar: where you are, search, light or dark, bell, hotel, you */
+  html.rb .desktitle:not([hidden]){display:flex;gap:8px;min-height:58px;padding:8px 18px 8px 24px;margin:0;background:none;border-bottom:1px solid var(--frl)}
+  html.rb .desktitle>b{display:none}
+  html.rb .rbcr{display:flex;align-items:center;gap:8px;min-width:0;margin-right:auto;font:500 13.5px var(--f-body);color:var(--ink-3)}
+  html.rb .rbcr svg{width:13px;height:13px;flex:none;opacity:.7}
+  html.rb .rbcr button{all:unset;cursor:pointer;color:var(--ink-3);white-space:nowrap}
+  html.rb .rbcr button:hover{color:var(--accent)}
+  html.rb .rbcr button:focus-visible{outline:2px solid var(--accent);border-radius:4px}
+  html.rb .rbcr strong{font-weight:650;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html.rb .rbsr{white-space:nowrap;flex:none;display:flex;align-items:center;gap:8px;height:36px;padding:0 10px 0 12px;border:1px solid var(--frl);border-radius:999px;background:var(--in);color:var(--ink-3);font:500 13px var(--f-body);cursor:pointer}
+  html.rb .rbsr:hover{border-color:var(--accent);color:var(--accent)}
+  html.rb .rbsr svg{width:15px;height:15px}
+  html.rb .rbsr kbd{font:600 11.5px var(--f-body);padding:1px 6px;border-radius:6px;background:var(--fr)}
+  html.rb .rbic,html.rb .desktitle .fdbell{display:grid;place-items:center;width:36px;height:36px;padding:0;margin:0;border:0;border-radius:50%;background:none;color:var(--ink-2);cursor:pointer;flex:none}
+  html.rb .rbic:hover,html.rb .desktitle .fdbell:hover{background:var(--accent-soft);color:var(--accent)}
+  html.rb .rbic svg,html.rb .desktitle .fdbell svg{width:18px;height:18px}
+  html.rb .desktitle .dth{white-space:nowrap;margin-left:2px;height:36px;padding:0 13px;border:1px solid color-mix(in srgb,var(--hotel) 28%,var(--in));background:var(--hotel-soft);color:var(--ink)}
+  html.rb .rbme{width:36px;height:36px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;color:#fff;font:700 12.5px var(--f-body);cursor:pointer;background-size:cover;background-position:center;box-shadow:0 0 0 2px var(--in),0 0 0 3px var(--frl);margin-left:4px}
+  html.rb .view{background:none;border-radius:0 0 var(--rad) var(--rad);padding-block:20px;padding-left:22px;padding-right:22px;scrollbar-width:thin;scrollbar-color:var(--frl) transparent}
+  html.rb .view.mapview{padding:0;overflow:hidden}
+  html.rb .main{border-radius:0 0 var(--rad) var(--rad);overflow:hidden}
+  html.rb .main[hidden]{display:none}
+  html.rb .main .panel{background:none!important;border-right-color:var(--frl)}
+  html.rb .chathead{background:none;border-bottom-color:var(--frl)}
+  html.rb .chathead .fdbell,html.rb .chathead .hsw,html.rb .chathead .hsr{display:none!important}
+  html.rb .feed{background-color:transparent}
+  html.rb .composer{background:none}
+  html.rb .fdpanel{top:76px;right:26px}
+}
+@media (max-width:899px){html.rb .rbcr,html.rb .rbsr{display:none}}
+
+/* ---- phone: purple on top, the sheet with round corners, and the bar at the bottom with its tab joined to the sheet ---- */
+@media (max-width:899px){
+  html.rb body{background-attachment:scroll}
+  html.rb .app{background:none}
+  html.rb .ticker{background:none!important;border:0!important;color:#fff!important}
+  html.rb .ticker *{color:#fff!important}
+  html.rb .ticker .tk-i i{background:rgba(255,255,255,.6)!important}
+  html.rb .fbtn,html.rb header.top .who,html.rb header.top .rdbk-top{box-shadow:none!important}
+  html.rb .view,html.rb .main{background:var(--sheet);border-radius:var(--rad) var(--rad) 0 0}
+  html.rb .main{overflow:hidden}
+  html.rb .view{padding-top:18px}
+  html.rb .rdnav{height:66px;padding:0 8px 6px;gap:0;border:0;background:#4F31D8;backdrop-filter:none;-webkit-backdrop-filter:none}
+  html.rb[data-theme="dark"] .rdnav{background:#0C0B11}
+  html.rb .rdnav button{position:relative;border-radius:0 0 18px 18px;color:rgba(255,255,255,.92)}
+  html.rb .rdnav button[aria-current="page"]{background:var(--sheet);color:var(--rbtabink)}
+  html.rb .rdnav button[aria-current="page"]::before,html.rb .rdnav button[aria-current="page"]::after{content:"";position:absolute;top:0;width:12px;height:12px;pointer-events:none}
+  html.rb .rdnav button[aria-current="page"]::before{left:-12px;background:radial-gradient(circle at 0 100%,transparent 11.5px,var(--sheet) 12px)}
+  html.rb .rdnav button[aria-current="page"]::after{right:-12px;background:radial-gradient(circle at 100% 100%,transparent 11.5px,var(--sheet) 12px)}
+  html.rb .rdnav button[aria-current="page"] .rdni{background:none}
+  html.rb .rdni{height:26px}
+  html.rb .rddot{box-shadow:none}
+  /* the menu opens as the same purple side menu */
+  html.rb .menuscrim:not([hidden]){background:rgba(16,8,60,.55)}
+  html.rb .app.menu-open #tabs#tabs{left:0;top:0;bottom:0;width:min(308px,86vw);max-height:none;height:100%;border:0;border-radius:0 26px 26px 0;padding:calc(env(safe-area-inset-top,0px) + 14px) 0 calc(env(safe-area-inset-bottom,0px) + 22px) 12px!important;gap:0;background-color:#5B3CE4!important;background-image:var(--rbbg)!important;box-shadow:0 0 60px rgba(14,6,70,.5);color:#fff;scrollbar-width:none;z-index:90}
+  html.rb[data-theme="dark"] .app.menu-open #tabs#tabs{background-color:#13121A!important}
+  html.rb .app.menu-open #tabs::before{display:none}
+  html.rb #tabs .railhd.railhd.railhd{height:46px;font-size:16px}
+  html.rb #tabs .railhd .rhic svg{width:20px;height:20px}
+  html.rb #tabs button[data-tab].rbshow{height:44px!important}
+  html.rb #tabs button[data-tab].rbfirst,html.rb #tabs button[data-tab].rblast{height:48px!important}
+  html.rb #tabs button[data-tab] .tl{font-size:15.5px!important}
+  html.rb #tabs .rdbk-rail{display:none!important}
+  html.rb #tabs .railhd.railhd.railhd.rbcur{margin-right:14px;border-radius:14px}
+  html.rb #tabs .railhd.rbcur::before,html.rb #tabs .railhd.rbcur::after{display:none}
+  html.rb #tabs .tdmini,html.rb #tabs .tdtog{display:none!important}
+  html.rb #tabs .mfreq.mfreq:not([hidden]){order:-1;margin:2px 14px 4px 0;padding:0 0 4px;border:0}
+  html.rb #tabs .mfreq .mfql{color:var(--rbink3);font-size:12.5px}
+  html.rb #tabs .mfreq.mfreq button{background:var(--rbbox)!important;border:0;color:#fff}
+  html.rb #tabs .mfreq.mfreq button svg{color:#fff}
+  html.rb #tabs .rblogo{display:flex;align-items:center;gap:10px;height:44px;margin:0 14px 2px 6px;color:#fff;font:700 18px var(--f-body);flex:none;order:-2}
+  html.rb #tabs .rblogo svg{width:32px;height:32px}
+}
+@media (min-width:900px){html.rb #tabs .rblogo{display:none}}
+html.rb .banner:not([hidden]),html.rb .alarmbar:not([hidden]){margin:10px 12px 0;border:0;border-radius:14px;box-shadow:none}
+@media (max-width:899px){html.rb .banner:not([hidden]),html.rb .alarmbar:not([hidden]){margin:0 10px 10px}}
+@media (prefers-reduced-motion:reduce){html.rb #tabs .railhd .rhtog svg{transition:none}}
+@media print{html.rb body{background:#fff!important}html.rb .app{padding:0}html.rb .app::before{display:none!important}html.rb .view .card{box-shadow:none;margin-left:0;margin-right:0}}
+

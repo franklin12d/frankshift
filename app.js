@@ -4688,7 +4688,7 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.32';
+const APP_VERSION = '2.25.33';
 const CHANGES = [
   {v: '2.25.32', d: '2026-12-23', en:['Projects: a project can be in hotel areas that are not rooms, like the parking lot, the street and driveway, the lobby or the pool. Mark them in the new Hotel areas list when you create or edit it. A project can have areas, rooms or both, and each area is ticked off like a room.'], es:['Proyectos: un proyecto puede ser en zonas del hotel que no son habitaciones, como el estacionamiento, la calle y entrada, el lobby o la piscina. Márcalas en la lista nueva Zonas del hotel al crearlo o editarlo. Un proyecto puede tener zonas, habitaciones o las dos, y cada zona se marca como lista igual que una habitación.']},
   {v:'2.25.31', d:'2026-12-23', en:['Breakfast Inventory: when you print the BREAKFAST ORDER you can pick Only what is ordered (the lines marked to order, with their quantity and comment) or Everything, as before. The phone remembers your pick.'], es:['Breakfast Inventory: al imprimir el BREAKFAST ORDER puedes escoger Solo lo que se pide (las líneas marcadas para pedir, con su cantidad y comentario) o Todo, como antes. El teléfono recuerda lo que escogiste.']},
@@ -23436,5 +23436,81 @@ async function teamPendClick(e){
  ['Tap a room or area when the work is done there.', 'Toque em um quarto ou área quando o trabalho estiver feito ali.', 'Peze yon chanm oswa yon zòn lè travay la fini la.'],
  ['Pick at least one room or area.', 'Escolha pelo menos um quarto ou área.', 'Chwazi omwen yon chanm oswa yon zòn.'], ["That room or area isn't in this hotel's list.", 'Esse quarto ou área não está na lista do hotel.', 'Chanm oswa zòn sa a pa nan lis otèl la.']
 ].forEach(([k, p, h]) => { k = k.trim(); if (XON && !XMAP.has(k)) XMAP.set(k, (XI ? h : p).trim()); });
+/* ===== New frame, part 1 (Franklin, Dec 24: "parece que asi lo hiciste ... publiquemos"). The menu keeps its groups, its order per person
+   and who can open what; it only changes shape: the group you are in is a white tab joined to the sheet, its sections in a see-through box. ===== */
+const RBI = (() => { const ic = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const I = {chev: ic('<path d="m9 6 6 6-6 6"/>'), sun: ic('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'), moon: ic('<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/>'),
+    search: ic('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'), bed: ic('<path d="M2 19v-7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v7M2 15h20M2 19v2M22 19v2M6 10V7a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/>'),
+    inn: ic('<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>'), out: ic('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'), pie: ic('<path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M16 3.9A9 9 0 0 1 20.1 8H16z"/>'),
+    tool: ic('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8 6.2 21l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.5-.7-.7-2.5z"/>'), bell: ic('<path d="M4 18h16M5 18a7 7 0 0 1 14 0M12 11V8M10 8h4"/>'), chat: ic('<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>'), ok: ic('<path d="M5 12l5 5 9-10"/>'), play: ic('<path d="M7 5l11 7-11 7z"/>'),
+    box: ic('<path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>'), clock: ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'), re: ic('<path d="M20 11a8 8 0 0 0-14.3-4L3 10M4 13a8 8 0 0 0 14.3 4L21 14M3 4v6h6M21 20v-6h-6"/>')};
+  return I; })();
+[['Operation', 'Operação', 'Operasyon'], ['Departments', 'Departamentos', 'Depatman'], ['Business', 'Negócio', 'Biznis'], ['Personal', 'Pessoal', 'Pèsonèl'], ['Light mode', 'Modo claro', 'Mòd klè'], ['Dark mode', 'Modo escuro', 'Mòd fènwa'], ['Where you are', 'Onde você está', 'Kote ou ye']].forEach(([k, p, h]) => { if (XON && !XMAP.has(k)) XMAP.set(k, XI ? h : p); });
+(function fsRb(){
+  const on = () => document.documentElement.classList.contains('rb'), I = RBI; if (!on()) return;
+
+  // the group of the open section (Maintenance To-Do is the To-Do seen from Engineering)
+  const here = () => catOf(TD.only ? 'mtodo' : S.tab === 'eng' || S.tab === 'orders' ? 'todo' : S.tab || 'chat');
+
+  /* ---- the menu ---- */
+  // small titles over runs of groups; they follow the person's own order and step aside if that order would repeat them too much
+  const SUP = {ops: 0, log: 0, res: 1, hk: 1, mnt: 1, fb: 1, rev: 2, fin: 2, mgmt: 2, me: 3}, SUPN = [['Operation', 'Operación'], ['Departments', 'Departamentos'], ['Business', 'Negocio'], ['Personal', 'Personal']];
+  const RB = {open: null, shut: false};
+  const tabsEl = $('#tabs');
+  const ttl = {}; MCATS.forEach(([g]) => { const d = document.createElement('div'); d.className = 'rbttl'; d.hidden = true; d.setAttribute('data-noi18n', ''); tabsEl.insertBefore(d, tabsEl.firstChild); ttl[g] = d; });
+  { const m = document.querySelector('header.top .brand svg.mark'), l = document.createElement('div'); l.className = 'rblogo'; l.setAttribute('data-noi18n', ''); l.innerHTML = (m ? m.outerHTML.replace(/fsG1/g, 'fsG1p').replace(/style="[^"]*"/, '') : '') + '<span>FrankShift</span>'; tabsEl.insertBefore(l, tabsEl.firstChild); }
+  function paintMenu(){
+    if (!S.me) return;
+    const hid = new Set(S.menuHid || []), o = mnCur(), cur = here(), seen = [];
+    if (RB.open == null && !RB.shut) RB.open = cur;
+    // the To-Do summary starts folded in this shape; its arrow keeps opening it (once per person on this device)
+    { const k = 'sc.tdMiniRb.' + S.me.id; if (!ls.get(k, 0)) { ls.set(k, 1); ls.set(TDM_KEY(), 1); } }
+    o.groups.forEach(g => {
+      const hd = mnHdEl(g); if (!hd) return;
+      const list = o.tabs[g].filter(t => t !== 'home' && t !== 'chat' ? catTabOk(t, hid) : true).map(mnTabEl).filter(b => b && !b.hidden && !b.classList.contains('menuoff'));
+      const op = MN.on || RB.open === g;
+      hd.classList.toggle('rbcur', g === cur && !MN.on); hd.classList.toggle('rbopen', op);
+      { const tg = hd.querySelector('.rhtog'); if (tg) tg.setAttribute('aria-expanded', String(op)); }
+      const vis = op ? list : []; let n = 0;
+      o.tabs[g].forEach(t => { const b = mnTabEl(t); if (!b) return; const i = vis.indexOf(b);
+        b.classList.toggle('rbshow', i >= 0); b.classList.toggle('cgoff', i < 0); b.classList.toggle('rbfirst', i === 0); b.classList.toggle('rblast', i >= 0 && i === vis.length - 1); });
+      list.forEach(b => { if (vis.includes(b)) return; const c = b.querySelector('.cnt'); if (c && !c.hidden) n += parseInt(c.textContent, 10) || 0; });
+      const rc = hd.querySelector('.rhcnt'); if (rc) { const x = n > 99 ? '99+' : n ? String(n) : ''; if (rc.textContent !== x) rc.textContent = x; if (rc.hidden !== !n) rc.hidden = !n; }
+      if (!hd.hidden) seen.push(g);
+    });
+    try { tdMiniPaint(); } catch {}
+    const runs = seen.filter((g, i) => !i || SUP[g] !== SUP[seen[i - 1]]), show = runs.length <= 4 && !MN.on;
+    MCATS.forEach(([g]) => { const d = ttl[g], v = show && runs.includes(g), h = mnHdEl(g); if (d.hidden === v) d.hidden = !v; if (v && h) { d.style.order = h.style.order; const x = L2(...SUPN[SUP[g]]); if (d.textContent !== x) d.textContent = x; } });
+  }
+  const mn0 = mnApply; mnApply = function(){ mn0.apply(this, arguments); try { paintMenu(); } catch {} };
+  window.addEventListener('click', e => { // a group opens its sections; the arrow of an open group closes it
+    if (!on() || MN.on || !e.target.closest) return; const hd = e.target.closest('#tabs .railhd'); if (!hd || e.target.closest('[data-mnmv]')) return;
+    e.stopPropagation(); e.preventDefault(); const g = hd.dataset.cg; RB.shut = RB.open === g; RB.open = RB.shut ? null : g; paintMenu(); }, true);
+  const st0 = setTab; setTab = function(){ const r = st0.apply(this, arguments); RB.open = here(); RB.shut = false; try { paintMenu(); topPaint(); } catch {} return r; };
+  document.querySelectorAll('#tabs .railhd').forEach(h => { h.tabIndex = 0; h.setAttribute('role', 'button'); h.title = ''; h.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === h) { e.preventDefault(); h.click(); } }); });
+
+  /* ---- the bar on top: where you are, search, light or dark, bell, hotel, you ---- */
+  const dt = document.querySelector('.desktitle'), cr = document.createElement('nav'), sr = document.createElement('button'), th = document.createElement('button'), me = document.createElement('button');
+  cr.className = 'rbcr'; sr.type = th.type = me.type = 'button'; sr.className = 'rbsr'; th.className = 'rbic'; me.className = 'rbme';
+  dt.prepend(cr); cr.after(sr); sr.after(th); dt.append(me);
+  sr.onclick = e => { e.stopPropagation(); const g = $('#gkRail'); if (g) g.click(); };
+  th.onclick = () => { THEME = themeNow() === 'dark' ? 'light' : 'dark'; ls.set('sc.theme', THEME); applyTheme(); topPaint(); };
+  me.onclick = () => $('#whoBtn').click();
+  cr.addEventListener('click', e => { const b = e.target.closest('[data-rbgo]'); if (b) b.dataset.rbgo === 'g' ? (RB.open = here(), RB.shut = false, paintMenu()) : setTab('home'); });
+  function topPaint(){
+    if (!S.me) return; dt.hidden = false;
+    const c = MCATS.find(m => m[0] === here()), nm = ($('#menuCur').textContent || '').trim();
+    const h = `<button type="button" data-rbgo="h">FrankShift</button>${I.chev}${c && S.tab !== 'rooms' ? `<button type="button" data-rbgo="g">${esc(L2(c[1], c[2]))}</button>${I.chev}` : ''}<strong>${esc(nm)}</strong>`;
+    if (cr.innerHTML !== h) cr.innerHTML = h; cr.setAttribute('aria-label', L2('Where you are', 'Dónde estás'));
+    const dark = themeNow() === 'dark', k = dark ? 'd' : 'l'; if (th.dataset.k !== k) { th.dataset.k = k; th.innerHTML = dark ? I.sun : I.moon; }
+    th.title = dark ? L2('Light mode', 'Modo claro') : L2('Dark mode', 'Modo oscuro'); th.setAttribute('aria-label', th.title);
+    if (!sr.innerHTML) sr.innerHTML = `${I.search}<span>${esc(L2('Go to…', 'Ir a…'))}</span><kbd>${/Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘' : 'Ctrl'} K</kbd>`; sr.setAttribute('aria-label', L2('Go to a section', 'Ir a una sección'));
+    const a = $('#whoAv'); me.textContent = a.textContent; me.style.cssText = a.style.cssText; me.className = 'rbme ' + a.className.replace(/\bav\b/, ''); me.setAttribute('aria-label', L2('Your account', 'Tu cuenta'));
+  }
+  const ds0 = deskSync; deskSync = function(){ ds0.apply(this, arguments); try { topPaint(); } catch {} };
+  // the phone's own bar takes the color of the frame
+  const th0 = applyTheme; applyTheme = function(){ th0.apply(this, arguments); document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', themeNow() === 'dark' ? '#15131F' : '#5838E0')); }; applyTheme();
+  try { paintMenu(); } catch {}
+})();
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();
