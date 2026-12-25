@@ -6999,8 +6999,8 @@ html.rb2 .tdc .order{border-radius:16px}
 .ra-tpo{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:6px 0;min-height:44px;cursor:pointer}
 .ra-tpo b{flex:none;min-width:68px;color:var(--bad,#DC2626);font-variant-numeric:tabular-nums}
 .ra-tpo span{min-width:0;overflow-wrap:anywhere}.ra-tpo small{display:block;color:var(--ink-3)}
-.ra-tpr .btn{flex:none;min-height:44px}
+.ra-tpr .btn{flex:none;min-height:44px;display:inline-flex;align-items:center}
 
 /* Home: check-outs still marked dirty in the afternoon */
 .ldr{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:6px 0;min-height:52px}
-.ldr>b{flex:none;min-width:48px;font-variant-numeric:tabular-nums}.ldr>span{flex:1;min-width:0;color:var(--ink-2);overflow-wrap:anywhere}.ldr .btn{flex:none;min-height:44px}
+.ldr>b{flex:none;min-width:48px;font-variant-numeric:tabular-nums}.ldr>span{flex:1;min-width:0;color:var(--ink-2);overflow-wrap:anywhere}.ldr .btn{flex:none;min-height:44px;display:inline-flex;align-items:center}
