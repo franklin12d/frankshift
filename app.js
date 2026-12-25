@@ -23635,7 +23635,7 @@ const RBI = (() => { const ic = p => `<svg viewBox="0 0 24 24" fill="none" strok
     if (!k) return `<section class="rbf">${head}<div class="rbin"><div class="rbno">${esc(L2('Today’s numbers come in with the 4 AM report. Not here yet.', 'Los números de hoy llegan con el reporte de las 4 AM. Todavía no han llegado.'))}</div></div></section>`;
     const cell = (i, c, en, es, v, sub) => `<div><div class="rbkl"><i style="--c:${c}">${I[i]}</i>${esc(L2(en, es))}</div><div class="rbkn">${v}</div>${sub}</div>`;
     return `<section class="rbf" data-hm="kpi">${head}<div class="rbin rbk">${cell('pie', 'var(--accent)', 'Occupancy', 'Ocupación', esc(kpiPct(k.occ)), line(hotelShort(d.hotel), '', ''))}
-      ${cell('inn', '#0E7490', 'Check-ins', 'Check-ins', esc(kpiInt(k.arr)), rs ? line(n(r => r.status === 'vacant'), 'rooms ready now', 'cuartos listos ahora') : '')}
+      ${cell('inn', '#0E7490', 'Check-ins', 'Check-ins', esc(kpiInt(k.arr)), rs ? line(n(r => r.kind === 'co' && r.status === 'vacant'), 'rooms ready now', 'cuartos listos ahora') : '')}
       ${cell('out', '#C2410C', 'Check-outs', 'Check-outs', esc(kpiInt(k.dep)), rs ? line(n(r => bdOut(r)), 'still occupied', 'todavía ocupados') : '')}
       ${cell('bed', 'var(--ok)', 'Stayovers', 'Stayovers', esc(kpiInt(k.stay)), rs ? line(n(r => r.kind === 'so' && ['vacant', 'insp'].includes(r.status)), 'serviced today', 'con servicio hecho') : '')}</div></section>`;
   }
