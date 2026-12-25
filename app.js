@@ -9379,7 +9379,7 @@ async function rvPdfLines(buf){
   try {
     await rvLoadScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js', () => !!window.pdfjsLib);
     window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
-    const doc = await window.pdfjsLib.getDocument({data: new Uint8Array(buf)}).promise, out = [];
+    const doc = await window.pdfjsLib.getDocument({isEvalSupported: false, data: new Uint8Array(buf)}).promise, out = [];
     for (let p = 1; p <= Math.min(doc.numPages, 30); p++) {
       const tc = await (await doc.getPage(p)).getTextContent(), rows = new Map();
       tc.items.forEach(it => { const v = String(it.str || '').trim(); if (!v) return; const y = Math.round(it.transform[5] / 3) * 3;
@@ -11105,7 +11105,7 @@ async function shReadFile(f){
   } else if (/\.pdf$/.test(name) || f.type === 'application/pdf') {
     await rvLoadScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js', () => !!window.pdfjsLib);
     window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
-    const doc = await window.pdfjsLib.getDocument({data: new Uint8Array(buf)}).promise;
+    const doc = await window.pdfjsLib.getDocument({isEvalSupported: false, data: new Uint8Array(buf)}).promise;
     for (let pg = 1; pg <= Math.min(doc.numPages, 12); pg++) {
       const p = shParse(shPdfLines((await (await doc.getPage(pg)).getTextContent()).items), {file: f.name});
       p.title = f.name + (doc.numPages > 1 ? ' · ' + L2('page ', 'página ') + pg : '');
@@ -13863,7 +13863,7 @@ async function ivPdfLib(){
 }
 // every page of a saved PDF copy, drawn one under the other
 async function ivPdfDraw(pic, box){
-  const doc = await (await ivPdfLib()).getDocument({data: ivUrlBytes(pic)}).promise; box.innerHTML = ''; box.classList.add('pdf');
+  const doc = await (await ivPdfLib()).getDocument({isEvalSupported: false, data: ivUrlBytes(pic)}).promise; box.innerHTML = ''; box.classList.add('pdf');
   for (let i = 1; i <= Math.min(doc.numPages, 30) && box.isConnected; i++) {
     const pg = await doc.getPage(i), v0 = pg.getViewport({scale: 1}), v = pg.getViewport({scale: Math.min(2, 1100 / v0.width)}), c = document.createElement('canvas');
     c.width = Math.round(v.width); c.height = Math.round(v.height); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
@@ -13900,7 +13900,7 @@ async function ivTxPages(t){
   if (!pic) return [];
   if (/^data:image\//.test(pic)) return [pic];
   if (!/^data:application\/pdf/.test(pic)) return [];
-  const doc = await (await ivPdfLib()).getDocument({data: ivUrlBytes(pic)}).promise, out = [];
+  const doc = await (await ivPdfLib()).getDocument({isEvalSupported: false, data: ivUrlBytes(pic)}).promise, out = [];
   for (let i = 1; i <= Math.min(doc.numPages, 30); i++) {
     const pg = await doc.getPage(i), v0 = pg.getViewport({scale: 1}), v = pg.getViewport({scale: Math.min(2.5, 1400 / v0.width)}), c = document.createElement('canvas');
     c.width = Math.round(v.width); c.height = Math.round(v.height); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
@@ -14027,7 +14027,7 @@ const ivB64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0
 // about 200 dpi on a letter page, at the same page size, so the print stays readable. Small PDFs are never touched.
 const IV_PDF_IN = 60e6, IV_PDF_KEEP = 2.9e6;
 async function ivPdfSqueeze(buf, say){
-  const src = await (await ivPdfLib()).getDocument({data: new Uint8Array(buf.slice(0))}).promise, n = Math.min(src.numPages, 100);
+  const src = await (await ivPdfLib()).getDocument({isEvalSupported: false, data: new Uint8Array(buf.slice(0))}).promise, n = Math.min(src.numPages, 100);
   await rvLoadScript('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js', () => !!window.PDFLib); const PL = window.PDFLib;
   let best = null;
   for (const [px, q] of [[1700, .82], [1400, .76], [1100, .7]]) {
@@ -14058,7 +14058,7 @@ async function ivKeepPic(f){
   for (const [m, q] of [[2000, .85], [1700, .8], [1400, .72]]) { const d = await shrink(f, m, q); if (d.length <= 590000 || m === 1400) return d; }
 }
 async function ivPdfPage1(buf, n){
-  const doc = await (await ivPdfLib()).getDocument({data: new Uint8Array(buf)}).promise, pg = await doc.getPage(Math.min(Math.max(1, n || 1), doc.numPages)), v0 = pg.getViewport({scale: 1});
+  const doc = await (await ivPdfLib()).getDocument({isEvalSupported: false, data: new Uint8Array(buf)}).promise, pg = await doc.getPage(Math.min(Math.max(1, n || 1), doc.numPages)), v0 = pg.getViewport({scale: 1});
   const v = pg.getViewport({scale: Math.min(3, 1400 / Math.max(v0.width, v0.height))}), c = document.createElement('canvas');
   c.width = Math.round(v.width); c.height = Math.round(v.height); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
   await pg.render({canvasContext: g, viewport: v}).promise; let d = c.toDataURL('image/jpeg', .72); if (d.length > 590000) d = c.toDataURL('image/jpeg', .5); return d;
@@ -16990,7 +16990,7 @@ const plNotes = k => ((PL.d && PL.d.notes) || []).filter(x => x.line === k);
 async function plPages(buf){
   await rvLoadScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js', () => !!window.pdfjsLib);
   window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
-  const doc = await window.pdfjsLib.getDocument({data: new Uint8Array(buf)}).promise, out = [];
+  const doc = await window.pdfjsLib.getDocument({isEvalSupported: false, data: new Uint8Array(buf)}).promise, out = [];
   for (let p = 1; p <= doc.numPages; p++) { const tc = await (await doc.getPage(p)).getTextContent(); out.push(tc.items.map(i => ({x: i.transform[4], y: i.transform[5], s: i.str}))); }
   return out;
 }
@@ -17539,7 +17539,7 @@ async function plPdfLib(){
 async function plPdfBytes(path){ const {url} = await plFiles({op: 'get', path}); const r = await fetch(url); if (!r.ok) throw new Error('PDF_' + r.status); return r.arrayBuffer(); }
 function plPdfDoc(path){
   PL.pdfc = PL.pdfc || {};
-  if (!PL.pdfc[path]) { const p = (async () => { await plPdfLib(); return window.pdfjsLib.getDocument({data: new Uint8Array(await plPdfBytes(path))}).promise; })();
+  if (!PL.pdfc[path]) { const p = (async () => { await plPdfLib(); return window.pdfjsLib.getDocument({isEvalSupported: false, data: new Uint8Array(await plPdfBytes(path))}).promise; })();
     PL.pdfc[path] = p; p.catch(() => { if (PL.pdfc[path] === p) delete PL.pdfc[path]; }); }
   return PL.pdfc[path];
 }
@@ -22356,7 +22356,7 @@ async function buRead(f){
   } else if (/\.pdf$/.test(name) || f.type === 'application/pdf') {
     await rvLoadScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js', () => !!window.pdfjsLib);
     window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
-    const doc = await window.pdfjsLib.getDocument({data: new Uint8Array(buf)}).promise;
+    const doc = await window.pdfjsLib.getDocument({isEvalSupported: false, data: new Uint8Array(buf)}).promise;
     for (let pg = 1; pg <= Math.min(doc.numPages, 40); pg++) pages.push(shPdfLines((await (await doc.getPage(pg)).getTextContent()).items));
   } else if (/^image\//.test(f.type) || /\.(jpe?g|png|heic|webp)$/.test(name)) throw new Error('PHOTO');
   else throw new Error('FILE_TYPE');
