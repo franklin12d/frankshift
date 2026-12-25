@@ -28,7 +28,7 @@ main{max-width:480px;margin:0 auto;padding:14px 0 32px}
 .brand{font-weight:800;font-size:17px;letter-spacing:-.01em;flex:1;min-width:0}
 .brand small{display:block;font-weight:500;font-size:13px;color:var(--ink-3)}
 .lang{display:flex;border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:3px;flex:none}
-.lang button{border:0;background:none;border-radius:999px;padding:7px 13px;font-weight:700;font-size:14px;color:var(--ink-2);min-height:36px}
+.lang button{border:0;background:none;border-radius:999px;padding:7px 9px;min-width:38px;font-weight:700;font-size:14px;color:var(--ink-2);min-height:36px}
 .lang button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px 18px}
 h1{font-size:24px;line-height:1.2;margin:0 0 4px;letter-spacing:-.01em}
@@ -66,10 +66,10 @@ label.l{display:block;font-weight:700;font-size:15px;margin-bottom:7px}
   <div class="top">
     <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg></span>
     <div class="brand" id="brand"></div>
-    <div class="lang" role="group" aria-label="Language / Idioma"><button type="button" data-lang="en">EN</button><button type="button" data-lang="es">ES</button></div>
+    <div class="lang" role="group" aria-label="Language / Idioma"><button type="button" data-lang="en">EN</button><button type="button" data-lang="es">ES</button><button type="button" data-lang="pt">PT</button><button type="button" data-lang="ht">HT</button></div>
   </div>
 
-  <p class="card" id="loading" aria-live="polite"></p>
+  <div class="card" id="loading" aria-live="polite"><p id="loadTxt" style="margin:0"></p><button type="button" class="go" id="retry" style="margin-top:14px" hidden></button></div>
 
   <form class="card" id="form" novalidate hidden>
     <h1 id="t-title"></h1>
@@ -107,19 +107,32 @@ const T = {
     thanks: 'Thank you! All done', thanks2: 'The front desk has your signature. You can close this page.', loading: 'Loading…',
     badT: 'This link no longer works', badP: 'It was already used or it expired. Ask the front desk for a new QR.',
     foot: 'Your connection is secure (HTTPS). Your signature is only used as proof that you received this package.',
-    eName: 'Write your full name.', eSign: 'Please sign in the box.', eNet: 'We couldn’t send it. Check your connection and try again.', eGeneric: 'Something went wrong. Please ask the front desk.'},
+    eName: 'Write your full name.', eSign: 'Please sign in the box.', eNet: 'We couldn’t send it. Check your connection and try again.', eGeneric: 'Something went wrong. Please ask the front desk.', eLoad: 'We couldn’t open it. Check your connection and try again.', retry: 'Try again'},
   es: {title: 'Firma para recibir tu paquete', lead: 'Escribe tu nombre y firma con el dedo para confirmar que lo recibiste.', pkgFor: 'Paquete para ',
     name: 'Tu nombre completo', sign: 'Tu firma', hint: 'Firma aquí con el dedo', clear: 'Borrar', go: 'Confirmar entrega', sending: 'Enviando…',
     thanks: '¡Gracias! Listo', thanks2: 'Recepción ya tiene tu firma. Puedes cerrar esta página.', loading: 'Cargando…',
     badT: 'Este enlace ya no funciona', badP: 'Ya se usó o venció. Pide un QR nuevo en recepción.',
     foot: 'Tu conexión es segura (HTTPS). Tu firma solo se usa como comprobante de que recibiste este paquete.',
-    eName: 'Escribe tu nombre completo.', eSign: 'Firma dentro del recuadro.', eNet: 'No se pudo enviar. Revisa tu conexión e inténtalo otra vez.', eGeneric: 'Algo salió mal. Pide ayuda en recepción.'},
+    eName: 'Escribe tu nombre completo.', eSign: 'Firma dentro del recuadro.', eNet: 'No se pudo enviar. Revisa tu conexión e inténtalo otra vez.', eGeneric: 'Algo salió mal. Pide ayuda en recepción.', eLoad: 'No se pudo abrir. Revisa tu conexión e inténtalo otra vez.', retry: 'Reintentar'},
+  pt: {title: 'Assine para receber seu pacote', lead: 'Escreva seu nome e assine com o dedo para confirmar que você o recebeu.', pkgFor: 'Pacote para ',
+    name: 'Seu nome completo', sign: 'Sua assinatura', hint: 'Assine aqui com o dedo', clear: 'Apagar', go: 'Confirmar entrega', sending: 'Enviando…',
+    thanks: 'Obrigado! Pronto', thanks2: 'A recepção já tem sua assinatura. Você pode fechar esta página.', loading: 'Carregando…',
+    badT: 'Este link não funciona mais', badP: 'Ele já foi usado ou venceu. Peça um novo QR na recepção.',
+    foot: 'Sua conexão é segura (HTTPS). Sua assinatura só é usada como comprovante de que você recebeu este pacote.',
+    eName: 'Escreva seu nome completo.', eSign: 'Assine dentro do quadro.', eNet: 'Não foi possível enviar. Verifique sua conexão e tente de novo.', eGeneric: 'Algo deu errado. Peça ajuda na recepção.', eLoad: 'Não foi possível abrir. Verifique sua conexão e tente de novo.', retry: 'Tentar de novo'},
+  ht: {title: 'Siyen pou resevwa pake ou', lead: 'Ekri non ou epi siyen ak dwèt ou pou konfime ou resevwa l.', pkgFor: 'Pake pou ',
+    name: 'Non konplè ou', sign: 'Siyati ou', hint: 'Siyen isit la ak dwèt ou', clear: 'Efase', go: 'Konfime livrezon an', sending: 'Ap voye…',
+    thanks: 'Mèsi! Fini', thanks2: 'Resepsyon an gen siyati ou deja. Ou ka fèmen paj sa a.', loading: 'Ap chaje…',
+    badT: 'Lyen sa a pa mache ankò', badP: 'Yo deja sèvi avè l oswa li ekspire. Mande yon nouvo QR nan resepsyon an.',
+    foot: 'Koneksyon ou an sekirite (HTTPS). Siyati ou sèvi sèlman kòm prèv ou resevwa pake sa a.',
+    eName: 'Ekri non konplè ou.', eSign: 'Siyen anndan kare a.', eNet: 'Nou pa t ka voye l. Tcheke koneksyon ou epi eseye ankò.', eGeneric: 'Gen yon bagay ki pa mache. Mande èd nan resepsyon an.', eLoad: 'Nou pa t ka louvri l. Tcheke koneksyon ou epi eseye ankò.', retry: 'Eseye ankò'},
 };
 const $ = s => document.querySelector(s);
 const q = new URLSearchParams(location.search);
 const tok = String(q.get('t') || '').toLowerCase();
 const store = {get(k){ try { return localStorage.getItem(k); } catch { return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch {} }};
-let lang = q.get('lang') === 'en' || q.get('lang') === 'es' ? q.get('lang') : store.get('gq.lang') || (/^es\b/i.test(navigator.language || '') ? 'es' : 'en');
+const okLang = l => Object.prototype.hasOwnProperty.call(T, l || '') ? l : '';
+let lang = okLang(q.get('lang')) || okLang(store.get('gq.lang')) || okLang((navigator.language || '').slice(0, 2).toLowerCase()) || 'en';
 let info = null, busy = false, inked = false;
 const t = k => T[lang][k];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
@@ -141,7 +154,7 @@ function paint(){
   ['title', 'lead', 'name', 'sign', 'hint', 'thanks', 'thanks2', 'badT', 'badP', 'foot'].forEach(k => { const el = $('#t-' + k); if (el) el.textContent = t(k); });
   $('#clear').textContent = t('clear');
   $('#go').textContent = busy ? t('sending') : t('go');
-  $('#loading').textContent = t('loading');
+  $('#loadTxt').textContent = t($('#retry').hidden ? 'loading' : 'eLoad'); $('#retry').textContent = t('retry');
   $('#brand').innerHTML = esc(info ? info.hotel : 'FrankShift') + '<small>' + esc(t('title')) + '</small>';
   if (info) $('#pkg').innerHTML = `<b>${esc(t('pkgFor') + info.recipient)}</b><span>${esc(info.carrier === 'Other' ? '' : info.carrier)}${info.tail ? (info.carrier === 'Other' ? '' : ' · ') + '••••' + esc(info.tail) : ''}</span>`;
   $('#t-hint').hidden = inked;
@@ -194,16 +207,19 @@ $('#form').addEventListener('submit', async e => {
   } finally { busy = false; $('#go').disabled = false; $('#go').textContent = t('go'); }
 });
 document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; store.set('gq.lang', lang); paint(); });
-$('#name').addEventListener('input', () => err('#e-name', ''));
+$('#name').addEventListener('input', () => { err('#e-name', ''); $('#name').setAttribute('aria-invalid', 'false'); });
 window.addEventListener('resize', () => { if (!$('#form').hidden) padSize(); });
 
 paint();
-(async () => {
+async function load(){
+  $('#retry').hidden = true; paint();
   if (!/^[0-9a-f]{48}$/.test(tok)) { showBad(); return; }
   try { info = await rpc('pk_sign_info', {p_t: tok}); }
-  catch (x) { if (x.message === 'BAD_LINK') { showBad(); return; } $('#loading').textContent = t('eNet'); return; }
+  catch (x) { if (x.message === 'BAD_LINK') { showBad(); return; } $('#retry').hidden = false; paint(); return; }
   $('#loading').hidden = true; $('#form').hidden = false; paint(); padSize();
-})();
+}
+$('#retry').onclick = load;
+load();
 })();
 </script>
 </body>

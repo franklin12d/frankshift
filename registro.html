@@ -27,7 +27,7 @@ main{max-width:480px;margin:0 auto;padding:14px 0 32px}
 .brand{font-weight:800;font-size:17px;letter-spacing:-.01em;flex:1;min-width:0}
 .brand small{display:block;font-weight:500;font-size:13px;color:var(--ink-3)}
 .lang{display:flex;border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:3px;flex:none}
-.lang button{border:0;background:none;border-radius:999px;padding:7px 13px;font-weight:700;font-size:14px;color:var(--ink-2);min-height:36px}
+.lang button{border:0;background:none;border-radius:999px;padding:7px 9px;min-width:38px;font-weight:700;font-size:14px;color:var(--ink-2);min-height:36px}
 .lang button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px 18px}
 h1{font-size:24px;line-height:1.2;margin:0 0 4px;letter-spacing:-.01em}
@@ -72,7 +72,7 @@ legend,label.l{display:block;font-weight:700;font-size:15px;margin-bottom:7px}
   <div class="top">
     <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg></span>
     <div class="brand" id="brand"></div>
-    <div class="lang" role="group" aria-label="Language / Idioma"><button type="button" data-lang="en" aria-pressed="false">EN</button><button type="button" data-lang="es" aria-pressed="false">ES</button></div>
+    <div class="lang" role="group" aria-label="Language / Idioma"><button type="button" data-lang="en" aria-pressed="false">EN</button><button type="button" data-lang="es" aria-pressed="false">ES</button><button type="button" data-lang="pt" aria-pressed="false">PT</button><button type="button" data-lang="ht" aria-pressed="false">HT</button></div>
   </div>
 
   <form class="card" id="form" novalidate>
@@ -132,12 +132,29 @@ const T = {
     when: 'La fecha y la hora se agregan solas', at: 'Registrado ', foot: 'Tu conexión es segura (HTTPS).', test: 'MODO PRUEBA: este registro queda marcado como dato de prueba.',
     eHotel: 'Elige tu hotel.', eName: 'Escribe tu nombre completo.', ePhone: 'Escribe un teléfono de al menos 7 dígitos.', eEmail: 'Este correo no se ve bien.', eOk: 'Marca la casilla para continuar.',
     eNet: 'No se pudo enviar. Revisa tu conexión e inténtalo otra vez.', eMany: 'Hay demasiados registros ahora. Pide ayuda en recepción.', eGeneric: 'Algo salió mal. Inténtalo otra vez o pide ayuda en recepción.'},
+  pt: {title: 'Registro de hóspede', lead: 'Preencha aqui em vez do papel da recepção. Leva menos de um minuto.',
+    hotel: 'Seu hotel', name: 'Nome completo', phone: 'Telefone', email: 'E-mail', opt: '(opcional)',
+    priv: 'Usamos estes dados só para registrar sua estadia. Só a equipe da recepção os vê, nunca os usamos para marketing e eles são apagados automaticamente depois de 30 dias.',
+    ok: 'Aceito que o hotel use meus dados para registrar minha estadia.', go: 'Registrar', sending: 'Enviando…',
+    thanks: 'Obrigado! Registro feito', thanks2: 'A recepção já tem seus dados. Você pode fechar esta página.', again: 'Registrar outro hóspede',
+    when: 'A data e a hora são adicionadas automaticamente', at: 'Registrado em ', foot: 'Sua conexão é segura (HTTPS).', test: 'MODO DE TESTE: este registro fica marcado como dado de teste.',
+    eHotel: 'Escolha seu hotel.', eName: 'Escreva seu nome completo.', ePhone: 'Escreva um telefone com pelo menos 7 dígitos.', eEmail: 'Este e-mail não parece correto.', eOk: 'Marque a caixa para continuar.',
+    eNet: 'Não foi possível enviar. Verifique sua conexão e tente de novo.', eMany: 'Há registros demais agora. Peça ajuda na recepção.', eGeneric: 'Algo deu errado. Tente de novo ou peça ajuda na recepção.'},
+  ht: {title: 'Anrejistreman kliyan', lead: 'Ranpli sa a olye papye resepsyon an. Li pran mwens pase yon minit.',
+    hotel: 'Otèl ou', name: 'Non konplè', phone: 'Telefòn', email: 'Imèl', opt: '(opsyonèl)',
+    priv: 'Nou sèvi ak enfòmasyon sa yo sèlman pou anrejistre sejou ou. Se sèlman anplwaye resepsyon an ki wè yo, nou pa janm sèvi ak yo pou piblisite, epi yo efase otomatikman apre 30 jou.',
+    ok: 'Mwen dakò pou otèl la sèvi ak enfòmasyon mwen pou anrejistre sejou mwen.', go: 'Anrejistre m', sending: 'Ap voye…',
+    thanks: 'Mèsi! Ou anrejistre', thanks2: 'Resepsyon an gen enfòmasyon ou deja. Ou ka fèmen paj sa a.', again: 'Anrejistre yon lòt kliyan',
+    when: 'Dat ak lè a ajoute otomatikman', at: 'Anrejistre ', foot: 'Koneksyon ou an sekirite (HTTPS).', test: 'MÒD TÈS: anrejistreman sa a make kòm done tès.',
+    eHotel: 'Chwazi otèl ou.', eName: 'Ekri non konplè ou.', ePhone: 'Ekri yon telefòn ki gen omwen 7 chif.', eEmail: 'Imèl sa a pa sanble kòrèk.', eOk: 'Make kare a pou kontinye.',
+    eNet: 'Nou pa t ka voye l. Tcheke koneksyon ou epi eseye ankò.', eMany: 'Gen twòp anrejistreman kounye a. Mande èd nan resepsyon an.', eGeneric: 'Gen yon bagay ki pa mache. Eseye ankò oswa mande èd nan resepsyon an.'},
 };
 const $ = s => document.querySelector(s);
 const q = new URLSearchParams(location.search);
 const TEST = q.get('test') === '1';
 const store = {get(k){ try { return localStorage.getItem(k); } catch { return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch {} }};
-let lang = q.get('lang') === 'en' || q.get('lang') === 'es' ? q.get('lang') : store.get('gq.lang') || (/^es\b/i.test(navigator.language || '') ? 'es' : 'en');
+const okLang = l => Object.prototype.hasOwnProperty.call(T, l || '') ? l : '';
+let lang = okLang(q.get('lang')) || okLang(store.get('gq.lang')) || okLang((navigator.language || '').slice(0, 2).toLowerCase()) || 'en';
 let hotel = (HOTELS.find(h => h.id === String(q.get('h') || '').toUpperCase()) || {}).id || '';
 const LOCK = !!hotel; // each hotel's QR opens its own form: no hotel choice
 let busy = false;
@@ -149,7 +166,8 @@ function hotelsPaint(){
   const h = HOTELS.find(x => x.id === hotel);
   $('#brand').innerHTML = h ? h.name + '<small>' + t('title') + '</small>' : 'FrankShift<small>' + t('title') + '</small>';
 }
-function nowTxt(){ return new Date().toLocaleString(lang === 'es' ? 'es-US' : 'en-US', {weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: TZ}); }
+const LOCS = {en: 'en-US', es: 'es-US', pt: 'pt-BR', ht: 'fr-HT'};
+function nowTxt(){ return new Date().toLocaleString(LOCS[lang], {weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: TZ}); }
 function paint(){
   document.documentElement.lang = lang;
   document.title = t('title');
@@ -183,7 +201,7 @@ async function send(v){
   try {
     const r = await fetch(API + '/rest/v1/rpc/gq_register', {method: 'POST', signal: ctl ? ctl.signal : undefined,
       headers: {'Content-Type': 'application/json', apikey: KEY},
-      body: JSON.stringify({p_hotel: hotel, p_name: v.name, p_phone: v.phone, p_email: v.email || null, p_lang: lang, p_consent: true, p_test: TEST})});
+      body: JSON.stringify({p_hotel: hotel, p_name: v.name, p_phone: v.phone, p_email: v.email || null, p_lang: lang === 'es' ? 'es' : 'en', /* the server knows en and es */ p_consent: true, p_test: TEST})});
     let j = null; try { j = await r.json(); } catch {}
     if (!r.ok) { const m = (j && j.message) || ''; return {fail: m === 'TOO_MANY' ? 'eMany' : m === 'BAD_PHONE' ? 'ePhone' : m === 'BAD_EMAIL' ? 'eEmail' : m === 'BAD_NAME' ? 'eName' : 'eGeneric', field: {BAD_PHONE: 'phone', BAD_EMAIL: 'email', BAD_NAME: 'name'}[m]}; }
     return {at: (j && j.at) || new Date().toISOString()};
@@ -197,7 +215,7 @@ $('#form').addEventListener('submit', async e => {
   const r = await send(v);
   busy = false; $('#go').disabled = false; $('#go').textContent = t('go');
   if (r.fail) { if (r.field) { err(r.field, r.fail); $('#' + r.field).focus(); } else formErr(r.fail); return; }
-  $('#doneAt').textContent = t('at') + new Date(r.at).toLocaleString(lang === 'es' ? 'es-US' : 'en-US', {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: TZ});
+  $('#doneAt').textContent = t('at') + new Date(r.at).toLocaleString(LOCS[lang], {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: TZ});
   $('#form').hidden = true; $('#done').hidden = false; window.scrollTo(0, 0);
 });
 $('#again').onclick = () => { ['#name', '#phone', '#email'].forEach(s => $(s).value = ''); $('#ok').checked = false; $('#done').hidden = true; $('#form').hidden = false; paint(); $('#name').focus(); };
