@@ -23116,19 +23116,22 @@ async function bfPhotosFill(){
     try { const r = await call('sc_bf_photo', {p_id: id}); if (r && r.data) { BF.phc[id] = r.data; document.querySelectorAll(`img[data-bfpimg="${CSS.escape(id)}"]`).forEach(x => { x.src = r.data; }); } } catch {} }
 }
 function bfOrderText(r){
-  const ord = (r.lines || []).filter(l => l.need);
+  const ord = (r.lines || []).filter(l => l.need), cm = (r.lines || []).filter(l => !l.need && l.note);
   return [`Breakfast order · ${hotelShort(r.hotel)} · ${bfWhen(r.sent_at)} · ${r.by_name || ''}`, ''].concat(ord.length ? ord.map(l => `- ${l.name}: ${l.req != null ? bfNum(l.req) + ' ' + bfUnit(l.unit, Number(l.req)) : L2('order', 'pedir')} (${L2('on hand', 'hay')} ${bfNum(l.qty)})${l.note ? ' · ' + l.note : ''}`) : [L2('Nothing to order.', 'Nada que pedir.')])
+    .concat(cm.length ? ['', L2('Comments on other lines', 'Comentarios en otras líneas') + ':'].concat(cm.map(l => `- ${l.name} (${L2('on hand', 'hay')} ${bfNum(l.qty)}) · ${l.note}`)) : [])
     .concat(r.note ? ['', r.note] : []).join('\n');
 }
 function bfPrint(r){
   const w = window.open('', '_blank'); if (!w) { toast(esc(L2('Allow pop-ups to print.', 'Permite las ventanas emergentes para imprimir.'))); return; }
-  const all = r.lines || [], only = bfPO() === 'need', L = only ? all.filter(l => l.need) : all;
+  const all = r.lines || [], only = bfPO() === 'need', L = only ? all.filter(l => l.need) : all, cm = only ? all.filter(l => !l.need && l.note) : [];
   const sub = only ? ' · ' + (L.length ? L2(`Only what is ordered: ${L.length} of ${all.length}`, `Solo lo que se pide: ${L.length} de ${all.length}`) : L2('Nothing to order', 'Nada que pedir')) : '';
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Breakfast order</title><style>body{font:13px/1.35 Inter,Arial,sans-serif;margin:24px;color:#111}h1{font-size:18px;margin:0 0 4px}p{margin:0 0 10px;color:#444}
     table{width:100%;border-collapse:collapse}th,td{border:1px solid #bbb;padding:4px 6px;text-align:left}td.n,th.n{text-align:right;width:70px}tr.need td{background:#fff3e6;font-weight:600}h2{font-size:12px;margin:12px 0 4px;text-transform:uppercase;color:#555}@page{size:letter;margin:12mm}</style></head><body>
     <h1>BREAKFAST ORDER · ${esc(hotelShort(r.hotel))}</h1><p>${esc(bfWhen(r.sent_at))} · ${esc(r.by_name || '')}${esc(sub)}${r.note ? ' · ' + esc(r.note) : ''}</p>
     ${BF_CATS.filter(([k]) => L.some(l => l.cat === k)).map(([k]) => `<h2>${esc(bfCat(k))}</h2><table><tr><th>${esc(L2('Item', 'Artículo'))}</th><th class="n">${esc(L2('On hand', 'Hay'))}</th><th class="n">${esc(L2('Order', 'Pedir'))}</th><th>${esc(L2('Comment', 'Comentario'))}</th></tr>
       ${L.filter(l => l.cat === k).map(l => `<tr class="${l.need ? 'need' : ''}"><td>${esc(l.name)}</td><td class="n">${esc(bfNum(l.qty))}</td><td class="n">${l.need ? esc(l.req != null ? bfNum(l.req) : '✓') : ''}</td><td>${esc(l.note || '')}</td></tr>`).join('')}</table>`).join('')}${only && !L.length ? `<p>${esc(L2('Nothing was marked to order.', 'No se marcó nada para pedir.'))}</p>` : ''}
+    ${cm.length ? `<h2>${esc(L2('Comments on other lines', 'Comentarios en otras líneas'))}</h2><table><tr><th>${esc(L2('Item', 'Artículo'))}</th><th class="n">${esc(L2('On hand', 'Hay'))}</th><th>${esc(L2('Comment', 'Comentario'))}</th></tr>
+      ${cm.map(l => `<tr><td>${esc(l.name)}</td><td class="n">${esc(bfNum(l.qty))}</td><td>${esc(l.note)}</td></tr>`).join('')}</table>` : ''}
     <script>setTimeout(function(){print()},300)<\/script></body></html>`);
   w.document.close();
 }
