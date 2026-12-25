@@ -23885,6 +23885,28 @@ setInterval(ldTick, 60e3);
 if (XON) { [['1 check-out still marked dirty', '1 saída continua marcada como suja', '1 chanm depa toujou make sal'], ['If a room is already clean, mark it here so front desk knows.', 'Se um quarto já está limpo, marque aqui para a recepção saber.', 'Si yon chanm deja pwòp, make l isit la pou resepsyon an konnen.'],
   ['Clean, to inspect', 'Limpo, para inspecionar', 'Pwòp, pou enspekte'], ['Still marked dirty:', 'Continuam marcados como sujos:', 'Toujou make sal:'], ['Check', 'Verificar', 'Verifye']].forEach(([k, p, h]) => { if (!XMAP.has(k)) XMAP.set(k, XI ? h : p); });
   XRX.unshift([/^(\d+) check-outs still marked dirty$/, XI ? '$1 chanm depa toujou make sal' : '$1 saídas continuam marcadas como sujas']); }
+/* Black box: when something breaks by surprise, the app tells the server once. It sends the version, the section, the kind of phone and where in the
+   code it broke; never names, room numbers, messages or anything a person typed. Off by itself while the server does not have sc_err_log. */
+const BB = {off: false, n: 0, seen: new Set()};
+function bbClean(e){
+  const n = String((e && e.name) || 'Error').replace(/[^A-Za-z]/g, '').slice(0, 30), m = String((e && e.message) || e || '');
+  if (!/^(TypeError|ReferenceError|RangeError)$/.test(n)) return n + (/^[A-Z][A-Z_]{2,30}$/.test(m) ? ': ' + m : '');
+  // only code words stay: quoted text that is not a plain name, and every number, are taken out
+  return (n + ': ' + m.replace(/"[^"]*"?|`[^`]*`?/g, '""').replace(/'([^']*)'?/g, (x, q) => /^[A-Za-z_$][\w$]{0,30}$/.test(q) && !/\d/.test(q) ? x : "''").replace(/\d+/g, '#')).slice(0, 160);
+}
+function bbWhere(e, ev){ const m = String((e && e.stack) || '').match(/(app|sw)\.js[^:\s)]*:(\d+):(\d+)/); return m ? m[1] + ':' + m[2] + ':' + m[3] : ev && ev.lineno ? 'app:' + ev.lineno + ':' + (ev.colno || 0) : ''; }
+function bbDevice(){ const u = navigator.userAgent, o = /iPhone|iPad/.test(u) ? 'iOS' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : 'Other', b = /Edg\//.test(u) ? 'Edge' : /CriOS|Chrome\//.test(u) ? 'Chrome' : /Firefox|FxiOS/.test(u) ? 'Firefox' : /Safari/.test(u) ? 'Safari' : 'Other'; return o + ' ' + b; }
+function bbSend(e, ev){
+  try {
+    if (BB.off || BB.n >= 5 || !S.token || navigator.onLine === false || (e && (e.net || e.name === 'AbortError' || e.name === 'NotAllowedError'))) return;
+    const where = bbWhere(e, ev), what = bbClean(e); if (!where) return; // outside our code (an extension, another site)
+    const k = what + where; if (BB.seen.has(k)) return; BB.seen.add(k); BB.n++;
+    fetch(API + '/rest/v1/rpc/sc_err_log', {method: 'POST', keepalive: true, headers: {'Content-Type': 'application/json', apikey: KEY},
+      body: JSON.stringify({p_v: APP_VERSION, p_tab: String(S.tab || '').slice(0, 20), p_dev: bbDevice(), p_what: what, p_where: where})}).then(r => { if (r.status === 404) BB.off = true; }).catch(() => {});
+  } catch {}
+}
+window.addEventListener('error', ev => { if (ev.error || ev.lineno) bbSend(ev.error || {name: 'Error'}, ev); });
+window.addEventListener('unhandledrejection', ev => bbSend(ev.reason, null));
 // the internet went away: one low sound, only if it is still away after 4 seconds, and at most every 5 minutes
 let fsxOffAt = 0;
 window.addEventListener('offline', () => setTimeout(() => {
