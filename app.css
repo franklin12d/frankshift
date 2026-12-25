@@ -6991,3 +6991,12 @@ html.rb2 .tdc .order{border-radius:16px}
 .ipb{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:var(--surface-2);color:var(--ink);font:700 18px var(--f-body);cursor:pointer}
 .ipb:disabled{opacity:.35;cursor:default}
 .ipn:focus-visible,.ipb:focus-visible{outline:3px solid var(--accent);outline-offset:-2px}
+
+/* Rate Audit: the 10 that matter most, per hotel */
+.ra-tp{margin:14px 0}
+.ra-tph{display:flex;align-items:center;gap:10px;margin:14px 0 4px}
+.ra-tpr{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:6px 0}
+.ra-tpo{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:6px 0;min-height:44px;cursor:pointer}
+.ra-tpo b{flex:none;min-width:68px;color:var(--bad,#DC2626);font-variant-numeric:tabular-nums}
+.ra-tpo span{min-width:0;overflow-wrap:anywhere}.ra-tpo small{display:block;color:var(--ink-3)}
+.ra-tpr .btn{flex:none;min-height:44px}

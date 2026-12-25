@@ -11955,6 +11955,30 @@ function raStats(){
     ${s(L2('Money left on the table', 'Dinero dejado en la mesa'), raM0(live.reduce((a, r) => a + (+r.gap_total || 0), 0)), L2('Rough: nights × gap to the reference', 'Aproximado: noches × diferencia con la referencia'), 'gray')}
   </div>`;
 }
+// the ones that matter most first: per hotel, the 10 open red bookings still to arrive with the biggest total gap to the reference
+const RA_TOP = {n: 10, busy: new Set()};
+const raGap = r => +r.gap_total || (+r.gap_night || 0) * (+r.nights || 1);
+function raTopRows(h){ const t = raToday();
+  return (RA.d || []).filter(r => r.hotel === h && r.status === 'open' && r.color === 'red' && (r.arrival || '') >= t && raGap(r) > 0).sort((a, b) => raGap(b) - raGap(a) || (a.arrival < b.arrival ? -1 : 1)); }
+function raTopHtml(){
+  const hs = RA_HO.filter(h => (RA.d || []).some(r => r.hotel === h) && (!RA.f.hotel || RA.f.hotel === h)); if (!hs.length) return '';
+  const body = hs.map(h => { const all = raTopRows(h), l = all.slice(0, RA_TOP.n);
+    return `<div class="ra-tph"><span class="ra-hc" style="--hc:${kpHC(h)}">${esc(hotelShort(h))}</span><span class="small">${esc(all.length ? L2(`${l.length} of ${all.length} red`, `${l.length} de ${all.length} rojas`) : L2('Nothing red to review.', 'Nada rojo por revisar.'))}</span></div>`
+      + l.map(r => `<div class="ra-tpr"><button type="button" class="ra-tpo" data-ratop="${esc(r.id)}"><b>−${esc(raM0(raGap(r)))}</b><span>${esc(r.confirmation)} · ${esc(raStay(r))}<small>${esc(r.rate_code || '')} · ${esc(raM(r.avg_rate))} ${esc(L2('vs', 'vs'))} ${esc(raM(r.ref_rate))}</small></span></button>
+        <button type="button" class="btn sm" data-ratopok="${esc(r.id)}"${RA_TOP.busy.has(r.id) ? ' disabled' : ''} aria-label="${esc(L2('Reviewed: ', 'Revisada: ') + r.confirmation)}">✓ ${esc(L2('Reviewed', 'Revisada'))}</button></div>`).join(''); }).join('');
+  return `<section class="card ra-tp"><h3 class="srh">${esc(L2('Look at these first', 'Mira estas primero'))}</h3><p class="hint">${esc(L2('Bookings still to arrive with the biggest gap to the reference rate. Reviewed marks the booking as Accepted, for all managers.', 'Reservas por llegar con la mayor diferencia frente a la tarifa de referencia. Revisada marca la reserva como Aceptada, para todos los gerentes.'))}</p>${body}</section>`;
+}
+async function raTopOk(id){
+  if (RA_TOP.busy.has(id)) return; RA_TOP.busy.add(id); raRender();
+  try { await call('sc_ra_set', {p_ids: [id], p_status: 'accepted', p_flag: null}); const r = (RA.d || []).find(x => x.id === id); if (r) r.status = 'accepted'; toast(esc(L2('Reviewed. It is now Accepted.', 'Revisada. Quedó como Aceptada.')), 'new'); }
+  catch { toast(esc(L2('Couldn’t save it. Try again.', 'No se pudo guardar. Intenta de nuevo.'))); }
+  RA_TOP.busy.delete(id); raRender();
+}
+if (XON) [['Look at these first', 'Veja estas primeiro', 'Gade sa yo anvan'], ['Reviewed', 'Revisada', 'Verifye'], ['Reviewed:', 'Revisada:', 'Verifye:'], ['Nothing red to review.', 'Nada em vermelho para revisar.', 'Pa gen anyen wouj pou verifye.'],
+  ['Reviewed. It is now Accepted.', 'Revisada. Ficou como Aceita.', 'Verifye. Kounye a li Aksepte.'],
+  ['Bookings still to arrive with the biggest gap to the reference rate. Reviewed marks the booking as Accepted, for all managers.', 'Reservas por chegar com a maior diferença em relação à tarifa de referência. Revisada marca a reserva como Aceita, para todos os gerentes.', 'Rezèvasyon ki poko rive ak pi gwo diferans ak tarif referans lan. Verifye make rezèvasyon an kòm Aksepte, pou tout manadjè yo.']
+].forEach(([k, p, h]) => { if (!XMAP.has(k)) XMAP.set(k, XI ? h : p); });
+if (XON) XRX.unshift([/^(\d+) of (\d+) red$/, XI ? '$1 sou $2 wouj' : '$1 de $2 vermelhas']);
 function raRowHtml(r){
   const st = RA_ST[r.status] || [r.status, r.status], hc = kpHC(r.hotel), ref = RA_REF[r.ref_type] || [r.ref_type || '', r.ref_type || ''];
   const flag = r.flagged ? `<span class="ra-flag" title="${esc(L2('Flagged by ', 'Marcada por ') + (r.flagged_by || ''))}">⚑</span> ` : '';
@@ -12016,7 +12040,7 @@ function raRender(){
     : `<div class="card"><div class="dnone">${esc(L2('Nothing matches these filters.', 'Nada coincide con estos filtros.'))}</div></div>`;
   const legend = `<div class="ra-legend">${['red', 'amber', 'green', 'gray'].map(c => `<span class="ra-c-${c}"><i></i>${esc(L2(RA_C[c][0], RA_C[c][1]))}</span>`).join('')}<span>${esc(L2('Rates before tax, resort fee excluded. Gap is a size indicator, not lost revenue.', 'Tarifas antes de impuestos, sin resort fee. La diferencia indica el tamaño, no ingreso perdido.'))}</span></div>`;
   const keepQ = document.activeElement && document.activeElement.matches && document.activeElement.matches('#raBody [data-raf="q"]') ? document.activeElement.selectionStart : null;
-  box.innerHTML = head + raStats() + puHtml() + raMixHtml() + bar + info + raDnavHtml() + table + legend;
+  box.innerHTML = head + raTopHtml() + raStats() + puHtml() + raMixHtml() + bar + info + raDnavHtml() + table + legend;
   if (keepQ !== null) { const q = box.querySelector('[data-raf="q"]'); if (q) { q.focus(); try { q.setSelectionRange(keepQ, keepQ); } catch {} } }
 }
 function raFacts(r){
@@ -12094,6 +12118,8 @@ function raMail(){
   const v = $('#view-raudit'); if (!v) return;
   v.addEventListener('click', e => {
     if (e.target.closest('[data-ramail]')) { raMail(); return; }
+    const tk = e.target.closest('[data-ratopok]'); if (tk) { raTopOk(tk.dataset.ratopok); return; }
+    const tp = e.target.closest('[data-ratop]'); if (tp) { raOpen(tp.dataset.ratop); return; }
     const h = e.target.closest('[data-rah]'); if (h) { RA.f.hotel = h.dataset.rah; raRender(); return; }
     const c = e.target.closest('[data-rac]'); if (c) { RA.f.color = c.dataset.rac; raRender(); return; }
     if (e.target.closest('[data-rafit]')) { RA.f.fit = RA.f.fit ? '' : '1'; raRender(); return; }
