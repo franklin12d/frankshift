@@ -23679,7 +23679,7 @@ const RBI = (() => { const ic = p => `<svg viewBox="0 0 24 24" fill="none" strok
     const box = $('#hmBody'); if (!on() || !box || HM.missing || !HM.d) { if (box) box.classList.remove('rbhome'); return bh0.apply(this, arguments); }
     const keep = $('#hmText') ? $('#hmText').value : null; if (keep !== null) HM.draft.body = keep;
     const b = seesBoard(), o = seesOrders(), m = b || o; box.classList.add('rbhome');
-    const extra = rmCardHtml() + bfHomeHtml() + eomHomeHtml();
+    const extra = ldHtml() + rmCardHtml() + bfHomeHtml() + eomHomeHtml();
     const dayS = new Date().toLocaleDateString(LOC(), {timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric'});
     box.innerHTML = `<div class="rbhi"><div class="rbhn"><h2>${esc(hmHi())}, ${esc((S.me || {}).first_name || '')}</h2><span>${esc(dayS.charAt(0).toUpperCase() + dayS.slice(1))}</span></div><div id="hmToday"></div></div>
       ${extra.trim() ? `<div class="rbx">${extra}</div>` : ''}
@@ -23702,7 +23702,7 @@ const RBI = (() => { const ic = p => `<svg viewBox="0 0 24 24" fill="none" strok
     else if ((b = q('[data-rbmsg]'))) fdGoMsg(b.dataset.rbmsg);
   });
   // the parts of Home follow the live data without redrawing the box where someone may be writing
-  const bs0 = bdSet; bdSet = function(){ const had = !!$('#rbRing'), r = bs0.apply(this, arguments); if (S.tab === 'home' && HM.d) { if (!had && seesBoard()) { if (document.activeElement !== $('#hmText')) hmRender(); } else { ringPaint(); chartPaint(); } } return r; };
+  const bs0 = bdSet; bdSet = function(){ const had = !!$('#rbRing'), r = bs0.apply(this, arguments); if (S.tab === 'home' && HM.d) { if (!had && seesBoard()) { if (document.activeElement !== $('#hmText')) hmRender(); } else { ringPaint(); chartPaint(); ldPaint(); } } return r; };
   const rn0 = render; render = function(){ const r = rn0.apply(this, arguments); if (S.tab === 'home') { ordPaint(); actPaint(); chartPaint(); } return r; };
   let rz = null; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (S.tab === 'home') chartPaint(); }, 120); });
 })();
@@ -23857,6 +23857,34 @@ if (XON) {
    [/^The list for (.+)\. Changes show the next time someone opens the count\. Hidden items stay in the history\.$/, "A lista de $1. As mudanças aparecem na próxima vez que alguém abrir a contagem. Os itens ocultos ficam no histórico.", "Lis pou $1. Chanjman yo ap parèt pwochen fwa yon moun louvri kont lan. Atik ki kache yo rete nan istorik la."]
   ].forEach(([r, p, h]) => XRX.unshift([r, XI ? h : p]));
 }
+/* From 4 PM: check-outs still marked dirty. A card on Home for the HK supervisor and managers, with a button to update each one,
+   and one notice a day per hotel while the app is open. */
+const LD = {from: 16 * 60, busy: new Set()};
+const ldNow = () => { const p = new Intl.DateTimeFormat('en-US', {timeZone: TZ, hour: 'numeric', minute: 'numeric', hour12: false}).formatToParts(new Date()), g = k => +p.find(x => x.type === k).value; return g('hour') % 24 * 60 + g('minute'); };
+function ldRooms(){
+  if (!bdBoss() || !catTabOk('board') || !BD || BD.h !== (S.hotel && S.hotel.id) || BD.date !== BD.today || BD.today !== mpToday() || ldNow() < LD.from) return [];
+  return (BD.rooms || []).filter(r => r.kind === 'co' && ['dirty', 'ready'].includes(r.status) && r.ext !== 'pending' && r.ext !== 'yes').sort((a, b) => +a.room - +b.room);
+}
+function ldHtml(){
+  const l = ldRooms(); if (!l.length) return '<div id="hmLd" hidden></div>';
+  return `<div class="card hmcard ld" id="hmLd" data-hm="ld"><div class="hmhead"><h3 class="srh">${esc(L2(l.length === 1 ? '1 check-out still marked dirty' : `${l.length} check-outs still marked dirty`, l.length === 1 ? '1 salida sigue marcada como sucia' : `${l.length} salidas siguen marcadas como sucias`))}</h3><button type="button" class="linkbtn" data-hmgo="board">${esc(L2('Open Board', 'Abrir Board'))}</button></div>
+    <p class="hint">${esc(L2('If a room is already clean, mark it here so front desk knows.', 'Si un cuarto ya está limpio, márcalo aquí para que recepción lo sepa.'))}</p>
+    ${l.map(r => { const id = esc(r.id), dis = LD.busy.has(r.id) ? ' disabled' : ''; return `<div class="ldr"><b>${esc(r.room)}</b><span>${esc(r.to_name || L2('Not assigned', 'Sin asignar'))}${bdOut(r) ? ' · ' + esc(L2('Occupied', 'Ocupada')) : ''}</span>${bdOut(r) ? `<button type="button" class="btn sm" data-hmgo="board">${esc(L2('Check', 'Revisar'))}</button>` : `<button type="button" class="btn sm" data-ldset="insp" data-id="${id}"${dis}>${esc(L2('Clean, to inspect', 'Limpio, por inspeccionar'))}</button>`}</div>`; }).join('')}</div>`;
+}
+function ldPaint(){ const el = $('#hmLd'); if (el && S.tab === 'home' && !LD.busy.size) { const h = ldHtml(); if (el.outerHTML !== h) el.outerHTML = h; } }
+function ldTick(){
+  if (!S.me || document.visibilityState !== 'visible') return; ldPaint();
+  const l = ldRooms(); if (!l.length || !onShift()) return; const k = 'sc.ld.' + S.me.id + '.' + S.hotel.id; if (ls.get(k, '') === BD.today) return; ls.set(k, BD.today);
+  toast(`<b>${esc(L2('Still marked dirty: ', 'Siguen marcados como sucios: '))}</b>${esc(l.map(r => r.room).join(', '))}`, 'new'); chime('back');
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('#hmLd [data-ldset]'); if (!b || LD.busy.has(b.dataset.id)) return; LD.busy.add(b.dataset.id); b.disabled = true;
+  try { await bdAct(b.dataset.id, 'set', b.dataset.ldset, b); } finally { LD.busy.delete(b.dataset.id); b.disabled = false; ldPaint(); }
+});
+setInterval(ldTick, 60e3);
+if (XON) { [['1 check-out still marked dirty', '1 saída continua marcada como suja', '1 chanm depa toujou make sal'], ['If a room is already clean, mark it here so front desk knows.', 'Se um quarto já está limpo, marque aqui para a recepção saber.', 'Si yon chanm deja pwòp, make l isit la pou resepsyon an konnen.'],
+  ['Clean, to inspect', 'Limpo, para inspecionar', 'Pwòp, pou enspekte'], ['Still marked dirty:', 'Continuam marcados como sujos:', 'Toujou make sal:'], ['Check', 'Verificar', 'Verifye']].forEach(([k, p, h]) => { if (!XMAP.has(k)) XMAP.set(k, XI ? h : p); });
+  XRX.unshift([/^(\d+) check-outs still marked dirty$/, XI ? '$1 chanm depa toujou make sal' : '$1 saídas continuam marcadas como sujas']); }
 // the internet went away: one low sound, only if it is still away after 4 seconds, and at most every 5 minutes
 let fsxOffAt = 0;
 window.addEventListener('offline', () => setTimeout(() => {
