@@ -14017,7 +14017,7 @@ const IV_READ_ERR = {NO_KEY: ["Invoice reading isn't connected yet (the Anthropi
   BAD_KEY: ['The Anthropic key was refused. Check it in Supabase.', 'Anthropic rechazó la clave. Revísala en Supabase.'],
   BUSY: ['Too many reads right now. Try again in a minute.', 'Demasiadas lecturas ahora. Prueba en un minuto.'],
   READ_FAILED: ["Couldn't read this invoice. Fill it in by hand.", 'No pude leer este invoice. Llénalo a mano.'],
-  TOO_BIG: ['That file is too big (60 MB max).', 'Ese archivo pesa mucho (máximo 60 MB).'], SQUEEZE_BIG: ['Even made smaller it is still over 10 MB. Split the PDF in parts and drop them one by one.', 'Aun comprimido pasa de 10 MB. Divide el PDF en partes y suéltalas una por una.'], TOO_MANY_FILES: ['Up to 4 files at a time.', 'Hasta 4 archivos a la vez.'],
+  TOO_BIG: ['That file is too big (60 MB max).', 'Ese archivo pesa mucho (máximo 60 MB).'], SQUEEZE_BIG: ['Even made smaller it is still over 10 MB. Split the PDF in parts and drop them one by one.', 'Aun comprimido pasa de 10 MB. Divide el PDF en partes y suéltalas una por una.'], PDF_100_PAGES: ['This PDF has more than 100 pages. Split it in parts of up to 100 pages and drop them one by one.', 'Este PDF tiene más de 100 páginas. Divídelo en partes de hasta 100 páginas y suéltalas una por una.'], TOO_MANY_FILES: ['Up to 4 files at a time.', 'Hasta 4 archivos a la vez.'],
   BAD_FILE: ['Use a PDF or photos.', 'Usa un PDF o fotos.'], MANAGER_ONLY: ['Only managers can use Invoice.', 'Solo los gerentes pueden usar Invoice.'],
   SESSION_EXPIRED: ['Your session ended. Sign in again.', 'Tu sesión terminó. Vuelve a entrar.']};
 const ivB64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
@@ -14025,7 +14025,7 @@ const ivB64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0
 // about 200 dpi on a letter page, at the same page size, so the print stays readable. Small PDFs are never touched.
 const IV_PDF_IN = 60e6, IV_PDF_KEEP = 2.9e6;
 async function ivPdfSqueeze(buf, say){
-  const src = await (await ivPdfLib()).getDocument({isEvalSupported: false, data: new Uint8Array(buf.slice(0))}).promise, n = Math.min(src.numPages, 100);
+  const src = await (await ivPdfLib()).getDocument({isEvalSupported: false, data: new Uint8Array(buf.slice(0))}).promise, n = src.numPages; if (n > 100) throw new Error('PDF_100_PAGES'); // the reader takes up to 100 pages: never cut it silently
   await rvLoadScript('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js', () => !!window.PDFLib); const PL = window.PDFLib;
   let best = null;
   for (const [px, q] of [[1700, .82], [1400, .76], [1100, .7]]) {
@@ -14044,10 +14044,11 @@ async function ivPdfSqueeze(buf, say){
   }
   return best && best.byteLength < buf.byteLength ? best.buffer.slice(best.byteOffset, best.byteOffset + best.byteLength) : buf;
 }
+if (XON) XMAP.set('This PDF has more than 100 pages. Split it in parts of up to 100 pages and drop them one by one.', XI ? 'PDF sa a gen plis pase 100 paj. Separe l an pati ki pa depase 100 paj epi mete yo youn pa youn.' : 'Este PDF tem mais de 100 páginas. Divida em partes de até 100 páginas e solte uma por uma.');
 // a big PDF in, a PDF the reader takes out (60 MB in, under 10 MB out)
 async function ivPdfIn(file, say){
   let buf = await file.arrayBuffer(); if (buf.byteLength > IV_PDF_IN) throw new Error('TOO_BIG');
-  if (buf.byteLength > IV_PDF_KEEP) { try { buf = await ivPdfSqueeze(buf, say); } catch (e) { /* keep the original */ } }
+  if (buf.byteLength > IV_PDF_KEEP) { try { buf = await ivPdfSqueeze(buf, say); } catch (e) { if (/PDF_100_PAGES/.test(String(e && e.message))) throw e; /* anything else: keep the original */ } }
   if (buf.byteLength > 10e6) throw new Error('SQUEEZE_BIG');
   return buf;
 }
