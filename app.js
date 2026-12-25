@@ -6622,7 +6622,7 @@ const fdName = id => { const s = (S.staff || []).find(x => x.id === id); return 
 const fdSum = s => LANG === 'es' ? (trSummary(s || '') || s || '') : (s || '');
 const fdRoom = r => r ? L2(' · Room ', ' · Hab. ') + r : '';
 // just what was asked ("2 towels"), for lines that already say who did it
-const fdWhat = s => { const t = fdSum(s), m = t.match(/^(?:.+?) (?:needs|reports|necesita|reporta) (.+?)(?: (?:in|for) room \S+| en la hab\. \S+)?$/); return m ? m[1] : t; };
+const fdWhat = s => { const t = fdSum(s), m = t.match(/^(?:.+?) (?:needs|reports|necesita|reporta) (.+?)(?: (?:in|for) room \S+| en la hab\. \S+)?$/); return !m ? t : XON ? m[1].split(/, | and /).map(trItemX).join(', ') : m[1]; };
 function fdAgo(ms){
   const m = Math.max(0, Math.round((Date.now() - ms) / 60000));
   if (m < 1) return L2('now', 'ahora');
@@ -23714,6 +23714,15 @@ function openSounds(){
   $('#modalBody').querySelectorAll('[data-fsx]').forEach(b => b.onclick = () => { try { if (fsxNode) fsxNode.stop(); } catch {} fsxEnd = 0; fsxPlay(b.dataset.fsx, true); });
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-fsxopen]')) openSounds(); });
+/* Home > Latest and the bell: who did it and how long ago, in Portuguese and Haitian Creole */
+if (XON) {
+  [[/^(\d+) min ago$/, 'há $1 min', 'sa gen $1 min'], [/^(\d+) h ago$/, 'há $1 h', 'sa gen $1 è'], [/^in (\d+) min$/, 'em $1 min', 'nan $1 min'],
+   [/^(.+) finished it:$/, '$1 terminou:', '$1 fini li:'], [/^(.+) is on it:$/, '$1 está atendendo:', '$1 ap okipe l:'], [/^(.+) is on it$/, '$1 está atendendo', '$1 ap okipe l'],
+   [/^(.+) changed it:$/, '$1 alterou:', '$1 chanje li:'], [/^(.+) has it$/, 'está com $1', '$1 genyen l'], [/^(.+) marked it not a task$/, '$1 marcou que não é tarefa', '$1 make l pa yon travay']
+  ].forEach(([r, p, h]) => XRX.unshift([r, XI ? h : p]));
+  [['now', 'agora', 'kounye a'], ['nobody has taken it', 'ninguém pegou ainda', 'pèsonn poko pran l'], ['you asked for it', 'você pediu', 'se ou ki mande l'], ['Closed', 'Fechado', 'Fèmen'], ['Order changed', 'Pedido alterado', 'Demann chanje'],
+   ['Someone', 'Alguém', 'Yon moun']].forEach(([k, p, h]) => { if (!XMAP.has(k)) XMAP.set(k, XI ? h : p); });
+}
 // the internet went away: one low sound, only if it is still away after 4 seconds, and at most every 5 minutes
 let fsxOffAt = 0;
 window.addEventListener('offline', () => setTimeout(() => {
