@@ -2685,7 +2685,7 @@ const SO_SECS = [['home', 'Home', 'Inicio', 'app'], ['orders', 'To-Do: Housekeep
   ['wqa', 'Wyndham QA', 'Wyndham QA', 'srv'], ['rview', 'Room View', 'Room View', 'srv'], ['hkplan', 'Check-Outs', 'Check-Outs', 'app'], ['board', 'Board', 'Board', 'app'], ['hkhist', 'HK History', 'Historial HK', 'noon'],
   ['laundry', 'Laundry', 'Laundry', 'app'], ['linv', 'HK Inventory', 'Inventario HK', 'srv'], ['proj', 'Projects', 'Proyectos', 'srv'], ['prof', 'Profile', 'Perfil', 'app'], ['sched', 'Schedules', 'Horarios', 'srv'],
   ['punch', 'Missing Punch', 'Missing Punch', 'app'], ['dayoff', 'Day off request', 'Day off request', 'srv'], ['smk', 'Schedule Maker', 'Schedule Maker', 'noon'],
-  ['kpi', 'KPI', 'KPI', 'kpi'], ['raudit', 'Rate Audit', 'Rate Audit', 'kpi'], ['livefc', 'Live Forecast', 'Live Forecast', 'kpi'],
+  ['kpi', 'KPI', 'KPI', 'kpi'], ['raudit', 'Rate Audit', 'Rate Audit', 'kpi'], ['rparity', 'Rate Parity', 'Rate Parity', 'srv'], ['livefc', 'Live Forecast', 'Live Forecast', 'kpi'],
   ['inv', 'Invoice', 'Invoice', 'iv'], ['pl', 'P&L', 'P&L', 'iv'], ['gss', 'GSS', 'GSS', 'iv'], ['naudit', 'Night Audit', 'Night Audit', 'iv'], ['perf', 'Performance', 'Performance', 'srv'], ['acct', 'Accounts', 'Cuentas', 'iv'], ['eom', 'End of the Month', 'End of the Month', 'srv'], ['bfinv', 'Breakfast Inventory', 'Breakfast Inventory', 'srv']];
 // what Auto gives this person today (position, the Menu managers set, and the role locks). A guide for the superuser; the server decides
 function soBase(s, k){
@@ -2702,7 +2702,7 @@ function soBase(s, k){
     case 'wqa': return ['fd', 'sup', 'sub', 'mgr'].includes(r);
     case 'proj': return ['mgr', 'sub', 'sup', 'eng'].includes(r); // 2.25.8 Projects
     case 'rview': return ['fd', 'sup', 'sub', 'mgr'].includes(r);
-    case 'kpi': case 'raudit': case 'livefc': return perms.includes('kpi') || !!(S.kpiAcc && S.kpiAcc.has(s.id));
+    case 'kpi': case 'raudit': case 'rparity': case 'livefc': return perms.includes('kpi') || !!(S.kpiAcc && S.kpiAcc.has(s.id));
     case 'smk': return mg || (p.level || 1) >= 2;
     case 'lost': return !hid.has('passon');
     case 'home': case 'prof': return true;
@@ -2752,6 +2752,7 @@ function menuSet(d){
   { const gt = $('#gqTab'); if (gt && !soOk('guests', perm('guests'))) gt.classList.add('menuoff'); } // guest check-in: Front desk and the superuser only
   { const pt = $('#pkTab'); if (pt && !soOk('pkgs', perm('pkgs'))) pt.classList.add('menuoff'); } // package log: Front desk, Managers and the superuser
   { const rt = $('#raTab'); if (rt) rt.classList.toggle('menuoff', !soOk('raudit', kpiAllowed())); }
+  { const rp = $('#rpTab'); if (rp) rp.classList.toggle('menuoff', !rpAllowed()); }
   { const lt = $('#lvTab'); if (lt) lt.classList.toggle('menuoff', !soOk('livefc', kpiAllowed())); }
   { const it = $('#ivTab'); if (it) it.classList.toggle('menuoff', !ivAllowed()); if (S.tab === 'inv' && !ivAllowed()) setTab('chat'); }
   { const lt2 = $('#plTab'); if (lt2) lt2.classList.toggle('menuoff', !plAllowed()); if (S.tab === 'pl' && !plAllowed()) setTab('chat'); }
@@ -2780,6 +2781,7 @@ async function kpiOkFetch(){
   try { const ok = await call('sc_kpi_ok', {}); S.kpiOk = !!ok; ls.set('sc.kpiOk', S.kpiOk); } catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) S.kpiOk = null; else return; }
   const kt = $('#kpTab'); if (kt) kt.classList.toggle('menuoff', !soOk('kpi', kpiAllowed()));
   { const rt = $('#raTab'); if (rt) rt.classList.toggle('menuoff', !soOk('raudit', kpiAllowed())); }
+  { const rp = $('#rpTab'); if (rp) rp.classList.toggle('menuoff', !rpAllowed()); if (S.tab === 'rparity' && !rpAllowed()) setTab('chat'); }
   { const lt = $('#lvTab'); if (lt) lt.classList.toggle('menuoff', !soOk('livefc', kpiAllowed())); }
   try { catPaint(); } catch {}
   if ((S.tab === 'kpi' || S.tab === 'raudit' || S.tab === 'livefc') && !soOk(S.tab, kpiAllowed())) setTab('chat');
@@ -4261,9 +4263,10 @@ function setTab(t){
   const inMain = t === 'chat' || t === 'orders', dash = desktop && t === 'orders';
   $('#main').hidden = !inMain || dash; $('#main').dataset.tab = t; $('#view-dash').hidden = !dash;
   if (dash) dashLoad();
-  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','livefc','inv','linv','prof','perf','xpadm','pl','hkhist','radio','wqa','gss','smk','naudit','acct','eom','bfinv','rview','proj'].forEach(v => $('#view-' + v).hidden = t !== v);
+  ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','rparity','livefc','inv','linv','prof','perf','xpadm','pl','hkhist','radio','wqa','gss','smk','naudit','acct','eom','bfinv','rview','proj'].forEach(v => $('#view-' + v).hidden = t !== v);
   if (t === 'kpi') setTimeout(kpiShow);
   if (t === 'raudit') setTimeout(raShow);
+  if (t === 'rparity') setTimeout(rpShow);
   if (t === 'livefc') setTimeout(lvShow);
   if (t === 'inv') setTimeout(ivShow);
   if (t === 'perf') setTimeout(peShow);
@@ -4724,8 +4727,9 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.41';
+const APP_VERSION = '2.25.42';
 const CHANGES = [
+  {v: '2.25.42', d: '2026-12-26', en: ["New in Revenue: Rate Parity. See what each website charges the public for each night at your hotels, compared with Wyndham, with colors, details, history and a mark for who reviewed it. It is read every day at 3:30 AM for the next 30 nights.", "From there you can create a report to copy into an email or download."], es: ["Nuevo en Revenue: Rate Parity. Mira a cuánto vende cada página la noche de tus hoteles, comparado con Wyndham, con colores, detalle, historial y quién la revisó. Se lee todos los días a las 3:30 AM para las próximas 30 noches.", "Desde ahí puedes crear un reporte para copiar en un correo o descargar."]},
   {v: '2.25.41', d: '2026-12-26', en: ["Home for HK supervisors and managers: from 4 PM, the check-outs still marked dirty, with a button to update each one.", "Home: rooms ready now counts only check-outs, not stayovers.", "Rate Audit: the 10 open bookings per hotel with the biggest gap come first.", "Breakfast order: the short sheet keeps the comments on other lines.", "Invoice: a big PDF over 100 pages asks to be split.", "More texts in Portuguese and Haitian Creole."], es: ["Inicio para supervisoras de HK y gerentes: desde las 4 PM, las salidas que siguen marcadas como sucias, con un botón para actualizar cada una.", "Inicio: los cuartos listos ahora cuentan solo salidas, no stayovers.", "Rate Audit: primero salen las 10 reservas abiertas por hotel con mayor diferencia.", "Pedido de desayuno: la hoja corta conserva los comentarios de otras líneas.", "Invoice: un PDF grande de más de 100 páginas pide dividirlo.", "Más textos en portugués y criollo."]},
   {v: '2.25.40', d: '2026-12-26', en: ['Each hotel has its own inspection list: managers and sub managers add, take out, rename and order the points from the Board, in Inspection list. Inspections already made stay as they were.'], es: ['Cada hotel tiene su propia lista de inspección: gerentes y sub gerentes agregan, quitan, renombran y ordenan los puntos desde el Board, en Lista de inspección. Las inspecciones ya hechas quedan como estaban.']},
   {v: '2.25.39', d: '2026-12-26', en: ['What you are writing is kept: if the phone closes the app in the middle of an order, an inspection or a Pass-on, it is there when you come back, photos too.', 'Tap a notice and that order opens, not the whole list.'], es: ['Lo que escribes se guarda: si el teléfono cierra la app a mitad de una orden, una inspección o un Pass-on, ahí está cuando vuelves, con sus fotos.', 'Toca un aviso y se abre esa orden, no toda la lista.']},
@@ -17697,7 +17701,7 @@ async function plExport(){
 // 1.75.0: six groups (Arian's idea): Workspace, Shift Log, Front Desk, Housekeeping, Me, Management
 // 2.0.0: eight groups with plain names: Today, Shift, Front Desk, Housekeeping, Revenue, Finance, Team, Me
 const MCATS = [['ops', 'Today', 'Hoy'], ['log', 'Shift', 'Turno'], ['res', 'Front Desk', 'Front Desk'], ['hk', 'Housekeeping', 'Housekeeping'], ['mnt', 'Engineering', 'Ingeniería'], ['fb', 'Food & Beverage', 'Food & Beverage'], ['rev', 'Revenue', 'Revenue'], ['fin', 'Finance', 'Finanzas'], ['mgmt', 'Management', 'Gerencia'], ['me', 'Me', 'Yo']];
-const CAT_TABS = {log: ['passon', 'lost', 'srep', 'radio', 'wqa'], res: ['rview', 'guests', 'pkgs', 'resv'], hk: ['board', 'hkhist', 'hkplan', 'laundry', 'linv'], mnt: ['mtodo', 'proj'], fb: ['bfinv'], rev: ['kpi', 'raudit', 'livefc', 'naudit'], fin: ['inv', 'pl'], mgmt: ['smk', 'perf', 'acct', 'eom', 'team'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm']};
+const CAT_TABS = {log: ['passon', 'lost', 'srep', 'radio', 'wqa'], res: ['rview', 'guests', 'pkgs', 'resv'], hk: ['board', 'hkhist', 'hkplan', 'laundry', 'linv'], mnt: ['mtodo', 'proj'], fb: ['bfinv'], rev: ['kpi', 'raudit', 'rparity', 'livefc', 'naudit'], fin: ['inv', 'pl'], mgmt: ['smk', 'perf', 'acct', 'eom', 'team'], me: ['prof', 'sched', 'punch', 'dayoff', 'xpadm']};
 const RES_TABS = CAT_TABS.res;
 // 2.17.0: Schedule Maker sits under Shift for anyone who is not a manager, so supervisors never see a Management group
 const catOf = t => t === 'smk' && S.me && !isAdmin() ? 'log' : t === 'eng' && typeof TD !== 'undefined' && TD.only ? 'mnt' : (Object.keys(CAT_TABS).find(k => CAT_TABS[k].includes(t)) || 'ops');
@@ -17763,7 +17767,7 @@ function mnDef(){ const tabs = {}; MCATS.forEach(([g]) => { tabs[g] = []; }); do
 function mnMerge(sv){
   const d = mnDef(); if (!sv || typeof sv !== 'object') return d;
   const keep = (want, all) => Array.isArray(want) ? want.filter((k, i) => all.includes(k) && want.indexOf(k) === i).concat(all.filter(k => !want.includes(k))) : all;
-  const out = {groups: keep(sv.groups, d.groups), tabs: {}}; d.groups.forEach(g => { { const a = keep(sv.tabs && sv.tabs[g], d.tabs[g]); if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('home') && a.includes('home')) { a.splice(a.indexOf('home'), 1); a.unshift('home'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('raudit') && a.includes('raudit') && a.includes('kpi')) { a.splice(a.indexOf('raudit'), 1); a.splice(a.indexOf('kpi') + 1, 0, 'raudit'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('livefc') && a.includes('livefc')) { const af = a.includes('raudit') ? 'raudit' : a.includes('kpi') ? 'kpi' : ''; if (af) { a.splice(a.indexOf('livefc'), 1); a.splice(a.indexOf(af) + 1, 0, 'livefc'); } } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('inv') && a.includes('inv')) { const af = ['livefc', 'raudit', 'kpi'].find(x => a.includes(x)); if (af) { a.splice(a.indexOf('inv'), 1); a.splice(a.indexOf(af) + 1, 0, 'inv'); } } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('linv') && a.includes('linv') && a.includes('laundry')) { a.splice(a.indexOf('linv'), 1); a.splice(a.indexOf('laundry') + 1, 0, 'linv'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('prof') && a.includes('prof')) { a.splice(a.indexOf('prof'), 1); a.unshift('prof'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('perf') && a.includes('perf') && a.includes('inv')) { a.splice(a.indexOf('perf'), 1); a.splice(a.indexOf('inv') + 1, 0, 'perf'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('pl') && a.includes('pl') && a.includes('inv')) { a.splice(a.indexOf('pl'), 1); a.splice(a.indexOf('inv') + 1, 0, 'pl'); } out.tabs[g] = a; } }); return out;
+  const out = {groups: keep(sv.groups, d.groups), tabs: {}}; d.groups.forEach(g => { { const a = keep(sv.tabs && sv.tabs[g], d.tabs[g]); if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('home') && a.includes('home')) { a.splice(a.indexOf('home'), 1); a.unshift('home'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('raudit') && a.includes('raudit') && a.includes('kpi')) { a.splice(a.indexOf('raudit'), 1); a.splice(a.indexOf('kpi') + 1, 0, 'raudit'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('rparity') && a.includes('rparity') && a.includes('raudit')) { a.splice(a.indexOf('rparity'), 1); a.splice(a.indexOf('raudit') + 1, 0, 'rparity'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('livefc') && a.includes('livefc')) { const af = a.includes('raudit') ? 'raudit' : a.includes('kpi') ? 'kpi' : ''; if (af) { a.splice(a.indexOf('livefc'), 1); a.splice(a.indexOf(af) + 1, 0, 'livefc'); } } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('inv') && a.includes('inv')) { const af = ['livefc', 'raudit', 'kpi'].find(x => a.includes(x)); if (af) { a.splice(a.indexOf('inv'), 1); a.splice(a.indexOf(af) + 1, 0, 'inv'); } } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('linv') && a.includes('linv') && a.includes('laundry')) { a.splice(a.indexOf('linv'), 1); a.splice(a.indexOf('laundry') + 1, 0, 'linv'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('prof') && a.includes('prof')) { a.splice(a.indexOf('prof'), 1); a.unshift('prof'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('perf') && a.includes('perf') && a.includes('inv')) { a.splice(a.indexOf('perf'), 1); a.splice(a.indexOf('inv') + 1, 0, 'perf'); } if (sv.tabs && Array.isArray(sv.tabs[g]) && !sv.tabs[g].includes('pl') && a.includes('pl') && a.includes('inv')) { a.splice(a.indexOf('pl'), 1); a.splice(a.indexOf('inv') + 1, 0, 'pl'); } out.tabs[g] = a; } }); return out;
 }
 const mnCur = () => MN.on && MN.draft ? MN.draft : mnMerge(ls.get(mnKey(), null));
 const mnColl = () => { const a = ls.get(mnCKey(), []); return new Set(Array.isArray(a) ? a : []); };
@@ -24203,6 +24207,179 @@ $('#modalBody').addEventListener('click', async e => { const b = e.target.closes
     catch (x) { if (/LIST_CHANGED/.test(x.message)) { IP.ed = null; await ipEdit(); const m = $('#ipErr'); if (m) m.textContent = L2('Someone else changed the list. Here is the new one.', 'Otra persona cambió la lista. Aquí está la nueva.'); return; }
       ipPaint(); const m = $('#ipErr'); if (m) m.textContent = /NAME_NEEDED/.test(x.message) ? L2('Write a name of 2 to 40 letters.', 'Escribe un nombre de 2 a 40 letras.') : /POINT_TWICE/.test(x.message) ? L2('That point is already in the list.', 'Ese punto ya está en la lista.') : tr(x.message); } }
 });
+
+/* 2.25.42 Rate Parity (Revenue): what each website shows the public for one night at each hotel, against Wyndham's own price.
+   The server reads Google Hotels every day at 3:30 AM and keeps every reading. Same people as Rate Audit. */
+const rpAllowed = () => soOk('rparity', soOk('raudit', kpiAllowed()));
+const RP = {d: null, night: '', h: '', cat: '', k: '', un: false, busy: false, err: false, miss: false, q: 0, open: '', rep: null, hist: null, mark: new Set()};
+const RP_IC = new Set('agoda besthoteldeals bluepillow booking cheaptickets clicktrip dealbase etrip evendo expedia goseek hometogo hotels hotelscombined hotelsinamerica kayak kiwi longstaydiscounts muvai orbitz priceline stayforlong super travelmyth travelocity travelup trip tripadvisor tripening vio volemos wego wyndham-FDT wyndham-HWY wyndham-MGT'.split(' '));
+const RP_LONG = {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'}, RP_HEX = {red: '#C4262C', amber: '#A85A00', green: '#04764F', gray: '#5E5878'};
+const rpLoc = l => l ? (l === 'es' ? 'es-US' : 'en-US') : LOC();
+const rpM = v => v == null ? '–' : '$' + (Number.isInteger(+v) ? +v : (+v).toFixed(2)), rpM2 = v => v == null ? '–' : '$' + (+v).toFixed(2);
+const rpDay = (d, o, l) => d ? new Date(d + 'T12:00:00Z').toLocaleDateString(rpLoc(l), {timeZone: 'UTC', ...(o || {month: 'short', day: 'numeric'})}) : '';
+const rpWhen = (t, l) => t ? new Date(t).toLocaleString(rpLoc(l), {timeZone: TZ, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) : '';
+const rpT = (l, en, es) => l ? (l === 'es' ? es : en) : L2(en, es);
+const rpK = (k, l) => ({red: rpT(l, 'Too low', 'Muy baja'), amber: rpT(l, 'Close, watch', 'Cerca, cuidado'), green: rpT(l, 'Aligned', 'Alineada'), gray: rpT(l, 'Can’t compare', 'Sin comparar')})[k] || '';
+const rpPct = (d, l) => { if (d == null) return '–'; const n = Math.round(d * 100); return n === 0 ? rpT(l, 'Same', 'Igual') : (n > 0 ? '+' : '−') + Math.abs(n) + '%'; };
+const rpHasIc = (r, h) => RP_IC.has(r.site === 'wyndham' ? 'wyndham-' + (h || r.hotel) : r.site);
+const rpIcUrl = r => 'rp/' + (r.site === 'wyndham' ? 'wyndham-' + r.hotel : r.site) + '.png';
+const rpLogo = r => rpHasIc(r) ? `<img class="rp-lg" src="${rpIcUrl(r)}" alt="" width="26" height="26">` : `<span class="rp-lg" aria-hidden="true">${esc(String(r.name || '?')[0].toUpperCase())}</span>`;
+const rpHotels = () => (RP.d && RP.d.hotels) || [], rpHot = h => rpHotels().find(x => x.id === h) || {};
+const rpOff = h => ((RP.d && RP.d.rows) || []).find(r => r.hotel === h && r.site === 'wyndham');
+const rpLive = h => ((RP.d && RP.d.rows) || []).filter(r => r.hotel === h && r.site !== 'wyndham');
+const rpGoogle = h => 'https://www.google.com/travel/search?q=' + encodeURIComponent(rpHot(h).title || hotelShort(h));
+const rpLink = r => r.link || rpGoogle(r.hotel);
+const rpHand = r => r.source === 'manual' ? `<small class="rp-hand">${esc(L2('Read by hand, ', 'Leída a mano, ') + rpWhen(r.read_at))}</small>` : '';
+
+function rpShow(){ if (!rpAllowed()) { setTab('chat'); return; } rpRender(); rpLoad(); }
+async function rpLoad(night){
+  const q = ++RP.q; RP.busy = true; RP.err = false; if (night) rpRender();
+  try {
+    let d = await call('sc_rp_list', {p_checkin: night || RP.night || null}); if (q !== RP.q) return;
+    if (!night && RP.night && RP.night < d.today) { RP.night = ''; d = await call('sc_rp_list', {p_checkin: null}); if (q !== RP.q) return; } // the night they were on is over
+    RP.d = d; RP.night = d.checkin || ''; RP.miss = false; const ids = d.hotels.map(h => h.id);
+    if (!ids.includes(RP.h)) { const s = ls.get('sc.rp.h', ''); RP.h = ids.includes(s) ? s : S.hotel && ids.includes(S.hotel.id) ? S.hotel.id : ids[0] || ''; }
+  } catch (e) { if (q !== RP.q) return; if (/Could not find the function|PGRST202/.test(e.message)) RP.miss = true; else if (/MANAGER_ONLY/.test(e.message)) { RP.d = null; RP.busy = false; if (S.tab === 'rparity') setTab('chat'); return; } else RP.err = true; }
+  RP.busy = false; if (S.tab === 'rparity') rpRender();
+}
+// what the person must know about the reading itself: no credit, not read today, or almost out of credit
+function rpNotice(){
+  const s = (RP.d && RP.d.state) || {}, box = (k, t) => `<div class="rp-note ${k}" role="status">${esc(t)}</div>`, old = !s.last || Date.now() - new Date(s.last) > 27 * 36e5, seen = s.last ? L2(' You are seeing the reading of ', ' Estás viendo la lectura del ') + rpWhen(s.last) + '.' : '';
+  if (s.alert === 'credit') return box('bad', L2('The DataForSEO credit ran out, so prices are not being updated.', 'Se acabó el crédito de DataForSEO y las tarifas no se están actualizando.') + seen + L2(' Add credit there and the next morning reading comes back by itself.', ' Al ponerle crédito, la lectura de la mañana siguiente vuelve sola.'));
+  if (s.running) return box('', L2('Reading prices now. New nights show up as they arrive.', 'Leyendo las tarifas ahora. Las noches van apareciendo a medida que llegan.'));
+  if (old && s.alert) return box('bad', ({verify: L2('DataForSEO asks to verify the account, so today’s reading did not come.', 'DataForSEO pide verificar la cuenta y la lectura de hoy no llegó.'), auth: L2('DataForSEO did not accept the login, so today’s reading did not come.', 'DataForSEO no aceptó el acceso y la lectura de hoy no llegó.'), cap: L2('Today’s reading stopped at its daily spending limit.', 'La lectura de hoy se detuvo en su tope de gasto diario.')})[s.alert] || L2('Today’s reading did not come.', 'La lectura de hoy no llegó.')) + (seen ? box('', seen.trim()) : '');
+  if (old && s.last) return box('bad', L2('Today’s reading did not come.', 'La lectura de hoy no llegó.') + seen);
+  if (s.alert === 'hotel') return box('bad', L2('Google answered with another hotel for one of yours, so that one was not updated.', 'Google respondió con otro hotel para uno de los tuyos, así que ese no se actualizó.'));
+  if (s.alert === 'cap') return box('bad', L2('Some nights are missing: the reading reached its daily spending limit.', 'Faltan algunas noches: la lectura llegó a su tope de gasto diario.'));
+  if (s.days_left != null && s.days_left <= 5) return box('warn', s.days_left <= 0 ? L2('There is not enough DataForSEO credit for the next full reading.', 'El crédito de DataForSEO no alcanza para la próxima lectura completa.') : L2(`DataForSEO credit left for about ${s.days_left} ${s.days_left === 1 ? 'day' : 'days'}.`, `Queda crédito de DataForSEO para cerca de ${s.days_left} ${s.days_left === 1 ? 'día' : 'días'}.`));
+  return '';
+}
+const rpRevBtn = r => { const w = RP.mark.has(r.id) ? ' disabled' : ''; return r.reviewed_at ? `<button type="button" class="rp-rv done" data-rprev="${esc(r.id)}"${w} title="${esc(L2('Tap to undo', 'Tocar para quitar'))}">✓ ${esc(r.reviewed_name || '')}<small>${esc(rpWhen(r.reviewed_at))}</small></button>` : `<button type="button" class="rp-rv" data-rprev="${esc(r.id)}"${w}>${esc(L2('Mark reviewed', 'Marcar revisada'))}</button>`; };
+const rpGo = r => `<a class="rp-go" href="${esc(rpLink(r))}" target="_blank" rel="noopener noreferrer">${esc(r.link ? L2('Open site', 'Abrir página') : L2('See on Google', 'Ver en Google'))} ↗</a>`;
+const rpUnder = r => r.basis === 'total' ? L2('taxes included', 'ya con impuestos') : r.total != null ? rpM2(r.total) + L2(' with taxes', ' con impuestos') : L2('no total shown', 'sin total visible');
+const rpRow = r => `<tr class="rp-r rp-${r.color}" data-rpopen="${esc(r.site)}"><td class="site"><button type="button" class="rp-nm" data-rpopen="${esc(r.site)}" aria-haspopup="dialog">${rpLogo(r)}<span>${esc(r.name)}${rpHand(r)}</span></button></td>
+  <td class="n pub" data-l="${esc(L2('Published', 'Publicada'))}">${rpM(r.published)}</td><td class="pro" data-l="Promo">${esc(r.promo || L2('No promo shown', 'Sin promo visible'))}</td>
+  <td class="n now"><b>${rpM(r.rate)}</b><small>${esc(rpUnder(r))}</small></td><td class="dif"><b>${rpPct(r.diff)}</b> ${esc(rpK(r.color))}</td><td class="lnk">${rpGo(r)}</td><td class="rev">${rpRevBtn(r)}</td></tr>`;
+function rpNights(){
+  const by = {}; (RP.d.nights || []).forEach(n => { if (n.h === RP.h) by[n.d] = n; }); const all = [...new Set((RP.d.nights || []).map(n => n.d))].sort(); if (all.length < 2) return '';
+  return `<div class="rp-days" role="group" aria-label="${esc(L2('Night compared', 'Noche comparada'))}">${all.map(d => { const n = by[d], t = !n || !+n.n ? ['gray', '–', L2('no prices', 'sin tarifas')] : +n.red ? ['red', n.red, L2('too low', 'muy bajas')] : +n.amber ? ['amber', n.amber, L2('close', 'cerca')] : ['green', '✓', L2('aligned', 'alineadas')];
+    return `<button type="button" class="rp-${t[0]}" data-rpnight="${d}" aria-pressed="${d === RP.night}" aria-label="${esc(rpDay(d, {weekday: 'long', month: 'long', day: 'numeric'}) + ': ' + t[1] + ' ' + t[2])}"><small>${esc(rpDay(d, {weekday: 'short'}))}</small><b>${esc(rpDay(d))}</b><i>${esc(String(t[1]))}</i></button>`; }).join('')}</div>`;
+}
+function rpRender(){
+  const box = $('#rpBody'); if (!box) return; const D = RP.d, sc = box.querySelector('.rp-days'), sx = sc ? sc.scrollLeft : null;
+  const head = `<div class="enghead"><div class="grow"><h2 data-noi18n>Rate Parity</h2><div class="sub">${esc(L2('What each website charges for the same night, compared with Wyndham.', 'A cuánto vende cada página la misma noche, comparado con Wyndham.'))}</div></div>${D && D.rows.length ? `<button type="button" class="btn sm pri" data-rprep>${esc(L2('Create report', 'Crear reporte'))}</button>` : ''}</div>`;
+  const none = t => { box.innerHTML = head + (D ? rpNotice() : '') + `<div class="card"><div class="dnone">${esc(t)}</div></div>`; };
+  if (RP.miss) return none(L2('Rate Parity isn’t ready on the server yet.', 'Rate Parity todavía no está listo en el servidor.'));
+  if (!D) return none(RP.err ? L2('Couldn’t load the rates. Try again in a moment.', 'No se pudieron cargar las tarifas. Intenta de nuevo en un momento.') : L2('Loading…', 'Cargando…'));
+  if (!D.checkin) return none(L2('No reading yet. Prices are read every day at 3:30 AM.', 'Todavía no hay lectura. Las tarifas se leen todos los días a las 3:30 AM.'));
+  const h = RP.h, H = rpHot(h), off = rpOff(h), live = rpLive(h), cnt = k => live.filter(r => r.color === k).length, C = {ota: 'OTA', fit: 'FIT', sat: L2('Satellite sites', 'Páginas satélite')}, cats = Object.keys(C).filter(c => live.some(r => r.cat === c));
+  const pass = r => (!RP.k || r.color === RP.k) && (!RP.un || !r.reviewed_at) && (!RP.cat || r.cat === RP.cat);
+  const chips = rpHotels().length > 1 ? `<div class="ra-chips rp-hot">${rpHotels().map(x => `<button type="button" class="ra-chip" data-rph="${esc(x.id)}" aria-pressed="${x.id === h}" style="--rc:${kpHC(x.id)}"><i></i>${esc(hotelShort(x.id))}</button>`).join('')}</div>` : '';
+  const cmp = `<div class="rp-cmp"><span>${esc(L2('Night compared', 'Noche comparada'))}</span><b>${esc(rpDay(D.checkin, RP_LONG))}</b><span>${esc(L2('1 night, 2 adults. ', '1 noche, 2 adultos. ') + (H.read_at ? L2('Read ', 'Leído el ') + rpWhen(H.read_at) : L2('This hotel has no reading for this night.', 'Este hotel no tiene lectura de esta noche.')))}</span></div>`;
+  const top = `<div class="rp-top" style="--rc:${kpHC(h)}"><div class="ref"><span>${esc(L2('Wyndham rate', 'Tarifa de Wyndham'))}</span><b>${off ? rpM(off.rate) : '–'}</b><small>${off ? (off.total != null ? esc(rpM2(off.total) + L2(' with taxes and fees', ' con impuestos y cargos')) + ' · ' : '') + `<a href="${esc(H.page || rpLink(off))}" target="_blank" rel="noopener noreferrer">wyndhamhotels.com</a>` : esc(L2('Not shown that night', 'No salió esa noche'))}</small></div>${[['red', L2('over 10% below', 'más de 10% abajo')], ['amber', L2('2% to 10% below', '2% a 10% abajo')], ['green', L2('down to 2% below', 'hasta 2% abajo')]].map(([k, s]) => `<button type="button" class="rp-${k}" data-rpk="${k}" aria-pressed="${RP.k === k}"><span>${esc(rpK(k))}</span><b>${cnt(k)}</b><small>${esc(s)}</small></button>`).join('')}</div>`;
+  const flt = `<div class="ra-chips rp-flt">${[['', L2('All', 'Todas')], ...(cats.length > 1 ? cats.map(c => [c, C[c]]) : [])].map(([k, n]) => `<button type="button" class="ra-chip" data-rpcat="${k}" aria-pressed="${RP.cat === k}">${esc(n)}</button>`).join('')}<button type="button" class="ra-chip" data-rpun aria-pressed="${RP.un}">${esc(L2('Not reviewed', 'Sin revisar'))} <b>${live.filter(r => !r.reviewed_at).length}</b></button></div>`;
+  const body = cats.map(c => { const a = live.filter(r => r.cat === c && pass(r)); return a.length ? `<tr class="rp-cat"><td colspan="7">${esc(C[c])} <small>${a.length}</small></td></tr>` + a.map(rpRow).join('') : ''; }).join('');
+  const grid = body ? `<div class="rp-wrap"><table class="rp-t"><thead><tr><th>${esc(L2('Website', 'Página web'))}</th><th class="n">${esc(L2('Published rate', 'Tarifa publicada'))}</th><th>Promo</th><th class="n">${esc(L2('Rate', 'Tarifa'))}</th><th>${esc(L2('Against Wyndham', 'Contra Wyndham'))}</th><th>Link</th><th>${esc(L2('Review', 'Revisión'))}</th></tr></thead><tbody>${body}</tbody></table></div>`
+    : `<div class="card"><div class="dnone">${esc(live.length ? L2('Nothing matches these filters.', 'Nada coincide con estos filtros.') : H.read_at ? L2('No website showed a public rate for this night.', 'Ninguna página mostró tarifa pública para esta noche.') : L2('No reading for this night yet.', 'Todavía no hay lectura de esta noche.'))}</div></div>`;
+  const foot = `<div class="rp-foot"><p>${esc(L2('Only websites with a rate the public could see in that reading are shown. Tap one for its details and history.', 'Solo salen páginas con una tarifa visible al público en esa lectura. Toca una para ver el detalle y el historial.'))}</p><p>${esc(L2('The color compares the total with taxes when the site gives it. Google is read every day at 3:30 AM for the next 30 nights.', 'El color compara el total con impuestos cuando la página lo da. Google se lee todos los días a las 3:30 AM para las próximas 30 noches.'))}</p>${live.some(r => r.source === 'manual') ? `<p>${esc(L2('Sites marked “Read by hand” are not on Google, so they don’t update by themselves.', 'Las que dicen “Leída a mano” no salen en Google, así que no se actualizan solas.'))}</p>` : ''}</div>`;
+  box.innerHTML = head + rpNotice() + chips + rpNights() + cmp + top + flt + `<div${RP.busy ? ' class="rp-busy" aria-busy="true"' : ''}>${grid}</div>` + (RP.err ? `<div class="rp-note bad" role="status">${esc(L2('Couldn’t update. You are seeing what was loaded before.', 'No se pudo actualizar. Estás viendo lo que ya estaba cargado.'))}</div>` : '') + foot;
+  const dd = box.querySelector('.rp-days'); if (dd) { if (sx != null) dd.scrollLeft = sx; else { const p = dd.querySelector('[aria-pressed="true"]'); if (p && p.offsetLeft > dd.clientWidth) dd.scrollLeft = p.offsetLeft - 60; } }
+}
+// ---- one website: details and every reading of that night ----
+const rpCur = () => rpLive(RP.h).find(r => r.site === RP.open);
+function rpChart(a, off){
+  const W = 560, H = 150, v = a.map(p => +p.rate).concat(off ? [+off] : []), lo = Math.min(...v) * .94, hi = Math.max(...v) * 1.06, X = i => a.length < 2 ? W / 2 : 34 + i * (W - 60) / (a.length - 1), Y = n => 14 + (hi - n) / (hi - lo || 1) * (H - 44), st = Math.ceil(a.length / 7);
+  return `<svg class="rp-ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(L2('Price by reading', 'Precio por lectura'))}">${off ? `<line x1="20" x2="${W - 10}" y1="${Y(off)}" y2="${Y(off)}" class="o"/><text x="${W - 10}" y="${Y(off) - 5}" text-anchor="end">Wyndham ${rpM(off)}</text>` : ''}<polyline points="${a.map((p, i) => X(i) + ',' + Y(+p.rate)).join(' ')}"/>${a.map((p, i) => `<circle cx="${X(i)}" cy="${Y(+p.rate)}" r="4.5"/>${(a.length - 1 - i) % st ? '' : `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">${esc(new Date(p.at).toLocaleDateString(LOC(), {timeZone: TZ, month: 'short', day: 'numeric'}))}</text>`}`).join('')}</svg>`;
+}
+function rpDetail(fresh){
+  const r = rpCur(); if (!r) { if ($('#modalBody .rp-det')) closeModal(); return; } const oT = r.off_total != null && r.total != null, gap = oT ? r.total - r.off_total : r.off_rate != null && r.diff != null ? r.rate - r.off_rate : null, f = (k, v) => `<dt>${esc(k)}</dt><dd>${v}</dd>`, a = RP.hist, nt = r.note && (LANG === 'es' ? r.note.es : r.note.en);
+  const html = `<div class="rp-det" data-noi18n><div class="rp-dh">${rpLogo(r)}<div><h2>${esc(r.name)}</h2><p>${esc(hotelShort(r.hotel))} · ${esc(({ota: 'OTA', fit: 'FIT', sat: L2('Satellite sites', 'Páginas satélite')})[r.cat] || '')}</p></div></div>
+  <div class="rp-res rp-${r.color}"><div><b>${rpM(r.rate)}</b><small>${esc(L2('per night', 'por noche'))}</small></div><div class="d"><b>${rpPct(r.diff)}</b><small>${esc(rpK(r.color))}</small></div></div>
+  <dl>${f(L2('Night compared', 'Noche comparada'), esc(rpDay(RP.d.checkin, RP_LONG)))}${f(L2('Stay', 'Estadía'), esc(L2('1 night, 2 adults', '1 noche, 2 adultos')))}${f(L2('Published rate', 'Tarifa publicada'), rpM(r.published))}${f('Promo', esc(r.promo || L2('No promo shown', 'Sin promo visible')))}
+  ${f(L2('With taxes and fees', 'Con impuestos y cargos'), r.total != null ? rpM2(r.total) : esc(L2('Not shown', 'No lo muestra')))}${r.source === 'manual' ? '' : f(L2('Free cancellation', 'Cancelación gratis'), esc(r.free_cancel ? L2('until ', 'hasta el ') + rpDay(r.free_cancel) : L2('Not stated', 'No lo indica')))}${f(L2('Wyndham, same night', 'Wyndham, misma noche'), r.off_rate != null ? rpM(r.off_rate) + (r.off_total != null ? ' · ' + rpM2(r.off_total) + esc(L2(' with taxes', ' con impuestos')) : '') : esc(L2('Not shown', 'No salió')))}
+  ${gap == null ? '' : f(L2('Difference', 'Diferencia'), Math.abs(gap) < .5 ? esc(L2('Same', 'Igual')) : (gap < 0 ? '−' : '+') + rpM2(Math.abs(gap)) + esc(oT ? L2(' on the total', ' en el total') : L2(' per night', ' por noche')))}${f(L2('Read', 'Leído'), esc(rpWhen(r.read_at) + (r.source === 'manual' ? L2(', by hand on the site', ', a mano en la página') : ', Google Hotels')))}${nt ? f(L2('Note', 'Nota'), esc(nt)) : ''}</dl>
+  <div class="rp-act">${rpRevBtn(r)}${rpGo(r)}</div><h3>${esc(L2('History for this night', 'Historial de esta noche'))}</h3>
+  ${!a ? `<p class="rp-mut">${esc(L2('Loading…', 'Cargando…'))}</p>` : a === 'err' ? `<p class="rp-mut">${esc(L2('Couldn’t load the history.', 'No se pudo cargar el historial.'))}</p>` : (a.length > 1 ? rpChart(a, r.off_rate) : `<p class="rp-mut">${esc(L2('This is the first reading. The line starts with the next one.', 'Esta es la primera lectura. La línea empieza con la próxima.'))}</p>`) + `<table class="rp-hs"><tbody>${a.map((p, i) => ({...p, c: i ? p.rate - a[i - 1].rate : 0, f: !i})).reverse().map(p => `<tr><td>${esc(rpWhen(p.at))}${p.source === 'manual' ? ' · ' + esc(L2('by hand', 'a mano')) : ''}</td><td class="n rp-${p.color}"><b>${rpM(p.rate)}</b></td><td class="n">${p.f ? '' : p.c ? (p.c > 0 ? '+' : '−') + rpM(Math.abs(p.c)) : esc(L2('no change', 'sin cambio'))}</td></tr>`).join('')}</tbody></table>`}
+  <div class="btnrow"><button type="button" class="btn" data-close>${esc(L2('Close', 'Cerrar'))}</button></div></div>`;
+  if (fresh || !$('#modalBody .rp-det')) openModal(html); else { const y = $('#modalBody').scrollTop; $('#modalBody').innerHTML = html; $('#modalBody').scrollTop = y; }
+}
+async function rpOpen(site){
+  RP.open = site; RP.hist = null; rpDetail(true); const n = RP.d.checkin, h = RP.h;
+  let a; try { a = await call('sc_rp_hist', {p_hotel: h, p_site: site, p_checkin: n}); } catch { a = 'err'; }
+  if (RP.open === site && RP.h === h && RP.d.checkin === n && $('#modalBody .rp-det')) { RP.hist = a; rpDetail(); }
+}
+async function rpReview(id){
+  const r = RP.d && RP.d.rows.find(x => x.id === id); if (!r || RP.mark.has(id)) return; const on = !r.reviewed_at, inM = !!$('#modalBody .rp-det'); RP.mark.add(id);
+  const paint = () => { rpRender(); if (inM && $('#modalBody .rp-det')) rpDetail(); const b = (inM ? $('#modalBody') : $('#rpBody')).querySelector(`[data-rprev="${r.id}"]`); if (b) b.focus({preventScroll: true}); }; paint();
+  try { const x = await call('sc_rp_review', {p_id: id, p_on: on, p_rate: r.rate}); r.reviewed_name = x.reviewed_name; r.reviewed_at = x.reviewed_at; }
+  catch (e) { if (/PRICE_CHANGED|NOT_FOUND/.test(e.message)) { toast(esc(L2('The price changed. Here is the new one.', 'La tarifa cambió. Aquí está la nueva.'))); rpLoad(); } else toast(esc(L2('Couldn’t save it. Try again.', 'No se pudo guardar. Intenta de nuevo.'))); }
+  RP.mark.delete(id); paint();
+}
+// ---- report: like Rate Audit, low rates only and in English to start ----
+const rpRepRows = () => { const R = RP.rep; return (R.h === 'all' ? rpHotels().map(x => x.id) : [RP.h]).map(h => ({h, H: rpHot(h), off: rpOff(h), r: rpLive(h).filter(r => R.w === 'all' || r.color === 'red' || r.color === 'amber')})); };
+const rpRT = l => l === 'es' ? {t: 'Reporte de Rate Parity', n: 'Noche comparada', s: '1 noche, 2 adultos', rd: 'Leído', w: 'Tarifa de Wyndham', tx: 'con impuestos', hand: 'leída a mano', h: ['Página web', 'Publicada', 'Promo', 'Tarifa', 'Con impuestos', 'Contra Wyndham', 'Revisada por'], none: 'Ninguna tarifa baja en esta lectura.', hi: 'Hola,\n\nEstas páginas venden por debajo de la tarifa de Wyndham para la misma noche. ¿Pueden revisar las tarifas y restricciones cargadas y corregirlas?', hiA: 'Hola,\n\nEstas son las tarifas publicadas para la misma noche, comparadas con Wyndham.', by: 'Gracias,', sj: 'Asunto'}
+  : {t: 'Rate Parity report', n: 'Night compared', s: '1 night, 2 adults', rd: 'Read', w: 'Wyndham rate', tx: 'with taxes', hand: 'read by hand', h: ['Website', 'Published', 'Promo', 'Rate', 'With taxes', 'Against Wyndham', 'Reviewed by'], none: 'No low rates in this reading.', hi: 'Hi,\n\nThese websites are selling below the Wyndham rate for the same night. Could you please review the rates and restrictions loaded and fix them?', hiA: 'Hi,\n\nThese are the published rates for the same night, compared with Wyndham.', by: 'Thanks,', sj: 'Subject'};
+const rpCells = (r, l) => [r.name + (r.source === 'manual' ? ' (' + rpRT(l).hand + ')' : ''), rpM(r.published), r.promo || '–', rpM(r.rate), rpM2(r.total), rpPct(r.diff, l) + ' ' + rpK(r.color, l), r.reviewed_at ? r.reviewed_name + ', ' + rpWhen(r.reviewed_at, l) : '–'];
+const rpWLine = (g, l) => { const T = rpRT(l); return (g.off ? `${T.w}: ${rpM(g.off.rate)}${g.off.total != null ? ', ' + rpM2(g.off.total) + ' ' + T.tx : ''}. ` : '') + (g.H.read_at ? `${T.rd}: ${rpWhen(g.H.read_at, l)}` : ''); };
+const rpMe = () => S.me ? S.me.name || '' : '', rpHN = g => hotelShort(g.h) + (g.H.title ? ' · ' + g.H.title : '');
+function rpRepHtml(){
+  const l = RP.rep.l, T = rpRT(l), td = 'padding:6px 8px;border-bottom:1px solid #E6E0F5;font-size:13px;text-align:left;white-space:nowrap';
+  return `<div style="font-family:Arial,sans-serif;color:#1A1530;font-size:14px"><p style="white-space:pre-line;margin:0 0 12px">${esc(RP.rep.w === 'all' ? T.hiA : T.hi)}</p><p style="margin:0 0 4px"><b>${T.n}: ${esc(rpDay(RP.d.checkin, RP_LONG, l))}</b> (${T.s})</p>` + rpRepRows().map(g => `<h3 style="font-size:15px;margin:14px 0 4px">${esc(rpHN(g))}</h3><p style="margin:0 0 6px">${esc(rpWLine(g, l))}</p>` + (g.r.length ?
+    `<table style="border-collapse:collapse"><tr>${T.h.map(x => `<th style="${td};background:#F5F2FD">${x}</th>`).join('')}</tr>${g.r.map(r => `<tr>${rpCells(r, l).map((c, i) => `<td style="${td}${i === 5 ? ';font-weight:bold;color:' + RP_HEX[r.color] : ''}">${i ? esc(c) : `<a href="${esc(rpLink(r))}" style="color:#4F2FDB">${esc(c)}</a>`}</td>`).join('')}</tr>`).join('')}</table>` : `<p>${T.none}</p>`)).join('') + `<p style="margin:14px 0 0;white-space:pre-line">${T.by}\n${esc(rpMe())}</p></div>`;
+}
+function rpRepText(){
+  const l = RP.rep.l, T = rpRT(l);
+  return `${T.sj}: ${T.t}, ${rpDay(RP.d.checkin, null, l)}\n\n${RP.rep.w === 'all' ? T.hiA : T.hi}\n\n${T.n}: ${rpDay(RP.d.checkin, RP_LONG, l)} (${T.s})\n` + rpRepRows().map(g => `\n${hotelShort(g.h)}. ${rpWLine(g, l)}\n` + (g.r.length ? g.r.map(r => { const c = rpCells(r, l); return `- ${c[0]} | ${c[3]}${r.total != null ? ' | ' + c[4] + ' ' + T.tx : ''} | ${c[5]}${r.reviewed_at ? ' | ' + T.h[6] + ' ' + c[6] : ''} | ${rpLink(r)}`; }).join('\n') : T.none)).join('\n') + `\n\n${T.by}\n${rpMe()}`;
+}
+function rpRepCsv(){
+  const l = RP.rep.l, T = rpRT(l), q = v => { v = String(v ?? ''); if (/^[=+@\t\r]|^-(?![\d.]+$)/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+  return '\ufeff' + [['Hotel', T.n, T.rd, ...T.h.slice(0, 5), T.w, T.w + ' ' + T.tx, '%', 'Color', 'Link', T.h[6]], ...rpRepRows().flatMap(g => g.r.map(r => [hotelShort(g.h), RP.d.checkin, rpWhen(r.read_at, l), rpCells(r, l)[0], r.published, r.promo || '', r.rate, r.total ?? '', r.off_rate ?? '', r.off_total ?? '', r.diff == null ? '' : (r.diff * 100).toFixed(1), rpK(r.color, l), rpLink(r), r.reviewed_at ? rpCells(r, l)[6] : '']))].map(x => x.map(q).join(',')).join('\r\n');
+}
+async function rpRepPdf(){
+  await rvLoadScript('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js', () => !!window.PDFLib);
+  const P = window.PDFLib, l = RP.rep.l, T = rpRT(l), doc = await P.PDFDocument.create(), F = await doc.embedFont('Helvetica'), B = await doc.embedFont('Helvetica-Bold'), W = 792, H = 612, M = 36, rgb = h => P.rgb(...[1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255));
+  const asc = s => String(s).replace(/[−–]/g, '-').replace(/[‘’]/g, "'").replace(/[\u202f\u00a0]/g, ' ').replace(/[^\x20-\x7e\xa1-\xff]/g, '?'), fit = (s, f, z, w) => { s = asc(s); while (s.length > 1 && f.widthOfTextAtSize(s, z) > w) s = s.slice(0, -1); return s; };
+  const X = [36, 206, 262, 372, 422, 500, 610], ims = {}; let pg, y; const np = () => { pg = doc.addPage([W, H]); y = H - M; }, tx = (s, x, z, f = F, c = '#1A1530', w = 700) => pg.drawText(fit(s, f, z, w), {x, y, size: z, font: f, color: rgb(c)});
+  np(); pg.drawRectangle({x: 0, y: H - 62, width: W, height: 62, color: rgb('#5A3BEA')}); y = H - 30; tx('FrankShift · ' + T.t, M, 17, B, '#FFFFFF'); y -= 19; tx(T.n + ': ' + rpDay(RP.d.checkin, RP_LONG, l) + ' (' + T.s + ')', M, 11, F, '#FFFFFF'); y -= 38;
+  const hr = () => { pg.drawRectangle({x: M - 4, y: y - 5, width: W - 2 * M + 8, height: 17, color: rgb('#F1EEFB')}); T.h.forEach((h, i) => tx(h, X[i], 9, B)); y -= 19; };
+  for (const g of rpRepRows()) { if (y < 110) np(); tx(rpHN(g), M, 13, B); y -= 15; tx(rpWLine(g, l), M, 10, F, '#4A4463'); y -= 20;
+    if (!g.r.length) { tx(T.none, M, 10); y -= 24; continue; } hr();
+    for (const r of g.r) { if (y < M + 10) { np(); hr(); } const c = rpCells(r, l);
+      if (rpHasIc(r) && ims[r.site] === undefined) { try { const x = await fetch(rpIcUrl(r)); ims[r.site] = x.ok ? await doc.embedPng(await x.arrayBuffer()) : null; } catch { ims[r.site] = null; } }
+      if (ims[r.site]) pg.drawImage(ims[r.site], {x: M, y: y - 3, width: 12, height: 12});
+      c.forEach((v, i) => tx(v, i ? X[i] : M + 18, 9, i === 5 || !i ? B : F, i === 5 ? RP_HEX[r.color] : '#1A1530', (X[i + 1] || W - M) - X[i] - (i ? 6 : 24))); pg.drawLine({start: {x: M - 4, y: y - 6}, end: {x: W - M + 4, y: y - 6}, thickness: .5, color: rgb('#E6E0F5')}); y -= 18; } y -= 16; }
+  doc.setTitle(T.t + ' ' + RP.d.checkin); return doc.save();
+}
+function rpReport(fresh){
+  const R = RP.rep, seg = (k, o) => `<span class="seg" role="group">${o.map(([v, n]) => `<button type="button" data-rpr${k}="${v}" aria-pressed="${R[k] === v}">${esc(n)}</button>`).join('')}</span>`, many = rpHotels().length > 1;
+  const html = `<div class="rp-rep" data-noi18n><h2>${esc(L2('Rate Parity report', 'Reporte de Rate Parity'))}</h2><p class="rp-mut">${esc(L2('Night compared: ', 'Noche comparada: ') + rpDay(RP.d.checkin, RP_LONG))}</p><div class="rp-act">${many ? seg('h', [['one', hotelShort(RP.h)], ['all', L2('All hotels', 'Todos los hoteles')]]) : ''}${seg('w', [['low', L2('Only low', 'Solo bajas')], ['all', L2('All rates', 'Todas')]])}${seg('l', [['en', 'English'], ['es', 'Español']])}</div>
+  <div class="rp-pap" id="rpPap" tabindex="0">${rpRepHtml()}</div><div class="rp-act"><button type="button" class="btn pri" data-rpcopy>${esc(L2('Copy for email', 'Copiar para el correo'))}</button><button type="button" class="btn" data-rpdl="pdf">${esc(L2('Download PDF', 'Descargar PDF'))}</button><button type="button" class="btn" data-rpdl="csv">${esc(L2('Download Excel (CSV)', 'Descargar Excel (CSV)'))}</button><button type="button" class="btn" data-close>${esc(L2('Close', 'Cerrar'))}</button></div><p class="rp-mut" id="rpMsg" role="status"></p></div>`;
+  if (fresh || !$('#modalBody .rp-rep')) openModal(html); else $('#modalBody').innerHTML = html;
+}
+const rpSay = t => { const e = $('#rpMsg'); if (e) e.textContent = t; };
+async function rpCopy(){
+  const h = rpRepHtml(), t = rpRepText();
+  try { await navigator.clipboard.write([new ClipboardItem({'text/html': new Blob([h], {type: 'text/html'}), 'text/plain': new Blob([t], {type: 'text/plain'})})]); return rpSay(L2('Copied. Paste it in your email.', 'Copiado. Pégalo en tu correo.')); } catch {}
+  try { await navigator.clipboard.writeText(t); return rpSay(L2('Copied as text. Paste it in your email.', 'Copiado como texto. Pégalo en tu correo.')); } catch {}
+  try { const s = getSelection(), g = document.createRange(); g.selectNodeContents($('#rpPap')); s.removeAllRanges(); s.addRange(g); } catch {}
+  rpSay(L2('It could not be copied. It is selected now: copy it yourself.', 'No se pudo copiar solo. Ya está seleccionado: cópialo tú.'));
+}
+async function rpDown(k, b){
+  b.disabled = true; rpSay(L2('Preparing…', 'Preparando…'));
+  try { const R = RP.rep, name = `rate-parity-${RP.d.checkin}-${R.h === 'all' ? 'all' : RP.h.toLowerCase()}.${k}`, data = k === 'pdf' ? await rpRepPdf() : rpRepCsv();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], {type: k === 'pdf' ? 'application/pdf' : 'text/csv'})); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 120e3); rpSay(L2('Done.', 'Listo.')); }
+  catch { rpSay(L2('It could not be downloaded. Try again.', 'No se pudo descargar. Intenta de nuevo.')); }
+  b.disabled = false;
+}
+document.addEventListener('click', e => {
+  if (S.tab !== 'rparity' || !e.target.closest || e.target.closest('a')) return; const b = e.target.closest('#rpBody button, #rpBody tr[data-rpopen], #modalBody .rp-det button, #modalBody .rp-rep button'); if (!b || b.disabled) return; const d = b.dataset;
+  if (d.rprev) { rpReview(d.rprev); return; } if (d.rpopen) { rpOpen(d.rpopen); return; } if ('rprep' in d) { RP.rep = {h: 'one', w: 'low', l: 'en'}; rpReport(true); return; } if ('rpcopy' in d) { rpCopy(); return; } if (d.rpdl) { rpDown(d.rpdl, b); return; }
+  for (const k of ['H', 'W', 'L']) if (RP.rep && d['rpr' + k.toLowerCase()]) { RP.rep[k.toLowerCase()] = d['rpr' + k.toLowerCase()]; rpReport(); return; }
+  if (d.rpnight) { if (d.rpnight !== RP.night) { RP.night = d.rpnight; RP.k = ''; rpLoad(d.rpnight); } return; }
+  if (d.rph) { RP.h = d.rph; RP.k = ''; ls.set('sc.rp.h', d.rph); } else if ('rpcat' in d) RP.cat = d.rpcat; else if (d.rpk) RP.k = RP.k === d.rpk ? '' : d.rpk; else if ('rpun' in d) RP.un = !RP.un; else return;
+  const key = Object.keys(d)[0]; rpRender(); const n = $(`#rpBody [data-${key}="${d[key]}"]`); if (n) n.focus({preventScroll: true});
+});
+setInterval(() => { if (S.me && S.tab === 'rparity' && !document.hidden && $('#modal').hidden && !RP.mark.size) rpLoad(); }, 300e3);
 
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();
