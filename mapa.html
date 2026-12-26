@@ -277,6 +277,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .legend b{color:var(--ink);font-weight:600}
 .dot{width:11px;height:11px;border-radius:3px;display:inline-block;flex:none}
 .dock-row{display:flex;align-items:center;gap:10px}
+.osmc{position:fixed;left:8px;bottom:calc(var(--dockh,96px) + 6px);z-index:4;font-size:11px;line-height:1;padding:4px 6px;border-radius:6px;background:var(--surface);color:var(--muted);text-decoration:none;opacity:.85}
 .sync{flex:1;font-size:12px;color:var(--muted);min-width:0}
 .primary{background:var(--accent);color:#fff;border:0;border-radius:11px;padding:10px 16px;font-weight:600;min-height:42px;cursor:pointer}
 .ghost{background:transparent;border:1px solid var(--line);border-radius:11px;padding:9px 14px;font-weight:600;min-height:42px;cursor:pointer}
@@ -430,6 +431,7 @@ summary{cursor:pointer;color:var(--muted);font-weight:500}
   </div>
 </footer>
 
+<a class="osmc" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" data-raw>© OpenStreetMap</a>
 <div class="zoom" role="group" aria-label="Zoom"><button type="button" id="zIn" aria-label="Acercar">+</button><button type="button" id="zOut" aria-label="Alejar">−</button></div>
 <div class="cmenu" id="cmenu" role="menu" aria-label="Opciones del mapa" hidden></div>
 <div class="mchip" id="measure" role="status" hidden><span id="mText" data-raw></span><button type="button" id="mClose" aria-label="Terminar medición">✕</button></div>
@@ -500,7 +502,7 @@ if(SITE){ // luz cálida de cielo y sol con sombras, como el site map
   const fill=new THREE.DirectionalLight(0xE6F4FF,.12);fill.position.set(50,40,-60);scene.add(fill);
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
   sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;
-  Object.assign(sun.shadow.camera,{left:-75,right:75,top:75,bottom:-75,near:1,far:320});sun.shadow.camera.updateProjectionMatrix();
+  Object.assign(sun.shadow.camera,{left:-85,right:85,top:85,bottom:-85,near:1,far:320});sun.shadow.camera.updateProjectionMatrix();
 }
 
 const site=new THREE.Group();scene.add(site);
@@ -511,97 +513,13 @@ const floorG=Array.from({length:NF},()=>new THREE.Group());floorG.forEach(g=>sit
 const M={}; // materiales compartidos que cambian con el tema
 const mat=(key,opts)=>(M[key]=new THREE.MeshLambertMaterial(opts||{}));
 mat('ground');mat('path');mat('park');mat('tree');mat('water');mat('slab',{transparent:true,opacity:.9});
-mat('lawn');mat('field');mat('walk');mat('stripe');mat('trunk');
+mat('lawn');mat('field');mat('walk');mat('stripe');mat('trunk');mat('roof');M.roof.side=THREE.DoubleSide;
 const CROWN=[0,1,2,3].map(()=>new THREE.MeshLambertMaterial());
 const edgeMat=new THREE.LineBasicMaterial({transparent:true,opacity:.5});
 const envMat=new THREE.LineBasicMaterial({transparent:true,opacity:.28});
 const railMat=new THREE.LineBasicMaterial({transparent:true,opacity:.75});
 const selMat=new THREE.LineBasicMaterial({depthTest:false,transparent:true});
 
-function flat(group,matKey,x0,y0,x1,y1,y,t){
-  const w=(x1-x0)*S,d=(y1-y0)*S;const m=new THREE.Mesh(new THREE.BoxGeometry(w,t||.04,d),M[matKey]);
-  m.position.set((x0+x1)/2*S-OX*S,y||0,(y0+y1)/2*S-OY*S);group.add(m);return m;
-}
-function strip(group,matKey,a,b,wpx,y){
-  const A=P(a[0],a[1]),B=P(b[0],b[1]);const len=A.distanceTo(B);const dir=B.clone().sub(A).normalize();
-  const m=new THREE.Mesh(new THREE.BoxGeometry(len,.05,wpx*S),M[matKey]);
-  m.position.set((A.x+B.x)/2,y||.02,(A.z+B.z)/2);m.rotation.y=Math.atan2(-dir.z,dir.x);group.add(m);
-}
-// Terreno, estacionamientos y caminos como en el site map
-/* ===== Maingate y Highway: terreno con el estilo del site map (coordenadas en puntos del plano) ===== */
-const MP=m=>m/S;   // metros → puntos del plano de este hotel
-function siteBase(x0,y0,x1,y1,skip){ // terreno de afuera, jardín del hotel y árboles en el borde
-  const out=MP(160);flat(deco,'ground',x0-out,y0-out,x1+out,y1+out,-.05,.06).receiveShadow=true;
-  flat(deco,'lawn',x0,y0,x1,y1,-.012,.02).receiveShadow=true;
-  let i=0;const step=MP(8),ins=MP(1.6),ok=(x,y)=>!(skip||[]).some(r=>x>r[0]&&x<r[2]&&y>r[1]&&y<r[3]);
-  for(let x=x0+step/2;x<x1;x+=step){if(ok(x,y0+ins))lowTreeAt(x,y0+ins,i++);if(ok(x,y1-ins))lowTreeAt(x,y1-ins,i++);}
-  for(let y=y0+step*1.5;y<y1-step;y+=step){if(ok(x0+ins,y))lowTreeAt(x0+ins,y,i++);if(ok(x1-ins,y))lowTreeAt(x1-ins,y,i++);}
-  return i;
-}
-function lot(x0,y0,x1,y1){const m=flat(deco,'park',x0,y0,x1,y1,.01);m.receiveShadow=true;return m;}
-function stalls(x0,y0,x1,y1,alongX){ // líneas de estacionamiento cada 3 m dentro de la franja
-  const st=MP(3),w=MP(.15);
-  if(alongX)for(let x=x0;x<=x1+.01;x+=st)flat(deco,'stripe',x-w/2,y0,x+w/2,y1,.03,.02);
-  else for(let y=y0;y<=y1+.01;y+=st)flat(deco,'stripe',x0,y-w/2,x1,y+w/2,.03,.02);
-}
-function treesAt(list,i0){list.forEach(([x,y],j)=>lowTreeAt(x,y,(i0||0)+j));}
-function buildMGT(){
-const nT=siteBase(40,35,940,910,[[50,460,122,800],[90,755,930,862],[795,130,915,760]]);
-lot(50,460,122,800);lot(90,755,930,862);lot(795,130,915,760);
-stalls(54,465,94,795,false);stalls(95,759,925,796,true);stalls(95,821,925,858,true);stalls(799,135,836,750,false);stalls(874,135,911,750,false);
-const plaza=new THREE.Mesh(new THREE.CylinderGeometry(92*S,92*S,.05,48),M.path);plaza.position.copy(P(437,282));plaza.position.y=.02;deco.add(plaza);
-strip(deco,'path',[372,322],[290,372],18);
-strip(deco,'path',[505,252],[585,205],18);
-strip(deco,'path',[452,362],[488,470],18);
-strip(deco,'path',[488,470],[600,460],18);
-strip(deco,'path',[560,600],[640,600],22);
-treesAt([[160,300],[358,335],[382,352],[462,435],[508,450],[375,545],[200,615],[515,712],[536,704],[585,722],[733,545],[670,105],[700,105],[815,110],[515,135],[600,368]],nT);
-
-}
-/* ===== Habitaciones ===== */
-const targets=[], byKey={};
-function addRoom(o){
-  const geo=new THREE.BoxGeometry(o.sAl,H-.32,o.sAc);
-  const m=new THREE.MeshLambertMaterial(SITE?{}:{transparent:true,depthWrite:false});
-  const mesh=new THREE.Mesh(geo,m);if(SITE)mesh.castShadow=mesh.receiveShadow=true;const base=(o.floor-1)*H+.12;
-  mesh.position.set(o.c.x,base+(H-.32)/2,o.c.z);mesh.rotation.y=Math.atan2(-o.along.z,o.along.x);
-  const edges=new THREE.LineSegments(new THREE.EdgesGeometry(geo),edgeMat);edges.position.copy(mesh.position);edges.rotation.copy(mesh.rotation);
-  const t={kind:'room',key:o.num,num:o.num,floor:o.floor,block:o.block,c:o.c,base,h:H-.32,sAl:o.sAl,sAc:o.sAc,front:o.front,
-    mesh,parent:floorG[o.floor-1],baseVar:'--g'+Math.min(3,o.floor),baseOp:.55,label:null,state:'ok'};
-  mesh.userData.t=t;t.parent.add(mesh,edges);targets.push(t);byKey[t.key]=t;
-}
-function buildMGTRooms(){
-BLOCKS.forEach(b=>{
-  const A=P(b.a[0],b.a[1]),B=P(b.b[0],b.b[1]);const n=b.neg.length;
-  const len=A.distanceTo(B),along=B.clone().sub(A).normalize(),sp=len/(n-1),L=sp*n;
-  const across=new V(along.z,0,-along.x),mid=A.clone().add(B).multiplyScalar(.5),rotY=Math.atan2(-along.z,along.x);
-  const half=D+.15;
-  const pad=new THREE.Mesh(new THREE.BoxGeometry(L+3,.06,2*(half+CORR)+2),M.path);pad.position.set(mid.x,.03,mid.z);pad.rotation.y=rotY;deco.add(pad);
-  const env=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(L,2*H,2*half)),envMat);env.position.set(mid.x,H,mid.z);env.rotation.y=rotY;envelope.add(env);
-  [-1,1].forEach(sg=>{
-    const sc=mid.clone().addScaledVector(across,sg*(half+CORR/2));
-    const slab=new THREE.Mesh(new THREE.BoxGeometry(L,.18,CORR),M.slab);slab.position.set(sc.x,H,sc.z);slab.rotation.y=rotY;floorG[1].add(slab);
-    const e=mid.clone().addScaledVector(across,sg*(half+CORR));e.y=H+1;
-    floorG[1].add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([e.clone().addScaledVector(along,-L/2),e.clone().addScaledVector(along,L/2)]),railMat));
-  });
-  [1,2].forEach(f=>{
-    [['neg',-1],['pos',1]].forEach(([k,sg])=>{
-      b[k].forEach((n1,i)=>{
-        const c=A.clone().addScaledVector(along,i*sp).addScaledVector(across,sg*(D/2+.15));
-        addRoom({num:String(n1+100*(f-1)),floor:f,block:b.name,c,along,front:across.clone().multiplyScalar(sg),sAl:sp-.3,sAc:D-.25});
-      });
-    });
-  });
-});
-// 261: solo segundo piso, al oeste del ala sur
-(function(){
-  const c=P(313,676);
-  const under=new THREE.Mesh(new THREE.BoxGeometry(30*S-.3,H-.2,75*S-.3),M.slab);under.position.set(c.x,(H-.2)/2,c.z);
-  const ue=new THREE.LineSegments(new THREE.EdgesGeometry(under.geometry),envMat);ue.position.copy(under.position);floorG[0].add(ue);
-  const pad=new THREE.Mesh(new THREE.BoxGeometry(30*S+2,.06,75*S+2),M.path);pad.position.set(c.x,.03,c.z);deco.add(pad);
-  addRoom({num:'261',floor:2,block:'Junto al ala sur',c,along:new V(1,0,0),front:new V(0,0,-1),sAl:30*S-.3,sAc:75*S-.3});
-})();
-}
 /* ===== Fundamental: plano tomado del site map oficial (coordenadas en puntos del PDF) ===== */
 // Cada celda del mapa es una habitación con su piso 1 y su piso 2 encima (21xx abajo, 22xx arriba).
 const FDT_COLS=[
@@ -639,74 +557,6 @@ const FDT_AREAS=[
   {id:'esc-3-so',   name:'Escalera edificio 3', sub:'Junto a 3121 y 3222', at:[362,323], w:14,d:9,h:6.2, rot:0, col:'--stair', op:.85, both:true},
   {id:'esc-3-se',   name:'Escalera edificio 3', sub:'Junto a 3113 y 3214', at:[507,322], w:14,d:9,h:6.2, rot:0, col:'--stair', op:.85, both:true}
 ];
-/* ===== Fundamental: terreno del site map de referencia (unidades del site map → puntos del PDF) ===== */
-const RU=u=>6.47*u-2.6, RV=v=>6.39*v+0.8, R=(u,v)=>P(RU(u),RV(v));
-function rflat(key,u0,v0,u1,v1,y,t){const m=flat(deco,key,RU(u0),RV(v0),RU(u1),RV(v1),y,t);m.receiveShadow=true;return m;}
-const FDT_LOT=[[12,4.5],[94,4.5],[94,57.5],[53.5,57.5],[53.5,90.5],[12,90.5]];
-const FDT_TREES=(function(){const t=[];
-  for(let z=9;z<88;z+=6.5)t.push([12.9,z]);for(let x=18;x<92;x+=7)t.push([x,5.3]);for(let z=10;z<56;z+=7)t.push([93.2,z]);
-  for(let z=61;z<89;z+=6)t.push([54.4,z]);for(let x=60;x<92;x+=6.5)t.push([x,57.1]);
-  [[47,9.4],[50.5,11.5],[46.6,13.5],[60.4,10],[47.2,34],[59.6,24],[46.6,22],[17,8],[43.6,47.4],[16,89.8],[48,89.8],[22,89.8]].forEach(p=>t.push(p));
-  for(let i=0;i<9;i++)t.push([82+Math.cos(i)*18,70+Math.sin(i*1.7)*12]);return t;})();
-const icoG=new THREE.IcosahedronGeometry(1,0),trunkG=new THREE.CylinderGeometry(.14,.2,1.2,6);
-function lowTree(u,v,i){lowTreeAt(RU(u),RV(v),i);}
-function lowTreeAt(x,y,i){
-  const k=1.2217,s=.8+((i*37)%10)/22,p=P(x,y);
-  const tr=new THREE.Mesh(trunkG,M.trunk);tr.scale.set(k,k*s,k);tr.position.set(p.x,.6*k,p.z);
-  const cr=new THREE.Mesh(icoG,CROWN[(i*53)%4]);cr.scale.set(k*s,k*s*1.15,k*s);cr.position.set(p.x,(1.2+s*.9)*k,p.z);cr.rotation.y=i;
-  tr.castShadow=cr.castShadow=true;deco.add(tr,cr);
-}
-function buildFDTSite(){
-  rflat('ground',-40,-35,150,135,-.05,.06);
-  rflat('field',55.2,58.6,108,104,-.01,.04);
-  const sh=new THREE.Shape();FDT_LOT.forEach(([u,v],i)=>{const p=R(u,v);i?sh.lineTo(p.x,-p.z):sh.moveTo(p.x,-p.z);});
-  const lot=new THREE.Mesh(new THREE.ShapeGeometry(sh),M.park);lot.rotation.x=-Math.PI/2;lot.position.y=.012;lot.receiveShadow=true;deco.add(lot);
-  [[12,4.5,13.8,90.5],[12,4.5,94,6.1],[92.4,4.5,94,57.5],[53.5,56.8,94,57.5],[53.5,57.5,55.2,90.5],[12,89.2,53.5,90.5]].forEach(b=>rflat('lawn',b[0],b[1],b[2],b[3],.02,.03));
-  rflat('lawn',45.2,7.4,62,36,.02,.03);
-  [[24,9.4,45,46],[19.9,45.8,41,80.2],[61.9,7.6,81,36.3],[51,36,87.6,53.2]].forEach(b=>rflat('path',b[0],b[1],b[2],b[3],.035,.05));
-  const pl=new THREE.Mesh(new THREE.CircleGeometry(1,56),M.walk);pl.rotation.x=-Math.PI/2;pl.scale.set(14*6.47*S,6.4*6.39*S,1);
-  const pc=R(30.4,84.6);pl.position.set(pc.x,.045,pc.z);pl.receiveShadow=true;deco.add(pl);
-  const st=(u0,v0,u1,v1)=>{const m=rflat('stripe',u0,v0,u1,v1,.03,.02);m.receiveShadow=false;};
-  for(let z=8.4;z<=88;z+=2.6)st(14.6,z-.06,19.6,z+.06);
-  for(let z=49.2;z<=88.5;z+=2.6)st(47.6,z-.06,53,z+.06);
-  for(let z=8.4;z<=52;z+=2.6)st(86.8,z-.06,92,z+.06);
-  for(let x=56;x<=91;x+=2.8)st(x-.06,53.6,x+.06,56.6);
-  FDT_TREES.forEach(([u,v],i)=>lowTree(u,v,i));
-}
-function buildFDT(){
-  buildFDTSite();
-  const pad=()=>{};   // las losas de cada edificio vienen del site map
-  const shell=(x0,y0,x1,y1,alongX)=>{ // contorno de 2 pisos y pasillos exteriores del piso 2
-    const c=P((x0+x1)/2,(y0+y1)/2),w=(x1-x0)*S,d=(y1-y0)*S;
-    const env=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w,2*H,d)),envMat);env.position.set(c.x,H,c.z);envelope.add(env);
-    const L=alongX?w:d,cw=CORR;
-    [-1,1].forEach(sg=>{
-      const slab=new THREE.Mesh(alongX?new THREE.BoxGeometry(L,.18,cw):new THREE.BoxGeometry(cw,.18,L),M.slab);
-      slab.position.set(c.x+(alongX?0:sg*(w/2+cw/2)),H,c.z+(alongX?sg*(d/2+cw/2):0));floorG[1].add(slab);
-      const e=alongX?[new V(c.x-L/2,H+1,c.z+sg*(d/2+cw)),new V(c.x+L/2,H+1,c.z+sg*(d/2+cw))]:[new V(c.x+sg*(w/2+cw),H+1,c.z-L/2),new V(c.x+sg*(w/2+cw),H+1,c.z+L/2)];
-      floorG[1].add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(e),railMat));
-    });
-  };
-  pad(160,62,282,300);shell(176,73.7,266,287.2,false);   // edificio 2
-  pad(134,288,258,520);shell(150.5,297.5,241.5,511,false);  // edificio 1
-  pad(390,52,514,244);shell(407.3,62.6,497.9,233.7,false);  // edificio 4
-  pad(312,222,566,330);shell(323.4,237,555,315,true);     // edificio 3
-  pad(160,512,240,552);
-  const under=(c,sAl,sAc,rotY)=>{const g=new THREE.BoxGeometry(sAl,H-.2,sAc);const ue=new THREE.LineSegments(new THREE.EdgesGeometry(g),envMat);ue.position.set(c.x,(H-.2)/2,c.z);ue.rotation.y=rotY;floorG[0].add(ue);};
-  FDT_COLS.forEach(k=>{
-    const along=new V(0,0,1),front=new V(k.front,0,0),sAl=k.step*S-.3,sAc=FDT_DEPTH*S-.25;
-    k.f2.forEach((n2,i)=>{const c=P(k.x,k.y0+i*k.step);const n1=k.f1[i];
-      if(n1)addRoom({num:String(n1),floor:1,block:k.b,c,along,front,sAl,sAc});else under(c,sAl,sAc,Math.atan2(-along.z,along.x));
-      if(n2)addRoom({num:String(n2),floor:2,block:k.b,c,along,front,sAl,sAc});});
-  });
-  FDT_ROWS.forEach(k=>{
-    const along=new V(1,0,0),front=new V(0,0,k.front),sAl=k.step*S-.3,sAc=FDT_DEPTH3*S-.25;
-    k.f1.forEach((n1,i)=>{const c=P(k.x0+i*k.step,k.y);const n2=k.f2[i];
-      if(typeof n1==='number')addRoom({num:String(n1),floor:1,block:k.b,c,along,front,sAl,sAc});
-      if(typeof n2==='number')addRoom({num:String(n2),floor:2,block:k.b,c,along,front,sAl,sAc});});
-  });
-}
-
 /* ===== Highway: plano tomado del site map oficial (coordenadas en puntos del PDF) ===== */
 // Tres pisos. Ala este (larga, norte a sur) y ala norte (corta, oeste a este), una habitación de fondo con pasillo exterior hacia el estacionamiento.
 const HWY_D=31;                                  // fondo de la habitación en puntos
@@ -721,62 +571,189 @@ const HWY_AREAS=[
   {id:'esc-oeste',  name:'Escalera oeste', sub:'Junto a 136 y 238', at:[219,124], w:14,d:22,h:9.4, rot:0, col:'--stair', op:.85, both:true},
   {id:'esc-sur',    name:'Escalera sur', sub:'Junto a 106 y 205', at:[475,447], w:12,d:12,h:9.4, rot:0, col:'--stair', op:.85, both:true}
 ];
+/* ===== Terreno real (2.25.46): medidas en metros, norte arriba. Fuente: © OpenStreetMap contributors (ODbL), revisado con foto aérea pública del USGS =====
+   El plano viejo (site map) sigue siendo el sistema de referencia: de ahí salen los cuartos y su numeración, y en ese sistema se guardan
+   los puntos de las órdenes. Cada ala y cada área pasa del plano viejo a su lugar real con su propia conversión (y de vuelta al guardar). */
+const TERR=({"MGT":{"fit":132,"blocks":{"Ala oeste":{"o":[-37.37,-18.62],"d":[0.27963,0.96011],"L":34.23,"w":19.42,"sides":2,"corr":1.6},"Ala noreste":{"o":[23.89,-46.89],"d":[0.22825,0.9736],"L":34.23,"w":19.56,"sides":2,"corr":1.6},"Ala sur":{"o":[-16.51,20.61],"d":[0.9739,-0.22697],"L":22.82,"w":18.18,"sides":2,"corr":1.6},"Ala central":{"o":[3.61,6.06],"d":[0.97287,-0.23135],"L":22.82,"w":18.27,"sides":2,"corr":1.6}},"foot":[[[-46.85,-16.09],[-31.97,33.96],[8.28,24.17],[6.32,14.92],[30.88,8.94],[28.74,3.18],[36.43,1.03],[34.37,-8.09],[42.21,-9.74],[33.83,-49.0],[13.95,-44.78],[23.38,-7.9],[0.1,-2.49],[3.11,6.94],[-18.51,11.76],[-27.9,-21.16]]],"lawn":[[[-73.82,1.93],[-47.52,-18.74],[-41.74,-25.81],[-18.07,-48.31],[-0.18,-59.3],[12.97,-57.73],[68.2,-64.53],[75.56,58.44],[70.83,74.14],[-73.03,74.14]]],"areas":{"recepcion":{"poly":[[39.94,36.35],[47.29,33.56],[45.3,28.66],[43.4,23.98],[47.4,18.93],[45.99,12.26],[40.69,8.81],[33.02,10.64],[30.2,16.13],[30.55,17.39],[28.12,17.77],[25.03,15.84],[20.82,17.07],[18.55,20.03],[19.52,24.7],[18.71,26.21],[21.91,28.64],[23.57,27.13],[27.52,26.86],[29.52,22.72],[32.02,22.23],[37.48,25.73],[38.7,31.02]],"h":4.6},"lavanderia":{"at":[-22.21,27.37],"w":9,"d":7.6,"rot":-13.12,"h":2.75,"lab":[-24.86,29.22,4.4]},"piscina":{"deck":[[-17.2,-51.73],[-9.33,-54.02],[1.94,-50.69],[6.47,-42.83],[9.89,-31.59],[0.95,-18.05],[-8.05,-15.31],[-14.84,-24.73],[-13.07,-33.74]],"water":[[-0.76,-23.54],[-8.73,-28.34],[-1.1,-40.87],[6.87,-36.06]],"kid":[-9.33,-33.7,1.9]},"parque":{"at":[-16.5,-15.4],"w":11,"d":8.2,"rot":-17,"h":0.9}},"park":[[[-65.67,-17.7],[-47.52,-17.43],[-47.79,31.49],[-40.16,32.8],[-39.37,38.3],[-24.38,38.56],[-22.8,34.11],[28.49,31.75],[32.17,33.85],[44.53,44.31],[43.22,49.81],[-59.36,50.85],[-59.88,45.36],[-65.93,44.84]],[[44.53,-63.22],[63.73,-63.22],[65.57,33.06],[44.53,6.11]]],"walk":[],"lines":[["calle",[[85.56,-94.62],[85.3,-59.3],[83.19,-17.43],[83.19,8.73],[85.82,37.51],[86.61,103.71]]],["via",[[-79.08,-94.62],[-77.77,-61.91],[-77.77,-27.9],[-74.35,-4.35],[-74.35,2.19],[-83.03,20.5],[-83.82,47.98],[-81.71,71.52],[-81.19,103.71]]],["via",[[-55.94,-94.62],[-52.52,42.74],[33.48,40.91],[53.21,40.65]]],["via",[[55.05,-94.62],[53.47,28.35],[53.21,40.65],[55.05,47.98],[59.26,53.73],[65.57,55.56],[82.93,56.87]]],["via",[[33.48,40.91],[34.01,34.89],[39.27,30.97],[45.06,28.61],[53.47,28.61]]],["via",[[-79.08,91.93],[22.17,92.72],[65.57,92.98]]],["acera",[[66.89,-92.0],[65.83,-89.39],[66.1,16.58],[71.36,53.21],[72.41,78.59]]]],"out":[[[-64.35,-94.62],[-48.31,-94.62],[-48.31,-30.25],[-68.04,-30.25]],[[-66.46,84.87],[12.44,84.87],[12.44,101.09],[-65.93,100.3]],[[108.18,29.14],[147.1,29.66],[147.1,77.28],[144.74,77.28],[144.47,68.38],[108.18,68.12]]],"nb":[[[[-43.97,-36.13],[-28.1,-31.73],[-18.86,-64.79],[-28.78,-104.09],[-45.65,-99.88],[-36.4,-63.2]],"Econo Lodge"],[[[108.44,-94.62],[124.48,-94.62],[124.48,-68.19],[108.44,-68.19]],""],[[[107.91,-60.08],[124.48,-60.34],[124.75,-20.57],[107.91,-20.57]],""],[[[114.75,82.25],[140.79,82.77],[140.26,103.71],[114.75,103.71]],""],[[[-64.88,101.87],[2.45,101.35],[2.45,103.71],[-64.88,103.71]],""]],"stalls":[[[[-64.09,-16.39],[-64.35,43.79]],4.9,1],[[[-49.1,-15.86],[-48.57,30.18]],4.9,-1],[[[-57.52,49.55],[41.9,48.5]],4.9,-1],[[[-21.22,35.16],[27.43,33.06]],4.9,1],[[[45.85,-61.91],[46.11,5.59]],4.9,1],[[[62.68,-61.91],[64.26,27.04]],4.9,-1]],"trees":[[-0.42,-77.69,5],[24.4,-60.91,5],[-10.92,-2.69,3.2],[-7.98,-0.0,3.6],[2.13,-4.55,3.6],[3.18,-22.56,3.6],[58.43,1.97,5],[65.31,33.46,6.5],[42.86,48.18,4.5],[59.8,62.74,6],[-67.62,2.49,5.5],[-67.5,31.75,5.5],[-30.23,64.24,5],[6.9,61.83,5.5],[29.43,67.37,3.4],[-63.98,65.5,4.5],[53.82,-22.77,3.4],[41.49,-10.34,3.4],[-6.7,37.13,2.6],[-55.42,-40.32,5],[-63.35,-53.8,5]],"tags":[["Polynesian Isle Blvd",[85.03,-43.6]],["Diplomat Ct",[-84.34,58.44]]],"parks":[[-57.52,13.96],[5.08,43.27],[55.05,-22.67]],"badges":{"Ala oeste":-1,"Ala noreste":1,"Ala sur":-1,"Ala central":1}},"FDT":{"fit":146,"blocks":{"Edificio 2":{"o":[-22.82,-62.33],"d":[-0.00463,0.99999],"L":57.1,"w":15.2,"sides":2,"corr":1.5},"Edificio 1":{"o":[-33.9,-5.06],"d":[-0.00468,0.99999],"L":57.1,"w":14.8,"sides":2,"corr":1.5},"Edificio 4":{"o":[30.53,-65.92],"d":[-0.04296,0.99908],"L":46.79,"w":15.1,"sides":2,"corr":1.5},"Edificio 3":{"o":[3.95,-13.2],"d":[0.99955,0.02984],"L":44.57,"w":14.61,"sides":2,"corr":1.5}},"foot":[[[-41.56,61.82],[-26.86,61.88],[-26.55,-3.87],[-15.51,-3.81],[-15.24,-62.29],[-30.4,-62.36],[-30.66,-5.22],[-41.24,-5.26]],[[3.65,-6.21],[48.17,-4.3],[48.82,-19.45],[36.11,-19.99],[38.08,-65.6],[22.99,-66.24],[20.98,-19.49],[4.26,-20.2]]],"lawn":[[[-52.97,-84.06],[64.86,-84.06],[64.86,6.46],[-4.05,6.46],[-4.05,80.25],[-52.97,80.25]]],"areas":{"esc-2-so":{"at":[-31.67,-8.87],"w":2.7,"d":1.8,"rot":0},"recepcion":{"at":[-34.18,56.95],"w":14.2,"d":9.41,"rot":0,"h":4.2},"piscina":{"deck":[[-4.83,-38.5],[17.12,-38.59],[17.19,-21.04],[-4.75,-20.95]],"water":[[3.98,-34.83],[10.71,-34.83],[13.16,-38.02],[16.06,-35.59],[15.76,-26.15],[3.98,-26.61]]}},"park":[[[-54.52,-80.84],[-44.95,-80.88],[-44.66,-11.1],[-41.48,-2.11],[-41.21,62.6],[-6.1,62.45],[-6.06,72.02],[-53.89,72.22]],[[-12.3,-76.51],[-4.98,-76.54],[-4.68,-3.95],[66.78,-4.25],[66.84,11.51],[20.7,11.7],[20.9,59.53],[61.41,59.36],[61.45,67.46],[-16.77,67.79],[-17.05,-1.09],[-12.0,-3.36]],[[38.61,-66.59],[48.29,-66.63],[47.58,-21.61],[36.55,-21.57]]],"walk":[[[-26.29,22.58],[-16.95,22.55],[-16.94,24.8],[-26.28,24.84]]],"lines":[["via",[[-49.03,-74.91],[-49.81,63.5],[-50.08,80.25]]],["via",[[-49.03,-74.91],[-4.58,-73.6],[48.02,-70.72],[59.6,-70.46],[66.43,-63.66],[67.49,-52.67]]],["via",[[-4.58,-73.6],[-5.1,4.89],[-5.89,60.1],[-6.94,80.25]]],["via",[[48.29,-70.72],[47.24,-23.36]]],["via",[[-5.1,4.37],[67.49,4.89]]],["via",[[-49.81,63.5],[-18.25,64.29],[-5.89,60.1],[13.83,60.89],[68.28,61.93]]],["via",[[15.15,4.89],[13.83,60.89]]],["calle2",[[73.54,-95.84],[76.43,-77.52],[76.43,-70.46],[67.49,-52.14],[66.7,-25.19],[69.33,-1.65],[69.85,82.08],[69.85,102.49]]],["calle2",[[-138.18,83.13],[-73.75,82.6],[151.12,81.82]]]],"out":[[[-3.52,8.56],[63.02,8.56],[63.54,67.95],[54.6,71.35],[5.42,70.31],[-1.95,65.6]],[[84.58,11.7],[151.12,11.7],[151.12,27.4],[84.58,27.13]],[[80.37,57.22],[151.12,55.65],[151.12,77.11],[80.64,78.15]]],"nb":[[[[27.18,19.78],[26.64,41.19],[52.95,41.85],[53.49,20.44]],"LongHorn"],[[[-137.71,13.58],[-73.26,12.98],[-73.45,-7.55],[-118.97,-7.11],[-119.39,-51.59],[-83.8,-51.92],[-84.01,-74.47],[-138.53,-73.96]],"Stayable Suites"],[[[-73.25,40.19],[-64.83,40.31],[-65.23,65.43],[-73.64,65.3]],"Waffle House"],[[[104.31,-89.3],[123.24,-94.27],[132.45,-61.56],[151.12,-65.75],[151.12,-47.43],[119.04,-39.32]],""],[[[86.16,28.7],[151.12,28.18],[151.12,52.51],[86.16,52.78]],""]],"stalls":[[[[-16.71,-0.53],[-16.47,57.43]],5,1],[[[-41.7,-0.99],[-41.45,59.79]],5,-1],[[[-54.14,-71.84],[-53.6,59.84]],4.6,1],[[[4.89,-2.3],[47.66,-1.35]],5,1],[[[20.26,14.51],[20.44,57.28]],5,-1],[[[-11.82,-69.76],[-11.56,-5.61]],4.8,1],[[[38.4,-64.34],[36.99,-22.69]],5,1]],"trees":[[-52.75,-60.59,5.5],[-68.45,-47.02,5],[-81.94,-43.59,5],[-55.98,-25.69,4.5],[-67.19,-14.39,4.5],[-49.19,-15.59,4],[-63.67,20.49,4.5],[-55.74,31.71,5],[-53.45,41.83,5],[-19.71,37.19,2.4],[-19.66,48.44,2.4],[0.12,-67.56,4],[10.28,-58.6,4.5],[28.24,-71.05,4],[53.13,-39.64,5],[67.74,-45.33,5],[54.44,4.24,5],[-11.2,-84.39,4],[-0.79,-14.66,2],[-80.77,-32.34,5],[66.57,-55.45,4],[-41.54,-71.89,4]],"tags":[["W Irlo Bronson Memorial Hwy",[15.69,107.5]],["Diplomat Ct",[67.49,-23.89]]],"parks":[[-45.61,36.29],[-5.1,36.29],[24.88,3.85],[45.92,-47.43]],"us192":[[-190.23,107.5],[241.22,107.5]],"badges":{"Edificio 2":-1,"Edificio 1":-1,"Edificio 4":1,"Edificio 3":-1}},"HWY":{"fit":142,"blocks":{"Ala este":{"o":[3.02,-40.74],"d":[0.00946,0.99996],"L":100.08,"w":9.62,"sides":-1,"corr":1.6},"Ala norte":{"o":[-49.8,-43.52],"d":[0.99651,0.0835],"L":45.8,"w":10.79,"sides":-1,"corr":1.6}},"foot":[[[-49.35,-48.9],[-0.64,-44.82],[-0.64,-43.51],[7.78,-43.3],[8.8,60.73],[4.73,60.86],[4.6,59.29],[0.13,59.29],[-0.87,56.81],[-1.06,54.71],[-8.42,56.81],[-10.53,49.22],[-1.06,46.34],[-1.06,43.85],[-4.61,43.85],[-4.61,39.93],[-1.32,39.8],[-1.58,-30.22],[-3.85,-30.22],[-3.95,-34.4],[-6.32,-34.4],[-6.42,-31.37],[-10.0,-31.47],[-9.68,-34.77],[-46.82,-38.33],[-46.93,-35.13],[-50.13,-35.29]]],"lawn":[[[-63.65,-59.62],[-0.53,-61.72],[20.77,-58.32],[19.98,90.3],[-11.05,90.3],[-16.05,76.95],[-22.89,62.3],[-32.09,50.53],[-43.66,38.75],[-51.03,30.12],[-65.76,14.94],[-66.81,-12.53],[-67.6,-43.93]]],"areas":{"recepcion":{"poly":[[8.4,40.25],[8.57,59.09],[0.76,59.17],[0.58,40.32]],"h":2.75,"lab":[-5.2,51.77,8.2]},"piscina":{"deck":[[-52.98,-3.59],[-33.85,-3.66],[-33.54,11.34],[-49.67,11.41],[-52.94,6.67]],"water":[[-50.98,-0.23],[-38.67,0.16],[-38.88,6.31],[-51.16,5.97]]},"elevador":{"at":[-3.03,-32.41],"w":2.6,"d":3.4,"rot":4.79},"esc-central":{"at":[-8.21,-33.04],"w":3.6,"d":3.3,"rot":4.79},"esc-oeste":{"at":[-48.61,-36.86],"w":3.2,"d":3.3,"rot":4.79},"esc-sur":{"at":[-2.95,41.89],"w":3.3,"d":3.9,"rot":0}},"park":[[[-51.86,-36.35],[-43.37,-38.64],[-7.72,-34.65],[-1.69,-29.68],[-1.41,40.97],[-1.34,58.48],[4.92,89.72],[-0.84,89.74],[-8.6,57.26],[-11.77,45.39],[-24.33,32.31],[-32.16,12.96],[-33.23,-3.92],[-51.73,-3.84]],[[-0.96,59.73],[8.3,59.69],[9.41,149.72],[-1.35,149.76]]],"hedge":[[[11.4,-37],[13.9,-37],[14.3,50],[11.8,50]]],"shed":[[10,-43.6],[12.4,-43.6],[12.4,-41.4],[10,-41.4]],"landing":{"x0":4.75,"x1":8.75,"z0":59.35,"z1":60.85},"canopy":[[-0.93,46.34],[-10.53,49.22],[-8.42,56.81],[-0.93,54.71]],"walk":[],"island":[[[-24.24,-7.95],[-23.49,-8.46],[-15.49,-8.49],[-14.74,-7.99],[-14.73,-6.74],[-15.48,-6.24],[-23.48,-6.21],[-24.23,-6.7]],[[-24.64,17.06],[-21.64,16.55],[-14.62,21.77],[-14.59,27.77],[-17.84,28.28],[-24.63,18.56]]],"lines":[["via",[[-48.93,-29.54],[-10.53,-26.4],[-10.53,39.8],[-10.26,43.72],[-4.74,55.5],[2.62,79.05],[3.94,90.3]]],["via",[[-48.93,-29.54],[-48.93,-6.51],[-29.2,-6.25]]],["via",[[-29.2,-27.7],[-29.2,20.18],[-25.78,24.89],[-17.1,34.04],[-10.26,43.72]]],["via",[[4.2,-66.69],[0.26,-49.94],[-46.56,-54.13],[-50.77,-51.78],[-52.61,-48.37],[-53.66,-37.38],[-52.61,-33.46],[-48.93,-29.54]]],["calle",[[-118.88,-74.01],[-28.15,-72.97],[-11.58,-71.4],[4.73,-68.0],[72.32,-53.08],[136.23,-37.38],[167.79,-28.23]]],["acera",[[-118.88,-83.17],[-61.81,-83.17],[-44.72,-86.57],[-37.35,-86.57],[-26.83,-83.17],[-9.21,-81.34],[-0.53,-84.74],[61.27,-71.14],[67.85,-66.69],[167.79,-42.62]]],["acera",[[-118.88,-64.33],[-55.76,-64.33],[-46.56,-62.5],[-16.31,-62.24],[-7.11,-59.62],[7.36,-57.53],[167.79,-15.15]]],["via2",[[3.79,59.71],[4.7,97.22],[3.53,117.23],[1.92,153.5]]],["calle2",[[-127.64,149.27],[-22.61,148.85],[27.42,150.15],[72.43,149.97]]],["canal",[[-72.69,8.75],[-63.13,23.72],[-43.04,42.39],[-25.45,63.58],[-16.64,77.3],[-13.32,94.79],[-8.96,122.28],[-5.15,137.28],[-3.32,157.28]]]],"pond":[[[-108.1,-40.79],[-106.26,-44.71],[-101.79,-47.33],[-84.17,-50.73],[-73.65,-45.76],[-70.49,-38.17],[-67.6,5.79],[-68.91,11.54],[-73.38,13.37],[-89.43,12.33],[-93.37,16.25],[-93.64,24.1],[-91.27,54.19],[-92.58,64.66],[-96.0,69.89],[-103.1,72.24],[-132.04,71.2],[-139.93,67.27],[-142.82,60.73],[-142.03,47.65],[-138.61,44.25],[-113.62,39.28],[-107.58,35.35],[-106.26,29.33]],[[-132.04,-138.12],[-124.14,-127.65],[-100.47,-106.72],[-97.84,-98.87],[-89.43,-95.21],[-33.14,-97.3],[-21.57,-117.18],[-16.31,-138.12]]],"out":[],"nb":[[[[22.88,-38.43],[52.86,-38.43],[52.86,-26.66],[22.88,-26.66]],""],[[[24.45,-21.95],[36.03,-21.95],[36.03,13.64],[25.24,13.64]],""],[[[22.09,23.05],[45.76,23.05],[45.76,34.3],[22.09,34.3]],""],[[[24.45,43.72],[35.5,43.72],[35.5,73.81],[24.45,73.81]],""],[[[58.38,-28.49],[94.41,-27.7],[94.15,-16.72],[58.38,-17.24]],""],[[[72.06,-8.34],[84.16,-8.6],[84.68,26.98],[72.58,26.98]],""],[[[73.37,33.26],[85.47,33.26],[85.47,51.05],[73.64,51.05]],""],[[[2.89,-102.27],[37.6,-95.99],[35.24,-85.53],[0.78,-91.81]],""],[[[42.6,-91.54],[72.58,-85.79],[70.74,-75.32],[40.76,-80.56]],""],[[[89.42,-83.7],[123.34,-74.01],[119.66,-62.5],[85.73,-71.92]],""]],"stalls":[[[[-2.64,-25.09],[-2.37,37.71]],5,-1],[[[-42.61,-35.81],[-12.37,-33.2]],5,1],[[[-47.35,-26.92],[-47.35,-7.3]],5,1],[[[-20.26,-22.99],[-20.26,24.1]],5,1],[[[-20.52,-22.99],[-20.52,24.1]],5,-1],[[[-38.93,-23.52],[-38.93,-7.82]],5,1]],"trees":[[-16.81,36.03,5.5],[-5.95,-62.8,4.5],[-73.2,6.25,4],[-54.55,-20.09,2.2],[-50.15,-13.85,2.2],[-54.51,-10.08,2.2],[-56.92,12.44,2.2],[-45.65,16.14,2.2],[-28.14,16.07,2.2],[-22.74,-7.33,1.8],[-16.23,-7.36,1.8],[-6.71,-94.06,4.5],[-90.88,-37.45,4.5],[-83.34,-27.47,4.5],[-85.77,-9.96,4.5],[13.28,54.67,4],[13.33,67.17,4],[14.62,77.17,4],[-12.95,62.28,3.5],[19.14,-42.89,3.5],[31.65,-40.44,3.5]],"tags":[["Kyngs Heath Rd",[-74.17,-73.49]],["W Irlo Bronson Memorial Hwy",[-19.99,177.85]]],"parks":[[-38.67,-17.76],[-19.73,3.17]],"us192":[[-198.07,178.43],[194.15,178.43]],"badges":{"Ala norte":1,"Ala este":1}}})[HOTEL];
+const OLDF=(function(){ // marco de cada ala en el plano viejo: o=orilla donde empieza, d=dirección, L=largo, h=medio fondo hasta la cara de los cuartos
+  const o={},rect=(n,x,y,dx,dy,len,half)=>{o[n]={o:P(x,y),d:new V(dx,0,dy),L:len*S,h:half*S};};
+  if(HOTEL==='FDT'){rect('Edificio 2',221,73.7,0,1,213.5,45);rect('Edificio 1',196,297.5,0,1,213.5,45.5);rect('Edificio 4',452.6,62.6,0,1,171.1,45.3);rect('Edificio 3',323.4,276,1,0,231.6,39);}
+  else if(HOTEL==='HWY'){rect('Ala este',HWY_EAST.x,HWY_EAST.y0-HWY_EAST.step/2,0,1,HWY_EAST.n*HWY_EAST.step,HWY_D/2);rect('Ala norte',HWY_NORTH.x0-HWY_NORTH.step/2,HWY_NORTH.y,1,0,HWY_NORTH.n*HWY_NORTH.step,HWY_D/2);}
+  else BLOCKS.forEach(b=>{const A=P(b.a[0],b.a[1]),B=P(b.b[0],b.b[1]),n=b.neg.length,sp=A.distanceTo(B)/(n-1),d=B.clone().sub(A).normalize();o[b.name]={o:A.addScaledVector(d,-sp/2),d,L:sp*n,h:D+.15};});
+  Object.values(o).forEach(f=>{f.n=new V(f.d.z,0,-f.d.x);});return o;})();
+const NEWF={};Object.entries(TERR.blocks).forEach(([k,b])=>{ // el mismo marco en el terreno real; h llega a la cara de los cuartos, el pasillo va aparte
+  const d=new V(b.d[0],0,b.d[1]).normalize(),n=new V(d.z,0,-d.x),o=new V(b.o[0],0,b.o[1]),two=b.sides===2;
+  const h=two?b.w/2-b.corr:(b.w-b.corr)/2;if(!two)o.addScaledVector(n,-b.sides*b.corr/2);   // ala de un solo pasillo: los cuartos se corren al lado contrario
+  NEWF[k]={o,d,n,L:b.L,h,corr:b.corr,sides:b.sides,w:b.w};});
+function conv(p,A,B){const x=p.x-A.o.x,z=p.z-A.o.z,s=(x*A.d.x+z*A.d.z)/A.L*B.L,t=(x*A.n.x+z*A.n.z)/A.h*B.h;return new V(B.o.x+B.d.x*s+B.n.x*t,p.y,B.o.z+B.d.z*s+B.n.z*t);}
+function turn(v,A,B){const s=v.dot(A.d),t=v.dot(A.n);return Math.abs(s)>Math.abs(t)?B.d.clone().multiplyScalar(Math.sign(s)):B.n.clone().multiplyScalar(Math.sign(t));}
+const blockKey=n=>n==='Junto al ala sur'?'Ala sur':n;
+function place(o){const k=blockKey(o.block),A=OLDF[k],B=NEWF[k],al=turn(o.along,A,B),fr=turn(o.front,A,B);
+  return Object.assign({},o,{c:conv(o.c,A,B),along:al,front:fr,sAl:(o.sAl+.3)*B.L/A.L-.3,sAc:(o.sAc+.25)*B.h/A.h-.25});}
+/* ---- piezas de dibujo (metros) ---- */
+const V2=p=>new V(p[0],0,p[1]);
+function poly(group,mk,pts,y,h){const sh=new THREE.Shape();pts.forEach((p,i)=>i?sh.lineTo(p[0],-p[1]):sh.moveTo(p[0],-p[1]));
+  const g=h?new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false}):new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);
+  const m=new THREE.Mesh(g,typeof mk==='string'?M[mk]:mk);m.position.y=y||0;m.receiveShadow=true;group.add(m);return m;}
+function ribbon(mk,pts,w,y){ // calle o vereda: tira del ancho real con las esquinas unidas
+  const L=[],R=[],n=pts.length;pts.forEach((p,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(n-1,i+1)];
+    const u=i?[p[0]-a[0],p[1]-a[1]]:[b[0]-p[0],b[1]-p[1]],v=i<n-1?[b[0]-p[0],b[1]-p[1]]:u,lu=Math.hypot(u[0],u[1])||1,lv=Math.hypot(v[0],v[1])||1;
+    let nx=-(u[1]/lu+v[1]/lv),ny=u[0]/lu+v[0]/lv;const q=Math.hypot(nx,ny)||1;nx/=q;ny/=q;const c=Math.max(.5,-nx*u[1]/lu+ny*u[0]/lu),k=w/2/c;
+    L.push([p[0]+nx*k,p[1]+ny*k]);R.push([p[0]-nx*k,p[1]-ny*k]);});
+  const pos=[],idx=[];for(let i=0;i<n;i++){pos.push(L[i][0],0,L[i][1],R[i][0],0,R[i][1]);if(i<n-1){const a=i*2;idx.push(a,a+2,a+1,a+1,a+2,a+3);}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+  if(g.attributes.normal.getY(0)<0){g.setIndex(idx.reduce((r,_,i)=>(i%3?r:r.concat([idx[i],idx[i+2],idx[i+1]])),[]));g.computeVertexNormals();}
+  const m=new THREE.Mesh(g,M[mk]);m.position.y=y;m.receiveShadow=true;deco.add(m);return m;}
+const icoG=new THREE.IcosahedronGeometry(1,0),trunkG=new THREE.CylinderGeometry(.14,.2,1.2,6),stripeG=new THREE.BoxGeometry(.12,.02,1);
+const oneOf=(geo,mt,list,cast)=>{ // muchas piezas iguales en un solo dibujo, para que el teléfono no sufra
+  const im=new THREE.InstancedMesh(geo,mt,list.length),o=new THREE.Object3D();
+  list.forEach((q,i)=>{o.position.set(q.x,q.y,q.z);o.scale.set(q.sx,q.sy,q.sz);o.rotation.set(0,q.r||0,0);o.updateMatrix();im.setMatrixAt(i,o.matrix);});im.castShadow=!!cast;im.frustumCulled=false;deco.add(im);return im;};
+function buildGround(){
+  const G=TERR;flat0('ground',420,-.14);
+  G.out.forEach(p=>poly(deco,'park',p,-.05));
+  G.lawn.forEach(p=>poly(deco,'lawn',p,-.08));
+  (G.pond||[]).forEach(p=>poly(deco,'water',p,-.03));
+  G.lines.forEach(([t,p])=>{const w={calle:14,calle2:8.5,via:6,via2:6.5,acera:1.6,canal:4}[t],mk=t==='acera'?'walk':t==='canal'?'water':'park';ribbon(mk,p,w,t==='acera'?-.02:t==='canal'?-.035:0);});
+  if(G.us192){const [a,b]=G.us192;[[0,12],[20,12]].forEach(([dz,w])=>ribbon('park',[[a[0],a[1]+dz],[b[0],b[1]+dz]],w,-.01));}
+  G.park.forEach(p=>poly(deco,'park',p,.03));
+  G.walk.forEach(p=>poly(deco,'walk',p,.05));(G.island||[]).forEach(p=>poly(deco,'lawn',p,.03,.12));
+  // rayas de estacionamiento a medida estándar (2.7 m); lado: hacia dónde queda el puesto
+  const st=[];G.stalls.forEach(([[a,b],len,sd])=>{const A=V2(a),B=V2(b),L=A.distanceTo(B),d=B.clone().sub(A).normalize(),n=new V(d.z,0,-d.x).multiplyScalar(sd),k=Math.floor(L/2.7);
+    for(let i=0;i<=k;i++){const c=A.clone().addScaledVector(d,i*2.7).addScaledVector(n,len/2);st.push({x:c.x,y:.055,z:c.z,sx:1,sy:1,sz:len,r:Math.atan2(n.x,n.z)});}});
+  oneOf(stripeG,M.stripe,st);
+  if(G.canopy){ // techo de entrada de carros (Highway): cuatro postes y techo a cuatro aguas, los carros pasan por debajo
+    const q=G.canopy,cx=q.reduce((a,p)=>a+p[0],0)/4,cz=q.reduce((a,p)=>a+p[1],0)/4,g=new THREE.BufferGeometry(),v=[];
+    poly(deco,'roof',q,4.5,.5).castShadow=true;q.forEach((p,i)=>{const n=q[(i+1)%4];v.push(p[0],5,p[1],n[0],5,n[1],cx,6.3,cz);});
+    g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();const t=new THREE.Mesh(g,M.roof);t.castShadow=true;deco.add(t);
+    oneOf(new THREE.BoxGeometry(.45,1,.45),M.walk,q.map(p=>({x:p[0]+(cx-p[0])*.1,y:2.25,z:p[1]+(cz-p[1])*.1,sx:1,sy:4.5,sz:1})),true);}
+  (G.hedge||[]).forEach(p=>{poly(deco,CROWN[1],p,0,1.7).castShadow=true;});   // seto detrás del ala este
+  if(G.shed)poly(deco,'field',G.shed,.05,2).castShadow=true;
+  if(G.landing){ // descanso de la punta sur: un piso de pasillo por nivel y un techito abajo; se ve, no se toca
+    const {x0,x1,z0,z1}=G.landing,q=[[x0,z0],[x1,z0],[x1,z1],[x0,z1]];
+    for(let f=2;f<=NF;f++){poly(floorG[f-1],'slab',q,(f-1)*H-.09,.18);floorG[f-1].add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([q[1],q[2],q[3],q[0]].map(p=>new V(p[0],(f-1)*H+1,p[1]))),railMat));}
+    poly(floorG[0],'roof',[[x0,z1],[x1,z1],[x1,z1+1.8],[x0,z1+1.8]],2.5,.15).castShadow=true;}
+  G.nb.forEach(([p])=>poly(deco,'field',p,-.05,2.6));                 // vecinos: volumen bajo y neutro
+  G.foot.forEach(p=>poly(deco,'path',p,.02,.08));                     // huella real del edificio
+  const tr=[],cr=[[],[],[],[]];G.trees.forEach(([x,z,r],i)=>{const s=r*(.92+((i*37)%10)/60),th=1.1+r*.35;tr.push({x,y:th/2,z,sx:1+r*.35,sy:th/1.2,sz:1+r*.35});cr[(i*53)%4].push({x,y:th+s*.62,z,sx:s,sy:s*.82,sz:s,r:i});});
+  oneOf(trunkG,M.trunk,tr,true);cr.forEach((l,i)=>{if(l.length)oneOf(icoG,CROWN[i],l,true);});
+}
+function flat0(mk,half,y){const m=new THREE.Mesh(new THREE.PlaneGeometry(half*2,half*2),M[mk]);m.rotation.x=-Math.PI/2;m.position.y=y;m.receiveShadow=true;deco.add(m);}
+function buildWings(){ // contorno, pasillos y barandas de cada ala en su lugar real
+  Object.values(NEWF).forEach(f=>{const mid=f.o.clone().addScaledVector(f.d,f.L/2),ry=Math.atan2(-f.d.z,f.d.x),box=(w,h,d,m,c,y,g)=>{const e=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);e.position.set(c.x,y,c.z);e.rotation.y=ry;e.receiveShadow=true;g.add(e);return e;};
+    const env=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(f.L,NF*H,2*f.h)),envMat);env.position.set(mid.x,NF*H/2,mid.z);env.rotation.y=ry;envelope.add(env);
+    (f.sides===2?[-1,1]:[f.sides]).forEach(sg=>{const sc=mid.clone().addScaledVector(f.n,sg*(f.h+f.corr/2)),e=mid.clone().addScaledVector(f.n,sg*(f.h+f.corr));
+      for(let q=2;q<=NF;q++){box(f.L,.18,f.corr,M.slab,sc,(q-1)*H,floorG[q-1]);const a=e.clone();a.y=(q-1)*H+1;
+        floorG[q-1].add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a.clone().addScaledVector(f.d,-f.L/2),a.clone().addScaledVector(f.d,f.L/2)]),railMat));}});
+  });
+}
+function under(o){const q=place(o);const g=new THREE.BoxGeometry(q.sAl,H-.2,q.sAc),e=new THREE.LineSegments(new THREE.EdgesGeometry(g),envMat);e.position.set(q.c.x,(H-.2)/2,q.c.z);e.rotation.y=Math.atan2(-q.along.z,q.along.x);floorG[0].add(e);}
+/* ---- pared de atrás (Highway): lisa y corrida, sin puertas ni pasillos; las puertas dan al estacionamiento.
+   Un panel por cuarto: si el cuarto tiene orden toma su color, para que también se vea desde atrás. No tapa los toques. */
+const BACK=[];
+function backWall(name,n,wins){
+  const f=NEWF[name],sg=-f.sides,p=f.L/n,ry=Math.atan2(-f.d.z,f.d.x),at=(s,t)=>f.o.clone().addScaledVector(f.d,s).addScaledVector(f.n,sg*t),o=new THREE.Object3D();
+  for(let q=1;q<=NF;q++){const h=q===NF?H-.2:H,y=(q-1)*H,im=new THREE.InstancedMesh(new THREE.BoxGeometry(p,h,.1),new THREE.MeshLambertMaterial(),n),ks=[];
+    for(let i=0;i<n;i++){const c=at((i+.5)*p,f.h-.02);o.position.set(c.x,y+h/2,c.z);o.rotation.set(0,ry,0);o.updateMatrix();im.setMatrixAt(i,o.matrix);im.setColorAt(i,new THREE.Color(1,1,1));
+      const r=targets.find(t=>t.kind==='room'&&t.floor===q&&t.block===name&&Math.hypot(t.c.x-at((i+.5)*p,0).x,t.c.z-at((i+.5)*p,0).z)<p/3);ks.push(r||null);}
+    im.castShadow=im.receiveShadow=true;im.frustumCulled=false;floorG[q-1].add(im);BACK.push([im,ks]);
+    const v=[],ln=(a,ya,b,yb)=>v.push(new V(a.x,ya,a.z),new V(b.x,yb,b.z));                       // tuberías: una línea por piso y una bajante cada dos cuartos
+    if(q>1)ln(at(p*.3,f.h+.08),y+.1,at(f.L-p*.3,f.h+.08),y+.1);for(let i=2;i<n;i+=2){const c=at(i*p,f.h+.08);ln(c,y,c,y+h);}
+    floorG[q-1].add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(v),railMat));}
+  if(wins){const im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,.9,.06),M.park,wins.length);wins.forEach((s,i)=>{const c=at(s*p,f.h+.05);o.position.set(c.x,1.15,c.z);o.rotation.set(0,ry,0);o.updateMatrix();im.setMatrixAt(i,o.matrix);});im.frustumCulled=false;floorG[0].add(im);}
+}
+function paintBack(){if(!BACK.length)return;const w=new THREE.Color(css('--walk')),k={},c=v=>k[v]||(k[v]=new THREE.Color(css(v)));
+  BACK.forEach(([im,ks])=>{ks.forEach((t,i)=>{const v=t&&STATES[t.state].v;im.setColorAt(i,v?c(v):w);});im.instanceColor.needsUpdate=true;});}
+/* ---- cuartos: mismas listas y mismo orden del site map ---- */
+function buildMGTRooms(){
+BLOCKS.forEach(b=>{
+  const A=P(b.a[0],b.a[1]),B=P(b.b[0],b.b[1]);const n=b.neg.length;
+  const len=A.distanceTo(B),along=B.clone().sub(A).normalize(),sp=len/(n-1),across=new V(along.z,0,-along.x);
+  [1,2].forEach(f=>{
+    [['neg',-1],['pos',1]].forEach(([k,sg])=>{
+      b[k].forEach((n1,i)=>{
+        const c=A.clone().addScaledVector(along,i*sp).addScaledVector(across,sg*(D/2+.15));
+        addRoom({num:String(n1+100*(f-1)),floor:f,block:b.name,c,along,front:across.clone().multiplyScalar(sg),sAl:sp-.3,sAc:D-.25});
+      });
+    });
+  });
+});
+// 261: solo segundo piso, al oeste del ala sur
+const o={num:'261',floor:2,block:'Junto al ala sur',c:P(313,676),along:new V(1,0,0),front:new V(0,0,-1),sAl:30*S-.3,sAc:75*S-.3};under(o);addRoom(o);
+}
+function buildFDT(){
+  FDT_COLS.forEach(k=>{
+    const along=new V(0,0,1),front=new V(k.front,0,0),sAl=k.step*S-.3,sAc=FDT_DEPTH*S-.25;
+    k.f2.forEach((n2,i)=>{const c=P(k.x,k.y0+i*k.step),n1=k.f1[i],o={block:k.b,c,along,front,sAl,sAc};
+      if(n1)addRoom(Object.assign({num:String(n1),floor:1},o));else under(o);
+      if(n2)addRoom(Object.assign({num:String(n2),floor:2},o));});
+  });
+  FDT_ROWS.forEach(k=>{
+    const along=new V(1,0,0),front=new V(0,0,k.front),sAl=k.step*S-.3,sAc=FDT_DEPTH3*S-.25;
+    k.f1.forEach((n1,i)=>{const n2=k.f2[i],o={block:k.b,c:P(k.x0+i*k.step,k.y),along,front,sAl,sAc};
+      if(typeof n1==='number')addRoom(Object.assign({num:String(n1),floor:1},o));
+      if(typeof n2==='number')addRoom(Object.assign({num:String(n2),floor:2},o));});
+  });
+}
 function buildHWY(){
-  const nT=siteBase(55,30,600,585,[[110,52,560,100],[255,100,483,560],[525,52,560,575],[255,540,560,575],[140,90,300,430]]);
-  // asfalto del estacionamiento y la entrada, como el gris del plano
-  lot(110,52,560,100);lot(255,100,483,560);lot(525,52,560,560);lot(255,540,560,575);
-  stalls(114,54,556,72,true);stalls(114,80,556,98,true);stalls(257,150,276,530,false);stalls(462,150,481,530,false);
-  stalls(350,170,369,500,false);stalls(369,170,388,500,false);stalls(540,110,558,520,false);stalls(290,556,520,574,true);
-  strip(deco,'park',[150,95],[290,420],60,.01);
-  const pad=(x0,y0,x1,y1)=>flat(deco,'path',x0,y0,x1,y1,.03,.06);
-  pad(212,103,500,146);pad(480,140,525,530);
   const N=floorG.length;
-  // contorno de los tres pisos y pasillo exterior de los pisos 2 y 3
-  const shell=(cx,cy,w,d,along,front)=>{
-    const c=P(cx,cy);
-    const env=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w*S,N*H,d*S)),envMat);env.position.set(c.x,N*H/2,c.z);envelope.add(env);
-    const alongX=along.x!==0,L=(alongX?w:d)*S,half=(alongX?d:w)*S/2;
-    const sc=c.clone().addScaledVector(front,half+CORR/2),e=c.clone().addScaledVector(front,half+CORR);
-    for(let f=2;f<=N;f++){
-      const slab=new THREE.Mesh(alongX?new THREE.BoxGeometry(L,.18,CORR):new THREE.BoxGeometry(CORR,.18,L),M.slab);slab.position.set(sc.x,(f-1)*H,sc.z);floorG[f-1].add(slab);
-      const y=(f-1)*H+1;floorG[f-1].add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V(e.x,y,e.z).addScaledVector(along,-L/2),new V(e.x,y,e.z).addScaledVector(along,L/2)]),railMat));
-    }
-  };
-  const under=(c,sAl,sAc)=>{const g=new THREE.BoxGeometry(sAl,H-.2,sAc);const ue=new THREE.LineSegments(new THREE.EdgesGeometry(g),envMat);ue.position.set(c.x,(H-.2)/2,c.z);floorG[0].add(ue);};
   // ala este: la puerta da al oeste (estacionamiento)
   {const k=HWY_EAST,along=new V(0,0,1),front=new V(-1,0,0),sAl=k.step*S-.3,sAc=HWY_D*S-.25;
-    shell(k.x,k.y0+(k.n-1)*k.step/2,HWY_D,k.n*k.step,along,front);
-    for(let i=0;i<k.n;i++){const c=P(k.x,k.y0+i*k.step);
-      if(i>=2&&i<=20)addRoom({num:String(124-(i-2)),floor:1,block:k.b,c,along,front,sAl,sAc});else under(c,sAl,sAc);
-      addRoom({num:String(226-i),floor:2,block:k.b,c,along,front,sAl,sAc});
-      if(N>2)addRoom({num:String(326-i),floor:3,block:k.b,c,along,front,sAl,sAc});}}
+    for(let i=0;i<k.n;i++){const o={block:k.b,c:P(k.x,k.y0+i*k.step),along,front,sAl,sAc};
+      if(i>=2&&i<=20)addRoom(Object.assign({num:String(124-(i-2)),floor:1},o));else if(i<21)under(o);   // 21 a 25: ahí está la recepción
+      addRoom(Object.assign({num:String(226-i),floor:2},o));
+      if(N>2)addRoom(Object.assign({num:String(326-i),floor:3},o));}}
   // ala norte: la puerta da al sur (estacionamiento)
   {const k=HWY_NORTH,along=new V(1,0,0),front=new V(0,0,1),sAl=k.step*S-.3,sAc=HWY_D*S-.25;
-    shell(k.x0+(k.n-1)*k.step/2,k.y,k.n*k.step,HWY_D,along,front);
-    for(let j=0;j<k.n;j++){const c=P(k.x0+j*k.step,k.y);
-      addRoom({num:String(136-j),floor:1,block:k.b,c,along,front,sAl,sAc});
-      addRoom({num:String(238-j),floor:2,block:k.b,c,along,front,sAl,sAc});
-      if(N>2)addRoom({num:String(338-j),floor:3,block:k.b,c,along,front,sAl,sAc});}}
-  treesAt([[135,62],[95,165],[108,250],[150,335],[240,395],[150,520],[290,548],[330,566],[420,46],[445,58],[578,80],[582,300],[585,470],[395,525],[210,450]],nT);
+    for(let j=0;j<k.n;j++){const o={block:k.b,c:P(k.x0+j*k.step,k.y),along,front,sAl,sAc};
+      addRoom(Object.assign({num:String(136-j),floor:1},o));
+      addRoom(Object.assign({num:String(238-j),floor:2},o));
+      if(N>2)addRoom(Object.assign({num:String(338-j),floor:3},o));}}
+  backWall('Ala este',HWY_EAST.n,[21.55,22.45]);backWall('Ala norte',HWY_NORTH.n);
 }
-
+/* ---- áreas: de su sitio en el plano a su sitio real, ida y vuelta ---- */
+const AREA_BLOCK={hielo:'Ala oeste','esc-oeste':'Ala oeste','esc-sur-o':'Ala sur','esc-sur-e':'Ala sur','esc-central':'Ala central','esc-noreste':'Ala noreste',
+  'hielo-2':'Edificio 2','esc-2-no':'Edificio 2','esc-2-ne':'Edificio 2','esc-2-so':'Edificio 2','esc-2-se':'Edificio 2','esc-1-so':'Edificio 1','esc-1-e':'Edificio 1',
+  'hielo-3':'Edificio 3','esc-3-c':'Edificio 3','esc-3-so':'Edificio 3','esc-3-se':'Edificio 3','esc-4-no':'Edificio 4','esc-4-ne':'Edificio 4','esc-4-se':'Edificio 4'};
+const boxOf=pts=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;pts.forEach(p=>{a=Math.min(a,p[0]);b=Math.max(b,p[0]);c=Math.min(c,p[1]);d=Math.max(d,p[1]);});return{x:(a+b)/2,z:(c+d)/2,w:b-a,d:d-c};};
+function areaFrames(a){ // {A: viejo, B: real} como caja: centro, giro, ancho, fondo, alto
+  const c=P(a.at[0],a.at[1]),r=-(a.rot||0)*Math.PI/180,A={c,r,w:a.pool?a.pool*S*1.24:a.w*S,d:a.pool?a.pool*S*1.24:a.d*S,h:a.pool?.4:a.h},t=TERR.areas[a.id];
+  if(t){if(t.poly||t.deck){const q=boxOf(t.poly||t.deck);return{A,B:{c:new V(q.x,0,q.z),r:0,w:q.w,d:q.d,h:t.h||.4},t};}
+    return{A,B:{c:V2(t.at),r:-(t.rot||0)*Math.PI/180,w:t.w,d:t.d,h:t.h||a.h},t};}
+  const k=HOTEL==='HWY'?'Ala este':AREA_BLOCK[a.id],F=OLDF[k],N=NEWF[k],dr=Math.atan2(-N.d.z,N.d.x)-Math.atan2(-F.d.z,F.d.x),mid=a.id==='esc-3-c'||a.id==='hielo-3';
+  return{A,B:{c:conv(c,F,N),r:r+dr,w:A.w*(mid?N.L/F.L:1),d:A.d*(mid?N.h/F.h:1),h:A.h},t:null};}
+const boxTo=(p,A,B)=>{const x=p.x-A.c.x,z=p.z-A.c.z,ca=Math.cos(A.r),sa=Math.sin(A.r),u=(x*ca-z*sa)/A.w*B.w,v=(x*sa+z*ca)/A.d*B.d,cb=Math.cos(B.r),sb=Math.sin(B.r);
+  return new V(B.c.x+u*cb+v*sb,p.y/A.h*B.h,B.c.z-u*sb+v*cb);};
+const areaIn=(t,p)=>boxTo(p,t.fr.A,t.fr.B);    // punto guardado (plano viejo) → terreno real
+const areaOut=(t,p)=>boxTo(p,t.fr.B,t.fr.A);   // terreno real → como se guarda en la orden
+const targets=[], byKey={};
+function addRoom(o){o=place(o);   // del plano viejo a su lugar real
+  const geo=new THREE.BoxGeometry(o.sAl,H-.32,o.sAc);
+  const m=new THREE.MeshLambertMaterial(SITE?{}:{transparent:true,depthWrite:false});
+  const mesh=new THREE.Mesh(geo,m);if(SITE)mesh.castShadow=mesh.receiveShadow=true;const base=(o.floor-1)*H+.12;
+  mesh.position.set(o.c.x,base+(H-.32)/2,o.c.z);mesh.rotation.y=Math.atan2(-o.along.z,o.along.x);
+  const edges=new THREE.LineSegments(new THREE.EdgesGeometry(geo),edgeMat);edges.position.copy(mesh.position);edges.rotation.copy(mesh.rotation);
+  const t={kind:'room',key:o.num,num:o.num,floor:o.floor,block:o.block,c:o.c,base,h:H-.32,sAl:o.sAl,sAc:o.sAc,front:o.front,
+    mesh,parent:floorG[o.floor-1],baseVar:'--g'+Math.min(3,o.floor),baseOp:.55,label:null,state:'ok'};
+  mesh.userData.t=t;t.parent.add(mesh,edges);targets.push(t);byKey[t.key]=t;
+}
 const AREAS=HOTEL==='FDT'?FDT_AREAS:HOTEL==='HWY'?HWY_AREAS:AREAS_MGT;
-if(HOTEL==='FDT')buildFDT();else if(HOTEL==='HWY')buildHWY();else{buildMGT();buildMGTRooms();}
+buildGround();buildWings();if(HOTEL==='FDT')buildFDT();else if(HOTEL==='HWY')buildHWY();else buildMGTRooms();
 
 /* ===== Áreas comunes ===== */
 AREAS.forEach(a=>{
-  const c=P(a.at[0],a.at[1]);let geo,mesh,top;
+  const fr=areaFrames(a),c=fr.B.c.clone(),tt=fr.t;let geo,mesh,top;
   const m=new THREE.MeshLambertMaterial(SITE&&!a.pool?{}:{transparent:true,depthWrite:false});
-  if(a.pool){
-    geo=new THREE.CylinderGeometry(a.pool*S*.62,a.pool*S*.62,.16,40);mesh=new THREE.Mesh(geo,m);mesh.position.set(c.x,.1,c.z);top=.4;
-    const water=new THREE.Mesh(new THREE.BoxGeometry((a.water?a.water[0]:132)*S,.1,(a.water?a.water[1]:38)*S),M.water);
-    if(a.water){const deck=new THREE.Mesh(new THREE.CylinderGeometry(a.pool*S*.9,a.pool*S*.9,.05,40),M.path);deck.position.set(c.x,.02,c.z);deco.add(deck);}water.position.set(c.x,.22,c.z);deco.add(water);
+  if(tt&&(tt.deck||tt.poly)){ // forma real: borde de la piscina o contorno del edificio
+    const h=tt.deck?.16:tt.h,tmp=poly(deco,m,(tt.deck||tt.poly).map(p=>[p[0]-c.x,p[1]-c.z]),0,h);geo=tmp.geometry;deco.remove(tmp);
+    geo.translate(0,-h/2,0);mesh=new THREE.Mesh(geo,m);mesh.position.set(c.x,h/2+(tt.deck?.05:.06),c.z);top=tt.deck?.4:h;
+    if(tt.water)poly(deco,'water',tt.water,.1,.16);
+    if(tt.kid){const k=new THREE.Mesh(new THREE.CylinderGeometry(tt.kid[2],tt.kid[2],.16,28),M.water);k.position.set(tt.kid[0],.18,tt.kid[1]);deco.add(k);}
   }else{
-    geo=new THREE.BoxGeometry(a.w*S,a.h,a.d*S);mesh=new THREE.Mesh(geo,m);mesh.position.set(c.x,a.h/2+.06,c.z);mesh.rotation.y=-a.rot*Math.PI/180;top=a.h;
+    geo=new THREE.BoxGeometry(fr.B.w,fr.B.h,fr.B.d);mesh=new THREE.Mesh(geo,m);mesh.position.set(c.x,fr.B.h/2+.06,c.z);mesh.rotation.y=fr.B.r;top=fr.B.h;
   }
   const parent=a.both?site:floorG[0];
   const edges=new THREE.LineSegments(new THREE.EdgesGeometry(geo),edgeMat);edges.position.copy(mesh.position);edges.rotation.copy(mesh.rotation);
-  const t={kind:'area',key:a.id,name:a.name,sub:a.sub,c,top,mesh,parent,baseVar:a.col,baseOp:a.op,label:null,state:'ok',stairs:!!a.both};
+  const t={kind:'area',key:a.id,name:a.name,sub:a.sub,c,top,mesh,parent,baseVar:a.col,baseOp:a.op,label:null,state:'ok',stairs:!!a.both,fr};
   if(SITE&&!a.pool)mesh.castShadow=mesh.receiveShadow=true;
   mesh.userData.t=t;parent.add(mesh,edges);targets.push(t);byKey[t.key]=t;
 });
@@ -812,17 +789,13 @@ function buildLabels(){
   targets.forEach(t=>{
     if(t.label){t.label.parent.remove(t.label);t.label.material.map.dispose();t.label.material.dispose();t.label=null;}
     if(t.kind==='room'){t.label=sprite(t.num,false,SITE?1.38:1.25);t.label.position.set(t.c.x,t.base+t.h+(SITE?.8:.3),t.c.z);t.parent.add(t.label);}
-    else if(!t.stairs){t.label=sprite(t.name==='Máquina de hielo'?'Hielo':t.name==='Parque infantil'?'Parque':t.name,true,t.name==='Máquina de hielo'?1.6:2.4);t.label.position.set(t.c.x,t.top+1.6,t.c.z);t.parent.add(t.label);}
+    else if(!t.stairs){t.label=sprite(t.name==='Máquina de hielo'?'Hielo':t.name==='Parque infantil'?'Parque':t.name,true,t.name==='Máquina de hielo'?1.6:2.4);{const lb=t.fr&&t.fr.t&&t.fr.t.lab;t.label.position.set(lb?lb[0]:t.c.x,lb?lb[2]:t.top+1.6,lb?lb[1]:t.c.z);}t.parent.add(t.label);}
   });
   extraLabels.forEach(s=>{deco.remove(s);s.material.map.dispose();s.material.dispose();});extraLabels.length=0;
-  (HOTEL==='HWY'?[['Estacionamiento',[330,200]],['Estacionamiento',[380,430]],['Kyngs Heath Rd',[480,40]],['W Irlo Bronson Memorial Hwy',[430,572]]]:HOTEL==='FDT'?[['Estacionamiento',[110,300]],['Estacionamiento',[330,44]],['Estacionamiento',[556,176]],['Estacionamiento',[330,450]]]:
-  [['Estacionamiento',[86,620]],['Estacionamiento',[470,810]],['Estacionamiento',[855,450]],['Irlo Bronson Blvd',[500,890]],['Polynesian Isle Blvd',[855,112]]]).forEach(([s,p])=>{
-    const l=sprite(s,true,SITE?2.3:2.4,s==='Estacionamiento'?'park':'tag');const v=P(p[0],p[1]);l.position.set(v.x,1.3,v.z);deco.add(l);extraLabels.push(l);
-  });
-  if(SITE)({FDT:[['Edificio 2',[221,52]],['Edificio 1',[112,430]],['Edificio 4',[452,40]],['Edificio 3',[580,276]]],
-    HWY:[['Ala norte',[335,78]],['Ala este',[548,330]]],
-    MGT:[['Ala oeste',[192,470]],['Ala noreste',[762,298]],['Ala sur',[426,700]],['Ala central',[600,452]]]})[HOTEL].forEach(([s,p])=>{
-    const l=sprite(s,false,2.6,'badge');const v=P(p[0],p[1]);l.position.set(v.x,2*H+1.4,v.z);deco.add(l);extraLabels.push(l);});
+  TERR.parks.map(p=>['Estacionamiento',p,'park']).concat(TERR.tags.map(t=>[t[0],t[1],'tag']),TERR.nb.filter(n=>n[1]).map(n=>{const q=boxOf(n[0]);return[n[1],[q.x,q.z],'tag',3.6];})).forEach(([s,p,kind,y])=>{
+    const l=sprite(s,true,kind==='tag'&&y?2.6:2.9,kind);l.position.set(p[0],y||1.4,p[1]);deco.add(l);extraLabels.push(l);});
+  Object.entries(TERR.badges).forEach(([k,sg])=>{const f=NEWF[k],l=sprite(k,false,2.9,'badge'),q=f.o.clone().addScaledVector(f.d,f.L/2).addScaledVector(f.n,sg*(f.w/2+5));
+    l.position.set(q.x,NF*H+1.4,q.z);deco.add(l);extraLabels.push(l);});
 }
 
 /* ===== Cámara ===== */
@@ -836,7 +809,7 @@ function updateCam(){
 }
 function fitRadius(){
   const vf=cam.fov*Math.PI/180,hf=2*Math.atan(Math.tan(vf/2)*cam.aspect);
-  return Math.min(420,Math.max(80,(118*0.5)/Math.tan(Math.min(vf,hf)/2)));
+  return Math.min(420,Math.max(80,(TERR.fit*0.5)/Math.tan(Math.min(vf,hf)/2)));
 }
 function resize(){const w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();updateCam();}
 window.addEventListener('resize',resize);
@@ -862,7 +835,7 @@ function worldOf(t){
 const pts=new Map();let down=null,moved=0,pinch=null,g2=null,lpTimer=null,tapTimer=null,lastTap=null,vel=[];
 function pan(dx,dy){const k=orbit.r*0.0016;
   orbit.target.addScaledVector(new V(Math.cos(orbit.theta),0,-Math.sin(orbit.theta)),-dx*k).addScaledVector(new V(-Math.sin(orbit.theta),0,-Math.cos(orbit.theta)),dy*k);keepIn();}
-function keepIn(){orbit.target.x=Math.max(-160,Math.min(160,orbit.target.x));orbit.target.z=Math.max(-160,Math.min(160,orbit.target.z));}
+function keepIn(){orbit.target.x=Math.max(-200,Math.min(200,orbit.target.x));orbit.target.z=Math.max(-200,Math.min(200,orbit.target.z));}
 function pinchInfo(){const a=[...pts.values()];return{d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),ang:Math.atan2(a[1].y-a[0].y,a[1].x-a[0].x),mx:(a[0].x+a[1].x)/2,my:(a[0].y+a[1].y)/2};}
 // mouse: drag moves; Ctrl/Cmd (or right button, or Shift) + drag turns and tilts. Touch: one finger moves, two fingers zoom, turn and tilt.
 const turnKey=e=>e.button===2||e.shiftKey||e.ctrlKey||e.metaKey;
@@ -1109,7 +1082,7 @@ function stateOf(key){const o=openOf(key).map(([,x])=>x);
 let sel=null,selLines=null;
 function paint(){
   targets.forEach(t=>{const s=stateOf(t.key);t.state=s;const st=STATES[s];
-    t.mesh.material.color.set(css(st.v||t.baseVar));t.mesh.material.opacity=Math.min(1,(st.v?st.o:t.baseOp)+(sel===t?.15:0));});
+    t.mesh.material.color.set(css(st.v||t.baseVar));t.mesh.material.opacity=Math.min(1,(st.v?st.o:t.baseOp)+(sel===t?.15:0));});paintBack();
 }
 function placeSel(){
   if(selLines){selLines.parent&&selLines.parent.remove(selLines);selLines.geometry.dispose();selLines=null;}
@@ -1128,7 +1101,7 @@ function roomPinPos(r,u,v){const right=r.front.clone().negate().cross(UP);
   const p=r.c.clone().addScaledVector(r.front,(r.sAc/2-.4)*(1-2*v)).addScaledVector(right,(r.sAl/2-.4)*(2*u-1));p.y=r.base;return p;}
 function pinPosOf(t,x){
   if(t.kind==='room')return roomPinPos(t,+x.u||.5,+x.v||.5);
-  if(x.x!=null)return new V(+x.x,+x.y,+x.z);
+  if(x.x!=null){const p=new V(+x.x,+x.y,+x.z);return x===draft?p:areaIn(t,p);}   // la orden guarda el punto en el plano viejo
   return new V(t.c.x,t.top,t.c.z);
 }
 let pins=[];
@@ -1386,7 +1359,7 @@ sheet.addEventListener('click',async e=>{
     t.disabled=true;t.textContent='Guardando…';
     const data={kind:sel.kind,loc:sel.key,cat:$('#f-cat').value,priority:formPri,desc:$('#f-desc').value.trim().slice(0,500),assignee:$('#f-assign').value||null};
     if(room)Object.assign(data,{u:+draft.u.toFixed(3),v:+draft.v.toFixed(3),zone:zoneName(draft.u,draft.v),ooo:$('#f-ooo').checked});
-    else{Object.assign(data,{zone:$('#f-where').value.trim().slice(0,120)||sel.name,place:sel.name});if(draft)Object.assign(data,{x:+draft.x.toFixed(2),y:+draft.y.toFixed(2),z:+draft.z.toFixed(2)});}
+    else{Object.assign(data,{zone:$('#f-where').value.trim().slice(0,120)||sel.name,place:sel.name});if(draft){const q=areaOut(sel,draft);Object.assign(data,{x:+q.x.toFixed(2),y:+q.y.toFixed(2),z:+q.z.toFixed(2)});}}
     const file=$('#f-photo')&&$('#f-photo').files[0];
     const r=await setTicket(data);
     if(r){
@@ -1526,8 +1499,16 @@ function endMeasure(){if(!measure)return;measure.dots.forEach(d=>{site.remove(d)
 $('#mClose').addEventListener('click',endMeasure);
 
 /* ===== My markers (saved on this device) ===== */
-const MKEY='fs.map.marks.'+HOTEL;let marks=[],markPins=[];
-try{const v=JSON.parse(localStorage.getItem(MKEY)||'[]');if(Array.isArray(v))marks=v.filter(m=>m&&isFinite(m.x)&&isFinite(m.z)).slice(0,30);}catch(e){}
+const MKEY='fs.map.marks2.'+HOTEL;let marks=[],markPins=[];
+const okMarks=v=>Array.isArray(v)?v.filter(m=>m&&isFinite(m.x)&&isFinite(m.z)).slice(0,30):[];
+function moveMark(m){ // el mismo punto real: dentro de un área va con el área; si no, con el ala más cercana
+  const p=new V(+m.x,+m.y||0,+m.z);let best=null,bd=1e9;
+  targets.forEach(t=>{if(t.kind!=='area')return;const A=t.fr.A,d=Math.hypot(p.x-A.c.x,p.z-A.c.z);if(d<Math.max(A.w,A.d)/2+.5&&d<bd){bd=d;best=t;}});
+  if(best){const q=areaIn(best,p);return{x:+q.x.toFixed(2),y:p.y,z:+q.z.toFixed(2)};}
+  let k=null;bd=1e9;Object.entries(OLDF).forEach(([n,A])=>{const x=p.x-A.o.x,z=p.z-A.o.z,s=x*A.d.x+z*A.d.z,u=Math.abs(x*A.n.x+z*A.n.z),d=Math.hypot(Math.max(0,-s,s-A.L),Math.max(0,u-A.h));if(d<bd){bd=d;k=n;}});
+  const q=conv(p,OLDF[k],NEWF[k]);return{x:+q.x.toFixed(2),y:p.y,z:+q.z.toFixed(2)};}
+try{const v=localStorage.getItem(MKEY);if(v!=null)marks=okMarks(JSON.parse(v));
+  else{marks=okMarks(JSON.parse(localStorage.getItem('fs.map.marks.'+HOTEL)||'[]')).map(moveMark);if(marks.length)localStorage.setItem(MKEY,JSON.stringify(marks));}}catch(e){}
 function saveMarks(){try{localStorage.setItem(MKEY,JSON.stringify(marks));}catch(e){}}
 function drawMarks(){markPins.forEach(p=>{site.remove(p);p.children[0].material.dispose();});markPins=[];
   marks.forEach(m=>{const p=makePin(css('--low'),false);p.scale.setScalar(.95);p.position.set(m.x,m.y||0,m.z);site.add(p);markPins.push(p);});requestRender();}
@@ -1596,7 +1577,7 @@ function applyTheme(){
   renderer.setClearColor(new THREE.Color(css('--frame')));
   M.ground.color.set(css('--ground'));M.path.color.set(css('--path'));M.park.color.set(css('--park'));M.tree.color.set(css('--tree'));M.water.color.set(css('--pool'));M.slab.color.set(css('--path'));
   edgeMat.color.set(css('--edge'));envMat.color.set(css('--edge'));railMat.color.set(css('--edge'));selMat.color.set(css('--accent'));
-  if(SITE){M.lawn.color.set(css('--lawn'));M.field.color.set(css('--field'));M.walk.color.set(css('--walk'));M.stripe.color.set(css('--stripe'));M.trunk.color.set(css('--trunk'));
+  if(SITE){M.lawn.color.set(css('--lawn'));M.field.color.set(css('--field'));M.walk.color.set(css('--walk'));M.stripe.color.set(css('--stripe'));M.trunk.color.set(css('--trunk'));M.roof.color.set(css('--bldg'));
     M.slab.color.set(css('--walk'));railMat.color.set(css('--rail'));edgeMat.opacity=.42;envMat.opacity=.18;
     const a=new THREE.Color(css('--tree')),b=new THREE.Color(css('--tree2'));CROWN.forEach((m,i)=>m.color.copy(a).lerp(b,i/3));
     const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content',css('--brand'));renderer.shadowMap.needsUpdate=true;}
