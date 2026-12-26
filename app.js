@@ -1121,7 +1121,7 @@ const RPC_READ = new Set(['sc_sync', 'sc_sync_fp', 'sc_home', 'sc_hotels', 'sc_m
   'sc_xpadm_get', 'sc_supply', 'sc_supply_requests', 'sc_staff_all', 'sc_staff_admin', 'sc_sched',
   'sc_sched_people', 'sc_room', 'sc_reminders', 'sc_readings', 'sc_ra_list', 'sc_ra_get', 'sc_ra_pickup', 'sc_punch', 'sc_ptt_log',
   'sc_pl_month', 'sc_photos', 'sc_passons', 'sc_map_events', 'sc_login_names', 'sc_live_fc', 'sc_linv', 'sc_linv_moves',
-  'sc_lf_history', 'sc_lf_thumbs', 'sc_lf_photos', 'sc_laundry', 'sc_laundry_history', 'sc_insp_stats', 'sc_feed', 'sc_feed_detail', 'sc_days', 'sc_dayoff',
+  'sc_lf_history', 'sc_lf_thumbs', 'sc_lf_photos', 'sc_laundry', 'sc_laundry_history', 'sc_insp_stats', 'sc_insp_points', 'sc_feed', 'sc_feed_detail', 'sc_days', 'sc_dayoff',
   'sc_avatars', 'sc_alarms', 'sc_account_log', 'sc_eom', 'sc_eom_home', 'sc_bf', 'sc_bf_home', 'sc_bf_report', 'sc_bf_photo']);
 const rpcSleep = ms => new Promise(z => setTimeout(z, ms));
 function rpcNetErr(kind, write){
@@ -1820,6 +1820,7 @@ async function refresh(){
     S.messages = d.messages.map(m => ({...m, created_at: T(m.created_at)}));
     S.orders = d.orders.map(o => ({...o, created_at: T(o.created_at), done_at: T(o.done_at), started_at: T(o.started_at), scheduled_for: T(o.scheduled_for)}));
     S.lost = d.lost.map(l => ({...l, created_at: T(l.created_at), resolved_at: T(l.resolved_at)}));
+    drTick(); if (NOP.p) setTimeout(nopTry);
     let newSound = null, doneSound = false, startSound = false, newMsg = false, editSound = false;
     S.orders.forEach(o => {
       const prev = S.known.get(o.id);
@@ -1882,7 +1883,7 @@ function startPolling(){ clearInterval(timer); timer = setInterval(() => {
   if (document.visibilityState !== 'visible' || navigator.onLine === false) return;
   if (Date.now() - lastAct < 180e3 || ++idleTick % 2 === 0) refresh(); }, 4000); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { S.alarmAt = 0; refresh(); } });
-if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { refresh(); const g = e.data && e.data.go; if (typeof g === 'string') setTimeout(() => goHash(g)); });
+if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.open) nopSet(e.data.open); refresh(); const g = e.data && e.data.go; if (typeof g === 'string') setTimeout(() => goHash(g)); });
 
 /* ===== profile photos ===== */
 let avBusy = false;
@@ -2139,7 +2140,7 @@ async function onotesLoad(id, force){
 function onotesStop(){ if (ONOTE.timer) { clearInterval(ONOTE.timer); ONOTE.timer = null; } }
 function onotesWire(id){
   onotesStop(); ONOTE = {id, photo: null, timer: null, sig: ''};
-  onotesLoad(id, true);
+  onotesLoad(id, true); drNote(id);
   ONOTE.timer = setInterval(() => { if (!document.hidden) onotesLoad(id); }, 20000);
   const pick = document.createElement('input'); pick.type = 'file'; pick.accept = 'image/*'; pick.hidden = true; $('#oNotes').appendChild(pick);
   $('#onCam').onclick = () => { if (ONOTE.photo) { ONOTE.photo = null; $('#onPh').textContent = ''; $('#onCam').classList.remove('on'); return; } pick.value = ''; pick.click(); };
@@ -2153,7 +2154,7 @@ function onotesWire(id){
     btn.disabled = true;
     try {
       await call('sc_map_note', {p_order: id, p_text: txt, p_photo: ONOTE.photo});
-      $('#onText').value = ''; ONOTE.photo = null; $('#onPh').textContent = ''; $('#onCam').classList.remove('on');
+      drDrop('note.' + id); $('#onText').value = ''; ONOTE.photo = null; $('#onPh').textContent = ''; $('#onCam').classList.remove('on');
       notifyNote(id); onotesLoad(id, true);
     } catch (e) {
       $('#onErr').textContent = e.message === 'MAX_PHOTOS' ? L2('This order already has 8 photos. Send the note without a photo.', 'Esta orden ya tiene 8 fotos. Manda la nota sin foto.')
@@ -2419,8 +2420,8 @@ function newOrder(day){
       if (!(ms > Date.now() + 60000)) { $('#noErr').textContent = tr('Pick a day and time later than now.'); return; }
       at = new Date(ms).toISOString();
     }
-    try { const r = await call('sc_order_new', Object.assign({p_category: $('#noCat').value, p_room: $('#noRoom').value, p_details: $('#noDet').value, p_urgent: $('#noUrg').checked, p_guest: $('#noGuest').checked}, at ? {p_when: at} : {}));
-      closeModal(); S.known.set(r.order_id, 'open');
+    try { drSend('ord.gen'); const r = await call('sc_order_new', Object.assign({p_category: $('#noCat').value, p_room: $('#noRoom').value, p_details: $('#noDet').value, p_urgent: $('#noUrg').checked, p_guest: $('#noGuest').checked}, at ? {p_when: at} : {}));
+      drDone('ord.gen'); closeModal(); S.known.set(r.order_id, 'open');
       if (r.scheduled_for) { S.knownLater.add(r.order_id); toast(`<b>Scheduled for ${esc(fmtWhen(T(r.scheduled_for)))}</b> The department gets the alert then.`); }
       else notify([r.order_id]);
       refresh(); }
@@ -4002,7 +4003,7 @@ $('#poForm').addEventListener('submit', async e => {
   if (!body) return toast('Write the pass-on first.');
   const btn = e.submitter || $('#poForm button[type=submit]'); btn.disabled = true;
   try { const r = await call('sc_post', {p_kind: 'handoff', p_body: body, p_rooms: findRooms(' ' + norm(body) + ' ').map(x => x.room), p_orders: [], p_mentions: {}});
-    $('#poText').value = ''; rmHint(); let n = 0;
+    drDrop('po'); $('#poText').value = ''; rmHint(); let n = 0;
     if (r && r.message_id) { try { n = (await rmSync(r.message_id, body)).n; }
       catch (err) { toast(esc(L2('The reminders could not be saved: ', 'No se pudieron guardar los recordatorios: ') + err.message)); } }
     toast(n ? `<b>${esc(tr('Pass-on posted'))}</b> · 📅 ${esc(L2(n === 1 ? '1 reminder on Home' : n + ' reminders on Home', n === 1 ? '1 recordatorio en el Home' : n + ' recordatorios en el Home'))}` : 'Pass-on posted', 'new');
@@ -4202,7 +4203,7 @@ function bdInspHtml(desk){
   const started = rooms.some(r => r.started_at || r.finished_at);
   const empty = `<div class="bwempty">${esc(L2('Nothing to inspect right now. Rooms show here as soon as the housekeeper taps Ready on her phone.', 'No hay nada para inspeccionar ahora. Las habitaciones salen aquí en cuanto la housekeeper toca Listo en su teléfono.'))}`
     + (today && !started && rooms.length ? `<br>${esc(L2('Today no housekeeper has started a room in FrankShift yet.', 'Hoy todavía ninguna housekeeper ha empezado un cuarto en FrankShift.'))}` : '') + `</div>`;
-  return `<div class="card bwinsp bdinspv"><div class="bdhead"><h3 class="srh">${esc(L2('To inspect', 'Para inspeccionar'))}</h3><span class="bdsum">${list.length}</span></div>
+  return `<div class="card bwinsp bdinspv"><div class="bdhead"><h3 class="srh">${esc(L2('To inspect', 'Para inspeccionar'))}</h3><span class="bdsum">${list.length}</span>${ipBtn()}</div>
     <div class="small">${esc(L2('In room order, to walk the floor once. Inspected sends it to Ready to sell. Send back returns it to the housekeeper with your note.', 'En orden de habitación, para recorrer el piso una vez. Inspeccionada la pasa a Lista para vender. Devolver se la regresa a la housekeeper con tu nota.'))}</div>
     ${list.length ? `<div class="${desk ? 'bwigrid' : 'bdiclist'}">${list.map(bdInspCard).join('')}</div>` : empty}
     ${now.length ? `<h3 class="srh bdsub">${esc(L2('Being cleaned now', 'Limpiando ahora'))} <span class="bdsum">${now.length}</span></h3><div class="bdicnow">${now.map(r => `<span data-st="${r.status}"><b>${esc(r.room)}</b> ${esc(bwFirst(r.to_name))}${r.status === 'paused' ? ' · ' + esc(L2('paused', 'en pausa')) : ''}</span>`).join('')}</div>` : ''}
@@ -4226,7 +4227,7 @@ async function bdQuickPass(id, el){
   const r = (BD.rooms || []).find(x => x.id === id); if (!r) return;
   if (el) el.disabled = true;
   try {
-    bdSet(await call('sc_board_inspect', {p_id: id, p_items: Object.fromEntries(BD_CHECK.map(c => [c[0], true])), p_pass: true, p_note: null}), true);
+    bdSet(await call('sc_board_inspect', {p_id: id, p_items: Object.fromEntries(ipList().map(c => [c[0], true])), p_pass: true, p_note: null}), true);
     fx('done'); toast(esc(L2('Room ', 'Cuarto ') + r.room + ': ' + L2('inspected · Ready to sell', 'inspeccionada · Lista para vender')), 'new'); bdReadyTell(r);
   } catch (e) { if (el) el.disabled = false; toast(esc(bdErr(e))); bdFetch(true); }
 }
@@ -4725,8 +4726,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.37';
+const APP_VERSION = '2.25.40';
 const CHANGES = [
+  {v: '2.25.40', d: '2026-12-26', en: ['Each hotel has its own inspection list: managers and sub managers add, take out, rename and order the points from the Board, in Inspection list. Inspections already made stay as they were.'], es: ['Cada hotel tiene su propia lista de inspección: gerentes y sub gerentes agregan, quitan, renombran y ordenan los puntos desde el Board, en Lista de inspección. Las inspecciones ya hechas quedan como estaban.']},
+  {v: '2.25.39', d: '2026-12-26', en: ['What you are writing is kept: if the phone closes the app in the middle of an order, an inspection or a Pass-on, it is there when you come back, photos too.', 'Tap a notice and that order opens, not the whole list.'], es: ['Lo que escribes se guarda: si el teléfono cierra la app a mitad de una orden, una inspección o un Pass-on, ahí está cuando vuelves, con sus fotos.', 'Toca un aviso y se abre esa orden, no toda la lista.']},
   {v: '2.25.37', d: '2026-12-26', en: ['Lost & Found: the green Found something button opens a window to log the item, with up to 5 photos. The photo shows in the list; tap it to see them large.'], es: ['Lost & Found: el botón verde Encontré algo abre una ventana para registrar el objeto, con hasta 5 fotos. La foto sale en la lista; tócala para verlas en grande.']},
   {v: '2.25.36', d: '2026-12-24', en: ['New sounds: each kind of notice has its own, louder and easier to tell apart in a noisy hotel. Urgent is now the loudest. Hear all the sounds, in Settings, plays each one and says what it means.'], es: ['Sonidos nuevos: cada tipo de aviso tiene el suyo, más fuerte y más fácil de distinguir con ruido. Lo urgente ahora es lo más fuerte. Oír todos los sonidos, en Ajustes, toca cada uno y dice qué significa.']},
   {v: '2.25.32', d: '2026-12-23', en:['Projects: a project can be in hotel areas that are not rooms, like the parking lot, the street and driveway, the lobby or the pool. Mark them in the new Hotel areas list when you create or edit it. A project can have areas, rooms or both, and each area is ticked off like a room.'], es:['Proyectos: un proyecto puede ser en zonas del hotel que no son habitaciones, como el estacionamiento, la calle y entrada, el lobby o la piscina. Márcalas en la lista nueva Zonas del hotel al crearlo o editarlo. Un proyecto puede tener zonas, habitaciones o las dos, y cada zona se marca como lista igual que una habitación.']},
@@ -6275,6 +6278,7 @@ function engNew(pre){
     $('#enPhs').innerHTML = pics.map((d, n) => `<span class="li-pf"><img src="${esc(d)}" alt="${esc(L2('Photo ', 'Foto ') + (n + 1))}"><button type="button" data-enprm="${n}" aria-label="${esc(L2('Remove photo ', 'Quitar foto ') + (n + 1))}">×</button></span>`).join('');
     $('#enPhL').hidden = pics.length >= EN_MAXPH;
     $('#enPhT').textContent = pics.length ? L2(`Another photo (${pics.length}/${EN_MAXPH})`, `Otra foto (${pics.length}/${EN_MAXPH})`) : L2('Photo', 'Foto'); };
+  $('#enPhs').fsPx = {pics, paint: phPaint};
   $('#enPhoto').onchange = async e => { const fs = [...((e.target.files) || [])]; e.target.value = '';
     for (const f of fs) { if (pics.length >= EN_MAXPH) { $('#enErr').textContent = L2(`Up to ${EN_MAXPH} photos.`, `Hasta ${EN_MAXPH} fotos.`); break; }
       try { pics.push(await shrink(f, 1100, .72)); $('#enErr').textContent = ''; } catch (err) { $('#enErr').textContent = tr(err.message); } }
@@ -6288,7 +6292,7 @@ function engNew(pre){
     if (cat === 'Otro' && !det) { err.textContent = L2('Say what is wrong.', 'Di qué pasa.'); return; }
     const btn = $('#enSave'); btn.disabled = true; err.textContent = '';
     try {
-      const r = await call('sc_eng_new', {p_room: where === 'room' ? room : null, p_place: where === 'area' ? area : null, p_cat: cat, p_details: det, p_urgent: $('#enUrg').checked, p_guest: $('#enGuest').checked, p_assignee: $('#enAsg').value || null});
+      drSend(drEngK(pre)); const r = await call('sc_eng_new', {p_room: where === 'room' ? room : null, p_place: where === 'area' ? area : null, p_cat: cat, p_details: det, p_urgent: $('#enUrg').checked, p_guest: $('#enGuest').checked, p_assignee: $('#enAsg').value || null}); drDone(drEngK(pre));
       // every photo goes on the order, one after the other, before the alert, so whoever opens it sees them all
       let ok = 0, bad = 0;
       for (let n = 0; n < pics.length; n++) {
@@ -7614,7 +7618,7 @@ function bdMasterHtml(){
           : ib ? `<span class="bdinsn">${ftIco('search')}${esc(ib.name)}</span>` : '';
         return `<div class="bdgrp"><div class="bdgh"><b>${esc(g.name)}</b><span>${esc(L2(`${bdDone(all)} of ${all.length} done`, `${bdDone(all)} de ${all.length} listos`) + ' · ' + bdCrTxt(bdCrSum(all)) + (avg != null ? ' · MPR ' + avg + ' min' : '') + (now ? ' · ' + L2('cleaning ', 'limpiando la ') + now.room : ''))}</span>${bdScore(bdAvgScore(all))}${isel}</div>${g.rooms.map(r => bdRow(r, boss)).join('')}</div>`; }).join('');
   const v = rooms.filter(r => r.verify).length;
-  return `<div class="card bdmaster"><div class="bdhead"><h3 class="srh">${esc(boss ? L2('Master board', 'Master board') : L2('All rooms', 'Todos los cuartos'))}</h3>${boss ? bwpBtn() : ''}${bwOn() ? `<div class="seg bwlsw" role="group" aria-label="${esc(L2('View', 'Vista'))}"><button type="button" data-bwlv="sheet" aria-pressed="false">${esc(L2('Sheet', 'Hoja'))}</button><button type="button" data-bwlv="list" aria-pressed="true">${esc(L2('List', 'Lista'))}</button></div>` : ''}${boss ? `<button class="btn sm" type="button" id="bdStats">${ftIco('chart')}${esc(L2('Scores', 'Puntajes'))}</button>${FT_WARN ? '' : `<button class="btn pri sm" type="button" id="bdAssign">${esc(L2('Assign rooms', 'Asignar cuartos'))}</button>`}` : ''}</div>
+  return `<div class="card bdmaster"><div class="bdhead"><h3 class="srh">${esc(boss ? L2('Master board', 'Master board') : L2('All rooms', 'Todos los cuartos'))}</h3>${boss ? bwpBtn() : ''}${bwOn() ? `<div class="seg bwlsw" role="group" aria-label="${esc(L2('View', 'Vista'))}"><button type="button" data-bwlv="sheet" aria-pressed="false">${esc(L2('Sheet', 'Hoja'))}</button><button type="button" data-bwlv="list" aria-pressed="true">${esc(L2('List', 'Lista'))}</button></div>` : ''}${boss ? `<button class="btn sm" type="button" id="bdStats">${ftIco('chart')}${esc(L2('Scores', 'Puntajes'))}</button>${FT_WARN ? '' : `<button class="btn pri sm" type="button" id="bdAssign">${esc(L2('Assign rooms', 'Asignar cuartos'))}</button>`}` : ''}${ipBtn()}</div>
     ${cnt('insp') && !FT_WARN ? `<button type="button" class="bdinsp" data-bdpv="insp">${esc(L2(`${cnt('insp')} ready to be inspected. Tap to see them.`, `${cnt('insp')} listos para inspección. Toca para verlos.`))}</button>` : ''}
     ${boss && v && BDView !== 'f:out' ? `<button type="button" class="bdverify" data-bdflow="out">${esc(L2(`${v} check-outs to verify. Tap to see them.`, `${v} salidas por verificar. Toca para verlas.`))}</button>` : ''}
     ${flow ? `<div class="bdday"><span>${esc(L2('Step: ', 'Paso: ') + L2(flow[1], flow[2]))}</span><button class="linkbtn" type="button" data-bdv="all">${esc(L2('See all', 'Ver todos'))}</button></div>` : rooms.length ? chips : ''}${body}</div>`;
@@ -7668,7 +7672,7 @@ function bdSet(d, quiet){
   if (S.tab === 'board') bdRender();
 }
 async function bdFetch(quiet){
-  if (!S.token || !S.me || BDBusy) return; BDBusy = true;
+  if (!S.token || !S.me || BDBusy) return; BDBusy = true; ipLoad();
   try { bdSet(await call('sc_board', {p_date: BDDate || null})); } catch (e) { if (!quiet) toast(esc(bdErr(e))); } finally { BDBusy = false; }
 }
 function bdShow(){ if (BD && BD.h !== (S.hotel && S.hotel.id)) BD = null; bdRender(); bdFetch(); }
@@ -7894,29 +7898,29 @@ const BD_CHECK = [['bed', 'Bed', 'Cama'], ['bath', 'Bathroom', 'Baño'], ['toile
   ['mirrors', 'Mirrors & glass', 'Espejos y vidrios'], ['dust', 'Dust', 'Polvo'],
   ['floor', 'Floor & vacuum', 'Piso y aspirado'], ['trash', 'Trash', 'Basura'], ['towels', 'Towels', 'Toallas'], ['amenities', 'Amenities', 'Amenities'],
   ['ac', 'A/C', 'A/C'], ['fridge', 'Fridge', 'Nevera'], ['microwave', 'Microwave', 'Microondas'], ['tv', 'TV & remote', 'TV y control'], ['lights', 'Lights', 'Luces'], ['smell', 'Smell', 'Olor']];
-const bdCheckName = k => { const c = BD_CHECK.find(x => x[0] === k); return c ? L2(c[1], c[2]) : k; };
+const bdCheckName = k => { const c = BD_CHECK.find(x => x[0] === k) || (ipAll() || []).filter(p => p.k === k).map(ipName)[0]; return c ? L2(c[1], c[2]) : k; };
 function bdInspect(id){
   const r = (BD.rooms || []).find(x => x.id === id); if (!r) return;
-  const ok = Object.fromEntries(BD_CHECK.map(c => [c[0], true])), pics = [];
+  const CK = ipList(), ok = Object.fromEntries(CK.map(c => [c[0], true])), pics = [];
   openModal(`<div data-noi18n><h2>${esc(L2('Inspect room ', 'Inspeccionar el cuarto ') + r.room)}</h2>
     <p class="hint">${esc((r.to_name || L2('Not assigned', 'Sin asignar')) + ' · ' + bdKind(r.kind) + (r.mpr != null ? ' · ' + r.mpr + ' min' : '') + ' · ' + L2('Tap what failed.', 'Toca lo que falló.'))}</p>
     ${bdHkBox(r)}
     <div class="bdckscore"><b id="bdkScore"></b><span id="bdkInfo"></span></div>
-    <div class="bdck" id="bdkList" role="group" aria-label="${esc(L2('Checklist', 'Lista de revisión'))}">${BD_CHECK.map(([k]) => `<button type="button" data-bdck="${k}" aria-pressed="true"><i aria-hidden="true">✓</i>${esc(bdCheckName(k))}</button>`).join('')}</div>
+    <div class="bdck" id="bdkList" role="group" aria-label="${esc(L2('Checklist', 'Lista de revisión'))}">${CK.map(([k]) => `<button type="button" data-bdck="${k}" aria-pressed="true"><i aria-hidden="true">✓</i>${esc(bdCheckName(k))}</button>`).join('')}</div>
     <div class="field"><label for="bdkNote">${esc(L2('Note (optional)', 'Nota (opcional)'))}</label><textarea id="bdkNote" rows="2" maxlength="200"></textarea></div>
     <label class="btn pkphoto"><input type="file" accept="image/*" capture="environment" id="bdkFile" hidden>📷 ${esc(L2('Add photo (up to 5)', 'Agregar foto (hasta 5)'))}</label>
     <div class="bdrpics" id="bdkPics"></div><div class="err" id="bdkErr"></div>
     <div class="btnrow" style="margin-top:12px"><button class="btn bdok" type="button" id="bdkPass"></button><button class="btn bdback" type="button" id="bdkBack">↩ ${esc(L2('Send back', 'Devolver'))}</button><button class="btn" type="button" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
   bdHkLoad(r);
-  const failed = () => BD_CHECK.filter(c => !ok[c[0]]).map(c => c[0]);
-  const score = () => Math.round(100 * (BD_CHECK.length - failed().length) / BD_CHECK.length);
+  const failed = () => CK.filter(c => !ok[c[0]]).map(c => c[0]);
+  const score = () => Math.round(100 * (CK.length - failed().length) / CK.length);
   const paint = () => {
     const n = score(), f = failed(); $('#bdkScore').textContent = n + '%'; $('#bdkScore').style.color = n >= 90 ? '#16A34A' : n >= 75 ? '#CA8A04' : '#DC2626';
     $('#bdkInfo').textContent = f.length ? L2(`${f.length} item${f.length > 1 ? 's' : ''} failed`, `${f.length} ${f.length > 1 ? 'fallaron' : 'falló'}`) : L2('Everything OK', 'Todo bien');
     $('#bdkPass').textContent = '✓ ' + L2('Approve', 'Aprobar') + ' · ' + n + '%';
     $('#bdkPics').innerHTML = pics.map((p, i) => `<span><img src="${p}" alt="${esc(L2('Photo ', 'Foto ') + (i + 1))}"><button type="button" class="bdx" data-bdkdel="${i}" aria-label="${esc(L2('Remove photo', 'Quitar foto'))}">×</button></span>`).join('');
   };
-  paint();
+  paint(); $('#bdkList').fsOk = {ok, paint}; $('#bdkPics').fsPx = {pics, paint};
   $('#bdkList').onclick = e => { const b = e.target.closest('[data-bdck]'); if (!b) return; const k = b.dataset.bdck; ok[k] = !ok[k];
     b.setAttribute('aria-pressed', ok[k]); b.querySelector('i').textContent = ok[k] ? '✓' : '✗'; $('#bdkErr').textContent = ''; pip(); paint(); };
   $('#bdkFile').onchange = async e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -7929,7 +7933,7 @@ function bdInspect(id){
     if (!pass && note.length < 2) { $('#bdkErr').textContent = bdErr({message: 'NOTE_NEEDED'}); return; }
     const btns = [$('#bdkPass'), $('#bdkBack')]; btns.forEach(b => b.disabled = true);
     try {
-      bdSet(await call('sc_board_inspect', {p_id: id, p_items: ok, p_pass: pass, p_note: note || null}), true);
+      bdSet(await call('sc_board_inspect', {p_id: id, p_items: ok, p_pass: pass, p_note: note || null}), true); drDone('insp.' + id);
       let bad = 0; for (const p of pics) { try { await call('sc_board_photo_add', {p_id: id, p_data: p}); } catch { bad++; } }
       if (pics.length) { try { bdSet(await call('sc_board', {p_date: BDDate || null}), true); } catch {} }
       closeModal(); const n = score();
@@ -7945,9 +7949,9 @@ function bdInspect(id){
 async function bdStats(days){
   const tabs = [1, 7, 30].map(d => `<button type="button" data-bdsd="${d}" aria-pressed="${d === days}">${esc(d === 1 ? L2('Today', 'Hoy') : L2(d + ' days', d + ' días'))}</button>`).join('');
   openModal(`<div data-noi18n><h2>${esc(L2('Inspection scores', 'Puntajes de inspección'))}</h2><div class="bdchips">${tabs}</div><div id="bdsBox"><div class="small">…</div></div>
-    <div class="btnrow" style="margin-top:12px"><button class="btn" type="button" data-close>${esc(L2('Close', 'Cerrar'))}</button></div></div>`);
+    <div class="btnrow" style="margin-top:12px">${ipBtn()}<button class="btn" type="button" data-close>${esc(L2('Close', 'Cerrar'))}</button></div></div>`);
   document.querySelectorAll('#modal [data-bdsd]').forEach(b => b.onclick = () => bdStats(+b.dataset.bdsd));
-  let d; try { d = await call('sc_insp_stats', {p_days: days}); } catch (e) { const box = $('#bdsBox'); if (box) box.innerHTML = `<div class="small">${esc(bdErr(e))}</div>`; return; }
+  let d; try { await ipLoad(); d = await call('sc_insp_stats', {p_days: days}); } catch (e) { const box = $('#bdsBox'); if (box) box.innerHTML = `<div class="small">${esc(bdErr(e))}</div>`; return; }
   const box = $('#bdsBox'); if (!box) return;
   if (!d.n) { box.innerHTML = `<div class="small">${esc(L2('No inspections in these days yet. Tap Inspect on a yellow room to start.', 'Todavía no hay inspecciones en estos días. Toca Inspeccionar en un cuarto amarillo para empezar.'))}</div>`; return; }
   const when = x => { try { return new Date(x).toLocaleString(LOCALE, {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}); } catch { return ''; } };
@@ -17995,7 +17999,7 @@ engNew = function(pre){
     newOrder(undefined, k); tdPut('noRoom', keep.room); tdPut('noDet', keep.det); tdPut('noUrg', keep.urg); tdPut('noGuest', keep.g);
   });
 };
-function tdNew(){ const d = tdDep(); if (d === 'mt') return engNew(); newOrder(undefined, d === 'housekeeping' || d === 'frontdesk' ? d : ''); }
+function tdNew(){ const d = tdDep(); if (d === 'mt' || (d === 'all' && drHas('ord.mt') && !drHas('ord.gen'))) return engNew(); newOrder(undefined, d === 'housekeeping' || d === 'frontdesk' ? d : ''); }
 // the To-Do summary under To-Do in the side menu (computer)
 const TDM_KEY = () => 'sc.tdMini.' + (S.me ? S.me.id : '');
 const TDM_CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
@@ -18346,6 +18350,7 @@ function hhListHtml(v){
 }
 function hhPaintList(){ const d = HH.d, l = $('#hhList'); if (!d || !l) return hhRender(); l.innerHTML = hhListHtml(hhPick(d)); }
 async function hhLoad(){
+  await ipLoad();
   const want = HH.date; HH.busy = true; HH.err = '';
   try { const r = await call('sc_hk_history', {p_date: want}); if (want === HH.date) { HH.d = r; HH.h = S.hotel && S.hotel.id; HH.missing = false; } }
   catch (e) { const m = (e && e.message) || ''; if (/sc_hk_history|PGRST202|Could not find the function/i.test(m)) HH.missing = true; else HH.err = hhErr(e); }
@@ -23792,6 +23797,212 @@ async function lfPhotos(id){
 }
 $('#lfNew').onclick = lfNew;
 document.querySelector('#view-lost').addEventListener('click', e => { const b = e.target.closest('[data-lfp]'); if (b) lfPhotos(b.dataset.lfp); });
+
+/* ===== 2.25.39: what someone is writing is kept on the phone (order, inspection, Pass-on, progress note).
+   One draft per person, hotel and form, so a shared phone never shows it to someone else. Text goes to localStorage at every key;
+   photos to IndexedDB. It goes away when the server confirms, with Cancel, or after 48 hours. ===== */
+if (XON) [["We picked up where you left off.", "Continuamos de onde você parou.", "Nou kontinye kote ou te rete a."],
+  ["This one may have been sent already. Check the list before you send it again.", "Este talvez já tenha sido enviado. Confira a lista antes de enviar de novo.", "Li posib sa a te deja ale. Gade lis la anvan ou voye l ankò."],
+  ["You have an unfinished order.", "Você tem um pedido sem terminar.", "Ou gen yon kòmand ou pa fini."],
+  ["Continue", "Continuar", "Kontinye"],
+  ["That order is no longer in the list. It was closed days ago or removed.", "Esse pedido não está mais na lista. Foi fechado há dias ou removido.", "Kòmand sa a pa nan lis la ankò. Yo te fèmen l depi kèk jou oswa yo te retire l."],
+  ["That order is from another hotel.", "Esse pedido é de outro hotel.", "Kòmand sa a se pou yon lòt otèl."],
+  ["The order opens when you close this window.", "O pedido abre quando você fechar esta janela.", "Kòmand la ap louvri lè ou fèmen fenèt sa a."],
+  ["Switch hotel and open it", "Mudar de hotel e abrir", "Chanje otèl epi louvri l"]
+].forEach(x => { if (!XMAP.has(x[0])) XMAP.set(x[0], x[1 + XI]); });
+const DR = {cur: null, po: null, told: false, db: null}, DR_TTL = 48 * 36e5;
+const drKey = k => S.me && S.hotel ? `sc.dr.${S.me.id}.${S.hotel.id}.${k}` : null;
+const drGet = k => { const q = drKey(k), v = q && ls.get(q, null); return v && Date.now() - v.at < DR_TTL ? v : null; };
+const drHas = k => !!drGet(k);
+const drPut = (k, v) => { const q = drKey(k); if (q) { v.at = Date.now(); ls.set(q, v); } };
+function drDb(){ return DR.db || (DR.db = new Promise((ok, no) => { if (!window.indexedDB) return no(); const q = indexedDB.open('fs-drafts', 1);
+  q.onupgradeneeded = () => q.result.createObjectStore('p'); q.onsuccess = () => ok(q.result); q.onerror = q.onblocked = () => no(); }).catch(() => null)); }
+async function drPx(mode, fn){ const db = await drDb(); if (!db) return null;
+  return new Promise(ok => { try { const t = db.transaction('p', mode), r = fn(t.objectStore('p')); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => ok(null); } catch { ok(null); } }); }
+function drDrop(k){ const q = drKey(k); if (!q) return; ls.del(q); drPx('readwrite', s => s.delete(q)); }
+// the server has it: the draft goes, and nothing on the open form writes it again
+function drDone(k){ drDrop(k); if (DR.cur && DR.cur.k === k) DR.cur = null; }
+// about to send: if the app dies before the answer, the next time it says it may have been sent
+function drSend(k){ const v = drGet(k); if (v) { v.sent = 1; drPut(k, v); } }
+function drSave(){ const c = DR.cur; if (!c || c.off || !c.el.isConnected) return; const d = c.read(), px = c.px;
+  if (!d && !(px && px.pics.length)) { if (drGet(c.k)) drDrop(c.k); c.n = 0; return; }
+  const v = d || c.read(true), was = drGet(c.k); v.px = c.off2 ? c.n : px ? px.pics.length : 0;
+  if (was && was.sent) { const {at, sent, ...w} = was; if (JSON.stringify(w) === JSON.stringify(v)) v.sent = 1; } // the same words that were already sent
+  drPut(c.k, v); }
+function drSavePx(){ const c = DR.cur; if (!c || c.off || c.off2 || !c.px || !c.el.isConnected) return; const q = drKey(c.k), p = c.px.pics.slice(); drSave(); if (p.length) drPx('readwrite', s => s.put(p, q)); else drPx('readwrite', s => s.delete(q)); }
+// o: k draft name, el a node of the form, read(all) → what is written or null, write(d), again() opens it empty, px {pics, paint}, pxEl
+function drForm(o){ if (!drKey(o.k)) { DR.cur = null; return; }
+  const c = DR.cur = Object.assign({off: true, off2: false, n: 0}, o), d = drGet(o.k);
+  if (d && !(o.fits && !o.fits(d))) {
+    o.write(d); const h = $('#modalBody h2');
+    if (h) h.insertAdjacentHTML('afterend', `<div class="drbar" data-noi18n role="status"><span>${esc(d.sent ? L2('This one may have been sent already. Check the list before you send it again.', 'Puede que esta ya se haya enviado. Mira la lista antes de mandarla otra vez.') : L2('We picked up where you left off.', 'Seguimos donde lo dejaste.'))}</span><button type="button" data-drnew>${esc(L2('Start over', 'Empezar de nuevo'))}</button></div>`);
+    if (d.px && o.px) { c.off2 = true; c.n = d.px; const q = drKey(o.k);
+      drPx('readonly', s => s.get(q)).then(p => { c.off2 = false; if (DR.cur !== c || !c.el.isConnected || !Array.isArray(p)) return; o.px.pics.unshift(...p.filter(isPhotoSrc)); o.px.paint(); }); }
+  } else if (d) drDrop(o.k);
+  c.off = false;
+  if (o.pxEl && window.MutationObserver) new MutationObserver(drSavePx).observe(o.pxEl, {childList: true});
+}
+{ const box = $('#modalBody');
+  ['input', 'change', 'click'].forEach(ev => box.addEventListener(ev, e => {
+    if (ev === 'click' && e.target.closest('[data-drnew]')) { const c = DR.cur; if (c) { DR.cur = null; drDrop(c.k); c.again(); } return; }
+    if (DR.cur && DR.cur.off) return; // the taps of filling it in again
+    if (ev === 'click' && DR.back) { const d = DR.back; DR.back = null; if (DR.cur) { DR.cur.off = true; DR.cur.write(d); DR.cur.off = false; } }
+    drSave(); }));
+  // Housekeeping / Front desk <-> Maintenance: what is written moves to the other form, so one draft stays, not two
+  box.addEventListener('click', e => { const b = e.target.closest('[data-ndep]'), c = DR.cur; if (!b || !c || (c.k !== 'ord.gen' && c.k !== 'ord.mt')) return;
+    const to = b.dataset.ndep === 'maintenance' ? 'ord.mt' : 'ord.gen'; if (to === c.k) return;
+    DR.back = c.read() ? null : drGet(to); if (!DR.back) drDrop(to); DR.cur = null; drDrop(c.k); }, true);
+  // Cancel throws it away; a tap outside, Back or the phone closing the app keep it
+  $('#modal').addEventListener('click', e => { const b = e.target.closest('[data-close]'), c = DR.cur; if (b && c && c.el.isConnected) { DR.cur = null; drDrop(c.k); } }, true);
+}
+const drVal = id => { const e = document.getElementById(id); return e ? (e.type === 'checkbox' ? e.checked : e.value) : ''; };
+const drSet = (id, v) => { const e = document.getElementById(id); if (!e || v == null) return; if (e.type === 'checkbox') e.checked = !!v; else if (e.tagName !== 'SELECT' || [...e.options].some(o => o.value === v)) e.value = v; };
+const drOn = (sel, k) => { const b = document.querySelector(`#modalBody ${sel}[aria-pressed="true"]`); return b ? b.dataset[k] : ''; };
+const drTap = (sel, k, v) => { const b = [...document.querySelectorAll('#modalBody ' + sel)].find(x => x.dataset[k] === v); if (b && v) b.click(); };
+const drNew0 = newOrder;
+newOrder = function(day, dep){ drNew0(day, dep); if (!$('#noSave')) return;
+  drForm({k: 'ord.gen', el: $('#noSave'), again: () => newOrder(day, dep),
+    read: () => drVal('noRoom').trim() || drVal('noDet').trim() ? {dep: drVal('noCat'), room: drVal('noRoom'), det: drVal('noDet'), when: drOn('[data-when]', 'when'), date: drVal('noDate'), time: drVal('noTime'), urg: drVal('noUrg'), g: drVal('noGuest')} : null,
+    write: d => { drTap('[data-ndep]', 'ndep', d.dep); if (!day) { drTap('[data-when]', 'when', d.when); drSet('noDate', d.date); drSet('noTime', d.time); }
+      drSet('noRoom', d.room); drSet('noDet', d.det); drSet('noUrg', d.urg); drSet('noGuest', d.g); }}); };
+const drEng0 = engNew;
+engNew = function(pre){ drEng0(pre); if (!$('#enSave')) return; const rm = pre && pre.room, px = $('#enPhs').fsPx;
+  drForm({k: drEngK(pre), el: $('#enSave'), px, pxEl: $('#enPhs'), again: () => engNew(pre),
+    read: all => { const d = {ew: drOn('[data-ew]', 'ew'), room: drVal('enRoom'), area: drVal('enArea'), ec: drOn('[data-ec]', 'ec'), det: drVal('enDet'), asg: drVal('enAsg'), urg: drVal('enUrg'), g: drVal('enGuest')};
+      return all || (!rm && d.room.trim()) || d.area.trim() || d.det.trim() || d.ec ? d : null; },
+    write: d => { if (!rm) { drTap('[data-ew]', 'ew', d.ew); drSet('enRoom', d.room); } drSet('enArea', d.area); drTap('[data-ec]', 'ec', d.ec); drSet('enDet', d.det); drSet('enAsg', d.asg); drSet('enUrg', d.urg); drSet('enGuest', d.g); }}); };
+function drEngK(pre){ return 'ord.mt' + (pre && pre.room ? '.r' + pre.room : ''); }
+const drIns0 = bdInspect;
+bdInspect = function(id){ drIns0(id); const L = $('#bdkList'), r = BD && (BD.rooms || []).find(x => x.id === id); if (!L || !L.fsOk || !r) return; const {ok, paint} = L.fsOk, sig = r.finished_at || '';
+  drForm({k: 'insp.' + id, el: L, px: $('#bdkPics').fsPx, pxEl: $('#bdkPics'), again: () => bdInspect(id), fits: d => d.sig === sig,
+    read: all => { const bad = Object.keys(ok).filter(k => !ok[k]), note = drVal('bdkNote'); return all || bad.length || note.trim() ? {bad, note, sig} : null; },
+    write: d => { (d.bad || []).forEach(k => { const b = [...L.children].find(x => x.dataset.bdck === k); if (!b || !(k in ok)) return; ok[k] = false; b.setAttribute('aria-pressed', 'false'); b.querySelector('i').textContent = '✗'; }); drSet('bdkNote', d.note); paint(); }}); };
+// a progress note on an order
+function drNote(id){ const t = $('#onText'); if (!t) return; const d = drGet('note.' + id); if (d && !t.value) t.value = d.t;
+  t.addEventListener('input', () => { if (t.value.trim()) drPut('note.' + id, {t: t.value}); else drDrop('note.' + id); }); }
+// Pass-on: the box is always on the page, so it follows the person and the hotel
+$('#poText').addEventListener('input', () => { if (!DR.po) return; const v = $('#poText').value; if (v.trim()) drPut('po', {t: v}); else drDrop('po'); });
+function drTick(){ const q = drKey('po'), t = $('#poText'); if (!q) return;
+  if (q !== DR.po) { const d = drGet('po'), had = DR.po; DR.po = q; if (!had && t.value.trim()) drPut('po', {t: t.value}); else { t.value = d ? d.t : ''; rmHint(); } }
+  if (DR.told) return; DR.told = true;
+  // drafts nobody finished in 48 hours go away
+  try { const old = Array.from({length: localStorage.length}, (_, i) => localStorage.key(i)).filter(k => k && k.startsWith('sc.dr.') && !(Date.now() - ((ls.get(k, null) || {}).at || 0) < DR_TTL)); old.forEach(k => ls.del(k)); } catch {}
+  drPx('readwrite', s => { const r = s.getAllKeys(); r.onsuccess = () => r.result.forEach(k => { if (!ls.get(k, null)) s.delete(k); }); return r; });
+  if ((drHas('ord.gen') || drHas('ord.mt')) && $('#modal').hidden && !NOP.p) toast(`<span data-noi18n>${esc(L2('You have an unfinished order.', 'Tienes una orden sin terminar.'))} <button type="button" class="drgo" data-drgo>${esc(L2('Continue', 'Continuar'))}</button></span>`, 'new');
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-drgo]'); if (!b) return; const t = b.closest('.toast'); if (t) t.remove(); if (drHas('ord.mt') && !drHas('ord.gen')) engNew(); else newOrder(); });
+
+/* ===== 2.25.39: a notice opens its order. The service worker says which one (message when the app is open, the address when it
+   opens, and a note in the phone for iPhones that lose the message); it stays pending until the list with it arrives. ===== */
+const NOP = {p: nopKept(), n: 0, said: false, busy: false};
+function nopKept(){ try { const p = JSON.parse(sessionStorage.getItem('sc.open') || 'null'); return p && Date.now() - p.k < 6e5 ? p : null; } catch { return null; } }
+function nopKeep(p){ NOP.p = p; try { p ? sessionStorage.setItem('sc.open', JSON.stringify(p)) : sessionStorage.removeItem('sc.open'); } catch {} }
+function nopSet(p){ const s = (v, rx) => typeof v === 'string' && rx.test(v) ? v : null;
+  const x = {o: s(p.o, /^[0-9a-f-]{36}$/i), t: s(p.t, /^[A-Z]{2,4}-\d{1,8}$/), h: s(p.h, /^[A-Z0-9_]{2,12}$/), g: p.g === '#eng' ? '#eng' : '#orders', k: +p.k || Date.now()};
+  try { if (window.caches) caches.open('fs-pref').then(c => c.delete('fs-open')).catch(() => {}); } catch {}
+  let last = 0; try { last = +sessionStorage.getItem('sc.openK') || 0; } catch {}
+  if (!(x.o || x.t) || x.k <= last || Date.now() - x.k > 6e5) return;
+  try { sessionStorage.setItem('sc.openK', x.k); } catch {}
+  NOP.n = 0; NOP.said = false; nopKeep(x); }
+// something typed in another window that keeps no draft: never closed by a notice
+function nopBusy(){ const m = $('#modal'), b = $('#modalBody'); if (m.hidden || b.classList.contains('odet') || (DR.cur && DR.cur.el.isConnected)) return false;
+  return !!b.querySelector('canvas') || [...b.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]), textarea')].some(i => i.value.trim() && i.value !== i.defaultValue); }
+async function nopTry(){ const p = NOP.p; if (!p || NOP.busy || !S.me || !S.hotel || !$('#login').hidden) return;
+  if (Date.now() - p.k > 6e5) return nopKeep(null);
+  if (nopBusy()) { if (!NOP.said) { NOP.said = true; toast(esc(L2('The order opens when you close this window.', 'La orden se abre cuando cierres esta ventana.')), 'new'); } return; }
+  if (p.h && p.h !== S.hotel.id) { const h = (S.hotels || []).find(x => x.id === p.h); nopKeep(null);
+    if (!h) return toast(esc(L2('That order is from another hotel.', 'Esa orden es de otro hotel.')));
+    NOP.busy = true; try { if (!await fsConfirm(L2('That order is from another hotel.', 'Esa orden es de otro hotel.'), {body: h.name, yes: L2('Switch hotel and open it', 'Cambiar de hotel y abrirla')})) return;
+      await call('sc_switch_hotel', {p_hotel: p.h}); nopKeep(Object.assign(p, {k: Date.now()})); try { sessionStorage.setItem('sc.openK', p.k); } catch {} reloadPage(); } catch (e) { toast(esc(tr(e.message))); } finally { NOP.busy = false; }
+    return; }
+  const o = S.orders.find(x => p.o ? x.id === p.o : x.ticket === p.t);
+  if (!o) { if (++NOP.n < 3) { setTimeout(refresh, 1200); return; } nopKeep(null); return toast(esc(L2('That order is no longer in the list. It was closed days ago or removed.', 'Esa orden ya no está en la lista. Se cerró hace días o la quitaron.'))); }
+  nopKeep(null); goHash(p.g); orderDetail(o.id); }
+function nopPhone(){ try { if (window.caches) caches.open('fs-pref').then(c => c.match('fs-open')).then(r => r && r.json()).then(p => { if (p) { nopSet(p); refresh(); } }).catch(() => {}); } catch {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(nopPhone, 150); });
+{ const q = new URLSearchParams(location.search); if (q.has('o') || q.has('t')) {
+    nopSet({o: q.get('o'), t: q.get('t'), h: q.get('h'), k: q.get('k'), g: location.hash}); ['o', 't', 'h', 'k'].forEach(x => q.delete(x));
+    try { const s = q.toString(); history.replaceState(history.state, '', location.pathname + (s ? '?' + s : '') + location.hash); } catch {} } else nopPhone(); }
+
+/* ===== 2.25.40: each hotel's own inspection list (managers, sub managers and the superuser edit it) =====
+   The list lives in insp_lists; without one, the original 16 points. A point taken out or renamed keeps its old name for the
+   inspections already made: the server gives new words a new key. A copy stays on the phone so Inspect opens at once. */
+if (XON) [["Inspection list", "Lista de inspeção", "Lis enspeksyon"],
+  ["Only for this hotel. Inspections already made do not change.", "Só para este hotel. As inspeções já feitas não mudam.", "Se pou otèl sa a sèlman. Enspeksyon ki deja fèt yo pa chanje."],
+  ["Move up", "Mover para cima", "Monte l"], ["Move down", "Mover para baixo", "Desann li"], ["Take out", "Tirar", "Retire l"], ["Edit name", "Editar o nome", "Chanje non an"],
+  ["New point", "Ponto novo", "Nouvo pwen"], ["In Spanish", "Em espanhol", "An panyòl"], ["In English", "Em inglês", "An angle"], ["One is enough. Each person sees it in their language when you write both.", "Um basta. Se escrever os dois, cada pessoa vê no seu idioma.", "Youn sifi. Si ou ekri toude, chak moun wè l nan lang pa l."],
+  ["Add point", "Adicionar ponto", "Ajoute pwen"], ["Save list", "Salvar lista", "Anrejistre lis la"], ["Original list", "Lista original", "Lis orijinal"], ["Change", "Mudar", "Chanje"],
+  ["Write a name of 2 to 40 letters.", "Escreva um nome de 2 a 40 letras.", "Ekri yon non ki gen 2 a 40 lèt."], ["That point is already in the list.", "Esse ponto já está na lista.", "Pwen sa a deja nan lis la."],
+  ["Up to 30 points.", "Até 30 pontos.", "Jiska 30 pwen."], ["Leave at least one point.", "Deixe pelo menos um ponto.", "Kite omwen yon pwen."],
+  ["Someone else changed the list. Here is the new one.", "Outra pessoa mudou a lista. Aqui está a nova.", "Yon lòt moun chanje lis la. Men nouvo a."],
+  ["List saved. The next inspection uses it.", "Lista salva. A próxima inspeção já a usa.", "Lis la anrejistre. Pwochen enspeksyon an ap sèvi avè l."],
+  ["The list turns on with the database update.", "A lista é ativada com a atualização do banco de dados.", "Lis la ap aktive ak mizajou baz done a."],
+  ["Point taken out", "Ponto retirado", "Pwen ki retire"], ["Undo", "Desfazer", "Defè"]
+].forEach(x => { if (!XMAP.has(x[0])) XMAP.set(x[0], x[1 + XI]); });
+const IP = {d: null, h: '', at: 0, off: false, ed: null};
+const ipCan = () => !!(S.me && !IP.off && (S.me.owner || S.me.role === 'mgr' || S.me.role === 'sub'));
+const ipD = () => { const h = S.hotel && S.hotel.id; if (!h) return null; if (IP.h !== h) { IP.h = h; IP.at = 0; IP.d = ls.get('sc.ip.' + h, null); } return IP.d; };
+const ipAll = () => { const d = ipD(); return d && Array.isArray(d.points) ? d.points : null; };
+const ipName = p => { const c = !p.es && !p.en && BD_CHECK.find(x => x[0] === p.k); return c ? c : [p.k, p.en || p.es || '', p.es || p.en || '']; };
+// the points to check today, as [key, English, Spanish]
+function ipList(){ const a = (ipAll() || []).filter(p => !p.off); return a.length ? a.map(ipName) : BD_CHECK; }
+async function ipLoad(force){ ipD(); const h = IP.h; if (!h || IP.off || (!force && Date.now() - IP.at < 12e4)) return; IP.at = Date.now();
+  try { const r = await call('sc_insp_points', {}); if (r && r.hotel === h && IP.h === h) { IP.d = r; ls.set('sc.ip.' + h, r); } }
+  catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) IP.off = true; else IP.at = 0; if (force) throw e; } }
+const ipBtn = () => ipCan() ? `<button class="btn sm" type="button" data-ipedit>${esc(L2('Inspection list', 'Lista de inspección'))}</button>` : '';
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-ipedit]')) ipEdit(); });
+const ipKey = n => (n[1] + '|' + n[2]).toLowerCase();
+// what the person typed → a point; the original words are the original point
+function ipPoint(es, en){ const c = v => v.trim().replace(/\s+/g, ' '); es = c(es); en = c(en); if (Math.max(es.length, en.length) < 2 || es.length > 40 || en.length > 40) return null;
+  const o = BD_CHECK.find(x => (en || x[1]).toLowerCase() === x[1].toLowerCase() && (es || x[2]).toLowerCase() === x[2].toLowerCase()); if (o) return {k: o[0]};
+  const p = {}; if (es) p.es = es; if (en) p.en = en; return p; }
+async function ipEdit(){
+  if (!ipCan()) return;
+  openModal(`<div data-noi18n id="ipBox"><h2>${esc(L2('Inspection list', 'Lista de inspección'))}</h2><div class="small">…</div></div>`);
+  try { await ipLoad(true); } catch (e) { const b = $('#ipBox'); if (b) b.innerHTML = `<h2>${esc(L2('Inspection list', 'Lista de inspección'))}</h2><p class="err">${esc(IP.off ? L2('The list turns on with the database update.', 'La lista se activa con la actualización de la base de datos.') : tr(e.message))}</p><div class="btnrow"><button class="btn" type="button" data-close>${esc(L2('Close', 'Cerrar'))}</button></div>`; return; }
+  if (!$('#ipBox')) return;
+  const rev = IP.d && IP.d.at || null; // closed by accident: the changes are still there
+  if (!IP.ed || IP.ed.h !== IP.h || IP.ed.rev !== rev) IP.ed = {h: IP.h, rev, list: ipAll() ? ipAll().filter(p => !p.off).map(p => ({...p})) : BD_CHECK.map(c => ({k: c[0]})), i: -1, last: null};
+  ipPaint();
+}
+function ipPaint(){ const box = $('#ipBox'), ed = IP.ed; if (!box || !ed) return; const n = ed.list.length;
+  const two = (id, es, en) => `<div class="grid2"><div class="field"><label for="${id}Es">${esc(L2('In Spanish', 'En español'))}</label><input id="${id}Es" maxlength="40" autocomplete="off" value="${esc(es)}"></div><div class="field"><label for="${id}En">${esc(L2('In English', 'En inglés'))}</label><input id="${id}En" maxlength="40" autocomplete="off" value="${esc(en)}"></div></div>`;
+  const keep = {es: drVal('ipnEs'), en: drVal('ipnEn')};
+  box.innerHTML = `<h2>${esc(L2('Inspection list', 'Lista de inspección'))}</h2><p class="hint">${esc((S.hotel ? S.hotel.name + '. ' : '') + L2('Only for this hotel. Inspections already made do not change.', 'Solo para este hotel. Las inspecciones ya hechas no cambian.'))}</p>
+    <ol class="iplist">${ed.list.map((p, i) => { const c = ipName(p), t = L2(c[1], c[2]), o = LANG === 'es' ? c[1] : c[2];
+      return ed.i === i ? `<li class="ipon">${two('ipe', c[2], c[1])}<div class="btnrow"><button class="btn sm pri" type="button" data-ipok>${esc(L2('Change', 'Cambiar'))}</button><button class="btn sm" type="button" data-ipno>${esc(L2('Cancel', 'Cancelar'))}</button></div></li>`
+        : `<li><button type="button" class="ipn" data-ipi="${i}" aria-label="${esc(L2('Edit name', 'Editar nombre') + ': ' + t)}"><b>${esc(t)}</b>${o && o !== t ? `<small>${esc(o)}</small>` : ''}</button><button type="button" class="ipb" data-ipup="${i}" ${i ? '' : 'disabled'} aria-label="${esc(L2('Move up', 'Subir') + ': ' + t)}">↑</button><button type="button" class="ipb" data-ipdn="${i}" ${i < n - 1 ? '' : 'disabled'} aria-label="${esc(L2('Move down', 'Bajar') + ': ' + t)}">↓</button><button type="button" class="ipb" data-ipx="${i}" aria-label="${esc(L2('Take out', 'Quitar') + ': ' + t)}">×</button></li>`; }).join('')}</ol>
+    ${ed.last ? `<p class="drbar" role="status"><span>${esc(L2('Point taken out', 'Punto quitado') + ': ' + L2(ipName(ed.last.p)[1], ipName(ed.last.p)[2]))}</span><button type="button" data-ipundo>${esc(L2('Undo', 'Deshacer'))}</button></p>` : ''}
+    <h3 class="srh" style="margin-top:14px">${esc(L2('New point', 'Punto nuevo'))}</h3>${two('ipn', keep.es, keep.en)}
+    <p class="small">${esc(L2('One is enough. Each person sees it in their language when you write both.', 'Con uno basta. Si escribes los dos, cada quien lo ve en su idioma.'))}</p>
+    <button class="btn" type="button" data-ipadd>+ ${esc(L2('Add point', 'Agregar punto'))}</button><div class="err" id="ipErr" role="alert"></div>
+    <div class="btnrow" style="margin-top:14px"><button class="btn pri" type="button" id="ipSave">${esc(L2('Save list', 'Guardar lista'))} (${n})</button><button class="btn" type="button" data-ipreset>${esc(L2('Original list', 'Lista original'))}</button><button class="btn" type="button" data-close id="ipNo">${esc(L2('Cancel', 'Cancelar'))}</button></div>`; }
+function ipPut(es, en, at){ const L = IP.ed.list, p = ipPoint(es, en), err = m => { $('#ipErr').textContent = m; return false; };
+  if (!p) return err(L2('Write a name of 2 to 40 letters.', 'Escribe un nombre de 2 a 40 letras.'));
+  if (L.some((x, i) => i !== at && ipKey(ipName(x)) === ipKey(ipName(p)))) return err(L2('That point is already in the list.', 'Ese punto ya está en la lista.'));
+  if (at == null && L.length >= 30) return err(L2('Up to 30 points.', 'Hasta 30 puntos.'));
+  if (at == null) L.push(p); else L[at] = p; return true; }
+$('#modalBody').addEventListener('click', async e => { const b = e.target.closest('#ipBox button'), ed = IP.ed; if (!b || !ed) return; const D = b.dataset, L = ed.list;
+  const swap = (i, j, k) => { [L[i], L[j]] = [L[j], L[i]]; ed.i = -1; ipPaint(); const f = $(`#ipBox [${k}="${j}"]`), g = f && f.disabled ? $(`#ipBox [data-ipi="${j}"]`) : f; if (g) g.focus(); };
+  if (b.id === 'ipNo') { IP.ed = null; return; }
+  if (D.ipi !== undefined) { ed.i = +D.ipi; ipPaint(); const f = $(LANG === 'es' ? '#ipeEs' : '#ipeEn'); if (f) f.focus(); }
+  else if (D.ipno !== undefined) { ed.i = -1; ipPaint(); }
+  else if (D.ipok !== undefined) { if (ipPut($('#ipeEs').value, $('#ipeEn').value, ed.i)) { ed.i = -1; ipPaint(); } }
+  else if (D.ipup !== undefined) swap(+D.ipup, D.ipup - 1, 'data-ipup');
+  else if (D.ipdn !== undefined) swap(+D.ipdn, +D.ipdn + 1, 'data-ipdn');
+  else if (D.ipx !== undefined) { if (L.length < 2) { $('#ipErr').textContent = L2('Leave at least one point.', 'Deja por lo menos un punto.'); return; } ed.last = {p: L[+D.ipx], i: +D.ipx}; L.splice(+D.ipx, 1); ed.i = -1; ipPaint(); }
+  else if (D.ipundo !== undefined) { L.splice(ed.last.i, 0, ed.last.p); ed.last = null; ed.i = -1; ipPaint(); }
+  else if (D.ipadd !== undefined) { if (ipPut($('#ipnEs').value, $('#ipnEn').value)) { $('#ipnEs').value = $('#ipnEn').value = ''; ed.last = null; ipPaint(); $('#ipnEs').focus(); } }
+  else if (D.ipreset !== undefined) { ed.list = BD_CHECK.map(c => ({k: c[0]})); ed.i = -1; ed.last = null; ipPaint(); }
+  else if (b.id === 'ipSave') { // a name being changed or added counts too, so nobody loses it by tapping Save
+    if (ed.i >= 0 && !ipPut($('#ipeEs').value, $('#ipeEn').value, ed.i)) return; ed.i = -1;
+    if ((drVal('ipnEs') + drVal('ipnEn')).trim()) { if (!ipPut($('#ipnEs').value, $('#ipnEn').value)) return; $('#ipnEs').value = $('#ipnEn').value = ''; }
+    b.disabled = true; $('#ipErr').textContent = '';
+    try { const r = await call('sc_insp_points_save', {p_points: ed.list.map(p => p.es || p.en ? {es: p.es || '', en: p.en || ''} : {k: p.k}), p_rev: ed.rev});
+      IP.d = r; IP.at = Date.now(); ls.set('sc.ip.' + IP.h, r); IP.ed = null; if ($('#ipBox')) closeModal(); toast(esc(L2('List saved. The next inspection uses it.', 'Lista guardada. La próxima inspección ya la usa.')), 'new'); }
+    catch (x) { if (/LIST_CHANGED/.test(x.message)) { IP.ed = null; await ipEdit(); const m = $('#ipErr'); if (m) m.textContent = L2('Someone else changed the list. Here is the new one.', 'Otra persona cambió la lista. Aquí está la nueva.'); return; }
+      ipPaint(); const m = $('#ipErr'); if (m) m.textContent = /NAME_NEEDED/.test(x.message) ? L2('Write a name of 2 to 40 letters.', 'Escribe un nombre de 2 a 40 letras.') : /POINT_TWICE/.test(x.message) ? L2('That point is already in the list.', 'Ese punto ya está en la lista.') : tr(x.message); } }
+});
 
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();

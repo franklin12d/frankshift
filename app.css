@@ -6978,3 +6978,16 @@ html.rb2 .tdc .order{border-radius:16px}
 .lfpic i{position:absolute;right:4px;bottom:4px;min-width:20px;padding:0 5px;border-radius:10px;background:rgba(0,0,0,.72);color:#fff;font:700 12px/20px var(--f-body);text-align:center}
 .lfpic:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .lfbig{display:grid;gap:10px}.lfbig img{width:100%;border-radius:14px;border:1px solid var(--line);display:block;cursor:zoom-in}
+/* 2.25.39: the form picked up where it was left */
+.drbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:2px 0 12px;padding:9px 12px;border-radius:12px;background:color-mix(in srgb,#6A4DF4 12%,transparent);font-size:14px;line-height:1.35}
+.drbar span{flex:1 1 180px}
+.drbar button,.drgo{border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:8px 4px;min-height:40px;cursor:pointer}
+/* 2.25.40: each hotel's inspection list */
+.iplist{list-style:none;margin:8px 0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.iplist li{display:flex;align-items:center;gap:4px;padding:4px 6px 4px 4px;border-top:1px solid var(--line)}
+.iplist li:first-child{border-top:0}.iplist li.ipon{display:block;padding:10px 12px}
+.ipn{flex:1;min-width:0;min-height:44px;padding:4px 8px;border:0;background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer;overflow-wrap:anywhere}
+.ipn b{display:block;font-size:15px}.ipn small{color:var(--ink-2);font-size:13px}
+.ipb{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:var(--surface-2);color:var(--ink);font:700 18px var(--f-body);cursor:pointer}
+.ipb:disabled{opacity:.35;cursor:default}
+.ipn:focus-visible,.ipb:focus-visible{outline:3px solid var(--accent);outline-offset:-2px}

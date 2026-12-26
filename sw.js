@@ -171,7 +171,8 @@ self.addEventListener('push', e => {
       timestamp: Date.now(),
       // maintenance alerts open Engineer
       data: { url: self.registration.scope + (d.kind === 'eng' ? '#eng' : d.hash === '#team' || d.hash === '#passon' || d.hash === '#laundry' || d.hash === '#board' || d.hash === '#sched' || d.hash === '#lost' || d.hash === '#bfinv' ? d.hash : '#orders'),
-        oid: d.oid || null, room: d.room || null, ticket: d.ticket || null, hotel: d.hotel || null, es, l },
+        // edits, notes and status changes carry the order's number in the tag
+        oid: d.oid || null, room: d.room || null, ticket: d.ticket || (/^(?:note-|s-)?([A-Z]{2,4}-\d+)$/.exec(d.tag || '') || [])[1] || null, hotel: d.hotel || null, es, l },
     });
   }));
 });
@@ -194,7 +195,7 @@ async function startFromAlert(d){
     body: (d.es ? 'Quedó a tu nombre. Márcala Lista en FrankShift al terminar.' : X ? X[2] : "It's yours now. Mark it Done in FrankShift when you finish.") + (d.ticket ? '\n' + d.ticket : ''),
     tag: d.ticket ? 'mine-' + d.ticket : 'mine', silent: true, renotify: false,
     icon: ICON[d.hotel] || 'notify-fs.png', badge: 'badge-bell.png', timestamp: Date.now(),
-    data: { url: self.registration.scope + '#orders' } });
+    data: { url: self.registration.scope + '#orders', oid: d.oid || null, ticket: d.ticket || null, hotel: d.hotel || null } });
   return true;
 }
 
@@ -203,15 +204,24 @@ self.addEventListener('notificationclick', e => {
   const url = (e.notification.data && e.notification.data.url) || self.registration.scope;
   if (e.action === 'start' && e.notification.data && e.notification.data.oid) {
     // if it can't be taken from here (taken already, signed out), open the order so the person sees why
-    e.waitUntil(startFromAlert(e.notification.data).then(ok => ok ? null : openAt(url)));
+    e.waitUntil(startFromAlert(e.notification.data).then(ok => ok ? null : openAt(url, e.notification.data)));
     return;
   }
-  e.waitUntil(openAt(url));
+  e.waitUntil(openAt(url, e.notification.data));
 });
-function openAt(url){
+// 2.25.39: an alert about an order opens that order. The app gets it in the message; a phone that has to open the app gets it in the
+// address; and it is also written down for iPhones, which can lose both.
+async function openAt(url, d){
+  const hash = new URL(url).hash;
+  const open = d && (d.oid || d.ticket) && (hash === '#orders' || hash === '#eng') ? { o: d.oid || null, t: d.ticket || null, h: d.hotel || null, g: hash, k: Date.now() } : null;
+  if (open) {
+    try { await (await caches.open('fs-pref')).put('fs-open', new Response(JSON.stringify(open))); } catch {}
+    const q = new URLSearchParams(); ['o', 't', 'h', 'k'].forEach(x => { if (open[x]) q.set(x, open[x]); });
+    url = self.registration.scope + '?' + q + hash;
+  }
   return self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
     // the app is open: bring it up on the screen the alert is about
-    for (const c of list) { if (c.url.startsWith(self.registration.scope)) { c.focus(); c.postMessage({ t: 'refresh', go: new URL(url).hash }); return; } }
+    for (const c of list) { if (c.url.startsWith(self.registration.scope)) { c.focus(); c.postMessage({ t: 'refresh', go: hash, open }); return; } }
     return self.clients.openWindow(url);
   });
 }
