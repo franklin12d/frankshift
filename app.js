@@ -6620,10 +6620,10 @@ if (!FD.seen) { FD.seen = Date.now(); ls.set('sc.fdSeen', FD.seen); } // first t
 const ICO_BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
 const fdHid = t => (S.menuHid || []).includes(t);
 const fdName = id => { const s = (S.staff || []).find(x => x.id === id); return s ? s.name : ''; };
-const fdSum = s => LANG === 'es' ? (trSummary(s || '') || s || '') : (s || '');
+const fdSum = s => LANG === 'es' ? (trSummary(s || '') || s || '') : xl(s || '');
 const fdRoom = r => r ? L2(' · Room ', ' · Hab. ') + r : '';
 // just what was asked ("2 towels"), for lines that already say who did it
-const fdWhat = s => { const t = fdSum(s), m = t.match(/^(?:.+?) (?:needs|reports|necesita|reporta) (.+?)(?: (?:in|for) room \S+| en la hab\. \S+)?$/); return !m ? t : XON ? m[1].split(/, | and /).map(trItemX).join(', ') : m[1]; };
+const fdWhat = s => { const t = XON ? s || '' : fdSum(s), m = t.match(/^(?:.+?) (?:needs|reports|necesita|reporta) (.+?)(?: (?:in|for) room \S+| en la hab\. \S+)?$/); return !m ? t : XON ? m[1].split(/, | and /).map(trItemX).join(', ') : m[1]; };
 function fdAgo(ms){
   const m = Math.max(0, Math.round((Date.now() - ms) / 60000));
   if (m < 1) return L2('now', 'ahora');
@@ -23860,7 +23860,7 @@ if (XON) {
 }
 /* From 4 PM: check-outs still marked dirty. A card on Home for the HK supervisor and managers, with a button to update each one,
    and one notice a day per hotel while the app is open. */
-const LD = {from: 16 * 60, busy: new Set()};
+const LD = {from: 16 * 60, show: 6, busy: new Set()}; // a long list stays short on Home: 6 rows, the rest on the Board
 const ldNow = () => { const p = new Intl.DateTimeFormat('en-US', {timeZone: TZ, hour: 'numeric', minute: 'numeric', hour12: false}).formatToParts(new Date()), g = k => +p.find(x => x.type === k).value; return g('hour') % 24 * 60 + g('minute'); };
 function ldRooms(){
   if (!bdBoss() || !catTabOk('board') || !BD || BD.h !== (S.hotel && S.hotel.id) || BD.date !== BD.today || BD.today !== mpToday() || ldNow() < LD.from) return [];
@@ -23870,13 +23870,13 @@ function ldHtml(){
   const l = ldRooms(); if (!l.length) return '<div id="hmLd" hidden></div>';
   return `<div class="card hmcard ld" id="hmLd" data-hm="ld"><div class="hmhead"><h3 class="srh">${esc(L2(l.length === 1 ? '1 check-out still marked dirty' : `${l.length} check-outs still marked dirty`, l.length === 1 ? '1 salida sigue marcada como sucia' : `${l.length} salidas siguen marcadas como sucias`))}</h3><button type="button" class="linkbtn" data-hmgo="board">${esc(L2('Open Board', 'Abrir Board'))}</button></div>
     <p class="hint">${esc(L2('If a room is already clean, mark it here so front desk knows.', 'Si un cuarto ya está limpio, márcalo aquí para que recepción lo sepa.'))}</p>
-    ${l.map(r => { const id = esc(r.id), dis = LD.busy.has(r.id) ? ' disabled' : ''; return `<div class="ldr"><b>${esc(r.room)}</b><span>${esc(r.to_name || L2('Not assigned', 'Sin asignar'))}${bdOut(r) ? ' · ' + esc(L2('Occupied', 'Ocupada')) : ''}</span>${bdOut(r) ? `<button type="button" class="btn sm" data-hmgo="board">${esc(L2('Check', 'Revisar'))}</button>` : `<button type="button" class="btn sm" data-ldset="insp" data-id="${id}"${dis}>${esc(L2('Clean, to inspect', 'Limpio, por inspeccionar'))}</button>`}</div>`; }).join('')}</div>`;
+    ${l.slice(0, LD.show).map(r => { const id = esc(r.id), dis = LD.busy.has(r.id) ? ' disabled' : ''; return `<div class="ldr"><b>${esc(r.room)}</b><span>${esc(r.to_name || L2('Not assigned', 'Sin asignar'))}${bdOut(r) ? ' · ' + esc(L2('Occupied', 'Ocupada')) : ''}</span>${bdOut(r) ? `<button type="button" class="btn sm" data-hmgo="board">${esc(L2('Check', 'Revisar'))}</button>` : `<button type="button" class="btn sm" data-ldset="insp" data-id="${id}"${dis}>${esc(L2('Clean, to inspect', 'Limpio, por inspeccionar'))}</button>`}</div>`; }).join('')}${l.length > LD.show ? `<button type="button" class="linkbtn ldm" data-hmgo="board">${esc(L2(`${l.length - LD.show} more on the Board`, `${l.length - LD.show} más en el Board`))}</button>` : ''}</div>`;
 }
 function ldPaint(){ const el = $('#hmLd'); if (el && S.tab === 'home' && !LD.busy.size) { const h = ldHtml(); if (el.outerHTML !== h) el.outerHTML = h; } }
 function ldTick(){
   if (!S.me || document.visibilityState !== 'visible') return; ldPaint();
   const l = ldRooms(); if (!l.length || !onShift()) return; const k = 'sc.ld.' + S.me.id + '.' + S.hotel.id; if (ls.get(k, '') === BD.today) return; ls.set(k, BD.today);
-  toast(`<b>${esc(L2('Still marked dirty: ', 'Siguen marcados como sucios: '))}</b>${esc(l.map(r => r.room).join(', '))}`, 'new'); chime('back');
+  toast(`<b>${esc(L2('Still marked dirty: ', 'Siguen marcados como sucios: '))}</b>${esc(l.slice(0, LD.show).map(r => r.room).join(', ') + (l.length > LD.show ? ' +' + (l.length - LD.show) : ''))}`, 'new'); chime('back');
 }
 document.addEventListener('click', async e => {
   const b = e.target.closest && e.target.closest('#hmLd [data-ldset]'); if (!b || LD.busy.has(b.dataset.id)) return; LD.busy.add(b.dataset.id); b.disabled = true;
@@ -23885,15 +23885,19 @@ document.addEventListener('click', async e => {
 setInterval(ldTick, 60e3);
 if (XON) { [['1 check-out still marked dirty', '1 saída continua marcada como suja', '1 chanm depa toujou make sal'], ['If a room is already clean, mark it here so front desk knows.', 'Se um quarto já está limpo, marque aqui para a recepção saber.', 'Si yon chanm deja pwòp, make l isit la pou resepsyon an konnen.'],
   ['Clean, to inspect', 'Limpo, para inspecionar', 'Pwòp, pou enspekte'], ['Still marked dirty:', 'Continuam marcados como sujos:', 'Toujou make sal:'], ['Check', 'Verificar', 'Verifye']].forEach(([k, p, h]) => { if (!XMAP.has(k)) XMAP.set(k, XI ? h : p); });
+  XRX.unshift([/^(\d+) more on the Board$/, XI ? '$1 anplis sou Board la' : 'Mais $1 no Board']);
   XRX.unshift([/^(\d+) check-outs still marked dirty$/, XI ? '$1 chanm depa toujou make sal' : '$1 saídas continuam marcadas como sujas']); }
 /* Black box: when something breaks by surprise, the app tells the server once. It sends the version, the section, the kind of phone and where in the
    code it broke; never names, room numbers, messages or anything a person typed. Off by itself while the server does not have sc_err_log. */
 const BB = {off: false, n: 0, seen: new Set()};
+const BB_OK = [/^Cannot (?:read|set) properties of (?:undefined|null) \((?:reading|setting) '[a-z_$][\w$]{0,30}'\)$/, /^[A-Za-z_$][\w$.]{0,60} is not (?:a function|defined|iterable|a constructor)(?=$|[. ])/, /^Cannot access '[A-Za-z_$][\w$]{0,30}' before initialization$/, /^Assignment to constant variable/,
+  /^(?:undefined|null) is not an object \(evaluating '[A-Za-z_$][\w$.]{0,60}'\)$/, /^can't access property "[a-z_$][\w$]{0,30}", [A-Za-z_$][\w$.]{0,60} is (?:undefined|null)$/, /^Can't find variable: [A-Za-z_$][\w$]{0,40}$/,
+  /^(?:Maximum call stack size exceeded|Invalid time value|Invalid array length|Invalid string length|Failed to fetch|Load failed)/];
 function bbClean(e){
   const n = String((e && e.name) || 'Error').replace(/[^A-Za-z]/g, '').slice(0, 30), m = String((e && e.message) || e || '');
   if (!/^(TypeError|ReferenceError|RangeError)$/.test(n)) return n + (/^[A-Z][A-Z_]{2,30}$/.test(m) ? ': ' + m : '');
-  // only code words stay: quoted text that is not a plain name, and every number, are taken out
-  return (n + ': ' + m.replace(/"[^"]*"?|`[^`]*`?/g, '""').replace(/'([^']*)'?/g, (x, q) => /^[A-Za-z_$][\w$]{0,30}$/.test(q) && !/\d/.test(q) ? x : "''").replace(/\d+/g, '#')).slice(0, 160);
+  // only messages made of code words go, and only the part that matches; any other goes with just its type and place in the code
+  const k = BB_OK.map(r => m.match(r)).find(Boolean); return k ? (n + ': ' + k[0].replace(/\d+/g, '#')).slice(0, 160) : n;
 }
 function bbWhere(e, ev){ const m = String((e && e.stack) || '').match(/(app|sw)\.js[^:\s)]*:(\d+):(\d+)/); return m ? m[1] + ':' + m[2] + ':' + m[3] : ev && ev.lineno ? 'app:' + ev.lineno + ':' + (ev.colno || 0) : ''; }
 function bbDevice(){ const u = navigator.userAgent, o = /iPhone|iPad/.test(u) ? 'iOS' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : 'Other', b = /Edg\//.test(u) ? 'Edge' : /CriOS|Chrome\//.test(u) ? 'Chrome' : /Firefox|FxiOS/.test(u) ? 'Firefox' : /Safari/.test(u) ? 'Safari' : 'Other'; return o + ' ' + b; }

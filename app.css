@@ -7004,3 +7004,4 @@ html.rb2 .tdc .order{border-radius:16px}
 /* Home: check-outs still marked dirty in the afternoon */
 .ldr{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:6px 0;min-height:52px}
 .ldr>b{flex:none;min-width:48px;font-variant-numeric:tabular-nums}.ldr>span{flex:1;min-width:0;color:var(--ink-2);overflow-wrap:anywhere}.ldr .btn{flex:none;min-height:44px;display:inline-flex;align-items:center}
+.ldm{display:block;min-height:44px}
