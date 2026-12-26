@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=2.25.36">
+<link rel="stylesheet" href="app.css?v=2.25.37">
 </head>
 <body>
 <div class="app" id="app" hidden>
@@ -162,20 +162,7 @@
 
   <section class="view" id="view-lost" hidden><div class="inner">
     <div><button type="button" class="btn sm" id="lfBack">‹ Pass-on</button></div>
-    <form class="card" id="lfForm">
-      <h2>Log a found item</h2>
-      <div class="field"><label for="lfItem">What was found</label><input id="lfItem" required maxlength="200" placeholder="Black iPhone charger"></div>
-      <div class="grid2">
-        <div class="field"><label for="lfLoc">Where</label><input id="lfLoc" maxlength="120" placeholder="Nightstand, pool, lobby"></div>
-        <div class="field"><label for="lfRoom">Room (optional)</label><input id="lfRoom" maxlength="6" inputmode="numeric"></div>
-      </div>
-      <div class="grid2">
-        <div class="field"><label for="lfConf">Confirmation # (optional)</label><input id="lfConf" maxlength="40" autocomplete="off" spellcheck="false"></div>
-        <div class="field"><label for="lfGuest">Guest name (optional)</label><input id="lfGuest" maxlength="120" autocomplete="off"></div>
-      </div>
-      <div class="field"><label for="lfNotes">Notes (optional)</label><input id="lfNotes" maxlength="500" placeholder="Stored in the HK office, shelf 2"></div>
-      <button class="btn pri" type="submit">Save item</button>
-    </form>
+    <button type="button" class="btn lfnew" id="lfNew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Found something</span></button>
     <div class="card"><h2>Holding (<span id="lfCount">0</span>)</h2><p class="hint" id="lfHint" data-noi18n></p><div class="lfagekey" id="lfKey" data-noi18n></div><div class="chips lfchips" id="lfChips" data-noi18n></div><div class="list" id="lfList"></div></div>
     <div class="card" data-noi18n><h2 id="lfRecH">Record</h2><div class="lfrecbar"><div class="seg" id="lfRecF"></div><input id="lfRecQ" type="search" maxlength="60" autocomplete="off" aria-label="Search the record" placeholder="Search item, room, guest or confirmation"></div><div class="list" id="lfDone"></div></div>
   </div></section>
@@ -275,7 +262,7 @@
 <input type="file" id="chatPhotoInput" accept="image/*" hidden>
 <style id="avStyles"></style>
 
-<script>window.FS_SHELL='2.25.36';</script>
-<script src="app.js?v=2.25.36"></script>
+<script>window.FS_SHELL='2.25.37';</script>
+<script src="app.js?v=2.25.37"></script>
 </body>
 </html>
