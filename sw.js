@@ -21,17 +21,25 @@ const SUMXS = [{item: {"towel": ["toalha", "toalhas", 1], "bath mat": ["tapete d
   whole: {"a TV problem": "yon pwoblèm TV", "a door or lock problem": "yon pwoblèm pòt oswa seri", "a fridge or microwave problem": "yon pwoblèm frijidè oswa mikwo-onn", "a leak": "yon fwit dlo", "a lights problem": "yon pwoblèm limyè", "a shower or tub problem": "yon pwoblèm douch oswa basen", "a sink or drain problem": "yon pwoblèm lavabo oswa drenaj", "a smoke detector problem": "yon pwoblèm detektè lafimen", "a toilet problem": "yon pwoblèm twalèt", "a window or curtain problem": "yon pwoblèm fenèt oswa rido", "an A/C problem": "yon pwoblèm A/C", "an outlet problem": "yon pwoblèm priz", "no hot water": "pa gen dlo cho", "pests": "ensèk ak rat", "coffee": "kafe", "toilet paper": "papye twalèt", "toiletries": "pwodui twalèt", "Wi-Fi help": "èd ak Wi-Fi", "parking help": "èd ak pakin", "trash pickup": "ranmase fatra", "cleaning": "netwayaj", "room cleaning": "netwayaj chanm", "a check": "yon verifikasyon", "a pickup": "ranmase"},
   place: {"in the lobby": "nan lobi a", "in the public restrooms": "nan twalèt piblik yo", "in the breakfast area": "nan zòn manje maten an", "in the parking lot": "nan pakin nan", "at the pool": "bò pisin nan"},
   a: ['yon ', 'yon '], extra: ' anplis', pickup: 'ranmase ', and: ' ak ', needs: ' bezwen ', reports: ' rapòte ', room: ' nan chanm '}];
+function pushItem(ph, X){
+  if (X.whole[ph]) return X.whole[ph];
+  const pk = ph.match(/^(.+) pickup$/);
+  if (pk) { const it = X.item[SUM_PL[pk[1]] || pk[1]]; return X.pickup + (it ? it[1] : X.whole[pk[1]] || pk[1]); }
+  const m = ph.match(/^(a|an|extra|\d+) (.+)$/); if (!m) return ph;
+  const it = X.item[SUM_PL[m[2]] || m[2]]; if (!it) return ph;
+  if (m[1] === 'a' || m[1] === 'an') return X.a[it[2] ? 1 : 0] + it[0];
+  if (m[1] === 'extra') return it[1] + X.extra;
+  return m[1] + ' ' + it[1];
+}
+// 2.25.49: what was asked for, alone ("2 towels and a crib", "coffee in the lobby"); unknown words stay as written
+function pushList(t, X){
+  for (const at in X.place) if (t.endsWith(' ' + at)) { const v = pushList(t.slice(0, -at.length - 1), X); return v + ' ' + X.place[at]; }
+  const items = t.split(/, | and /), tr = items.map(x => pushItem(x, X));
+  if (!tr.some((x, i) => x !== items[i])) return t;
+  return tr.length < 2 ? tr[0] : tr.slice(0, -1).join(', ') + X.and + tr[tr.length - 1];
+}
 function pushSum(k, X){
-  const item = ph => {
-    if (X.whole[ph]) return X.whole[ph];
-    const pk = ph.match(/^(.+) pickup$/);
-    if (pk) { const it = X.item[SUM_PL[pk[1]] || pk[1]]; return X.pickup + (it ? it[1] : X.whole[pk[1]] || pk[1]); }
-    const m = ph.match(/^(a|an|extra|\d+) (.+)$/); if (!m) return ph;
-    const it = X.item[SUM_PL[m[2]] || m[2]]; if (!it) return ph;
-    if (m[1] === 'a' || m[1] === 'an') return X.a[it[2] ? 1 : 0] + it[0];
-    if (m[1] === 'extra') return it[1] + X.extra;
-    return m[1] + ' ' + it[1];
-  };
+  const item = ph => pushItem(ph, X);
   for (const at in X.place) if (k.endsWith(' ' + at)) { const v = pushSum(k.slice(0, -at.length - 1), X); return v && v + ' ' + X.place[at]; }
   const m = k.match(/^(.+?) (needs|reports) (.+?)(?: (?:in|for) room (\S+))?$/); if (!m) return null;
   const items = m[3].split(/, | and /).map(item);
@@ -54,7 +62,17 @@ const PUSH_W = [
   ['nobody has taken it', 'ninguém pegou ainda', 'pèsonn poko pran li'], ['Order more', 'Peça mais', 'Mande plis'], ['Off', 'Folga', 'Konje'], ['No shift', 'Sem turno', 'Pa gen ekip'],
   ['Decide: return or discard', 'Decida: devolver ou descartar', 'Deside: remèt oswa jete'], ['Return it or keep it', 'Devolver ou continuar guardando', 'Remèt li oswa kontinye kenbe li'],
   ['Sent a photo', 'Enviou uma foto', 'Voye yon foto'], ['Added a photo', 'Adicionou uma foto', 'Ajoute yon foto'], ['New note', 'Nota nova', 'Nouvo nòt'],
-  ['New request', 'Novo pedido', 'Nouvo demann']];
+  ['New request', 'Novo pedido', 'Nouvo demann'],
+  // 2.25.49: one-word titles, so the Android panel shows them whole, and what the second line says
+  ['Request', 'Pedido', 'Demann'], ['Repair', 'Reparo', 'Reparasyon'], ['Guest', 'Hóspede', 'Kliyan'], ['Inspect', 'Inspeção', 'Enspeksyon'],
+  ['Changed', 'Alterado', 'Chanje'], ['Note', 'Nota', 'Nòt'], ['Alarm', 'Alarme', 'Alam'], ['Low stock', 'Acabando', 'Ap fini'], ['Tomorrow', 'Amanhã', 'Demen'],
+  ['Schedule', 'Horário', 'Orè'], ['Breakfast', 'Café da manhã', 'Manje maten'], ['PIN', 'PIN', 'PIN'], ['Test', 'Teste', 'Tès'],
+  ['Your schedule changed', 'Seu horário mudou', 'Orè ou chanje'], ['nobody has it', 'ninguém pegou ainda', 'pèsonn poko pran li'],
+  ['Finished', 'Terminou', 'Fini'], ['ready to unload', 'pronta para tirar', 'pare pou retire'], ["Send today's inventory", 'Envie o inventário de hoje', 'Voye envantè jodi a'],
+  ['Nothing to order', 'Nada para pedir', 'Anyen pou kòmande'], ['sent back before', 'já tinha sido devolvido', 'yo te deja voye l tounen'],
+  ['Plumbing', 'Encanamento', 'Plonbri'], ['Electrical', 'Elétrica', 'Elektrisite'], ['Door / lock', 'Porta / fechadura', 'Pòt / seri'],
+  ['Furniture / equipment', 'Móvel / equipamento', 'Mèb / ekipman'], ['Wall, floor or ceiling', 'Parede, piso ou teto', 'Mi, atè oswa plafon'],
+  ['Pest control', 'Pragas', 'Ensèk ak rat'], ['Deep cleaning', 'Limpeza profunda', 'Netwayaj fon'], ['Security', 'Segurança', 'Sekirite']];
 const PUSH_D = [{}, {}]; PUSH_W.forEach(([e, p, h]) => { PUSH_D[0][e] = p; PUSH_D[1][e] = h; });
 const DAYW = {Monday: ['segunda-feira', 'lendi'], Tuesday: ['terça-feira', 'madi'], Wednesday: ['quarta-feira', 'mèkredi'], Thursday: ['quinta-feira', 'jedi'], Friday: ['sexta-feira', 'vandredi'], Saturday: ['sábado', 'samdi'], Sunday: ['domingo', 'dimanch'],
   Mon: ['seg', 'len'], Tue: ['ter', 'mad'], Wed: ['qua', 'mèk'], Thu: ['qui', 'jed'], Fri: ['sex', 'van'], Sat: ['sáb', 'sam'], Sun: ['dom', 'dim'],
@@ -113,6 +131,20 @@ function pushSeg(s, i){
   if ((m = t.match(/^open pail at (\d+)%$/))) return P(`balde aberto em ${m[1]}%`, `bokit louvri a ${m[1]}%`);
   if ((m = t.match(/^(.+) laundry$/))) return P('Lavanderia ', 'Lesiv ') + m[1].replace(' and ', P(' e ', ' ak '));
   if (/ (needs|reports) /.test(t)) { const v = pushSum(t, X); if (v) return v; }
+  // 2.25.49 second lines
+  if ((m = t.match(/^(\d+) min waiting$/))) return P(`${m[1]} min esperando`, `ap tann ${m[1]} min`);
+  if ((m = t.match(/^(.+): not a task$/))) return m[1] + P(': não é tarefa', ': se pa yon travay');
+  if ((m = t.match(/^(.+) changed it$/))) return (m[1] === 'Someone' ? P('Alguém', 'Yon moun') : m[1]) + P(' alterou', ' chanje l');
+  if ((m = t.match(/^(Check-out|Stayover) ready$/))) return m[1] + P(' pronto', ' pare');
+  if ((m = t.match(/^(Washer|Dryer) ([AB])$/))) return (m[1] === 'Washer' ? P('Lavadora ', 'Machin lave ') : P('Secadora ', 'Machin seche ')) + m[2];
+  if ((m = t.match(/^Started (.+)$/))) return P('Você ligou às ', 'Ou te mete l a ') + m[1];
+  if ((m = t.match(/^Stopped by (.+) at (.+)$/))) return (m[1] === 'someone' ? P('Alguém', 'Yon moun') : m[1]) + P(' parou às ', ' kanpe l a ') + m[2];
+  if ((m = t.match(/^(\d+) min left$/))) return P(`faltavam ${m[1]} min`, `te rete ${m[1]} min`);
+  if ((m = t.match(/^(\d+) to order: (.+)$/))) return P(`${m[1]} para pedir: `, `${m[1]} pou kòmande: `) + m[2];
+  if ((m = t.match(/^Count the (\d+) items$/))) return P(`Conte os ${m[1]} itens`, `Konte ${m[1]} atik yo`);
+  if ((m = t.match(/^(.+) (liked your|commented on your|answered on the) end of shift$/)))
+    return m[1] + {'liked your': P(' curtiu seu fim de turno', ' renmen fen ekip ou'), 'commented on your': P(' comentou seu fim de turno', ' fè kòmantè sou fen ekip ou'), 'answered on the': P(' respondeu no fim de turno', ' reponn sou fen ekip la')}[m[2]];
+  { const v = pushList(t, X); if (v !== t) return v; }
   return s;
 }
 // a whole title or body: line by line, piece by piece; a quoted note and a chat message stay as written
@@ -141,6 +173,24 @@ const VIBE = { order: [150, 100, 150], urgent: [300, 100, 300, 100, 300, 100, 30
 
 // Each hotel's alerts come with its own colored bell; alerts with no hotel use FrankShift purple.
 const ICON = { MGT: 'notify-mgt.png', FDT: 'notify-fdt.png', HWY: 'notify-hwy.png' };
+// 2.25.49: an alert about a room shows the room number on a circle in the hotel's color (drawn here, no file needed),
+// so the number reads at a glance on the watch and in the panel even when Android cuts the title. If the phone can't
+// draw it, the alert goes out with the hotel's bell as before.
+const HOTEL_COLOR = { MGT: '#DC2626', FDT: '#16A34A', HWY: '#2563EB' };
+async function roomIcon(hotel, room){
+  try {
+    room = String(room || '').trim();
+    if (!/^[A-Za-z0-9-]{1,4}$/.test(room) || typeof OffscreenCanvas === 'undefined') return null;
+    const S = 192, c = new OffscreenCanvas(S, S), x = c.getContext('2d'); if (!x) return null;
+    x.fillStyle = HOTEL_COLOR[hotel] || '#635BFF'; x.beginPath(); x.arc(S / 2, S / 2, S / 2, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = `700 ${room.length <= 3 ? 82 : 64}px Inter, Roboto, "Segoe UI", Arial, sans-serif`;
+    x.fillText(room, S / 2, S / 2 + 4);
+    const u = new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer());
+    let b = ''; for (let i = 0; i < u.length; i += 8192) b += String.fromCharCode.apply(null, u.subarray(i, i + 8192));
+    return 'data:image/png;base64,' + btoa(b);
+  } catch { return null; }
+}
 // The app keeps the server address and the person's session here, so "I'm on it" works from the alert itself.
 async function auth(){
   try { const r = await (await caches.open('fs-pref')).match('fs-auth'); return r ? JSON.parse(await r.text()) : null; } catch { return null; }
@@ -150,13 +200,13 @@ self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { title: 'FrankShift', body: e.data && e.data.text() }; }
   const urgent = !!d.urgent || /URGENT/.test(d.title || '');
-  e.waitUntil(lang().then(l => {
+  e.waitUntil(Promise.all([lang(), roomIcon(d.hotel, d.room)]).then(([l, ri]) => {
     const es = l === 'es', own = d.kind === 'mention' || d.kind === 'alarm';
     const title = (es && d.title_es) || pushText(d.title, l) || 'FrankShift';
     const body = (es && d.body_es) || pushText(d.body, l, own) || (es ? 'Nuevo pedido' : pushText('New request', l));
     // Android shows these two buttons on alerts about an open order; iPhone shows none and a tap opens the order
     const actions = d.act === 'start' && d.oid ? [{ action: 'start', title: es ? 'Voy' : {pt: 'Estou indo', ht: 'M ap vini'}[l] || "I'm on it" }, { action: 'open', title: es ? 'Abrir' : {pt: 'Abrir', ht: 'Louvri'}[l] || 'Open' }] : [];
-    return self.registration.showNotification(title, {
+    const opts = {
       body,
       actions,
       tag: d.tag || undefined,
@@ -173,7 +223,10 @@ self.addEventListener('push', e => {
       data: { url: self.registration.scope + (d.kind === 'eng' ? '#eng' : d.hash === '#team' || d.hash === '#passon' || d.hash === '#laundry' || d.hash === '#board' || d.hash === '#sched' || d.hash === '#lost' || d.hash === '#bfinv' ? d.hash : '#orders'),
         // edits, notes and status changes carry the order's number in the tag
         oid: d.oid || null, room: d.room || null, ticket: d.ticket || (/^(?:note-|s-)?([A-Z]{2,4}-\d+)$/.exec(d.tag || '') || [])[1] || null, hotel: d.hotel || null, es, l },
-    });
+    };
+    // the room number circle first; if this phone refuses it, the same alert with the hotel's bell
+    if (!ri) return self.registration.showNotification(title, opts);
+    return self.registration.showNotification(title, { ...opts, icon: ri }).catch(() => self.registration.showNotification(title, opts));
   }));
 });
 
