@@ -4728,7 +4728,7 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.49';
+const APP_VERSION = '2.25.50';
 const CHANGES = [
   {v: '2.25.49', d: '2026-12-27', en: ['Alerts on the phone and the watch: a one-word title (Urgent, Repair, Guest, Inspect, Done) so it shows whole, the room and what is wrong first, then who, how long, the hotel and the order.', 'The room number shows on the circle in the hotel color.', 'Orders made on the map no longer say "Other" when that was the category picked.'],
     es: ['Alertas en el teléfono y el reloj: título de una palabra (Urgente, Avería, Huésped, Revisar, Listo) para que se vea completo, primero la habitación y qué pasa, después quién, cuánto lleva, el hotel y la orden.', 'El número de la habitación sale en el círculo con el color del hotel.', 'Las órdenes creadas en el mapa ya no dicen "Otro" cuando esa fue la categoría elegida.'],

@@ -6727,7 +6727,6 @@ html.rb #tabs .mned .mngl{color:#fff}
   html.rb .app:not(.railmin) #tabs #tdTab .tic .cnt:not([hidden]):not(:empty){right:34px!important}
   html.rb .app:not(.railmin) #tabs #tdTab .tdtog{right:7px;width:24px;height:24px}
   html.rb .app.railmin #tabs .tdmini,html.rb .app.railmin #tabs .tdtog{display:none!important}
-  html.rb .app:not(.railmin) #tabs #lnTab .lnst,html.rb .app:not(.railmin) #tabs #lnTab .spst{margin-left:0!important}
   /* small menu */
   html.rb .app.railmin{--rbw:76px}
   html.rb .app.railmin #tabs#tabs{align-items:stretch}
@@ -7146,3 +7145,12 @@ button.tdst:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,
 @media (min-width:1000px){.gp:has(.gpnstx){--gpcols:88px minmax(120px,1fr) 112px 112px 100px 96px 104px minmax(180px,1.4fr)}.gp:has(.gpnstx) .gcs small,.gp:has(.gpnstx) .gcg small{white-space:normal}}
 @media (min-width:1000px) and (max-width:1560px){.gp:has(.gpnstx) .gpgrid{grid-template-columns:minmax(0,1fr)}.gp:has(.gpnstx) .gpside{position:static;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));align-items:start}}
 @media (min-width:1000px) and (max-width:1240px){.gp:has(.gpnstx){--gpcols:84px minmax(110px,1fr) 114px 112px 96px 92px 104px}.gp:has(.gpnstx) .gph .gc:last-child{display:none}.gp:has(.gpnstx) .gcs{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:0 14px 10px}.gp:has(.gpnstx) .gcs small{margin:0}}
+
+/* 2.25.50: Laundry's notices ("2 waiting", "Low supply") get their own line inside its row, so they never sit on the rows around it.
+   The 2.25.33 menu fixes the height of each row, and the row could not grow. */
+html.rb .app:not(.railmin) #tabs#tabs #lnTab.rbshow:has(> .lnst:not(:empty),> .spst:not(:empty)){height:auto!important;min-height:36px!important;flex-wrap:wrap!important;align-content:center!important;gap:5px 4px!important;padding:8px 4px 9px 42px!important}
+html.rb .app:not(.railmin) #tabs#tabs #lnTab.rbshow:has(> .lnst:not(:empty),> .spst:not(:empty)) .tic{margin:0 7px 0 -28px!important}
+html.rb .app:not(.railmin) #tabs#tabs #lnTab.rbshow:has(> .lnst:not(:empty),> .spst:not(:empty)) .tl{flex:1 1 calc(100% - 6px)!important}
+html.rb .app:not(.railmin) #tabs#tabs #lnTab :is(.lnst,.spst):not(:empty){flex:0 1 auto!important;margin:0!important;padding:1px 6px!important}
+@media (min-width:900px){html.rb .app:not(.railmin) #tabs#tabs #lnTab :is(.lnst,.spst):not(:empty){font-size:11.5px!important}}
+@media (max-width:899px){html.rb .app:not(.railmin) #tabs#tabs #lnTab.rbshow:has(> .lnst:not(:empty),> .spst:not(:empty)){min-height:44px!important}}
