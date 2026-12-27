@@ -4184,6 +4184,7 @@ function bdOrdBoxes(room){
       : `<div class="bdicb2"><small>${esc(L2('Bring', 'Llévale'))}</small><b>${esc(o.summary || '')}</b></div>`).join('');
 }
 function bdInspCard(r){
+  if (rcCln(r)) return bcCard(r);
   const id = esc(r.id), who = bwFirst(r.to_name) || L2('No housekeeper', 'Sin housekeeper');
   const when = r.finished_at ? L2(' finished ', ' terminó ') + fmtTime(T(r.finished_at)) : L2(' finished', ' terminó');
   const mine = bdInspMine(r) ? `<span class="bdb bdbmine">🔍 ${esc(L2('Yours', 'Tuya'))}</span>` : '';
@@ -4727,8 +4728,12 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.47';
+const APP_VERSION = '2.25.48';
 const CHANGES = [
+  {v: '2.25.48', d: '2026-12-27', en: ['My rooms: check-outs in orange and stayovers in blue, each in its own column, the same colors as the supervisor’s board.', 'New button inside the room: This room is clean. It takes the photo, marks it No Show and sends it to the supervisor to review.', 'No shows: the ones the night audit puts in the Shift Report now show by themselves.'],
+    es: ['Mis cuartos: las salidas en naranja y los servicios en azul, cada uno en su columna, con los mismos colores del board de la supervisora.', 'Botón nuevo dentro del cuarto: Esta habitación está limpia. Toma la foto, la marca No Show y la manda a revisión de la supervisora.', 'No shows: los que el night audit pone en el Shift Report ahora salen solos.'],
+    pt: ['Meus quartos: saídas em laranja e stayovers em azul, cada um na sua coluna, com as mesmas cores do board da supervisora.', 'Botão novo dentro do quarto: Este quarto está limpo. Tira a foto, marca No Show e envia para a supervisora revisar.', 'No shows: os que a auditoria noturna coloca no Shift Report agora aparecem sozinhos.'],
+    ht: ['Chanm mwen yo: check-out yo an oranj epi stayover yo an ble, chak nan kolòn pa yo, ak menm koulè ki sou board sipèvizè a.', 'Nouvo bouton anndan chanm nan: Chanm sa a pwòp. Li pran foto a, li make l No Show epi li voye l bay sipèvizè a pou verifye.', 'No show: sa odit lannwit la mete nan Shift Report la parèt poukont yo kounye a.']},
   {v: '2.25.47', d: '2026-12-27', en: ['To-Do: Open, In progress and Completed today are now buttons. Tap one to see its orders in a window, and tap an order for its full detail.'],
     es: ['To-Do: Abiertas, En proceso y Completadas hoy ahora son botones. Toca uno para ver sus órdenes en una ventana, y toca una orden para ver todo su detalle.'],
     pt: ['To-Do: Abertos, Em andamento e Concluídos hoje agora são botões. Toque em um para ver os pedidos em uma janela, e toque em um pedido para ver todos os detalhes.'],
@@ -7135,6 +7140,7 @@ function bdBadges(r){
     : sv.svc ? `<span class="bdb bdbsv" title="${esc(bwSvcWhy(sv))}">${esc(L2('Regular service', 'Servicio regular'))}</span>` : `<span class="bdb bdbnsv" title="${esc(bwSvcWhy(sv))}">${esc(L2('No service today', 'Hoy sin servicio'))}</span>`);
   else if (r.kind === 'so' && r.linen_at) b.push(`<span class="bdb bdbln ok">${ftIco('bed')}${esc(L2('Sheets changed', 'Sábanas cambiadas'))}</span>`);
   if (r.noshow) b.push(bdNsBadge(r));
+  if (rcCln(r)) b.push(`<span class="bdb bdbok">✨ ${esc(L2('Already clean', 'Ya estaba limpia'))}</span>`);
   if (r.verify) b.push(`<span class="bdb bdbv">${esc(L2('To verify', 'Por verificar'))}</span>`);
   if (r.ext === 'pending') b.push(`<span class="bdb bdbx" title="${esc(r.ext_req_by ? L2('Asked by ', 'Lo pidió ') + r.ext_req_by : '')}">${ftIco('wait')}${esc(L2('Pending check out', 'Pending check out'))}</span>`);
   else if (r.ext === 'yes') b.push(`<span class="bdb">${esc(L2('Extended', 'Extendida'))}</span>`);
@@ -7215,7 +7221,7 @@ const rcSt = r => { const x = RC_ST[rcStKey(r)]; return L2(x[0], x[1]); };
 var BDSeg = 'open', BDLast = null;
 const rcIco = {todo: '●', cln: '●', pau: '⏸', ret: '↺', wait: '⏳'};
 function bdMineHtml(all){
-  const off = all.filter(rcOff).sort(rcByNum), list = all.filter(r => !rcOff(r)), open = list.filter(r => !rcFin(r)).sort(rcByNum), fin = list.filter(rcFin).sort(rcByNum);
+  const off = all.filter(rcOff).sort(rcByNum), cln = all.filter(rcCln).sort(rcByNum), list = all.filter(r => !rcOff(r) && !rcCln(r)), open = list.filter(r => !rcFin(r)).sort(rcByNum), fin = list.filter(rcFin).sort(rcByNum);
   const done = bdDone(list), pct = list.length ? Math.round(done / list.length * 100) : 0, sc = bdAvgScore(list), avg = bdAvg(list);
   const first = (S.me && (S.me.first_name || String(S.me.name || '').split(' ')[0])) || '';
   const nco = all.filter(r => r.kind === 'co').length, nso = all.length - nco;
@@ -7241,7 +7247,7 @@ function bdMineHtml(all){
   let next = '';
   if (nx) { const k = rcStKey(nx), on = k === 'cln' || k === 'pau', id = esc(nx.id);
     const step = (n, en, es, s) => `<li data-st="${s}"><i>${s === 'ok' ? '✓' : n}</i>${esc(L2(en, es))}</li>`;
-    next = `<button type="button" class="rdnext" data-rcgo="${id}" data-s="${k}" aria-label="${esc(L2('Go into room ', 'Entrar al cuarto ') + nx.room)}">
+    next = `<button type="button" class="rdnext" data-t="${nx.kind === 'so' ? 'so' : 'co'}" data-rcgo="${id}" data-s="${k}" aria-label="${esc(L2('Go into room ', 'Entrar al cuarto ') + nx.room)}">
       <div class="rdnxh"><span>${esc(on ? L2('You are cleaning', 'Estás limpiando') : k === 'ret' ? L2('Fix this room', 'Corrige este cuarto') : L2('Next up', 'Sigue'))}</span>${on ? `<b class="rdclk" data-bdclock="${id}">${bdClock(bdSecs(nx))}</b>` : ''}</div>
       <div class="rdnxm"><b>${esc(nx.room)}</b><div><span class="rck" data-k="${nx.kind === 'so' ? 'so' : 'co'}">${esc(rcKind(nx))}</span><span class="rdnxs">${esc(rcSt(nx))}</span></div><span class="rdgo" aria-hidden="true">›</span></div>
       <ol class="rdsteps">${step(1, 'Before photo', 'Foto antes', on || k === 'ret' ? 'ok' : 'now')}${step(2, 'Clean', 'Limpiar', on || k === 'ret' ? 'now' : '')}${step(3, 'After photo', 'Foto después', '')}</ol></button>`; }
@@ -7249,15 +7255,15 @@ function bdMineHtml(all){
       <button type="button" role="tab" data-rdseg="open" aria-selected="${BDSeg === 'open'}">${esc(L2('Pending', 'Pendientes'))} <b>${open.length}</b></button>
       <button type="button" role="tab" data-rdseg="done" aria-selected="${BDSeg === 'done'}">${esc(L2('Done', 'Terminados'))} <b>${fin.length}</b></button></div>` : '';
   const tile = r => { const k = rcStKey(r);
-    return `<button type="button" class="rdtile" data-rcgo="${esc(r.id)}" data-s="${k}" aria-label="${esc(L2('Room ', 'Cuarto ') + r.room + ' · ' + rcKind(r) + ' · ' + rcSt(r))}">`
-      + `<span class="rdtn">${esc(r.room)}</span>${pmTag(r.room, 'pmt')}<span class="rdtk">${esc(rcKind(r))}</span><span class="rdts"><i aria-hidden="true">${rcIco[k] || '●'}</i>${esc(rcSt(r))}</span></button>`; };
-  const doneTile = r => `<div class="rdtile" data-s="done" role="listitem" aria-label="${esc(L2('Room ', 'Cuarto ') + r.room + ' · ' + L2('done', 'terminado'))}"><span class="rdtn">${esc(r.room)}</span><span class="rdtk">${esc(rcKind(r))}</span><span class="rdts"><i aria-hidden="true">✓</i>${esc(r.score != null ? r.score + '%' : r.status === 'insp' ? L2('Inspected', 'Inspeccionado') : L2('Done', 'Terminado'))}</span></div>`;
+    return `<button type="button" class="rdtile" data-t="${r.kind === 'so' ? 'so' : 'co'}" data-rcgo="${esc(r.id)}" data-s="${k}" aria-label="${esc(L2('Room ', 'Cuarto ') + r.room + ' · ' + rcKind(r) + (r.noshow ? ' · No Show' : '') + ' · ' + rcSt(r))}">`
+      + `<span class="rdtn">${esc(r.room)}</span>${r.noshow ? '<em class="rdns" title="No Show">N/S</em>' : ''}${pmTag(r.room, 'pmt')}<span class="rdtk">${esc(rcKind(r))}</span><span class="rdts"><i aria-hidden="true">${rcIco[k] || '●'}</i>${esc(rcSt(r))}</span></button>`; };
+  const doneTile = r => `<div class="rdtile" data-t="${r.kind === 'so' ? 'so' : 'co'}" data-s="done" role="listitem" aria-label="${esc(L2('Room ', 'Cuarto ') + r.room + ' · ' + L2('done', 'terminado'))}"><span class="rdtn">${esc(r.room)}</span><span class="rdtk">${esc(rcKind(r))}</span><span class="rdts"><i aria-hidden="true">✓</i>${esc(r.score != null ? r.score + '%' : r.status === 'insp' ? L2('Inspected', 'Inspeccionado') : L2('Done', 'Terminado'))}</span></div>`;
   let grid = '';
-  if (BDSeg === 'done') grid = `<div class="rdgrid" role="list">${fin.map(doneTile).join('')}</div>`;
-  else if (open.length) grid = `<div class="rdgrid" role="list">${open.map(tile).join('')}</div>`;
+  if (BDSeg === 'done') grid = rdCols(fin, doneTile, true);
+  else if (open.length) grid = rdCols(open, tile);
   const all0 = !open.length && list.length ? `<div class="rdall"><b>🎉</b>${esc(L2('All your rooms are done. Great work!', '¡Terminaste todos tus cuartos. Buen trabajo!'))}</div>` : '';
   const offH = off.length ? `<div class="rcoff"><b>🚫 ${esc(L2('Does not want service today', 'No quiere servicio hoy'))}</b><div class="rcoffl">${off.map(r => `<button type="button" class="rcchip" data-rcgo="${esc(r.id)}" aria-label="${esc(L2('Room ', 'Cuarto ') + r.room)}">${esc(r.room)}</button>`).join('')}</div></div>` : '';
-  return `<div class="bdmine rdmine">${hero}${all0}${next}${seg}${grid}${offH}</div>`;
+  return `<div class="bdmine rdmine">${hero}${all0}${next}${seg}${grid}${rcClnHtml(cln)}${offH}</div>`;
 }
 // 1.96.0: inside the room. One big Start that opens the camera: the before photo comes first, then the room starts.
 // Only then come the details: stripped (optional, check-outs), supplies, a note, something broken, a lost item, and Finished,
@@ -7275,8 +7281,9 @@ function rcRoomHtml(r){
     const knock = bdOut(r) ? `<div class="rcmsg warn">🚪 ${esc(bdLateOn(r) ? L2('Late check out at ' + bdHM(r.late_at) + '. Knock before going in.', 'Late check out a las ' + bdHM(r.late_at) + '. Toca la puerta antes de entrar.')
       : L2('Front desk has not marked the guest out yet. Knock before going in.', 'Front desk todavía no marcó la salida. Toca la puerta antes de entrar.'))}</div>` : '';
     const has = +r.before_photos > 0;
-    body = knock + `<button class="btn pri rcbig rcstart" type="button" data-rcstart="${id}">${has ? '▶ ' : '📷 '}${esc(L2('Start', 'Empezar'))}</button>
+    body = rcNsMsg(r) + knock + `<button class="btn pri rcbig rcstart" type="button" data-rcstart="${id}">${has ? '▶ ' : '📷 '}${esc(L2('Start', 'Empezar'))}</button>
       <p class="rchint">${esc(has ? L2('The before photo is already saved.', 'La foto del antes ya está guardada.') : L2('First take a photo of how you found the room. Then the room starts.', 'Primero toma una foto de cómo encontraste el cuarto. Después empieza el cuarto.'))}</p>
+      ${rcClnBtn(r)}
       <button class="btn rcbig rcno" type="button" data-rcnosvc="${id}">🚫 ${esc(L2('Does not want service', 'No quiere servicio'))}</button>`;
   } else {
     const strip = r.kind === 'co' ? (r.stripped_at && r.stripped_by && r.stripped_by !== bdMeName()
@@ -7317,6 +7324,7 @@ async function rcShot(e){
   if (what === 'before') return rcStart(id, data);
   if (what === 'after') return rcFinish(id, data);
   if (what === 'nosvc') return rcNoSvcSave(id, data);
+  if (what === 'clean') return rcCleanSave(id, data);
 }
 async function rcStart(id, data){
   if (RC.busy) return; RC.busy = true;
@@ -7553,6 +7561,7 @@ function bdFdBadges(r){
   if (PMAP[r.room]) b.push(pmTag(r.room));
   if (r.dirtyY) b.push(bdYestTag(r, 'bd'));
   if (r.noshow) b.push(bdNsBadge(r));
+  if (rcCln(r)) b.push(`<span class="bdb bdbok">✨ ${esc(L2('Already clean', 'Ya estaba limpia'))}</span>`);
   if (nsvList(r).length) b.push(nsvBadge(r));
   if (r.verify) b.push(`<span class="bdb bdbv">${esc(r.late_at ? L2('Late ' + bdHM(r.late_at) + ' passed', 'Late ' + bdHM(r.late_at) + ' vencido') : L2('To verify', 'Por verificar'))}</span>`);
   if (r.ext === 'pending') b.push(`<span class="bdb bdbx" title="${esc(r.ext_req_by ? L2('Asked by ', 'Lo pidió ') + r.ext_req_by : '')}">${ftIco('wait')}${esc(L2('Pending check out', 'Pending check out'))}</span>`);
@@ -7844,11 +7853,11 @@ function bdBefore(id){
 }
 // on the supervisor's row: the detail and how many before / after photos
 function bdHkLine(r){
-  const nb = +r.before_photos || 0, n = r.hk_photos || 0, nn = +r.nosvc_photos || 0;
-  if (!(r.hk_note || n || nb || nn || r.nophoto || nsvList(r).length) || ['dirty', 'ready'].includes(r.status)) return '';
-  const id = esc(r.id), ph = [nn ? L2('No service ', 'No quiere servicio ') + nn : '', nb ? L2('Before ', 'Antes ') + nb : '', n ? L2('After ', 'Después ') + n : ''].filter(Boolean).join(' · ');
+  const nb = +r.before_photos || 0, n = r.hk_photos || 0, nn = +r.nosvc_photos || 0, nc = +r.clean_photos || 0;
+  if (!(r.hk_note || n || nb || nn || nc || r.nophoto || nsvList(r).length) || ['dirty', 'ready'].includes(r.status)) return '';
+  const id = esc(r.id), ph = [nc ? L2('Clean photo ', 'Ya limpia ') + nc : '', nn ? L2('No service ', 'No quiere servicio ') + nn : '', nb ? L2('Before ', 'Antes ') + nb : '', n ? L2('After ', 'Después ') + n : ''].filter(Boolean).join(' · ');
   const ng = r.hk_note && bdBoss() && !norOrder(r) ? `<button class="linkbtn norgo" type="button" data-norgo="${id}">➜ ${esc(L2('Make it an order', 'Crear orden'))}</button>` : '';
-  return `<div class="bdhkn">${nsvLine(r)}${nsvLine(r) && (r.nophoto || r.hk_note || nn || nb || n) ? ' · ' : ''}${r.nophoto ? `<b class="bdnoph">${ftIco('camoff')}${esc(L2('No photo: ', 'Sin foto: ') + r.nophoto)}</b>${r.hk_note || ph ? ' · ' : ''}` : ''}${r.hk_note ? `<b>${ftIco('alert')}${esc(r.hk_note)}</b>` : ''}${ng}${r.hk_note && ph ? ' · ' : ''}${ph ? `<button class="linkbtn" type="button" data-bdpics="${id}">${ftIco('camera')}${esc(ph)}</button>` : ''}</div>`;
+  return `<div class="bdhkn">${nsvLine(r)}${nsvLine(r) && (r.nophoto || r.hk_note || nn || nb || n || nc) ? ' · ' : ''}${r.nophoto ? `<b class="bdnoph">${ftIco('camoff')}${esc(L2('No photo: ', 'Sin foto: ') + r.nophoto)}</b>${r.hk_note || ph ? ' · ' : ''}` : ''}${r.hk_note ? `<b>${ftIco('alert')}${esc(r.hk_note)}</b>` : ''}${ng}${r.hk_note && ph ? ' · ' : ''}${ph ? `<button class="linkbtn" type="button" data-bdpics="${id}">${ftIco('camera')}${esc(ph)}</button>` : ''}</div>`;
 }
 function bdHkBox(r){
   const nb = +r.before_photos || 0;
@@ -7984,11 +7993,11 @@ async function bdPics(id){
   openModal(`<div data-noi18n><h2>${esc(L2('Room ', 'Cuarto ') + (r ? r.room : ''))}</h2><p class="hint">${esc(r && r.note || '')}</p><div class="photos" id="bdpBox"><div class="small">…</div></div>
     <div class="btnrow" style="margin-top:12px"><button class="btn" type="button" data-close>${esc(L2('Close', 'Cerrar'))}</button></div></div>`);
   try { const p = await withPhotos(await call('sc_board_photos', {p_id: id})); const box = $('#bdpBox'); if (!box) return;
-    const hk = p.filter(x => x.kind === 'hk'), bf = p.filter(x => x.kind === 'before'), ns = p.filter(x => x.kind === 'nosvc'), ret = p.filter(x => !['hk', 'before', 'nosvc'].includes(x.kind)), img = x => `<img src="${esc(x.data)}" alt="">`;
+    const hk = p.filter(x => x.kind === 'hk'), bf = p.filter(x => x.kind === 'before'), ns = p.filter(x => x.kind === 'nosvc'), cl = p.filter(x => x.kind === 'clean'), ret = p.filter(x => !['hk', 'before', 'nosvc', 'clean'].includes(x.kind)), img = x => `<img src="${esc(x.data)}" alt="">`;
     const grp = (en, es, l) => l.length ? `<h3 class="bdpgrp">${esc(L2(en, es))}${l[0].added_by ? ' · ' + esc(l[0].added_by) : ''}</h3>` + l.map(img).join('') : '';
     box.innerHTML = !p.length ? `<div class="small">${esc(L2('No photos.', 'Sin fotos.'))}</div>`
-      : !hk.length && !bf.length && !ns.length ? ret.map(img).join('')
-      : grp('Supervisor', 'Supervisora', ret) + grp('Does not want service', 'No quiere servicio', ns) + grp('Before: how the housekeeper found it', 'Antes: cómo lo encontró la housekeeper', bf) + grp('After: how the housekeeper left it', 'Después: cómo lo dejó la housekeeper', hk); }
+      : !hk.length && !bf.length && !ns.length && !cl.length ? ret.map(img).join('')
+      : grp('Supervisor', 'Supervisora', ret) + grp('Already clean: photo from the housekeeper', 'Ya estaba limpia: foto de la housekeeper', cl) + grp('Does not want service', 'No quiere servicio', ns) + grp('Before: how the housekeeper found it', 'Antes: cómo lo encontró la housekeeper', bf) + grp('After: how the housekeeper left it', 'Después: cómo lo dejó la housekeeper', hk); }
   catch (e) { const box = $('#bdpBox'); if (box) box.innerHTML = `<div class="small">${esc(bdErr(e))}</div>`; }
 }
 /* Front desk adds the day's check-outs: tap the rooms (or type them); rooms already on the board stay as they are */
@@ -8174,6 +8183,7 @@ function bwTag(r){
   if (r.verify) t.push(`<i class="bwt ver">${esc(L2('Verify', 'Verificar'))}</i>`);
   else if (bdLateOn(r)) t.push(`<i class="bwt late"><span aria-hidden="true">🕑</span> ${esc(bwHr(r.late_at))}</i>`);
   if (r.noshow) t.push('<i class="bwt ns">No Show</i>');
+  if (rcCln(r)) t.push(`<i class="bwt cl">✨ ${esc(L2('Already clean', 'Ya estaba limpia'))}</i>`);
   if (r.dirtyY) t.push(bdYestTag(r, 'bw'));
   if (r.ext === 'pending') t.push('<i class="bwt ext">⏳ P/CO</i>'); else if (r.ext === 'yes') t.push(`<i class="bwt">${esc(L2('Extended', 'Extendió'))}</i>`);
   if (r.kind === 'co' && r.status === 'dirty' && r.occ === 'vacant') t.push(`<i class="bwt vac">${esc(L2('Vacant', 'Vacía'))}</i>`);
@@ -9025,7 +9035,7 @@ function gpRow(r){
   const nsOn = !!r.noshow, nsCan = can && 'noshow' in r && (bdDesk() || !!(GP.d && GP.d.boss));
   const dCell = `<button type="button" class="gpdnd gpns" data-gpn="${id}" aria-pressed="${nsOn}" ${nsCan ? '' : 'disabled'} ${nsOn && r.noshow_by ? `title="${esc(L2('Marked by ', 'Marcado por ') + r.noshow_by + (r.noshow_at ? ' · ' + gpTm(r.noshow_at) : ''))}"` : ''} aria-label="${esc('No show ' + r.room)}">${esc(nsOn ? 'No show' : L2('Mark No show', 'Poner No show'))}</button>`;
   const hl = r.verify ? 'verify' : r.ext === 'pending' ? 'ext' : '';
-  const g = gpHasGuest() ? `<div class="gc gcg">${r.guest ? `<b>${esc(r.guest)}</b>` : r.dirtyY ? bdYestTag(r, 'gp') : '<b class="gpmuted">—</b>'}${r.arr && r.dep ? `<small>${esc(gpDay(r.arr, r.dep))}</small>` : ''}</div>` : '';
+  const g = gpHasGuest() ? `<div class="gc gcg">${r.guest ? `<b>${esc(r.guest)}</b>` : r.dirtyY ? bdYestTag(r, 'gp') : '<b class="gpmuted">—</b>'}${r.arr && r.dep ? `<small>${esc(gpDay(r.arr, r.dep))}</small>` : ''}${GP.f === 'ns' ? naConf(r) : ''}</div>` : '';
   return `<div class="gpr" role="row" data-id="${id}" data-k="${esc(k)}" data-hl="${hl}" aria-selected="${GP.sel === r.id}">
     <div class="gc gcn"><b class="gpnum">${rm}</b>${pmTag(r.room)}<small>${esc(co ? 'Check-out' : r.ext === 'yes' ? L2('Extended', 'Extendida') : 'Stayover')}</small>${r.noshow ? bdNsBadge(r) : ''}</div>${g}
     <div class="gc gcv" data-l="${esc(L2('Vacant?', '¿Vacía?'))}">${vCell}</div>
@@ -9033,13 +9043,14 @@ function gpRow(r){
     <div class="gc gcl" data-l="Late check out">${lCell}</div>
     <div class="gc gce" data-l="${esc(L2('Extension', 'Extensión'))}">${eCell}</div>
     <div class="gc gcd" data-l="No show">${dCell}</div>
-    <div class="gc gcs"><span class="gpst" data-k="${esc(k)}">${esc(label)}</span><small>${esc(sub)}</small></div></div>`;
+    <div class="gc gcs"><span class="gpst" data-k="${esc(k)}">${esc(label)}</span><small title="${esc(sub)}">${esc(sub)}</small>${GP.f === 'ns' ? naHk(r) : ''}</div></div>`;
 }
 function gpListHtml(){
   const rooms = gpRooms(), q = GP.q.trim(), f = GP.f === 'ns' ? GP_NS : GP_F.find(x => x[0] === GP.f) || GP_F[0];
   const list = (q ? rooms.filter(r => r.room.startsWith(q)) : rooms.filter(f[3])).sort((a, b) => +a.room - +b.room);
   const guest = gpHasGuest();
   const head = `<div class="gpr gph" role="row"><div class="gc" role="columnheader">${esc(L2('Room', 'Hab.'))}</div>${guest ? `<div class="gc" role="columnheader">${esc(L2('Guest', 'Huésped'))}</div>` : ''}<div class="gc" role="columnheader">${esc(L2('Vacant?', '¿Vacía?'))}</div><div class="gc" role="columnheader">${esc(L2('Out of the system?', '¿Sacada del sistema?'))}</div><div class="gc" role="columnheader">Late check out</div><div class="gc" role="columnheader">${esc(L2('Extension', 'Extensión'))}</div><div class="gc" role="columnheader">No show</div><div class="gc" role="columnheader">${esc(L2('Housekeeping', 'Limpieza'))}</div></div>`;
+  if (GP.f === 'ns' && !q && GP.d) { const o = naOffHtml(); if (list.length || o) return naTop() + (list.length ? head + list.map(gpRow).join('') : '') + o; }
   if (list.length) return head + list.map(gpRow).join('');
   if (!GP.d) return `<div class="gpnone">${esc(L2('Loading…', 'Cargando…'))}</div>`;
   if (q) return `<div class="gpnone">${esc(L2(`Room ${q} is not on today’s list.`, `La habitación ${q} no está en la lista de hoy.`))}</div>`;
@@ -9078,7 +9089,7 @@ function gpSideHtml(){
   return clk + gpReadyCard() + pad + ext + keys;
 }
 function gpSeg(){
-  const n = gpRooms().filter(GP_F[0][3]).length, nn = gpRooms().filter(GP_NS[3]).length, isNs = GP.mode === 'out' && GP.f === 'ns';
+  const n = gpRooms().filter(GP_F[0][3]).length, nn = gpRooms().filter(GP_NS[3]).length + naOff().length, isNs = GP.mode === 'out' && GP.f === 'ns';
   return `<div class="gpseg" role="tablist" aria-label="Check-Outs"><button type="button" role="tab" data-gpm="out" aria-selected="${GP.mode === 'out' && !isNs}">${esc(L2('Today’s check-outs', 'Salidas de hoy'))}${GP.d ? `<i>${n}</i>` : ''}</button><button type="button" role="tab" data-gpm="plan" aria-selected="${GP.mode === 'plan'}">${esc(L2('Room attendants', 'Plan de camareras'))}</button><button type="button" role="tab" data-gpm="ns" aria-selected="${isNs}">${esc(L2('No shows', 'No shows'))}${GP.d ? `<i class="gpnsn${nn ? ' on' : ''}">${nn}</i>` : ''}</button></div>`;
 }
 function gpNowTxt(){
@@ -18278,6 +18289,7 @@ function hhEvents(rooms, insp, hm){
     add(r.asg_note_at, 'note', r.asg_note_by, 'Note on the assignment', 'Nota de la asignación', r.asg_note);
     add(r.dnd_at, 'dnd', r.dnd_by, 'Marked Do not disturb', 'Marcó No molestar (DND)');
     add(r.noshow_at, 'noshow', r.noshow_by, 'Marked No Show', 'Marcó No Show');
+    add(r.clean_at, 'photo', r.clean_by, 'Found it already clean', 'La encontró limpia');
     add(r.ext_req_at, 'ext', r.ext_req_by, 'Asked Front desk about an extension', 'Le preguntó a Front desk por una extensión');
   });
   (insp || []).forEach(i => {
@@ -18495,7 +18507,7 @@ async function hhPics(id, fromTile){
     const grp = (en, es, l) => l.length ? `<h3 class="bdpgrp">${esc(L2(en, es))}</h3>` + l.map(img).join('') : '';
     box.innerHTML = !p.length ? `<div class="small">${esc(L2('No photos.', 'Sin fotos.'))}</div>`
       : grp('Before: how the housekeeper found it', 'Antes: cómo lo encontró la housekeeper', p.filter(x => x.kind === 'before')) + grp('After: how the housekeeper left it', 'Después: cómo lo dejó la housekeeper', p.filter(x => x.kind === 'hk'))
-        + grp('Does not want service', 'No quiere servicio', p.filter(x => x.kind === 'nosvc')) + grp('Supervisor', 'Supervisora', p.filter(x => !['hk', 'before', 'nosvc'].includes(x.kind))); }
+        + grp('Does not want service', 'No quiere servicio', p.filter(x => x.kind === 'nosvc')) + grp('Already clean: photo from the housekeeper', 'Ya estaba limpia: foto de la housekeeper', p.filter(x => x.kind === 'clean')) + grp('Supervisor', 'Supervisora', p.filter(x => !['hk', 'before', 'nosvc', 'clean'].includes(x.kind))); }
   catch (e) { const box = $('#hhpBox'); if (box) box.innerHTML = `<div class="small">${esc(hhErr(e))}</div>`; }
 }
 $('#view-hkhist').addEventListener('click', e => {
@@ -21519,7 +21531,7 @@ function rwState(n, B, I, LST){
   if (b) {
     const st = b.status, co = b.kind === 'co'; let k, who = b.to_name ? rwFirst(b.to_name) : '', at = b.updated_at || null;
     if (st === 'cleaning' || st === 'paused') { k = 'cleaning'; at = b.started_at; }
-    else if (st === 'insp') { k = 'rinsp'; at = b.finished_at; }
+    else if (st === 'insp') { k = 'rinsp'; at = b.finished_at || b.clean_at || at; }
     else if (st === 'returned') k = 'rclean';
     else if (st === 'vacant') { k = co ? 'insp' : 'cleaned'; if (co && b.inspected_by) { who = rwFirst(b.inspected_by); at = b.inspected_at; } else at = b.finished_at || at; }
     else if (co) {
@@ -24459,6 +24471,82 @@ $('#modalBody').addEventListener('click', e => {
   b.disabled = true; orderAction(d.id, d.act).then(() => tdlPaint(true));
 });
 $('#modalBody').addEventListener('keydown', e => { const r = e.target.matches && e.target.matches('[data-tdlo]') && e.target; if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tdlDetail(r.dataset.tdlo); } });
+
+/* ===== 2.25.48 (Franklin, Dec 27): check-outs and stayovers in two colors on the housekeeper's list, "This room is clean" with its photo,
+   and the night audit's no shows in the No shows tab. ===== */
+if (XON) [['This room is clean', 'Este quarto está limpo', 'Chanm sa a pwòp'], ['Is it already clean? Tap here and take the photo. The room leaves your list.', 'Já está limpo? Toque aqui e tire a foto. O quarto sai da sua lista.', 'Li deja pwòp? Peze la a epi pran foto a. Chanm nan soti sou lis ou.'],
+  [': already clean. It left your list.', ': já estava limpo. Saiu da sua lista.', ': li te deja pwòp. Li soti sou lis ou.'], ['Already clean', 'Já estavam limpos', 'Te deja pwòp'], ['Your supervisor reviews them.', 'Sua supervisora vai revisar.', 'Sipèvizè w ap verifye yo.'],
+  ['Already clean, to review', 'Já estava limpo, para revisar', 'Te deja pwòp, pou verifye'], ['found it already clean', 'encontrou já limpo', 'jwenn li deja pwòp'], ['See the photo', 'Ver a foto', 'Gade foto a'],
+  ['Yes, it is clean', 'Sim, está limpo', 'Wi, li pwòp'], ['No Show reported by ', 'No Show informado por ', 'No Show rapòte pa '], ['Found it already clean', 'Encontrou já limpo', 'Jwenn li deja pwòp'], ['Already clean: photo from the housekeeper', 'Já estava limpo: foto da housekeeper', 'Te deja pwòp: foto housekeeper la'],
+  ['Clean photo ', 'Foto de limpo ', 'Foto pwòp '], ['Confirmed clean by ', 'Confirmado limpo por ', 'Konfime pwòp pa '], ['Send back', 'Devolver', 'Voye tounen'], ['Close', 'Fechar', 'Fèmen'], ['No photos.', 'Sem fotos.', 'Pa gen foto.'],
+  ['confirmed clean · Ready', 'confirmado limpo · Pronto', 'konfime pwòp · Pare'], ['The no shows from the night audit’s Shift Report come here by themselves, with the ones marked by hand.', 'Os no shows do Shift Report da auditoria noturna chegam aqui sozinhos, junto com os marcados à mão.', 'No show ki nan Shift Report odit lannwit la vini isit la poukont yo, ansanm ak sa yo make alamen.'],
+  ['Reported by the night audit, not on today’s board', 'Informados pela auditoria noturna, fora do board de hoje', 'Odit lannwit la rapòte yo, yo pa sou board jodi a'], ['Housekeeping: ', 'Limpeza: ', 'Netwayaj: '], ['Conf. ', 'Conf. ', 'Konf. '],
+  ['Check-outs', 'Saídas', 'Check-out'], ['Stayovers', 'Stayovers', 'Stayover'], ['Housekeeper: ', 'Housekeeper: ', 'Housekeeper: ']
+].forEach(([k, p, h]) => { k = k.trim(); if (!XMAP.has(k)) XMAP.set(k, (XI ? h : p).trim()); });
+// a room she found clean: it has the mark, nobody cleaned it, and it is waiting for the supervisor or already confirmed
+const rcCln = r => !!(r && r.clean_at && !r.finished_at && rcFin(r));
+// one column per type, in the supervisor's colors: C/O orange, S/O blue. With only one type, it takes the whole width
+function rdCols(list, f, lst){
+  const col = k => { const l = list.filter(r => (r.kind === 'so') === (k === 'so')); if (!l.length) return '';
+    return `<section class="rdcol" data-t="${k}"><h3><b>${k === 'so' ? 'S/O' : 'C/O'}</b><span>${esc(k === 'so' ? L2('Stayovers', 'Servicios') : L2('Check-outs', 'Salidas'))}</span><i>${l.length}</i></h3><div class="rdcl"${lst ? ' role="list"' : ''}>${l.map(f).join('')}</div></section>`; };
+  const a = col('co'), b = col('so');
+  return `<div class="rdcols${a && b ? '' : ' one'}">${a}${b}</div>`;
+}
+const rcClnHtml = l => !l.length ? '' : `<div class="rcoff rccln"><b>✨ ${esc(L2('Already clean', 'Ya estaban limpias'))}</b><small>${esc(L2('Your supervisor reviews them.', 'Tu supervisora las revisa.'))}</small><div class="rcoffl">${l.map(r => `<span class="rcchip" data-t="${r.kind === 'so' ? 'so' : 'co'}">${esc(r.room)}</span>`).join('')}</div></div>`;
+const rcNsMsg = r => r.noshow && !rcCln(r) ? `<div class="rcmsg">🚫 ${esc(L2('No Show reported by ', 'No Show, lo reportó ') + (r.noshow_by || '') + (r.noshow_at ? ' · ' + hxTime(r.noshow_at) : ''))}</div>` : '';
+// the button only shows once the database knows it
+const rcClnBtn = r => !('clean_at' in r) ? '' : `<button class="btn rcbig rcyes" type="button" data-rcclean="${esc(r.id)}">✨ ${esc(L2('This room is clean', 'Esta habitación está limpia'))}</button>
+      <p class="rchint">${esc(L2('Is it already clean? Tap here and take the photo. The room leaves your list.', '¿Ya está limpia? Toca aquí y toma la foto. Sale de tu lista.'))}</p>`;
+async function rcCleanSave(id, data){
+  if (RC.busy) return; RC.busy = true;
+  const r = Object.assign({}, (BD.rooms || []).find(x => x.id === id));
+  toast(esc(L2('Saving the photo…', 'Guardando la foto…')));
+  try { bdSet(await call('sc_board_clean', {p_id: id, p_data: data}), true); }
+  catch (e) { RC.busy = false; return toast(esc(bdErr(e))); }
+  RC.busy = false; fx('done'); BDRoom = null;
+  fetch(API + '/functions/v1/notify', {method:'POST', headers:{'Content-Type':'application/json', apikey: KEY}, body: JSON.stringify({token: S.token, board_insp: id})}).catch(() => {});
+  // Front desk hears about it only when nobody had marked it yet
+  if (!r.noshow) bdTell(`@front 🚫 No Show · ${L2('Room ', 'Hab. ')}${r.room}. ` + L2('Marked by ', 'Lo marcó ') + hxFirst(bdMeName()) + '. ' + L2('Please check the reservation.', 'Revisen la reserva, por favor.'), {staff: [], groups: ['fd']}, r.room);
+  toast(esc(L2('Room ', 'Cuarto ') + r.room + L2(': already clean. It left your list.', ': ya estaba limpia. Salió de tu lista.')), 'new');
+  bdRender(); try { window.scrollTo({top: 0}); } catch {}
+}
+$('#view-board').addEventListener('click', e => { const b = e.target.closest('[data-rcclean]'); if (b) rcCam(b.dataset.rcclean, 'clean'); });
+/* the supervisor's side: the photo, who and when, and two answers. No checklist: nobody cleaned it, so there is no score */
+const bcFind = id => (((typeof BD !== 'undefined' && BD && BD.rooms) || []).find(x => x.id === id && x.clean_at)) || gpRooms().find(x => x.id === id);
+const bcWho = r => (gpFirst(r.clean_by) || L2('Housekeeper', 'Housekeeper')) + ' ' + L2('found it already clean', 'la encontró limpia') + ' · ' + gpTm(r.clean_at);
+const bcBtns = r => bdBoss() && r.status === 'insp' ? `<button class="btn bdok" type="button" data-bcok="${esc(r.id)}">✓ ${esc(L2('Yes, it is clean', 'Sí, está limpia'))}</button><button class="btn bdicret" type="button" data-bcret="${esc(r.id)}">${esc(L2('Send back', 'Devolver'))}</button>` : '';
+const bcCard = r => `<div class="bdic bccard" data-st="insp" data-bdid="${esc(r.id)}">
+    <div class="bdict"><b class="bdicn">${esc(r.room)}</b><span class="bdick">${esc(r.kind === 'so' ? 'Stayover' : L2('Check-out', 'Salida'))}</span>${r.noshow ? bdNsBadge(r) : ''}<span class="grow"></span><span class="bdicst">✨ ${esc(L2('Already clean, to review', 'Ya estaba limpia, por revisar'))}</span></div>
+    <div class="bdicw">${esc(bcWho(r))} · <button class="linkbtn" type="button" data-bcsee="${esc(r.id)}">${ftIco('camera')}${esc(L2('See the photo', 'Ver la foto'))}</button></div>
+    <div class="bdicbtn">${bcBtns(r)}</div></div>`;
+async function bcOpen(id){
+  const r = bcFind(id); if (!r) return;
+  openModal(`<div data-noi18n class="bcm"><h2>✨ ${esc(L2('Room ', 'Cuarto ') + r.room)}</h2><p class="hint">${esc(bcWho(r))}${r.noshow && r.noshow_by !== r.clean_by ? '<br>' + esc(L2('No Show reported by ', 'No Show, lo reportó ') + (r.noshow_by || '') + (r.noshow_at ? ' · ' + gpTm(r.noshow_at) : '')) : ''}${r.status === 'vacant' && r.inspected_by ? '<br>✓ ' + esc(L2('Confirmed clean by ', 'Confirmó que está limpia: ') + r.inspected_by + ' · ' + gpTm(r.inspected_at)) : ''}</p>
+    <div class="photos" id="bcBox"><div class="small">…</div></div><div class="btnrow bdicbtn">${bcBtns(r)}<button class="btn" type="button" data-close>${esc(L2('Close', 'Cerrar'))}</button></div></div>`);
+  try { const p = (await withPhotos(await call('sc_board_photos', {p_id: id}))).filter(x => x.kind === 'clean'), box = $('#bcBox'); if (!box) return;
+    box.innerHTML = p.length ? p.map(x => `<figure><img src="${esc(x.data)}" alt="${esc(L2('Room photo', 'Foto del cuarto'))}"><figcaption>${esc((x.added_by || '') + ' · ' + gpTm(x.created_at))}</figcaption></figure>`).join('') : `<div class="small">${esc(L2('No photos.', 'Sin fotos.'))}</div>`; }
+  catch (e) { const box = $('#bcBox'); if (box) box.innerHTML = `<div class="small">${esc(bdErr(e))}</div>`; }
+}
+async function bcOk(id, el){
+  const r = Object.assign({}, bcFind(id)); if (el) el.disabled = true;
+  try { const d = await call('sc_board_act', {p_id: id, p_act: 'inspect', p_status: null}); if (!$('#modal').hidden) closeModal();
+    if (GP.d && GP.d.date === d.date) gpSet(d); if (!BD || BD.date === d.date) bdSet(d, true);
+    fx('done'); toast(esc(L2('Room ', 'Cuarto ') + r.room + ': ' + L2('confirmed clean · Ready', 'confirmada limpia · Lista')), 'new'); bdReadyTell(r); }
+  catch (e) { if (el) el.disabled = false; toast(esc(bdErr(e))); }
+}
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-bcsee],[data-bcok],[data-bcret]'); if (!t) return; e.stopPropagation();
+  if (t.dataset.bcsee) return bcOpen(t.dataset.bcsee);
+  if (t.dataset.bcok) return bcOk(t.dataset.bcok, t);
+  const id = t.dataset.bcret; if (!$('#modal').hidden) closeModal(); if (!(BD && (BD.rooms || []).some(x => x.id === id)) && GP.d) bdSet(GP.d, true); bdReturn(id); }, true);
+const bcInsp0 = bdInspect;
+bdInspect = function(id){ const r = BD && (BD.rooms || []).find(x => x.id === id); return rcCln(r) ? bcOpen(id) : bcInsp0(id); };
+/* the No shows tab */
+const naList = () => (GP.d && Array.isArray(GP.d.na_ns) && GP.d.na_ns) || [];
+const naOff = () => { const on = new Set(gpRooms().map(r => r.room)); return naList().filter(n => !on.has(n.room)); };   // reported, but the room is not on today's board
+const naConf = r => { const n = naList().find(x => x.room === r.room); return n && n.conf ? `<small>${esc(L2('Conf. ', 'Conf. ') + n.conf)}</small>` : ''; };
+const naHk = r => rcCln(r) || (r.clean_at && r.status === 'returned') ? `<button type="button" class="gpcl" data-bcsee="${esc(r.id)}">${ftIco('camera')}<span>${esc(bcWho(r))}</span></button>` : `<small>${esc(L2('Housekeeping: ', 'Limpieza: ') + gpClean(r)[1])}</small>`;
+const naTop = () => GP.d && 'na_ns' in GP.d ? `<p class="gpnstx">${esc(L2('The no shows from the night audit’s Shift Report come here by themselves, with the ones marked by hand.', 'Los no shows que el night audit pone en su Shift Report llegan aquí solos, junto con los que se marcan a mano.'))}</p>` : '';
+function naOffHtml(){ const l = naOff(); return !l.length ? '' : `<div class="gpnaoff"><h3>${esc(L2('Reported by the night audit, not on today’s board', 'Los reportó el night audit y no están en el board de hoy'))}</h3>${l.map(n => `<div><b class="gpnum">${esc(n.room)}</b><span>${esc(n.guest || '')}${n.conf ? `<small>${esc(L2('Conf. ', 'Conf. ') + n.conf)}</small>` : ''}</span><small>${esc(gpFirst(n.by) + ' · ' + gpTm(n.at))}</small></div>`).join('')}</div>`; }
 
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();

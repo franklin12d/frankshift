@@ -7095,3 +7095,54 @@ button.tdst:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,
 .tdlend{position:sticky;bottom:0;background:var(--surface);padding:12px 0 18px;margin:0}
 .tdlend .btn{flex:1;min-height:46px}
 @media (max-width:640px){.scrim:has(.tdlbox){padding:12px}.dialog:has(>.tdlbox){padding:20px 14px 0}.tdlbox .order{grid-template-columns:54px minmax(0,1fr);gap:10px;padding:12px}button.tdst::after{top:13px;right:9px}}
+
+/* 2.25.48 check-outs and stayovers in the supervisor's two colors, and "This room is clean" */
+.rdmine,.rcroom{--bwco:#C2410C;--bwco-bg:#FDEBE3;--bwso:#1D4ED8;--bwso-bg:#E3ECFF}
+:root[data-theme="dark"] .rdmine,:root[data-theme="dark"] .rcroom{--bwco:#FDBA9B;--bwco-bg:#3A2117;--bwso:#A9C2FF;--bwso-bg:#1B2A52}
+.rdmine [data-t],.rcroom [data-t]{--t:var(--bwco);--tb:var(--bwco-bg);--tf:#C2410C}
+.rdmine [data-t="so"],.rcroom [data-t="so"]{--t:var(--bwso);--tb:var(--bwso-bg);--tf:#1D4ED8}
+.rdcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.rdcols.one{grid-template-columns:minmax(0,1fr)}
+.rdcol{min-width:0}
+.rdcol h3{display:flex;align-items:center;gap:7px;min-height:44px;margin:0 0 10px;padding:6px 10px;border-radius:14px;background:var(--tf);color:#fff;font:700 15px/1.15 var(--f-body)}
+.rdcol h3 b{font:800 12.5px var(--f-body);padding:3px 6px;border-radius:7px;background:#fff;color:var(--tf);white-space:nowrap}
+.rdcol h3 span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.rdcol h3 i{font:800 18px var(--f-body);font-style:normal}
+.rdcl{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.rdcols.one .rdcl{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:600px){.rdcl{grid-template-columns:repeat(2,minmax(0,1fr))}.rdcols.one .rdcl{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.rdtile[data-t]{background:var(--tb);border-color:color-mix(in srgb,var(--t) 38%,transparent);color:var(--t)}
+.rdtile[data-t] .rdtk{opacity:1}
+.rdtile[data-t][data-s="todo"] .rdts i{color:inherit}
+.rdtile[data-t][data-s="cln"]{background:var(--tf);border-color:transparent;color:#fff;box-shadow:0 10px 22px -10px var(--tf)}
+.rdtile[data-t][data-s="pau"]{border:2px solid var(--t)}
+.rdtile[data-t][data-s="ret"]{border:2.5px solid var(--rd-orch);box-shadow:none}
+.rdtile[data-t][data-s="ret"] .rdts{color:#fff;background:#A21CAF;border-radius:9px;padding:4px 8px;align-self:flex-start}
+.rdtile[data-t][data-s="wait"]{background:transparent;border:1.5px dashed var(--t)}
+.rdtile[data-t][data-s="done"]{background:var(--surface);border-color:color-mix(in srgb,var(--t) 38%,transparent);color:var(--t)}
+:root[data-theme="dark"] .rdtile[data-t]:not([data-s="cln"]){color:var(--t)}
+.rdns{position:absolute;top:10px;right:10px;padding:2px 6px;border-radius:7px;background:#111827;color:#fff;font:800 11.5px var(--f-body)}
+.rdns+.pmtag.pmt{top:34px}
+.rdnext[data-t] .rdnxm>b{color:var(--t)}
+.rck{background:#FDEBE3;color:#C2410C}.rck[data-k="so"]{background:#E3ECFF;color:#1D4ED8}
+:root[data-theme="dark"] .rck{background:#3A2117;color:#FDBA9B}:root[data-theme="dark"] .rck[data-k="so"]{background:#1B2A52;color:#A9C2FF}
+.rcyes{color:#166534;border-color:#86EFAC;background:#F0FDF4}
+:root[data-theme="dark"] .rcyes{color:#86EFAC;border-color:#166534;background:#0F2A1A}
+.rcoff.rccln{background:#F0FDF4}.rcoff.rccln small{margin-top:-4px;font-size:14px;color:var(--ink-2)}
+.rccln .rcchip{cursor:default;color:var(--t);border-color:color-mix(in srgb,var(--t) 38%,transparent)}
+:root[data-theme="dark"] .rcoff.rccln{background:var(--surface-2)}
+.bdicst{white-space:normal}.bccard .bdicst{background:#DCFCE7;color:#166534}.bccard .linkbtn,.gpcl{display:inline-flex;align-items:center;gap:5px}
+.bccard .linkbtn svg,.gpcl svg{width:17px;height:17px;flex:none}
+.bwt.cl{background:#DCFCE7;color:#166534}
+.bcm .photos figure{margin:0 0 10px}.bcm .photos img{width:100%;max-height:56vh;object-fit:contain;border-radius:14px}
+.gpcl{margin-top:5px;min-height:44px;max-width:100%;padding:6px 10px;border:1px solid #86EFAC;border-radius:10px;background:#F0FDF4;color:#166534;font:700 12.5px/1.25 var(--f-body);text-align:left;cursor:pointer}
+.gpcl:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.gpnstx{margin:0;padding:12px 14px;font-size:14px;color:var(--ink-2);border-bottom:1px solid var(--line)}
+.gpnaoff{padding:14px}.gpnaoff h3{margin:0 0 6px;font:800 14px var(--f-body);color:var(--ink)}
+.gpnaoff>div{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid var(--line)}
+.gpnaoff>div>span{flex:1;min-width:0;font-weight:600}.gpnaoff small{display:block;font-size:12.5px;color:var(--ink-3);font-weight:500}
+/* No shows on a computer: the side cards go under the table, so the last column (who marked it, the clean photo) is not cut off */
+.gp:has(.gpnstx) .gcn .bdbns{display:none}
+@media (min-width:1000px){.gp:has(.gpnstx){--gpcols:88px minmax(120px,1fr) 112px 112px 100px 96px 104px minmax(180px,1.4fr)}.gp:has(.gpnstx) .gcs small,.gp:has(.gpnstx) .gcg small{white-space:normal}}
+@media (min-width:1000px) and (max-width:1560px){.gp:has(.gpnstx) .gpgrid{grid-template-columns:minmax(0,1fr)}.gp:has(.gpnstx) .gpside{position:static;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));align-items:start}}
+@media (min-width:1000px) and (max-width:1240px){.gp:has(.gpnstx){--gpcols:84px minmax(110px,1fr) 114px 112px 96px 92px 104px}.gp:has(.gpnstx) .gph .gc:last-child{display:none}.gp:has(.gpnstx) .gcs{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:0 14px 10px}.gp:has(.gpnstx) .gcs small{margin:0}}
