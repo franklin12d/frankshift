@@ -4727,8 +4727,12 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.46';
+const APP_VERSION = '2.25.47';
 const CHANGES = [
+  {v: '2.25.47', d: '2026-12-27', en: ['To-Do: Open, In progress and Completed today are now buttons. Tap one to see its orders in a window, and tap an order for its full detail.'],
+    es: ['To-Do: Abiertas, En proceso y Completadas hoy ahora son botones. Toca uno para ver sus órdenes en una ventana, y toca una orden para ver todo su detalle.'],
+    pt: ['To-Do: Abertos, Em andamento e Concluídos hoje agora são botões. Toque em um para ver os pedidos em uma janela, e toque em um pedido para ver todos os detalhes.'],
+    ht: ['To-Do: Ouvè, Ap fèt ak Fini jodi a se bouton kounye a. Peze youn pou wè demann li yo nan yon fennèt, epi peze yon demann pou wè tout detay li.']},
   {v: '2.25.46', d: '2026-12-26', en: ['Hotel map: the 3 hotels are now drawn to the real size and angle of the property, with the pool, parking, streets and neighbors in place. Rooms, search and orders work the same, and every pin stays where it was.', 'Maingate: the playground and the laundry are in their real place. Highway: the front desk is under rooms 201 to 205, by the covered driveway.'],
     es: ['Mapa del hotel: los 3 hoteles ahora están dibujados con el tamaño y el giro reales de la propiedad, con la piscina, el estacionamiento, las calles y los vecinos en su lugar. Las habitaciones, la búsqueda y las órdenes funcionan igual, y cada pin sigue donde estaba.', 'Maingate: el parque infantil y la lavandería están en su lugar real. Highway: la recepción está debajo de la 201 a la 205, junto a la entrada techada.'],
     pt: ['Mapa do hotel: os 3 hotéis agora estão desenhados com o tamanho e o ângulo reais da propriedade, com a piscina, o estacionamento, as ruas e os vizinhos no lugar. Os quartos, a busca e as ordens funcionam igual, e cada marcador continua onde estava.', 'Maingate: o parquinho e a lavanderia estão no lugar real. Highway: a recepção fica embaixo dos quartos 201 a 205, junto à entrada coberta.'],
@@ -17906,19 +17910,25 @@ function tdCount(){
   const cats = tdCats('all'), n = (S.orders || []).filter(o => cats.includes(o.category) && tdLive(o)).length, t = n ? String(n) : '';
   if (b.textContent !== t) b.textContent = t;
 }
+// the three numbers on top, with the orders behind each one
+const TDL_T = {open: ['Open', 'Abiertas', 'var(--accent)', 'No open orders right now.', 'No hay órdenes abiertas ahora.'], prog: ['In progress', 'En proceso', 'var(--high)', 'Nothing in progress right now.', 'No hay nada en proceso ahora.'],
+  done: ['Completed today', 'Completadas hoy', 'var(--ok)', 'Nothing completed yet today.', 'Todavía no hay nada completado hoy.']};
+function tdStat(){
+  const cats = tdCats(tdDep()), today = dayNY(Date.now()), s = (S.orders || []).filter(o => cats.includes(o.category));
+  return {open: s.filter(o => o.status === 'open' && !isLater(o)), prog: s.filter(o => o.status === 'in_progress' && !isLater(o)), done: s.filter(o => o.status === 'done' && o.done_at && dayNY(o.done_at) === today)};
+}
 function tdHeadPaint(){
   const el = document.getElementById('tdHead'); if (!el || !S.me) return;
-  const dep = tdDep(), cats = tdCats(dep), all = S.orders || [], mine = S.me.id, today = dayNY(Date.now());
+  const dep = tdDep(), cats = tdCats(dep), all = S.orders || [], mine = S.me.id;
   const scope = all.filter(o => cats.includes(o.category));
-  const open = scope.filter(o => o.status === 'open' && !isLater(o)).length, prog = scope.filter(o => o.status === 'in_progress' && !isLater(o)).length;
-  const done = scope.filter(o => o.status === 'done' && o.done_at && dayNY(o.done_at) === today).length;
+  const sts = tdStat();
   const deps = TD.only ? [] : TD_DEPS.filter(([k]) => k === 'mt' ? tdMt() : k === 'all' ? tdHk() : tdHk());
   const live = c => all.filter(o => tdCats(c).includes(o.category) && tdLive(o)).length;
   const nMine = scope.filter(o => tdLive(o) && o.assigned_to === mine).length, nLater = scope.filter(o => isLater(o)).length;
   const mod = tdMod(), dashOk = DESK_MQ.matches && tdHk() && !TD.only, onDash = TD.dash && dashOk;
-  const stat = (n, en, es, c) => `<div class="tdst" style="--c:${c}"><b>${n}</b><span>${esc(L2(en, es))}</span></div>`;
+  const stat = k => { const [en, es, c] = TDL_T[k], n = sts[k].length; return `<button type="button" class="tdst" data-tdl="${k}" aria-haspopup="dialog" style="--c:${c}"><b>${n}</b><span>${esc(L2(en, es))}</span></button>`; };
   el.className = 'tdhead'; el.setAttribute('data-noi18n', '');
-  el.innerHTML = `<div class="tdstats">${stat(open, 'Open', 'Abiertas', 'var(--accent)')}${stat(prog, 'In progress', 'En proceso', 'var(--high)')}${stat(done, 'Completed today', 'Completadas hoy', 'var(--ok)')}
+  el.innerHTML = `<div class="tdstats">${stat('open')}${stat('prog')}${stat('done')}
       ${dashOk ? `<button type="button" class="btn tdboard" data-tdgo="${onDash ? 'list' : 'dash'}">${onDash ? '☰ ' + esc(L2('List', 'Lista')) : '▦ ' + esc(L2('Board view', 'Tablero'))}</button>` : ''}
       <button type="button" class="btn pri tdnew" data-tdgo="new">＋ ${esc(L2('New task', 'Nueva tarea'))}</button></div>
     ${onDash ? '' : `<div class="filters tdchips" role="group" aria-label="${esc(L2('Department', 'Departamento'))}">
@@ -17969,6 +17979,7 @@ setTab = function(t){
   if (v === 'todo') tdRender(); else tdHeadPaint();
 };
 function tdClick(e){
+  const n = e.target.closest('[data-tdl]'); if (n) return tdlOpen(n.dataset.tdl);
   const g = e.target.closest('[data-tdgo]');
   if (g) { const a = g.dataset.tdgo;
     if (a === 'dash' || a === 'list') { TD.dash = a === 'dash'; return setTab('todo'); }
@@ -24387,6 +24398,67 @@ document.addEventListener('click', e => {
   const key = Object.keys(d)[0]; rpRender(); const n = $(`#rpBody [data-${key}="${d[key]}"]`); if (n) n.focus({preventScroll: true});
 });
 setInterval(() => { if (S.me && S.tab === 'rparity' && !document.hidden && $('#modal').hidden && !RP.mark.size) rpLoad(); }, 300e3);
+
+/* 2.25.47 To-Do counters (Franklin, Dec 27): Open, In progress and Completed today are buttons. Each one opens a window with the
+   orders behind its number: same department, same rule and same data as the count, so the list and the number always agree. */
+if (XON) [['Tap an order to see everything about it.', 'Toque um pedido para ver tudo sobre ele.', 'Peze yon demann pou wè tout bagay sou li.'],
+  ['No open orders right now.', 'Nenhum pedido aberto agora.', 'Pa gen demann ouvè kounye a.'], ['Nothing in progress right now.', 'Nada em andamento agora.', 'Pa gen anyen k ap fèt kounye a.'],
+  ['Nothing completed yet today.', 'Nada concluído hoje ainda.', 'Pa gen anyen ki fini jodi a ankò.'], ['Back to ', 'Voltar para ', 'Retounen nan '], ['Completed by ', 'Concluído por ', 'Fini pa '],
+  ['Requested by ', 'Pedido por ', 'Moun ki mande l: '], ['took ', 'levou ', 'li pran '], ['Room ', 'Quarto ', 'Chanm '], ['No room', 'Sem quarto', 'San chanm'], ['Close', 'Fechar', 'Fèmen'],
+  ['Open', 'Abertos', 'Ouvè'], ['In progress', 'Em andamento', 'Ap fèt'], ['Completed today', 'Concluídos hoje', 'Fini jodi a'], ['All', 'Todos', 'Tout']
+].forEach(([k, p, h]) => { k = k.trim(); if (!XMAP.has(k)) XMAP.set(k, (XI ? h : p).trim()); });
+const TDL = {k: ''};
+const tdlSort = l => l.map(o => ({o, p: prioOf(o)})).sort((a, b) => b.p.score - a.p.score || startAt(a.o) - startAt(b.o)).map(x => x.o);
+// the finished ones: where, what, who asked, who did it, when and how long it took
+function tdlDone(o){
+  const mt = o.category === 'maintenance', what = mt ? o.details || String(o.summary || '').replace(/^[^:]{1,40}:\s*/, '') : o.summary || o.details || '', by = o.done_by || o.assigned_name || '';
+  const cat = mt ? engCatLabel(engCatOf(o)) : L2(...(TD_DEPS.find(d => d[0] === o.category) || ['', CATS[o.category] || '', CATS[o.category] || '']).slice(1));
+  const note = !mt && o.details && o.details !== what ? o.details : '';
+  return `<div class="li engrow tdlr" role="button" tabindex="0" data-tdlo="${esc(o.id)}"><span class="engst ok" aria-hidden="true">✓</span><div class="grow">
+    <div class="t1" data-noi18n><span class="engwhere">${esc(!o.room && stRooms(o) ? stRooms(o).join(', ') : engWhere(o))}</span> · ${esc(cat)}${gTag(o)}</div>
+    <div class="engwhat"${mt ? ' data-noi18n' : ''}>${esc(what)}</div>${note ? `<div class="engwhat" data-noi18n>${esc(note)}</div>` : ''}
+    <div class="t2" data-noi18n>${by ? esc(L2('Completed by ', 'Completada por ') + by) + ' · ' : ''}${esc(fmtTime(o.done_at))}</div>
+    <div class="t2" data-noi18n>${esc(L2('Requested by ', 'Pedida por ') + o.author)}</div>
+    <div class="t2" data-noi18n><span class="engtk">${esc(o.ticket)}</span> · ${esc(L2('took ', 'tardó ') + durTxt(workMs(o, o.done_at, o.created_at)))}</div></div></div>`;
+}
+const tdlLive = o => tdCard(o).replace('<div class="oact">', () => `<div class="tdlby" data-noi18n>${esc(L2('Requested by ', 'Pedida por ') + o.author)} · ${esc(fmtFull(o.created_at))}</div><div class="oact">`);
+function tdlHtml(k){
+  const s = tdStat()[k], t = TDL_T[k], d = TD_DEPS.find(x => x[0] === tdDep()), sub = [S.hotel ? hotelShort(S.hotel.id) : '', d ? L2(d[1], d[2]) : ''].filter(Boolean).join(' · ');
+  const list = k === 'done' ? s.slice().sort((a, b) => b.done_at - a.done_at) : tdlSort(s);
+  return `<h2 data-noi18n style="--c:${t[2]}"><i class="tdldot" aria-hidden="true"></i>${esc(L2(t[0], t[1]))} · ${list.length}</h2><p class="hint" data-noi18n>${esc(sub)}${list.length ? '<br>' + esc(L2('Tap an order to see everything about it.', 'Toca una orden para ver todo su detalle.')) : ''}</p>
+    ${list.length ? list.map(k === 'done' ? tdlDone : tdlLive).join('') : `<div class="qempty" data-noi18n>${esc(L2(t[3], t[4]))}</div>`}`;
+}
+function tdlOpen(k){
+  if (!TDL_T[k] || !S.me) return; TDL.k = k; tdHeadPaint();
+  openModal(`<div class="tdlbox"><div id="tdlList"></div><div class="btnrow tdlend"><button class="btn" type="button" data-close data-noi18n>${esc(L2('Close', 'Cerrar'))}</button></div></div>`);
+  TDL.h = ''; tdlPaint();
+}
+// while the window is open it follows the orders: one that is started or finished moves out of the list by itself
+function tdlPaint(again){
+  const el = document.getElementById('tdlList'); if (!el || !S.me || $('#modal').hidden) return;
+  const h = tdlHtml(TDL.k); if (h === TDL.h && !again) return; TDL.h = h; el.innerHTML = h;
+}
+function tdlDetail(id){
+  const k = TDL.k; orderDetail(id);
+  const rows = document.querySelectorAll('#modalBody.odet > .btnrow'), row = rows[rows.length - 1]; if (!row) return;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.dataset.tdlback = k; b.setAttribute('data-noi18n', '');
+  b.textContent = '‹ ' + L2('Back to ', 'Volver a ') + L2(TDL_T[k][0], TDL_T[k][1]); row.insertBefore(b, row.firstChild); $('#modalBody').scrollTop = 0;
+}
+const tdlRawCount = tdCount;
+tdCount = function(){ tdlRawCount(); try { if (S.tab === 'orders' && TD.dash) tdHeadPaint(); tdlPaint(); } catch {} };
+$('#modalBody').addEventListener('click', e => {
+  const bk = e.target.closest('[data-tdlback]'); if (bk) return tdlOpen(bk.dataset.tdlback);
+  if (!e.target.closest('#tdlList')) return;
+  const b = e.target.closest('button');
+  if (!b) { const c = e.target.closest('[data-tdlo], .order'); if (c && !String(getSelection && getSelection()).trim()) tdlDetail(c.dataset.tdlo || c.dataset.id); return; }
+  const d = b.dataset; if (!(d.engmap || d.room || d.photos || d.act)) return; e.stopPropagation();
+  if (d.engmap) { closeModal(); return engMap(d.engmap); }
+  if (d.room) return roomHistory(d.room);
+  if (d.photos) return showPhotos(d.photos);
+  if (d.act === 'more') return moreMenu(d.id);
+  b.disabled = true; orderAction(d.id, d.act).then(() => tdlPaint(true));
+});
+$('#modalBody').addEventListener('keydown', e => { const r = e.target.matches && e.target.matches('[data-tdlo]') && e.target; if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tdlDetail(r.dataset.tdlo); } });
 
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();

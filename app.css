@@ -7074,3 +7074,24 @@ html.rb2 .tdc .order{border-radius:16px}
   .rp-r td{display:block;border:0;padding:0;box-shadow:none!important}.rp-r .site{grid-area:1/1}.rp-r .now{grid-area:1/2}.rp-r .pub{grid-area:2/1;text-align:left}.rp-r .dif{grid-area:2/2;text-align:right}.rp-r .pro{grid-column:1/-1}.rp-r .pro.no{display:none}.rp-r .lnk{grid-column:1}.rp-r .rev{grid-column:2}
   .rp-r .pub::before,.rp-r .pro::before{content:attr(data-l) ": ";color:var(--ink-3)}.rp-t .now b{font-size:21px}
 }}
+/* 2.25.47 To-Do counters as buttons + the window with their orders */
+button.tdst{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s,background .12s}
+button.tdst span{white-space:normal;overflow:visible;line-height:1.25}
+button.tdst::after{content:"";position:absolute;top:16px;right:12px;width:7px;height:7px;border:solid var(--ink-3);border-width:2px 2px 0 0;transform:rotate(45deg)}
+button.tdst:active{transform:scale(.97);background:var(--surface-2)}
+@media (hover:hover){button.tdst:hover{background:color-mix(in srgb,var(--c) 7%,var(--surface))}}
+button.tdst:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:1px}
+.dialog:has(>.tdlbox){width:min(620px,100%);padding-bottom:0}
+.tdlbox h2{display:flex;align-items:center;gap:9px;margin:0 0 4px}
+.tdldot{flex:none;width:11px;height:11px;border-radius:50%;background:var(--c)}
+.tdlbox .hint{margin:0 0 12px;line-height:1.45}
+.tdlbox .tdc,.tdlbox .tdlr{margin-bottom:10px}
+.tdlbox .order{box-shadow:inset 4px 0 0 var(--line);background:var(--surface-2)}
+.tdlbox .order.p-urgent{box-shadow:inset 4px 0 0 var(--urgent)}.tdlbox .order.p-high{box-shadow:inset 4px 0 0 var(--high)}
+.tdlbox .oquote{white-space:normal;overflow:visible;overflow-wrap:anywhere;font-size:13.5px;color:var(--ink-2)}
+.tdlbox .oact button:not(.done):not(.start):not(.pause){background:var(--surface)}
+.tdlby{font-size:12.5px;color:var(--ink-2);margin-top:4px}
+.tdlr:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent)}
+.tdlend{position:sticky;bottom:0;background:var(--surface);padding:12px 0 18px;margin:0}
+.tdlend .btn{flex:1;min-height:46px}
+@media (max-width:640px){.scrim:has(.tdlbox){padding:12px}.dialog:has(>.tdlbox){padding:20px 14px 0}.tdlbox .order{grid-template-columns:54px minmax(0,1fr);gap:10px;padding:12px}button.tdst::after{top:13px;right:9px}}
