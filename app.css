@@ -7047,6 +7047,11 @@ html.rb2 .tdc .order{border-radius:16px}
 .rp-rv{border:1px solid var(--accent);background:var(--surface);color:var(--accent);font:inherit;font-weight:700;border-radius:12px;min-height:44px;padding:0 13px;cursor:pointer;white-space:nowrap}.rp-rv:disabled{opacity:.55}
 .rp-rv span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}.rp-rv i{flex:none;width:17px;height:17px;border:2px solid currentColor;border-radius:5px;display:inline-grid;place-items:center;font:800 12px/1 var(--f-body)}
 .rp-rv.done{border-color:var(--ok);background:var(--ok-soft);color:var(--ok);text-align:left;line-height:1.25;padding:6px 12px;white-space:normal}.rp-rv.done i{background:var(--ok);border-color:var(--ok);color:var(--surface)}.rp-rv.done small{display:block;font-size:12.5px;font-weight:500;color:var(--ink-2)}
+.rpb-dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:4px 0 12px}.rpb-dow button{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink-2);font:inherit;font-size:13.5px;font-weight:700;padding:0;cursor:pointer}
+.rpb-dow button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}.rpb-err{color:var(--urgent);font-size:14px;font-weight:600;margin:0}.rpb-err:empty{display:none}
+.rp-bar h2{margin:0}.rp-bar .grid2{margin-top:12px}.rp-bar h3{margin:18px 0 4px;font-size:15px}.rp-bar .rp-hs b{color:var(--ink)}.rp-bar .rpb-no b,.rp-bar .rpb-no td{color:var(--high)}#modalBody:has(>.rp-bar){width:min(560px,100%)}
+.rp-days i{white-space:nowrap}
+.rp-bar .btnrow{margin-top:14px}#rpBody .enghead:has([data-rpbar]){flex-wrap:wrap}#rpBody .enghead:has([data-rpbar]) .grow{flex:1 1 320px}#rpBody .enghead:has([data-rpbar]) .btn{align-self:center;display:inline-flex;align-items:center;justify-content:center}
 .rp-foot{font-size:13px;color:var(--ink-2);margin:12px 2px 0;max-width:80ch}.rp-foot p{margin:0 0 5px}
 #modalBody:has(>.rp-det){width:min(620px,100%)}#modalBody:has(>.rp-rep){width:min(960px,100%)}
 .rp-dh{display:flex;align-items:center;gap:11px}.rp-dh .rp-lg{width:40px;height:40px;border-radius:10px;font-size:18px}.rp-dh h2{margin:0}.rp-dh p,.rp-mut{margin:2px 0 0;font-size:13.5px;color:var(--ink-3)}
