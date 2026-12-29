@@ -4473,7 +4473,7 @@ const L2 = (en, es) => LANG === 'es' ? es : XON ? xl(en) : en;
    The order is kept in this browser for the signed-in user (localStorage), so nothing changes for anyone else. */
 const RO = {}, RO_VIEWS = {kpi: () => kpiRender(), dash: () => dashRender()};
 const roSt = v => RO[v] || (RO[v] = {on: false, draft: null, def: [], drag: false, pending: false});
-const roKey = v => 'sc.order.' + v + '.' + (S.me ? S.me.id : '');
+const roKey = v => 'sc.order.' + v + '.' + (S.me ? S.me.id : '') + (v === 'kpi' && KPI.data && KPI.data.grp === null && S.hotel ? '.' + S.hotel.id : ''); // a hotel on its own keeps its own order
 const roSaved = v => { const a = ls.get(roKey(v), null); return Array.isArray(a) && a.every(k => typeof k === 'string') ? a : null; };
 const roDesk = () => window.matchMedia('(min-width:900px)').matches;
 const roOne = () => !window.matchMedia('(min-width:640px)').matches;   // one column of cards: the arrows go up and down
@@ -4746,8 +4746,12 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.60';
+const APP_VERSION = '2.25.61';
 const CHANGES = [
+  {v: '2.25.61', d: '2026-12-28', en: ['KPI has a new look: your four numbers on top, and tapping one draws it day by day against last year.', 'New: what moved the revenue. It shows how much came from selling more or fewer rooms, and how much from the rate.', 'On the books shows each night of the next two weeks, with the rooms left and the ADR.'],
+    es: ['KPI tiene una vista nueva: tus cuatro números arriba, y al tocar uno lo ves día por día contra el año pasado.', 'Nuevo: qué movió el ingreso. Dice cuánto vino de vender más o menos cuartos y cuánto de la tarifa.', 'En libros muestra cada noche de las próximas dos semanas, con los cuartos libres y el ADR.'],
+    pt: ['O KPI tem um visual novo: seus quatro números em cima e, ao tocar em um, você o vê dia a dia contra o ano passado.', 'Novo: o que mudou a receita. Mostra quanto veio de vender mais ou menos quartos e quanto da tarifa.', 'Reservado mostra cada noite das próximas duas semanas, com os quartos livres e o ADR.'],
+    ht: ['KPI gen yon nouvo aparans: kat chif ou yo anlè, epi lè w touche youn ou wè l jou pa jou parapò ak ane pase.', 'Nouvo: sa ki fè revni an chanje. Li montre konbyen ki soti nan vann plis oswa mwens chanm, ak konbyen ki soti nan tarif la.', 'Sou liv yo montre chak nwit nan de semèn k ap vini yo, ak chanm ki rete yo ak ADR la.']},
   {v: '2.25.60', d: '2026-12-28', en: ['Rate Parity: Seasons-Kissimmee shows only its own rates, compared with its own BAR: the rate on the hotel’s website.', 'New button for managers there: Load BAR, by dates and days of the week. The one you load always wins. A night without a BAR says so and has no color.'],
     es: ['Rate Parity: Seasons-Kissimmee muestra solo sus tarifas, comparadas con su propio BAR: la tarifa de la página del hotel.', 'Botón nuevo ahí para gerentes: Cargar BAR, por fechas y días de la semana. El que cargues siempre gana. Una noche sin BAR lo dice y no lleva color.'],
     pt: ['Rate Parity: o Seasons-Kissimmee mostra só as suas tarifas, comparadas com o seu próprio BAR: a tarifa do site do hotel.', 'Botão novo ali para os gerentes: Load BAR, por datas e dias da semana. O que você carregar sempre vale. Uma noite sem BAR avisa e fica sem cor.'],
@@ -10787,23 +10791,27 @@ function kpiLatest(D){
 }
 // 1.26.0: each hotel keeps its own color everywhere (the band on its card, its line, its bar, its slice)
 const kpHC = id => fsHC(id);
-function kpiRing(v, c){
-  const C = 2 * Math.PI * 19, f = Math.max(0, Math.min(100, +v || 0)) / 100;
-  return `<svg class="kpring" viewBox="0 0 46 46" aria-hidden="true"><circle class="bg" cx="23" cy="23" r="19"/><circle class="fg" cx="23" cy="23" r="19" style="stroke:${c}" stroke-dasharray="${(C * f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 23 23)"/></svg>`;
+/* ===== 2.25.61 The KPI view. One card leads: the hotel you are in, or all the hotels of its group together. Its four numbers pick what the
+   chart under them draws, day by day, this year over last year. Then what moved the revenue (rooms sold or rate), the last days in a table,
+   and what is on the books. Whatever a hotel's system doesn't report is left out, never drawn as a blank. ===== */
+const kxL = (en, es, pt, ht) => hmL4(en, es, pt, ht);
+const kxPms = () => { const id = S.hotel && S.hotel.id, h = (S.hotels || []).find(x => x.id === id) || S.hotel || {}; return h.pms || (KPI.data && KPI.data.grp === null ? 'PMS' : 'SynXis'); };
+const kxN = k => ({occ: kxL('Occupancy', 'Ocupación', 'Ocupação', 'Okipasyon'), adr: 'ADR', revpar: 'RevPAR', room_rev: kxL('Room revenue', 'Ingreso de cuartos', 'Receita de quartos', 'Revni chanm')})[k];
+// each hotel keeps its color; one added later has no dark version of its own, so the dark theme lightens it here
+const kxHC = id => FS_BASE3.includes(id) ? kpHC(id) : `color-mix(in srgb,${kpHC(id)} var(--kx-mix),#fff)`;
+const kxShort = {month: 'short', day: 'numeric'};
+const kxHas = (list, k, p) => list.some(v => v && v[k] && v[k][p] != null);
+const kxLy = () => kxL('Last year', 'Año pasado', 'Ano passado', 'Ane pase');
+const kxTy = () => kxL('This year', 'Este año', 'Este ano', 'Ane sa a');
+const kxAll = n => kxL(`All ${n} hotels`, `Los ${n} hoteles`, `Os ${n} hotéis`, `Tout ${n} otèl yo`);
+// against last year: points for occupancy, percent for money. Nothing when either side is missing
+function kxDelta(k, a, b, bare){
+  if (a == null || b == null || (k !== 'occ' && !+b)) return '';
+  const d = k === 'occ' ? a - b : (a - b) / Math.abs(b) * 100, n = Math.abs(d).toLocaleString(LOC(), {maximumFractionDigits: 1});
+  const flat = +Math.abs(d).toFixed(1) === 0, up = d > 0;
+  return `<span class="kxd ${flat ? 'eq' : up ? 'up' : 'down'}${bare ? ' bare' : ''}">${flat ? '' : `<i aria-hidden="true">${up ? '▲' : '▼'}</i><span class="kxvh">${up ? kxL('up', 'sube', 'sobe', 'monte') : kxL('down', 'baja', 'cai', 'desann')} </span>`}${n}${k === 'occ' ? (bare ? '' : ' pts') : '%'}</span>`;
 }
-function kpiCard(title, list, rep, p, opts){
-  const cy = kpiCalc(list, p), ly = kpiCalc(list, p, true); if (!cy) return '';
-  const c = opts.total ? 'var(--accent)' : kpHC(opts.hotel);
-  const tile = k => { const [f, en, es] = KPI_M[k];
-    return `<div class="kpt${k === 'occ' ? ' kpocc' : ''}"><div class="kptl">${esc(L2(en, es))}</div><div class="kptn">${f(cy[k])}</div>${k === 'occ' ? kpiRing(cy.occ, c) : ''}<div class="kptly">${L2('Last year', 'Año pasado')} ${f(ly && ly[k])} ${kpiDelta(k, cy[k], ly && ly[k])}</div></div>`; };
-  const facts = [[L2('Occupied', 'Ocupados'), `${kpiInt(cy.occupied)} ${L2('of', 'de')} ${kpiInt(cy.rentable)}`], [L2('Total revenue', 'Ingreso total'), kpiMoney0(cy.hotel_rev)],
-    ['OOO', kpiInt(cy.ooo)], ['Comps', kpiInt(cy.comp)], [L2('Bookings made', 'Reservas hechas'), kpiInt(cy.made)], [L2('Cancellations', 'Cancelaciones'), kpiInt(cy.cancel)],
-    ['No show', kpiInt(cy.noshow)], ['Walk-in', kpiInt(cy.walkin)]];
-  return `<div class="kpcard${opts.total ? ' kptot' : ''}"${opts.hotel ? ` data-kph="${esc(opts.hotel)}"` : ''}>
-    <div class="kph kpband"${opts.hotel ? ` data-h="${esc(opts.hotel)}"` : ''}><b>${esc(title)}</b>${opts.hotel ? `<span class="kpcode">${esc(opts.hotel)}</span>` : ''}${rep}</div>
-    <div class="kptiles">${['occ', 'adr', 'revpar', 'room_rev'].map(tile).join('')}</div>
-    <div class="kpfacts">${facts.filter(x => !opts.alt || !/^—/.test(x[1])).map(([l, v]) => `<span><i>${esc(l)}</i> ${v}</span>`).join('')}</div></div>`;
-}
+const kxMoneyS = v => (Math.round(v) === 0 ? '' : v < 0 ? '−' : '+') + kpiMoney0(Math.abs(Math.round(v)));
 // a smooth line through the points (no overshoot past the next point)
 function kpiSmooth(pts){
   if (pts.length < 2) return pts.length ? `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}` : '';
@@ -10816,166 +10824,213 @@ function kpiSmooth(pts){
   }
   return d;
 }
-function kpiChart(D, hotels, metric){
-  const all = (D.days || []).map(r => r.day), last = all.reduce((m, d) => d > m ? d : m, ''); if (!last) return '';
-  const first = all.reduce((m, d) => d < m ? d : m, last), from = first > kpiAdd(last, -29) ? first : kpiAdd(last, -29), days = [];
-  for (let d = from; d <= last; d = kpiAdd(d, 1)) days.push(d);
-  const at = new Map((D.days || []).map(r => [r.hotel + '|' + r.day, r.v]));
-  const series = hotels.map(h => ({h, c: kpHC(h.id), pts: days.map(d => { const v = at.get(h.id + '|' + d); return v && v[metric] ? +v[metric][0] : null; })}));
-  const vals = series.flatMap(s => s.pts).filter(v => v != null); if (vals.length < 2 || days.length < 2) return `<div class="dnone">${L2('The trend shows once there are two days of reports.', 'La tendencia sale cuando haya reportes de dos días.')}</div>`;
-  const bw = ($('#kpBody') || {}).clientWidth || 640, W = Math.round(Math.max(300, Math.min(1120, bw - 34))), H = W < 500 ? 210 : 260, L = 46, R = 14, T = 14, B = 26;
-  let lo = Math.min(...vals), hi = Math.max(...vals);
-  if (metric === 'occ') { hi = 100; lo = Math.max(0, Math.floor((lo - 8) / 10) * 10); } else { const st = Math.pow(10, Math.floor(Math.log10(hi || 1))) / 2; lo = Math.max(0, Math.floor(lo * 0.9 / st) * st); hi = Math.ceil(hi * 1.05 / st) * st || 1; }
-  const x = i => L + i * (W - L - R) / (days.length - 1), y = v => T + (H - T - B) * (1 - (v - lo) / ((hi - lo) || 1));
-  const grid = [0, .25, .5, .75, 1].map(t => lo + (hi - lo) * t), ax = v => metric === 'occ' ? Math.round(v) + '%' : '$' + Math.round(v).toLocaleString(LOC());
-  const defs = series.map((s, j) => `<linearGradient id="kpgr${j}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:${s.c};stop-opacity:.13"/><stop offset="1" style="stop-color:${s.c};stop-opacity:0"/></linearGradient>`).join('');
-  const lines = series.map((s, j) => { const segs = []; let cur = [];
-    s.pts.forEach((v, i) => { if (v == null) { if (cur.length) segs.push(cur); cur = []; } else cur.push([x(i), y(v)]); }); if (cur.length) segs.push(cur);
-    return segs.map(g => { const d = kpiSmooth(g), base = (H - B).toFixed(1);
-      const area = g.length > 1 ? `<path d="${d} L${g[g.length - 1][0].toFixed(1)} ${base} L${g[0][0].toFixed(1)} ${base} Z" fill="url(#kpgr${j})" stroke="none"/>` : '';
-      return `${area}<path d="${d}" fill="none" style="stroke:${s.c}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>${g.length === 1 ? `<circle cx="${g[0][0].toFixed(1)}" cy="${g[0][1].toFixed(1)}" r="3" style="fill:${s.c}"/>` : ''}`; }).join(''); }).join('');
-  const every = Math.max(1, Math.ceil(days.length / (W < 500 ? 4 : 8)));
-  const xl = days.map((d, i) => (i % every === 0 && days.length - 1 - i >= every / 2) || i === days.length - 1 ? `<text x="${x(i).toFixed(1)}" y="${H - 6}" text-anchor="${i === days.length - 1 ? 'end' : i === 0 ? 'start' : 'middle'}">${esc(kpiDayLbl(d, {month: 'short', day: 'numeric'}))}</text>` : '').join('');
-  KPI.cht = {days, series, metric, W, L, R, T, B, H, lo, hi};
-  return `<div class="kpwrapc"><svg class="kpchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(L2(KPI_M[metric][1], KPI_M[metric][2]))}"><defs>${defs}</defs>
-    ${grid.map(g => `<line x1="${L}" x2="${W - R}" y1="${y(g).toFixed(1)}" y2="${y(g).toFixed(1)}" class="kpg"/><text x="${L - 8}" y="${(y(g) + 4).toFixed(1)}" text-anchor="end">${ax(g)}</text>`).join('')}
-    ${xl}${lines}<line class="kpmark" x1="0" x2="0" y1="${T}" y2="${H - B}" visibility="hidden"/>${series.map((s, j) => `<circle class="kphv" data-j="${j}" r="5" style="fill:var(--surface);stroke:${s.c}" stroke-width="3" visibility="hidden"/>`).join('')}
-    <rect class="kphit" x="${L}" y="0" width="${W - L - R}" height="${H}" fill="transparent"/></svg><div class="kptip" hidden></div></div>
-    <div class="kplegend">${series.map(s => `<span><i style="background:${s.c}"></i>${esc(hotelShort(s.h.id))}</span>`).join('')}</div>`;
+// the days a period draws: yesterday, the 30 days up to it; the month, its days; the year, every daily report on file
+function kxRange(D, p, newest){
+  const first = (D.days || []).reduce((m, r) => r.day < m ? r.day : m, newest); let from = p === 0 ? kpiAdd(newest, -29) : p === 1 ? newest.slice(0, 8) + '01' : first;
+  if (p === 1 && newest.slice(8) < '03') from = kpiAdd(newest, -29); // the month has barely started: two points don't make a line
+  if (from < first) from = first; const days = []; for (let d = from; d <= newest; d = kpiAdd(d, 1)) days.push(d); return days;
 }
-// move the dashed marker and the value pill to the day under the pointer
-function kpiHover(wrap, clientX){
+// one number per day for these hotels together; a day that lacks one of them has no number, so the line breaks instead of dropping
+function kxPts(D, ids, days, metric, ly){
+  const at = new Map((D.days || []).map(r => [r.hotel + '|' + r.day, r.v]));
+  return days.map(d => { const list = ids.map(id => at.get(id + '|' + d)); if (!list.every(Boolean)) return null; const c = kpiCalc(list, 0, ly); return c && c[metric] != null && !(metric !== 'occ' && ly && !+c[metric]) ? +c[metric] : null; });
+}
+const kxSegs = (pts, x, y) => { const segs = []; let cur = []; pts.forEach((v, i) => { if (v == null) { if (cur.length) segs.push(cur); cur = []; } else cur.push([x(i), y(v)]); }); if (cur.length) segs.push(cur); return segs; };
+// round numbers for the scale
+function kxScale(vals, metric){
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (metric === 'occ') { lo = Math.max(0, Math.floor((lo - 5) / 20) * 20); return {lo, hi: 100, ticks: (100 - lo) / 20 > 3 && lo === 0 ? [0, 25, 50, 75, 100] : Array.from({length: (100 - lo) / 20 + 1}, (_, i) => lo + i * 20)}; }
+  if (metric === 'room_rev') lo = 0; const raw = ((hi - lo) || hi || 1) / 4, m = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 2, 2.5, 5, 10].map(k => k * m).find(s => s >= raw && (s >= 1 || s === .5)) || 1;
+  lo = Math.max(0, Math.floor(lo / step) * step); hi = Math.ceil(hi / step + .001) * step; const ticks = []; for (let t = lo; t <= hi + step / 1e3; t += step) ticks.push(t); return {lo, hi, ticks};
+}
+const kxW = () => Math.round(Math.max(236, Math.min(1180, (($('#kpBody') || {}).clientWidth || 640)))); // the width the cards have
+function kxChart(D, hotels, days, metric, p, scope){
+  const cmp = scope === 'cmp' && hotels.length > 1, one = hotels.find(h => h.id === scope), hs = one ? [one] : hotels, c = one || hotels.length === 1 ? kxHC(hs[0].id) : 'var(--accent)';
+  const series = cmp ? hotels.map(h => ({n: hotelShort(h.id), s: h.id, c: kxHC(h.id), pts: kxPts(D, [h.id], days, metric)}))
+    : [{n: kxTy(), c, main: true, pts: kxPts(D, hs.map(h => h.id), days, metric)}, {n: kxLy(), c: 'var(--kx-ly)', ly: true, pts: kxPts(D, hs.map(h => h.id), days, metric, true)}].filter(s => s.pts.some(v => v != null));
+  const vals = series.flatMap(s => s.pts).filter(v => v != null); KPI.cht = null;
+  if (!series.length || series[0].pts.filter(v => v != null).length < 2) return `<p class="kxnone">${esc(kxL('The line starts once there are two days of reports.', 'La línea empieza cuando haya reportes de dos días.', 'A linha começa quando houver relatórios de dois dias.', 'Liy lan kòmanse lè gen rapò pou de jou.'))}</p>`;
+  const phone = kxW() < 560, W = kxW() - (phone ? 24 : 44), H = phone ? 208 : 268, f = KPI_M[metric][0], fl = v => metric === 'room_rev' ? kpiMoney0(v) : f(v), {lo, hi, ticks} = kxScale(vals, metric);
+  const ax = v => metric === 'occ' ? v + '%' : metric === 'room_rev' && hi >= 10000 && v ? '$' + (v / 1000).toLocaleString(LOC(), {maximumFractionDigits: 1}) + 'k' : '$' + v.toLocaleString(LOC(), {maximumFractionDigits: 1});
+  const L = metric === 'room_rev' ? 48 : 42, R = cmp ? 38 : Math.max(50, 16 + 7.4 * Math.max(...series.map(s => fl(s.pts[s.pts.length - 1] || 0).length))), T = 14, B = 28, x = i => L + (days.length > 1 ? i * (W - L - R) / (days.length - 1) : 0), y = v => T + (H - T - B) * (1 - (v - lo) / ((hi - lo) || 1)), base = H - B;
+  let gaps = false; // days with no report: a dotted bridge from one stretch to the next, and no shade, so nobody reads a number there
+  const draw = [...series].reverse().map(s => kxSegs(s.pts, x, y).map((g, gi, all) => { const d = kpiSmooth(g), q = all[gi + 1]; if (q) gaps = true;
+    return `${q ? `<path class="kxgap" d="M${g[g.length - 1].map(v => v.toFixed(1)).join(' ')} L${q[0].map(v => v.toFixed(1)).join(' ')}" style="stroke:${s.c}"/>` : ''}${s.main && all.length === 1 && g.length > 1 ? `<path class="kxarea" d="${d} L${g[g.length - 1][0].toFixed(1)} ${base} L${g[0][0].toFixed(1)} ${base} Z" style="fill:${s.c}"/>` : ''}<path class="kxl${s.ly ? ' ly' : ''}" d="${d}" style="stroke:${s.c}"/>${g.length === 1 || (days.length <= 10 && !s.ly) ? g.map(q => `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="3.2" style="fill:${s.c}"/>`).join('') : ''}`; }).join('')).join('');
+  // the last value sits beside the end of its line; two that would touch keep only the first
+  const endY = series.map(s => s.pts[s.pts.length - 1]).filter(v => v != null).map(y).sort((a, b) => a - b), tight = cmp && endY.some((v, i) => i && v - endY[i - 1] < 15), placed = [], ends = series.map(s => { const i = days.length - 1, v = s.pts[i]; if (v == null) return ''; const yy = y(v), free = !tight && placed.every(q => Math.abs(q - yy) >= 15); if (free) placed.push(yy);
+    return `${s.ly ? '' : `<circle class="kxend" cx="${x(i).toFixed(1)}" cy="${yy.toFixed(1)}" r="4.5" style="fill:${s.c}"/>`}${free ? `<text class="kxev${s.ly ? ' ly' : ''}" x="${(x(i) + 9).toFixed(1)}" y="${(yy + 4).toFixed(1)}">${esc(cmp ? s.s : fl(v))}</text>` : ''}`; }).join('');
+  const room = Math.max(2, Math.floor((W - L - R) / 74)), every = Math.max(1, Math.ceil((days.length - 1) / room)), n = days.length - 1;
+  const xl = days.map((d, i) => (n - i) % every === 0 ? `<text x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="middle">${esc(kpiDayLbl(d, kxShort))}</text>` : '').join('');
+  KPI.cht = {days, series, metric, W, L, R, T, B, H, lo, hi, f: fl, cmp, i: n};
+  const name = `${kxN(metric)}, ${kpiDayLbl(days[0], kxShort)} – ${kpiDayLbl(days[n], kxShort)}`;
+  return `<div class="kxleg">${series.map(s => `<span><i class="${s.ly ? 'ly' : ''}" style="background:${s.c}"></i>${esc(s.n)}</span>`).join('')}${gaps ? `<span><i class="gap"></i>${esc(kxL('Days with no report', 'Días sin reporte', 'Dias sem relatório', 'Jou san rapò'))}</span>` : ''}</div>
+    <div class="kpwrapc" tabindex="0" role="group" aria-label="${esc(name + '. ' + kxL('Use the arrow keys to read each day.', 'Usa las flechas para leer cada día.', 'Use as setas para ler cada dia.', 'Sèvi ak flèch yo pou li chak jou.'))}"><svg class="kxchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(name)}">
+    ${ticks.map(t => `<line class="kxg" x1="${L}" x2="${W - R}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}"/><text x="${L - 8}" y="${(y(t) + 4).toFixed(1)}" text-anchor="end">${ax(t)}</text>`).join('')}
+    ${xl}${draw}${ends}<line class="kpmark" x1="0" x2="0" y1="${T}" y2="${base}" visibility="hidden"/>${series.map((s, j) => `<circle class="kphv" data-j="${j}" r="5" style="fill:${s.c}" visibility="hidden"/>`).join('')}
+    <rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/></svg><div class="kptip" aria-live="polite" hidden></div></div>`;
+}
+// the day under the pointer (or the arrow keys): a line, the dots and a small box with each value
+function kpiHover(wrap, clientX, key){
   const C = KPI.cht, svg = wrap && wrap.querySelector('svg'); if (!C || !svg) return;
-  const rc = svg.getBoundingClientRect(), px = (clientX - rc.left) * C.W / rc.width, step = (C.W - C.L - C.R) / (C.days.length - 1);
-  const i = Math.max(0, Math.min(C.days.length - 1, Math.round((px - C.L) / step))), xi = C.L + i * step;
-  const y = v => C.T + (C.H - C.T - C.B) * (1 - (v - C.lo) / ((C.hi - C.lo) || 1)), f = KPI_M[C.metric][0];
-  const mk = svg.querySelector('.kpmark'); mk.setAttribute('x1', xi); mk.setAttribute('x2', xi); mk.setAttribute('visibility', 'visible');
+  const rc = svg.getBoundingClientRect(), step = (C.W - C.L - C.R) / Math.max(1, C.days.length - 1), last = C.days.length - 1;
+  const i = Math.max(0, Math.min(last, key == null ? Math.round(((clientX - rc.left) * C.W / rc.width - C.L) / step) : C.i + key)), xi = C.L + i * step; C.i = i;
+  const y = v => C.T + (C.H - C.T - C.B) * (1 - (v - C.lo) / ((C.hi - C.lo) || 1)), mk = svg.querySelector('.kpmark');
+  mk.setAttribute('x1', xi); mk.setAttribute('x2', xi); mk.setAttribute('visibility', 'visible');
   svg.querySelectorAll('.kphv').forEach(c => { const v = C.series[+c.dataset.j].pts[i]; if (v == null) { c.setAttribute('visibility', 'hidden'); return; } c.setAttribute('cx', xi); c.setAttribute('cy', y(v)); c.setAttribute('visibility', 'visible'); });
-  const tip = wrap.querySelector('.kptip'), rows = C.series.filter(s => s.pts[i] != null);
-  if (!rows.length) { tip.hidden = true; return; }
-  tip.innerHTML = `<b>${esc(kpiDayLbl(C.days[i]))}</b>` + rows.map(s => `<span><i style="background:${s.c}"></i>${esc(hotelShort(s.h.id))} <strong>${f(s.pts[i])}</strong></span>`).join('');
+  const tip = wrap.querySelector('.kptip'), rows = C.series.filter(s => s.pts[i] != null), dl = C.cmp || C.series.length < 2 ? '' : kxDelta(C.metric, C.series[0].pts[i], C.series[1].pts[i]);
+  tip.innerHTML = `<b>${esc(kpiDayLbl(C.days[i]))}</b>` + (rows.length ? rows.map(s => `<span><i style="background:${s.c}"></i>${esc(s.n)} <strong>${C.f(s.pts[i])}</strong></span>`).join('') + (dl ? `<span class="kxtd">${dl}</span>` : '') : `<span>${esc(kxL('No report for this day', 'Sin reporte de este día', 'Sem relatório deste dia', 'Pa gen rapò pou jou sa a'))}</span>`);
   tip.hidden = false; const left = xi * rc.width / C.W, tw = tip.offsetWidth;
   tip.style.left = (left + 14 + tw < rc.width ? left + 14 : Math.max(0, left - 14 - tw)) + 'px';
 }
 function kpiHoverOff(wrap){ if (!wrap) return; const svg = wrap.querySelector('svg'); if (!svg) return;
   svg.querySelectorAll('.kpmark,.kphv').forEach(e => e.setAttribute('visibility', 'hidden')); const t = wrap.querySelector('.kptip'); if (t) t.hidden = true; }
-function kpiTable(D, hotels, metric){
-  const last = (D.days || []).reduce((m, r) => r.day > m ? r.day : m, ''); if (!last) return '';
-  const at = new Map((D.days || []).map(r => [r.hotel + '|' + r.day, r.v])), f = KPI_M[metric][0], rows = [];
-  for (let i = 0; i < 14; i++) { const d = kpiAdd(last, -i), list = hotels.map(h => at.get(h.id + '|' + d)); if (list.every(v => !v)) continue;
-    const tot = hotels.length > 1 && list.every(Boolean) ? kpiCalc(list, 0)[metric] : null;
-    rows.push(`<tr><td>${esc(kpiDayLbl(d))}</td>${list.map(v => `<td>${v && v[metric] ? f(v[metric][0]) : '—'}</td>`).join('')}${hotels.length > 1 ? `<td><b>${tot == null ? '—' : f(tot)}</b></td>` : ''}</tr>`); }
-  return `<details class="kpmore"><summary>${L2('See day by day', 'Ver día por día')}</summary><div class="dtwrap"><table class="dtable dnum kptable"><thead><tr><th>${L2('Day', 'Día')}</th>${hotels.map(h => `<th>${esc(hotelShort(h.id))}</th>`).join('')}${hotels.length > 1 ? `<th>Total</th>` : ''}</tr></thead><tbody>${rows.join('')}</tbody></table></div></details>`;
+// a small line of the last 14 days, with last year behind it
+function kxSpark(ty, ly, c, w, h, scale){
+  const v = scale || ty.concat(ly).filter(q => q != null), n = ty.length; if (ty.filter(q => q != null).length < 2) return ''; const lo = Math.min(...v), hi = Math.max(...v), x = i => 4 + i * (w - 9) / (n - 1), y = q => 4 + (h - 8) * (1 - (q - lo) / ((hi - lo) || 1)), last = ty[n - 1];
+  const p = (s, k, col) => kxSegs(s, x, y).filter(g => g.length > 1).map(g => `<path class="kxsl ${k}" d="${kpiSmooth(g)}" style="stroke:${col}"/>`).join('');
+  return `<svg class="kxspark" viewBox="0 0 ${w} ${h}" aria-hidden="true">${p(ly, 'ly', 'var(--kx-ly)')}${p(ty, '', c)}${last == null ? '' : `<circle cx="${x(n - 1).toFixed(1)}" cy="${y(last).toFixed(1)}" r="3" style="fill:${c}"/>`}</svg>`;
 }
-// room revenue of each hotel for the period, as a donut
-function kpiDonut(fresh, hotels, p){
-  const parts = hotels.map(h => { const r = fresh.find(x => x.hotel === h.id); const c = r && kpiCalc([r.v], p); return c && c.room_rev ? {h, v: +c.room_rev} : null; }).filter(Boolean);
-  const tot = parts.reduce((s, x) => s + x.v, 0); if (parts.length < 2 || !tot) return '';
-  const R = 62, C = 2 * Math.PI * R, gap = 3; let off = 0;
-  const arcs = parts.map(x => { const len = x.v / tot * C, a = `<circle cx="85" cy="85" r="${R}" fill="none" style="stroke:${kpHC(x.h.id)}" stroke-width="22" stroke-dasharray="${Math.max(0, len - gap).toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 85 85)"/>`; off += len; return a; }).join('');
-  return `<div class="card kpdonc"><div class="kptrh"><h3 class="srh">${L2('Room revenue by hotel', 'Ingreso de cuartos por hotel')}</h3></div>
-    <div class="kpdon"><svg viewBox="0 0 170 170" role="img" aria-label="${esc(L2('Room revenue by hotel', 'Ingreso de cuartos por hotel'))}">${arcs}
-      <text x="85" y="82" text-anchor="middle" font-size="21" font-weight="800">${kpiMoney0(tot)}</text><text class="kpdsm" x="85" y="102" text-anchor="middle">${esc(L2('the 3 hotels', 'los 3 hoteles').replace('3', parts.length))}</text></svg>
-    <div class="kpdonl">${parts.map(x => `<span><i class="kpdot" style="--hc:${kpHC(x.h.id)}"></i>${esc(hotelShort(x.h.id))}<b>${kpiMoney0(x.v)}</b><em>${Math.round(x.v / tot * 100)}%</em></span>`).join('')}</div></div></div>`;
+// the smaller counts of the report. One the hotel's system doesn't send is left out
+function kxFacts(list, p){
+  const g = k => { if (!list.every(v => v[k] && v[k][p] != null)) return null; return list.reduce((s, v) => s + +v[k][p], 0); }, occ = g('occupied'), of = g('rentable');
+  return [[p === 0 ? kxL('Rooms occupied', 'Cuartos ocupados', 'Quartos ocupados', 'Chanm okipe') : kxL('Room nights', 'Noches ocupadas', 'Diárias ocupadas', 'Nwit okipe'), occ == null ? null : `${kpiInt(occ)}${of == null ? '' : ` <small>${kxL('of', 'de', 'de', 'sou')} ${kpiInt(of)}</small>`}`],
+    [kxL('Out of order', 'Fuera de servicio', 'Fora de serviço', 'Pa an sèvis'), g('ooo')], [kxL('Guests', 'Huéspedes', 'Hóspedes', 'Envite'), g('guests')], [kxL('Comps', 'Cortesías', 'Cortesias', 'Gratis'), g('comp')],
+    [kxL('Bookings made', 'Reservas hechas', 'Reservas feitas', 'Rezèvasyon ki fèt'), g('made')], [kxL('Cancellations', 'Cancelaciones', 'Cancelamentos', 'Anilasyon'), g('cancel')], [kxL('No-shows', 'No shows', 'No-shows', 'No show'), g('noshow')], [kxL('Walk-ins', 'Walk-ins', 'Walk-ins', 'Walk-in'), g('walkin')],
+    [kxL('Total with tax', 'Total con impuestos', 'Total com impostos', 'Total ak taks'), g('hotel_rev') == null ? null : kpiMoney0(g('hotel_rev'))]]
+    .filter(x => x[1] != null).map(([l, v]) => `<div><dt>${esc(l)}</dt><dd>${typeof v === 'string' ? v : kpiInt(v)}</dd></div>`).join('');
 }
-// the chosen number, this year against last year, hotel by hotel
-function kpiVs(fresh, hotels, p, metric){
-  const f = KPI_M[metric][0], groups = hotels.map(h => { const r = fresh.find(x => x.hotel === h.id); if (!r) return null;
-    const a = kpiCalc([r.v], p), b = kpiCalc([r.v], p, true); return {n: hotelShort(h.id), id: h.id, a: a && a[metric], b: b && b[metric]}; }).filter(Boolean);
-  if (fresh.length > 1) { const a = kpiCalc(fresh.map(r => r.v), p), b = kpiCalc(fresh.map(r => r.v), p, true); groups.push({n: 'Total', id: '', a: a && a[metric], b: b && b[metric]}); }
-  const vals = groups.flatMap(g => [g.a, g.b]).filter(v => v != null).map(Number); if (!vals.length) return '';
-  const bw = ($('#kpBody') || {}).clientWidth || 640, W = Math.round(Math.max(300, Math.min(bw > 900 ? 620 : 1120, (bw > 900 ? bw * 0.58 : bw) - 34))), H = 210, T = 22, B = 28;
-  const hi = metric === 'occ' ? 100 : Math.max(...vals) * 1.12 || 1, gw = W / groups.length, bwid = Math.min(34, gw * 0.28), y = v => T + (H - T - B) * (1 - v / hi);
-  const narrow = gw < 120, lab = v => !narrow ? f(v).replace('.00', '') : metric === 'occ' ? Math.round(v) + '%' : metric === 'room_rev' ? '$' + (v / 1000).toLocaleString(LOC(), {maximumFractionDigits: 1}) + 'k' : '$' + Math.round(v);
-  const bar = (v, x, fill) => v == null ? '' : `<rect x="${x.toFixed(1)}" y="${y(+v).toFixed(1)}" width="${bwid.toFixed(1)}" height="${Math.max(2, H - B - y(+v)).toFixed(1)}" rx="${Math.min(9, bwid / 2).toFixed(1)}" style="fill:${fill}"/>
-    <text class="kpvl" x="${(x + bwid / 2).toFixed(1)}" y="${(y(+v) - 6).toFixed(1)}" text-anchor="middle"${narrow ? ' style="font-size:10px"' : ''}>${lab(v)}</text>`;
-  const svg = groups.map((g, i) => { const cx = gw * i + gw / 2;
-    return bar(g.a, cx - bwid - 3, 'var(--accent)') + bar(g.b, cx + 3, 'var(--accent-2)') + `<text class="kpvh" x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle">${esc(g.n)}</text>`; }).join('');
-  const mchips = `<div class="seg kpseg" role="group" aria-label="${esc(L2('Number', 'Número'))}">${Object.entries(KPI_M).map(([k, [, en, es]]) => `<button type="button" data-kpm="${k}" aria-pressed="${k === metric}">${esc(L2(en, es))}</button>`).join('')}</div>`;
-  return `<div class="card kpvsc"><div class="kptrh"><h3 class="srh">${esc(L2(KPI_M[metric][1] + ' against last year', KPI_M[metric][2] + ' contra el año pasado'))}</h3>${mchips}</div>
-    <div class="kpvleg"><span><i style="background:var(--accent)"></i>${L2('This year', 'Este año')}</span><span><i style="background:var(--accent-2)"></i>${L2('Last year', 'Año pasado')}</span></div>
-    <svg class="kpvs" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(L2('This year against last year', 'Este año contra el año pasado'))}"><line x1="0" x2="${W}" y1="${H - B}" y2="${H - B}" class="kpg" style="stroke:var(--line)"/>${svg}</svg></div>`;
+// the card that leads: the four numbers, and the chart of the one picked
+function kxHero(D, hotels, list, o){
+  const cy = kpiCalc(list, o.p), ly = kpiCalc(list, o.p, true), one = hotels.length === 1 ? hotels[0].id : null, c = one ? kxHC(one) : 'var(--accent)', ids = o.ids, m = KPI.metric, d14 = []; if (!cy) return '';
+  for (let i = 13; i >= 0; i--) d14.push(kpiAdd(o.newest, -i));
+  const cell = k => { const f = KPI_M[k][0], a = cy[k], b = ly && ly[k]; if (a == null) return '';
+    return `<button type="button" class="kxm" data-kpm="${k}" aria-pressed="${k === m}"><span class="kxml">${esc(kxN(k))}</span><span class="kxmv">${f(a)}</span><span class="kxmd">${kxDelta(k, a, b)}${b == null || (k !== 'occ' && !+b) ? '' : `<small>${esc(kxLy())} ${f(b)}</small>`}</span>${kxSpark(kxPts(D, ids, d14, k), kxPts(D, ids, d14, k, true), c, 92, 40)}</button>`; };
+  const scope = hotels.length > 1 && (KPI.scope === 'cmp' || hotels.some(h => h.id === KPI.scope)) ? KPI.scope : 'all', chip = (v, l) => `<button type="button" data-kpsc="${esc(v)}" aria-pressed="${v === scope}">${l}</button>`;
+  const chips = hotels.length > 1 ? `<div class="kxsc" role="group" aria-label="${esc(kxL('Hotels in the chart', 'Hoteles en la gráfica', 'Hotéis no gráfico', 'Otèl nan grafik la'))}">${chip('all', esc(kxL('Together', 'Juntos', 'Juntos', 'Ansanm')))}${hotels.map(h => chip(h.id, `<i style="background:${kxHC(h.id)}"></i>${esc(hotelShort(h.id))}`)).join('')}${chip('cmp', esc(kxL('Compare', 'Comparar', 'Comparar', 'Konpare')))}</div>` : '';
+  const facts = kxFacts(list, o.p), span = `${kpiDayLbl(o.days[0], kxShort)} – ${kpiDayLbl(o.days[o.days.length - 1], kxShort)}`;
+  return `<div class="kxcard kxhero"${one ? ` data-kph="${esc(one)}"` : ''} style="--c:${c}"><div class="kpband${one ? '' : ' kxtot'}"${one ? ` data-h="${esc(one)}"` : ''}><b>${esc(o.title)}</b>${one ? `<span class="kpcode">${esc(one)}</span>` : ''}${o.rep || ''}</div>
+    <div class="kxms" role="group" aria-label="${esc(kxL('Number to chart', 'Número de la gráfica', 'Número do gráfico', 'Chif pou grafik la'))}">${['occ', 'adr', 'revpar', 'room_rev'].map(cell).join('')}</div>
+    <div class="kxbody"><div class="kxch"><h3>${esc(kxL(kxN(m) + ', day by day', kxN(m) + ', día por día', kxN(m) + ', dia a dia', kxN(m) + ', jou pa jou'))}</h3><span>${esc(span)}</span>${chips}</div>${kxChart(D, hotels, o.days, m, o.p, scope)}</div>
+    ${facts ? `<dl class="kxfacts">${facts}</dl>` : ''}</div>`;
 }
-// what's on the books: the newest Forecast of each hotel, next 7 days, rest of the month, and pick-up since the report before
-function kpiFc(D, hotels){
+// one hotel of the group: its four numbers against last year, and its line for the number picked (the same scale on every card)
+function kxHotel(D, h, r, o){
+  const cy = kpiCalc([r.v], o.p), ly = kpiCalc([r.v], o.p, true), c = kxHC(h.id), m = KPI.metric, facts = kxFacts([r.v], o.p);
+  const row = k => { const f = k === 'room_rev' ? kpiMoney0 : KPI_M[k][0], a = cy[k], b = ly && ly[k]; return a == null ? '' : `<tr${k === m ? ' class="on"' : ''}><th scope="row">${esc(k === 'room_rev' ? kxL('Revenue', 'Ingreso', 'Receita', 'Revni') : kxN(k))}</th><td><b>${f(a)}</b></td><td class="ly">${b == null ? '' : f(b)}</td><td>${kxDelta(k, a, b)}</td></tr>`; };
+  const sp = kxSpark(kxPts(D, [h.id], o.days, m), kxPts(D, [h.id], o.days, m, true), c, 320, 62, o.scale);
+  return `<div class="kxcard" data-kph="${esc(h.id)}"><div class="kpband" data-h="${esc(h.id)}"><b>${esc(hotelShort(h.id))}</b><span class="kpcode">${esc(h.id)}</span>${o.rep(r)}</div>
+    <table class="kxt${o.p === 2 ? ' big' : ''}"><thead><tr><td></td><td></td><th scope="col" class="ly">${esc(kxLy())}</th><td></td></tr></thead><tbody>${['occ', 'adr', 'revpar', 'room_rev'].map(row).join('')}</tbody></table>
+    ${sp ? `<figure class="kxfig"><figcaption>${esc(kxN(m))}, ${esc(kpiDayLbl(o.days[0], kxShort))} – ${esc(kpiDayLbl(o.days[o.days.length - 1], kxShort))}</figcaption>${sp}</figure>` : ''}
+    ${facts ? `<dl class="kxfacts sm">${facts}</dl>` : ''}</div>`;
+}
+/* What moved the room revenue: with last year's rate, the rooms sold more (or less); then, on the rooms sold now, the change in rate. The two add up to the whole difference. */
+function kxWhyCalc(list, p){
+  const t = i => { let rev = 0, n = 0; for (const v of list) { const r = v.room_rev && v.room_rev[i], q = (v.paid && v.paid[i]) ?? (v.occupied && v.occupied[i]); if (r == null || q == null) return null; rev += +r; n += +q; } return n > 0 && rev > 0 ? {rev, n, adr: rev / n} : null; };
+  const a = t(p), b = t(p + 3); if (!a || !b) return null; return {a, b, rooms: (a.n - b.n) * b.adr, rate: (a.adr - b.adr) * a.n, d: a.rev - b.rev};
+}
+function kxWhy(hotels, fresh, p){
+  const w = kxWhyCalc(fresh.map(r => r.v), p); if (!w) return ''; const dn = w.a.n - w.b.n, dr = w.a.adr - w.b.adr, up = w.d >= 0, B = s => `<b>${s}</b>`, n = B(kpiInt(Math.abs(dn))), r = B(kpiMoney(Math.abs(dr))), night = p > 0;
+  const rm = x => night ? kxL('room nights', 'noches', 'diárias', 'nwit') : kxL(x === 1 ? 'room' : 'rooms', x === 1 ? 'cuarto' : 'cuartos', x === 1 ? 'quarto' : 'quartos', 'chanm'), u = rm(Math.abs(dn));
+  const s1 = Math.round(w.d) === 0 ? kxL('Room revenue matched last year.', 'El ingreso de cuartos quedó igual que el año pasado.', 'A receita de quartos ficou igual à do ano passado.', 'Revni chanm yo menm jan ak ane pase.')
+    : kxL(`Room revenue is ${B(kpiMoney0(Math.abs(w.d)))} ${up ? 'above' : 'below'} last year.`, `El ingreso de cuartos está ${B(kpiMoney0(Math.abs(w.d)))} por ${up ? 'encima' : 'debajo'} del año pasado.`, `A receita de quartos está ${B(kpiMoney0(Math.abs(w.d)))} ${up ? 'acima' : 'abaixo'} do ano passado.`, `Revni chanm yo ${B(kpiMoney0(Math.abs(w.d)))} ${up ? 'anwo' : 'anba'} ane pase.`);
+  const s2 = kxL(`You sold ${dn === 0 ? 'the same ' + u : `${n} ${dn > 0 ? 'more' : 'fewer'} ${u}`}, at ${r} ${dr >= 0 ? 'more' : 'less'} each on average.`, `Vendiste ${dn === 0 ? `los mismos ${u}`.replace('los mismos noches', 'las mismas noches') : `${n} ${u} ${dn > 0 ? 'más' : 'menos'}`}, a ${r} ${dr >= 0 ? 'más' : 'menos'} ${night ? 'cada una' : 'cada uno'} en promedio.`,
+    `Você vendeu ${dn === 0 ? `o mesmo número de ${u}` : `${n} ${u} a ${dn > 0 ? 'mais' : 'menos'}`}, por ${r} a ${dr >= 0 ? 'mais' : 'menos'} cada ${night ? 'uma' : 'um'}, em média.`, `Ou vann ${dn === 0 ? 'menm kantite ' + u : `${n} ${u} an ${dn > 0 ? 'plis' : 'mwens'}`}, chak pou ${r} ${dr >= 0 ? 'plis' : 'mwens'} an mwayèn.`);
+  const mid = w.b.rev + w.rooms, max = Math.max(w.a.rev, w.b.rev, mid), pc = v => (v / max * 100), bar = (l, a, b, cls, val) => `<div class="kxw ${cls}"><span>${esc(l)}</span><i><u style="left:${pc(Math.min(a, b)).toFixed(2)}%;width:${Math.max(.6, pc(Math.abs(b - a))).toFixed(2)}%"></u></i><b>${val}</b></div>`;
+  const lr = dn >= 0 ? kxL('More rooms sold', 'Más cuartos vendidos', 'Mais quartos vendidos', 'Plis chanm vann') : kxL('Fewer rooms sold', 'Menos cuartos vendidos', 'Menos quartos vendidos', 'Mwens chanm vann'), lt = dr >= 0 ? kxL('Higher rate', 'Tarifa más alta', 'Tarifa mais alta', 'Tarif pi wo') : kxL('Lower rate', 'Tarifa más baja', 'Tarifa mais baixa', 'Tarif pi ba');
+  const ms = v => Math.abs(v) >= (kxW() < 330 ? 1e4 : kxW() < 370 ? 1e5 : 1e12) ? (v < 0 ? '−$' : '+$') + (Math.abs(v) / 1e3).toLocaleString(LOC(), {maximumFractionDigits: 0}) + 'k' : kxMoneyS(v);
+  const each = fresh.length > 1 ? `<table class="kxt kxwt"><thead><tr><td></td><th scope="col">${esc(kxL('Rooms', 'Cuartos', 'Quartos', 'Chanm'))}</th><th scope="col">${esc(kxL('Rate', 'Tarifa', 'Tarifa', 'Tarif'))}</th><th scope="col">${esc(kxL('Change', 'Cambio', 'Mudança', 'Chanjman'))}</th></tr></thead><tbody>${fresh.map(x => { const q = kxWhyCalc([x.v], p); return q ? `<tr><th scope="row"><i class="kpdot" style="--hc:${kxHC(x.hotel)}"></i>${esc(hotelShort(x.hotel))}</th>${[q.rooms, q.rate, q.d].map((v, i) => `<td class="${Math.round(v) === 0 ? '' : v < 0 ? 'dn' : 'up'}">${i === 2 ? `<b>${ms(v)}</b>` : ms(v)}</td>`).join('')}</tr>` : ''; }).join('')}</tbody></table>` : '';
+  return `<div class="kxcard kxpad kxwhy"><h3>${esc(kxL('What moved the revenue', 'Qué movió el ingreso', 'O que mudou a receita', 'Sa ki fè revni an chanje'))}</h3><p class="kxsay">${s1} ${s2}</p>
+    <div class="kxws">${bar(kxLy(), 0, w.b.rev, 'ly', kpiMoney0(w.b.rev))}${bar(lr, w.b.rev, mid, w.rooms >= 0 ? 'up' : 'dn', kxMoneyS(w.rooms))}${bar(lt, mid, w.a.rev, w.rate >= 0 ? 'up' : 'dn', kxMoneyS(w.rate))}${bar(kxTy(), 0, w.a.rev, 'ty', kpiMoney0(w.a.rev)).replace('class="kxw ty"', `class="kxw ty" style="--c:${hotels.length === 1 ? kxHC(hotels[0].id) : 'var(--accent)'}"`)}</div>${each}</div>`;
+}
+// room revenue of each hotel: its share of the total, with a mark where last year ended
+function kxShare(fresh, hotels, p){
+  const parts = hotels.map(h => { const r = fresh.find(x => x.hotel === h.id), a = r && kpiCalc([r.v], p), b = r && kpiCalc([r.v], p, true); return a && a.room_rev ? {h, v: +a.room_rev, l: b && b.room_rev ? +b.room_rev : null} : null; }).filter(Boolean).sort((a, b) => b.v - a.v);
+  const tot = parts.reduce((s, x) => s + x.v, 0); if (parts.length < 2 || !tot) return ''; const max = Math.max(...parts.flatMap(x => [x.v, x.l || 0]));
+  return `<div class="kxcard kxpad"><h3>${esc(kxL('Room revenue by hotel', 'Ingreso de cuartos por hotel', 'Receita de quartos por hotel', 'Revni chanm pa otèl'))}</h3>
+    <div class="kxsh">${parts.map(x => `<div style="--c:${kxHC(x.h.id)}"><p><span>${esc(hotelShort(x.h.id))}</span><b>${kpiMoney0(x.v)}</b></p><i><u style="width:${(x.v / max * 100).toFixed(1)}%"></u>${x.l ? `<s style="left:${(x.l / max * 100).toFixed(1)}%"></s>` : ''}</i><small>${esc(kxL(Math.round(x.v / tot * 100) + '% of the total', Math.round(x.v / tot * 100) + '% del total', Math.round(x.v / tot * 100) + '% do total', Math.round(x.v / tot * 100) + '% nan total la'))}${x.l ? `<em>${esc(kxLy())} ${kpiMoney0(x.l)}</em>` : ''}</small></div>`).join('')}</div></div>`;
+}
+// the last days. One hotel: its four numbers. Several: the number picked, hotel by hotel
+function kxDays(D, hotels, newest){
+  const at = new Map((D.days || []).map(r => [r.hotel + '|' + r.day, r.v])), m = KPI.metric, multi = hotels.length > 1, rows = [], f = k => k === 'room_rev' ? kpiMoney0 : k === 'occ' ? kpiPct : kpiMoney;
+  const cell = (k, a, b) => a == null ? '<td class="no"></td>' : `<td><b>${f(k)(a)}</b>${kxDelta(k, a, b, true)}</td>`, first = (D.days || []).reduce((q, r) => r.day < q ? r.day : q, newest);
+  for (let d = newest; d >= first && rows.length < 62; d = kpiAdd(d, -1)) { const list = hotels.map(h => at.get(h.id + '|' + d)); if (list.every(v => !v)) continue;
+    const one = (l, k) => { const a = kpiCalc(l, 0), b = kpiCalc(l, 0, true); return cell(k, a && a[k], b && b[k]); };
+    rows.push(`<tr><th scope="row"><b>${esc(kpiDayLbl(d, {weekday: 'short'}))}</b> ${esc(kpiDayLbl(d, kxShort))}</th>${multi ? list.map(v => v ? one([v], m) : cell(m)).join('') + (list.every(Boolean) ? one(list, m) : cell(m)) : ['occ', 'adr', 'revpar', 'room_rev'].map(k => one([list[0]], k)).join('')}</tr>`); }
+  if (rows.length < 2) return ''; const N = 7, more = rows.length > N;
+  return `<div class="kxcard kxpad kxdays"><h3>${esc(multi ? kxL(kxN(m) + ' by hotel, last days', kxN(m) + ' por hotel, últimos días', kxN(m) + ' por hotel, últimos dias', kxN(m) + ' pa otèl, dènye jou yo') : kxL('Last days', 'Últimos días', 'Últimos dias', 'Dènye jou yo'))}</h3>
+    <div class="kxscroll"><table class="kxt kxdt"><thead><tr><th scope="col">${esc(kxL('Night', 'Noche', 'Noite', 'Nwit'))}</th>${(multi ? hotels.map(h => `<i class="kpdot" style="--hc:${kxHC(h.id)}"></i>${esc(kxW() < 560 ? h.id : hotelShort(h.id))}`).concat(esc(kxL('Together', 'Juntos', 'Juntos', 'Ansanm'))) : [kxN('occ'), 'ADR', 'RevPAR', kxL('Revenue', 'Ingreso', 'Receita', 'Revni')].map(esc)).map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${(KPI.more ? rows : rows.slice(0, N)).join('')}</tbody></table></div>
+    <div class="kxft"><small>${esc(kxL('The small number is the change from last year.', 'El número pequeño es el cambio contra el año pasado.', 'O número pequeno é a mudança em relação ao ano passado.', 'Ti chif la se chanjman parapò ak ane pase.'))}</small>${more ? `<button type="button" class="btn sm" data-kpmore aria-expanded="${!!KPI.more}">${esc(KPI.more ? kxL('Show fewer days', 'Ver menos días', 'Ver menos dias', 'Montre mwens jou') : kxL(`Show ${rows.length} days`, `Ver ${rows.length} días`, `Ver ${rows.length} dias`, `Montre ${rows.length} jou`))}</button>` : ''}</div></div>`;
+}
+// what's on the books: the newest forecast of each hotel, night by night, next 7 days, rest of the month, and pick-up since the forecast before
+function kxFc(D, hotels, alt){
   if (!Array.isArray(D.fc)) return '';
   const today = D.today || mpToday(), cur = new Map(), prev = new Map(), asof = new Map();
   D.fc.forEach(r => { (r.n === 1 ? cur : prev).set(r.hotel + '|' + r.day, r.v); if (r.n === 1) asof.set(r.hotel, r.as_of); });
-  const hs = hotels.filter(h => asof.has(h.id));
-  const title = `<div class="kptrh"><h3 class="srh">${L2('On the books (Forecast)', 'En libros (Forecast)')}</h3></div>`;
-  if (!hs.length) return `<div class="card kpfc">${title}<div class="dnone">${tgAlt(D) ? esc(hmL4('No forecast on file for the days ahead.', 'No hay forecast guardado para los días que vienen.', 'Não há previsão salva para os próximos dias.', 'Pa gen previzyon ki anrejistre pou jou k ap vini yo.')) : L2('No Forecast yet. It comes in from the morning email, or drop the PDF below.', 'Aún no hay Forecast. Llega del correo de la mañana, o suelta abajo el PDF.')}</div></div>`;
-  const end = (() => { const d = new Date(Date.parse(today + 'T12:00:00Z')); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0, 12)).toISOString().slice(0, 10); })();
-  const span = (ids, from, to, m) => { let b = 0, r = 0, rev = 0, any = false;
-    for (let d = from; d <= to; d = kpiAdd(d, 1)) for (const id of ids) { const v = m.get(id + '|' + d); if (!v) continue; any = true; b += fcBooked(v); r += v.rentable || 0; rev += v.rev || 0; }
-    return any ? {occ: r ? b / r * 100 : null, booked: b, rev} : null; };
-  const pick = ids => { let a = 0, b = 0, any = false;
-    for (const [k, v] of cur) { const [id] = k.split('|'); if (!ids.includes(id) || !prev.has(k)) continue; any = true; a += fcBooked(v); b += fcBooked(prev.get(k)); }
-    if (!any) return '—'; const d = a - b; return `<span class="kpd ${d >= 0 ? 'up' : 'down'}">${d > 0 ? '+' : d < 0 ? '−' : ''}${kpiInt(Math.abs(d))}</span>`; };
-  const pbar = (l, v, c) => `<div class="kpbar" style="--hc:${c}"><small>${esc(l)} <b>${v == null ? '—' : kpiPct(v)}</b></small><i><u style="width:${Math.max(0, Math.min(100, v || 0)).toFixed(1)}%"></u></i></div>`;
-  const scopes = (hs.length > 1 ? [[L2('Total', 'Total'), hs.map(h => h.id), 'var(--accent)']] : []).concat(hs.map(h => [hotelShort(h.id), [h.id], kpHC(h.id)]));
-  const sum = scopes.map(([n, ids, c]) => { const w = span(ids, today, kpiAdd(today, 6), cur), m = span(ids, today, end, cur);
-    return `<div class="kpfcr${ids.length > 1 ? ' tot kpfctot' : ''}"><div class="kpfcn2"><i class="kpdot" style="--hc:${c}"></i><span>${esc(n)}</span></div>
-      ${pbar(L2('Next 7 days', 'Próximos 7 días'), w && w.occ, c)}${pbar(L2('Rest of month', 'Resto del mes'), m && m.occ, c)}
-      <div class="kpfcm">${L2('Room revenue, rest of month', 'Ingreso de cuartos, resto del mes')}<b>${m ? kpiMoney0(m.rev) : '—'}</b></div>
-      <div class="kpfcm">${L2('Pick-up', 'Pick-up')}<b>${pick(ids)}</b></div></div>`; }).join('');
-  // next 14 days as rounded bars, all the hotels together; the fullest day in orange with its number
-  const days = []; for (let i = 0; i < 14; i++) days.push(kpiAdd(today, i));
-  const occ = days.map(d => { const list = hs.map(h => cur.get(h.id + '|' + d)); if (!list.every(Boolean)) return null;
-    const b = list.reduce((s, v) => s + fcBooked(v), 0), r = list.reduce((s, v) => s + (v.rentable || 0), 0); return r ? b / r * 100 : null; });
-  let bars = ''; const nn = occ.filter(v => v != null);
-  if (nn.length) {
-    const bw = ($('#kpBody') || {}).clientWidth || 640, W = Math.round(Math.max(300, Math.min(1120, bw - 34))), H = W < 500 ? 190 : 220, T = 30, B = 40, gw = W / days.length, bwid = Math.min(30, gw * 0.56);
-    const top = occ.indexOf(Math.max(...nn)), y = v => T + (H - T - B) * (1 - v / 100), wk = d => kpiDayLbl(d, {weekday: 'narrow'});
-    bars = `<svg class="kpbars" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(L2('Occupancy on the books, next 14 days', 'Ocupación en libros, próximos 14 días'))}">` + days.map((d, i) => { const cx = gw * i + gw / 2, v = occ[i], x = cx - bwid / 2;
-      const pill = v == null ? '' : `<g class="kppill"${i === top ? '' : ' visibility="hidden"'}><rect x="${(cx - 23).toFixed(1)}" y="${(y(v) - 26).toFixed(1)}" width="46" height="20" rx="10"/><text x="${cx.toFixed(1)}" y="${(y(v) - 12).toFixed(1)}" text-anchor="middle">${Math.round(v)}%</text></g>`;
-      return `<g class="kpbcol" data-i="${i}"><title>${esc(kpiDayLbl(d))} · ${v == null ? '—' : kpiPct(v)}</title><rect class="kpbg" x="${x.toFixed(1)}" y="${T}" width="${bwid.toFixed(1)}" height="${H - T - B}" rx="${(bwid / 2).toFixed(1)}"/>
-        ${v == null ? '' : `<rect class="kpb${i === top ? ' hot' : ''}" x="${x.toFixed(1)}" y="${y(v).toFixed(1)}" width="${bwid.toFixed(1)}" height="${Math.max(bwid, H - B - y(v)).toFixed(1)}" rx="${(bwid / 2).toFixed(1)}"/>`}${pill}
-        <text class="${i === 0 ? 'kpwk' : ''}" x="${cx.toFixed(1)}" y="${H - 22}" text-anchor="middle">${esc(wk(d))}</text><text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle">${esc(kpiDayLbl(d, {day: 'numeric'}))}</text></g>`; }).join('') + '</svg>';
-  }
-  const rows = days.map(d => { const list = hs.map(h => cur.get(h.id + '|' + d)); if (list.every(v => !v)) return '';
-    const b = list.reduce((s, v) => s + fcBooked(v), 0), r = list.reduce((s, v) => s + (v ? v.rentable || 0 : 0), 0);
-    return `<tr><td>${esc(kpiDayLbl(d))}</td>${list.map(v => `<td>${v ? kpiPct(v.occ) : '—'}</td>`).join('')}${hs.length > 1 ? `<td><b>${r && list.every(Boolean) ? kpiPct(b / r * 100) : '—'}</b></td>` : ''}</tr>`; }).join('');
-  const lastAs = [...asof.values()].sort().pop();
-  return `<div class="card kpfc"><div class="kptrh"><h3 class="srh">${L2('On the books (Forecast)', 'En libros (Forecast)')}</h3><span class="kprep">${esc(L2('Report of ', 'Reporte del ') + kpiDayLbl(lastAs, {month: 'short', day: 'numeric'}))}</span></div>
-    <div class="kpfcl">${sum}</div>
-    <p class="small kpfcn">${L2('Occupancy on the books, group blocks included. Pick-up: rooms gained or lost since the report before.', 'Ocupación en libros, con bloqueos de grupo. Pick-up: cuartos ganados o perdidos desde el reporte anterior.')}</p>
-    ${bars ? `<h4 class="kpsub">${L2('Next 14 days, ' + (hs.length > 1 ? 'all hotels' : hotelShort(hs[0].id)), 'Próximos 14 días, ' + (hs.length > 1 ? 'todos los hoteles' : hotelShort(hs[0].id)))}</h4>${bars}` : ''}
-    ${rows ? `<details class="kpmore"><summary>${L2('See each hotel day by day', 'Ver cada hotel día por día')}</summary><div class="dtwrap"><table class="dtable dnum kptable"><thead><tr><th>${L2('Day', 'Día')}</th>${hs.map(h => `<th>${esc(hotelShort(h.id))}</th>`).join('')}${hs.length > 1 ? '<th>Total</th>' : ''}</tr></thead><tbody>${rows}</tbody></table></div></details>` : ''}</div>`;
+  const hs = hotels.filter(h => asof.has(h.id)), title = kxL('On the books', 'En libros', 'Reservado', 'Sou liv yo');
+  if (!hs.length) return `<div class="kxcard kxpad"><h3>${esc(title)}</h3><p class="kxnone">${esc(alt ? kxL('No forecast on file for the days ahead.', 'No hay forecast guardado para los días que vienen.', 'Não há previsão salva para os próximos dias.', 'Pa gen previzyon ki anrejistre pou jou k ap vini yo.') : kxL('No Forecast yet. It comes in from the morning email, or drop the PDF below.', 'Aún no hay Forecast. Llega del correo de la mañana, o suelta abajo el PDF.', 'Ainda não há Forecast. Chega pelo e-mail da manhã, ou solte o PDF abaixo.', 'Poko gen Forecast. Li vini nan imel maten an, oswa lage PDF la anba a.'))}</p></div>`;
+  const dt = new Date(Date.parse(today + 'T12:00:00Z')), end = new Date(Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth() + 1, 0, 12)).toISOString().slice(0, 10), mon = kpiDayLbl(today, {month: 'long'}), multi = hs.length > 1, all = hs.map(h => h.id);
+  const sum = (ids, from, to) => { let b = 0, r = 0, rev = 0, any = false; for (let d = from; d <= to; d = kpiAdd(d, 1)) for (const id of ids) { const v = cur.get(id + '|' + d); if (!v) continue; any = true; b += fcBooked(v); r += v.rentable || 0; rev += v.rev || 0; } return any && r ? {occ: b / r * 100, rev} : null; };
+  const pick = ids => { let a = 0, any = false; for (const [k, v] of cur) { if (!ids.includes(k.split('|')[0]) || !prev.has(k)) continue; any = true; a += fcBooked(v) - fcBooked(prev.get(k)); } return any ? a : null; };
+  const scopes = (multi ? [[kxAll(hs.length), all, 'var(--accent)']] : []).concat(hs.map(h => [hotelShort(h.id), [h.id], kxHC(h.id)])), anyPick = scopes.some(s => pick(s[1]) != null);
+  const st = (l, v, bar) => v == null ? '' : `<div class="kxst"><small>${esc(l)}</small><b>${v}</b>${bar == null ? '' : `<i><u style="width:${Math.max(0, Math.min(100, bar)).toFixed(1)}%"></u></i>`}</div>`;
+  const rows = scopes.map(([n, ids, c]) => { const w = sum(ids, today, kpiAdd(today, 6)), m = sum(ids, today, end), k = pick(ids);
+    return `<div class="kxsr${multi ? '' : ' one'}${anyPick ? '' : ' np'}" style="--c:${c}">${multi ? `<div class="kxsn"><i class="kpdot" style="--hc:${c}"></i>${esc(n)}</div>` : ''}${st(kxL('Next 7 nights', 'Próximas 7 noches', 'Próximas 7 noites', 'Pwochen 7 nwit'), w && kpiPct(w.occ), w && w.occ)}${st(kxL('Rest of ' + mon, 'Resto de ' + mon, 'Resto de ' + mon, 'Rès ' + mon), m && kpiPct(m.occ), m && m.occ)}${st(kxL('Room revenue, rest of ' + mon, 'Ingreso, resto de ' + mon, 'Receita, resto de ' + mon, 'Revni, rès ' + mon), m && kpiMoney0(m.rev))}${k == null ? '' : st(kxL('Pick-up', 'Pick-up', 'Pick-up', 'Pick-up'), `<span class="kxd ${k > 0 ? 'up' : k < 0 ? 'down' : 'eq'} bare">${k > 0 ? '+' : k < 0 ? '−' : ''}${kpiInt(Math.abs(k))}</span>`)}</div>`; }).join('');
+  let days = []; for (let i = 0; i < 14; i++) days.push(kpiAdd(today, i)); const full = d => all.every(id => cur.get(id + '|' + d)); while (days.length && !full(days[days.length - 1])) days.pop();
+  const dat = days.map(d => { if (!full(d)) return null; const l = all.map(id => cur.get(id + '|' + d)), b = l.reduce((s, v) => s + fcBooked(v), 0), r = l.reduce((s, v) => s + (v.rentable || 0), 0), rev = l.reduce((s, v) => s + (v.rev || 0), 0), sold = l.reduce((s, v) => s + (v.sold || 0), 0); return r ? {occ: b / r * 100, left: r - b, adr: sold && rev ? rev / sold : null, arr: l.every(v => v.arr != null) ? l.reduce((s, v) => s + v.arr, 0) : null, each: l.map(v => v.rentable ? fcBooked(v) / v.rentable * 100 : null)} : null; });
+  KPI.fcD = {days, dat, hs}; const sel = Math.max(0, Math.min(days.length - 1, KPI.fcd || 0)), wide = kxW() >= 680, c = multi ? 'var(--accent)' : kxHC(hs[0].id), line = (l, g, cls) => `<div class="kxfl ${cls || ''}"><span>${l}</span>${dat.map(x => x ? g(x) : '<b></b>').join('')}</div>`;
+  const cols = days.length ? `<div class="kxfc${wide ? ' wide' : ''}" style="--n:${days.length};--c:${c}"><div class="kxfb"><span></span>${days.map((d, i) => { const x = dat[i];
+      return `<button type="button" class="kxfd" data-kpfd="${i}" aria-pressed="${i === sel}" aria-label="${esc(kpiDayLbl(d) + (x ? ', ' + kpiPct(x.occ) : ''))}"><span class="kxfp">${x ? `<i style="height:${Math.max(2, Math.min(100, x.occ)).toFixed(1)}%">${wide ? `<em>${Math.round(x.occ)}%</em>` : ''}</i>` : ''}</span><small>${esc(kpiDayLbl(d, {weekday: wide ? 'short' : 'narrow'}))}</small><b>${esc(kpiDayLbl(d, {day: 'numeric'}))}</b></button>`; }).join('')}</div>
+    ${wide ? (multi ? hs.map((h, j) => line(`<i class="kpdot" style="--hc:${kxHC(h.id)}"></i>${esc(hotelShort(h.id))}`, x => `<b class="ht" style="--v:${Math.round(6 + (x.each[j] || 0) * .3)}%">${x.each[j] == null ? '' : Math.round(x.each[j]) + '%'}</b>`)).join('') : '') + line(esc(kxL('Rooms left', 'Cuartos libres', 'Quartos livres', 'Chanm ki rete')), x => `<b>${kpiInt(x.left)}</b>`) + (dat.some(x => x && x.adr) ? line('ADR', x => `<b>${x.adr ? kpiMoney0(x.adr) : ''}</b>`) : '') : `<div class="kxro" aria-live="polite">${kxFcRead(sel)}</div>`}</div>` : '';
+  const last = [...asof.values()].sort().pop();
+  return `<div class="kxcard kxpad kxfcc"><div class="kxch"><h3>${esc(title)}</h3><span>${esc(kxL(`${kxPms()} forecast, ${kpiDayLbl(last, kxShort)}`, `Forecast de ${kxPms()}, ${kpiDayLbl(last, kxShort)}`, `Previsão do ${kxPms()}, ${kpiDayLbl(last, kxShort)}`, `Previzyon ${kxPms()}, ${kpiDayLbl(last, kxShort)}`))}</span></div>
+    <div class="kxss">${rows}</div>${cols ? `<h4>${esc(kxL(`Occupancy, next ${days.length} nights`, `Ocupación, próximas ${days.length} noches`, `Ocupação, próximas ${days.length} noites`, `Okipasyon, pwochen ${days.length} nwit`) + (multi ? kxL(', all hotels', ', todos los hoteles', ', todos os hotéis', ', tout otèl yo') : ''))}</h4>${cols}` : ''}
+    <div class="kxft"><small>${esc(kxL('Group blocks count as booked.', 'Los bloqueos de grupo cuentan como reservados.', 'Os bloqueios de grupo contam como reservados.', 'Blòk gwoup yo konte kòm rezève.') + (anyPick ? ' ' + kxL('Pick-up: rooms gained or lost since the forecast before.', 'Pick-up: cuartos ganados o perdidos desde el forecast anterior.', 'Pick-up: quartos ganhos ou perdidos desde a previsão anterior.', 'Pick-up: chanm ki antre oswa ki pèdi depi previzyon anvan an.') : ''))}</small></div></div>`;
+}
+// on a phone, the night picked is read out under the bars
+function kxFcRead(i){
+  const F = KPI.fcD, x = F && F.dat[i]; if (!F) return ''; const st = (l, v) => v == null ? '' : `<span><small>${esc(l)}</small><b>${v}</b></span>`;
+  return `<strong>${esc(kpiDayLbl(F.days[i], {weekday: 'long', month: 'short', day: 'numeric'}))}</strong>${x ? `<div>${st(kxN('occ'), kpiPct(x.occ))}${st(kxL('Rooms left', 'Cuartos libres', 'Quartos livres', 'Chanm ki rete'), kpiInt(x.left))}${st('ADR', x.adr ? kpiMoney0(x.adr) : null)}${st(kxL('Arrivals', 'Llegadas', 'Chegadas', 'Arive'), x.arr == null ? null : kpiInt(x.arr))}</div>${F.hs.length > 1 ? `<div>${F.hs.map((h, j) => x.each[j] == null ? '' : `<span><small><i class="kpdot" style="--hc:${kxHC(h.id)}"></i>${esc(hotelShort(h.id))}</small><b>${Math.round(x.each[j])}%</b></span>`).join('')}</div>` : ''}` : ''}`;
 }
 function kpiRender(){
   const box = $('#kpBody'); if (!box || roBusy('kpi')) return;
-  const D = KPI.data, head = `<div class="enghead"><div class="grow"><h2>KPI</h2><div class="sub">${tgAlt(D) ? esc(hmL4(`From this hotel’s ${tgPms()} reports. Only managers see this.`, `De los reportes de ${tgPms()} de este hotel. Solo lo ven los gerentes.`, `Dos relatórios do ${tgPms()} deste hotel. Só os gerentes veem isto.`, `Soti nan rapò ${tgPms()} otèl sa a. Se manadjè yo sèlman ki wè sa.`)) : L2('From each hotel’s SynXis Statistics and Forecast reports. Only managers see this.', 'De los reportes Statistics y Forecast de SynXis de cada hotel. Solo lo ven los gerentes.')}</div></div>${KPI.data && (KPI.data.days || []).length ? roTools('kpi') : ''}</div>`;
-  const drop = tgAlt(D) ? '' : `<label class="dfdrop kpdrop" data-kpdrop><input type="file" hidden data-kpin accept="application/pdf,.pdf" multiple>
-    <span>${KPI.busy ? L2('Reading the report…', 'Leyendo el reporte…') : L2('Drop Statistics or Forecast PDFs here, or click to choose them.', 'Suelta aquí PDF de Statistics o Forecast, o haz clic para elegirlos.')}</span></label>`;
-  if (KPI.missing) { box.innerHTML = head + `<div class="card"><div class="dnone">${L2('KPI isn’t ready on the server yet.', 'KPI todavía no está listo en el servidor.')}</div></div>`; return; }
-  if (!D) { box.innerHTML = head + `<div class="card"><div class="dnone">${KPI.err ? esc(L2('Couldn’t load the numbers. Try again in a moment.', 'No se pudieron cargar los números. Intenta de nuevo en un momento.')) : L2('Loading…', 'Cargando…')}</div></div>`; return; }
+  const D = KPI.data, pms = kxPms(), alt = pms !== 'SynXis';
+  const head = `<div class="enghead"><div class="grow"><h2>KPI</h2><div class="sub">${esc(alt ? kxL(`From this hotel’s ${pms} reports. Only managers see this.`, `De los reportes de ${pms} de este hotel. Solo lo ven los gerentes.`, `Dos relatórios do ${pms} deste hotel. Só os gerentes veem isto.`, `Soti nan rapò ${pms} otèl sa a. Se manadjè yo sèlman ki wè sa.`)
+    : kxL('From each hotel’s SynXis Statistics and Forecast reports. Only managers see this.', 'De los reportes Statistics y Forecast de SynXis de cada hotel. Solo lo ven los gerentes.', 'Dos relatórios Statistics e Forecast do SynXis de cada hotel. Só os gerentes veem isto.', 'Soti nan rapò Statistics ak Forecast SynXis chak otèl. Se manadjè yo sèlman ki wè sa.'))}</div></div>${D && (D.days || []).length ? roTools('kpi') : ''}</div>`;
+  const note = t => head + `<div class="kxcard kxpad"><p class="kxnone">${esc(t)}</p></div>`;
+  // the upload reads SynXis PDFs only, so a hotel on another system doesn't get the box
+  const drop = alt ? '' : `<label class="dfdrop kpdrop kxdrop" data-kpdrop><input type="file" hidden data-kpin accept="application/pdf,.pdf" multiple>
+    <span>${esc(KPI.busy ? kxL('Reading the report…', 'Leyendo el reporte…', 'Lendo o relatório…', 'N ap li rapò a…') : kxL('Drop Statistics or Forecast PDFs here, or click to choose them.', 'Suelta aquí PDF de Statistics o Forecast, o haz clic para elegirlos.', 'Solte aqui PDFs de Statistics ou Forecast, ou clique para escolher.', 'Lage PDF Statistics oswa Forecast isit la, oswa klike pou chwazi yo.'))}</span></label>`;
+  if (KPI.missing) { box.innerHTML = note(kxL('KPI isn’t ready on the server yet.', 'KPI todavía no está listo en el servidor.', 'O KPI ainda não está pronto no servidor.', 'KPI poko pare sou sèvè a.')); return; }
+  if (!D) { box.innerHTML = note(KPI.err ? kxL('Couldn’t load the numbers. Try again in a moment.', 'No se pudieron cargar los números. Intenta de nuevo en un momento.', 'Não foi possível carregar os números. Tente de novo em um momento.', 'Nou pa t ka chaje chif yo. Eseye ankò talè.') : kxL('Loading…', 'Cargando…', 'Carregando…', 'N ap chaje…')); return; }
   const hotels = D.hotels || [], by = kpiLatest(D);
-  if (!by.size) { box.innerHTML = head + ((D.fc || []).length ? kpiFc(D, hotels) : '') + `<div class="card"><div class="dnone">${tgAlt(D) ? esc(hmL4('No reports yet for this hotel.', 'Aún no hay reportes de este hotel.', 'Ainda não há relatórios deste hotel.', 'Poko gen rapò pou otèl sa a.')) : L2('No reports yet. They come in from the morning emails, or drop the PDF here.', 'Aún no hay reportes. Llegan de los correos de la mañana, o suelta aquí el PDF.')}</div>${drop}</div>`; return; }
-  const p = KPI.per, newest = [...by.values()].reduce((m, r) => r.day > m ? r.day : m, '');
-  const perL = [[0, L2('Yesterday', 'Ayer')], [1, L2('Month to date', 'Mes')], [2, L2('Year to date', 'Año')]];
-  const seg = `<div class="seg kpseg" role="group" aria-label="${esc(L2('Period', 'Periodo'))}">${perL.map(([v, l]) => `<button type="button" data-kpper="${v}" aria-pressed="${v === p}">${esc(l)}</button>`).join('')}</div>`;
-  const when = p === 0 ? kpiDayLbl(newest, {weekday: 'long', month: 'long', day: 'numeric'}) : p === 1 ? L2('Through ', 'Hasta el ') + kpiDayLbl(newest, {month: 'long', day: 'numeric'}) : L2('Through ', 'Hasta el ') + kpiDayLbl(newest, {month: 'long', day: 'numeric', year: 'numeric'});
+  if (!by.size) { box.innerHTML = head + ((D.fc || []).length ? kxFc(D, hotels, alt) : '') + `<div class="kxcard kxpad"><p class="kxnone">${esc(alt ? kxL('No reports yet for this hotel.', 'Aún no hay reportes de este hotel.', 'Ainda não há relatórios deste hotel.', 'Poko gen rapò pou otèl sa a.') : kxL('No reports yet. They come in from the morning emails, or drop the PDF here.', 'Aún no hay reportes. Llegan de los correos de la mañana, o suelta aquí el PDF.', 'Ainda não há relatórios. Chegam pelos e-mails da manhã, ou solte o PDF aqui.', 'Poko gen rapò. Yo vini nan imel maten yo, oswa lage PDF la isit la.'))}</p>${drop}</div>`; return; }
+  const newest = [...by.values()].reduce((m, r) => r.day > m ? r.day : m, ''), fresh = hotels.map(h => by.get(h.id)).filter(r => r && r.day === newest), multi = hotels.length > 1;
+  // a period nobody reports isn't offered (Visual Matrix sends no year to date yet)
+  const has = [0, 1, 2].filter(i => kxHas([...by.values()].map(r => r.v), 'room_rev', i)), p = has.includes(KPI.per) ? KPI.per : has.includes(1) && KPI.per === 2 ? 1 : has[0] || 0;
+  const perL = [kxL('Yesterday', 'Ayer', 'Ontem', 'Ayè'), kxL('Month to date', 'Mes', 'Mês', 'Mwa a'), kxL('Year to date', 'Año', 'Ano', 'Ane a')];
+  const seg = `<div class="seg kpseg" role="group" aria-label="${esc(kxL('Period', 'Periodo', 'Período', 'Peryòd'))}">${has.map(v => `<button type="button" data-kpper="${v}" aria-pressed="${v === p}">${esc(perL[v])}</button>`).join('')}</div>`;
+  const thru = o => kxL('Through ', 'Hasta el ', 'Até ', 'Jiska ') + kpiDayLbl(newest, o), when = p === 0 ? kpiDayLbl(newest, {weekday: 'long', month: 'long', day: 'numeric'}) : thru(p === 1 ? {month: 'long', day: 'numeric'} : {month: 'long', day: 'numeric', year: 'numeric'});
+  const noYear = has.includes(2) ? '' : `<span class="kxny">${esc(kxL(`${pms} doesn’t send the year to date yet`, `${pms} todavía no manda el año`, `O ${pms} ainda não envia o ano`, `${pms} poko voye ane a`))}</span>`;
   // 1.26.1: the band says where the numbers come from and when they were last updated
-  const rep = r => { const late = r.day < newest, t = r.at ? new Date(r.at) : null;
-    const upd = t && !isNaN(t) ? t.toLocaleString(LOC(), {timeZone: TZ, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) : kpiDayLbl(r.day, {month: 'short', day: 'numeric'});
-    const tip = L2('Report for ', 'Reporte del ') + kpiDayLbl(r.day, {month: 'short', day: 'numeric'}) + (r.source === 'email' ? L2(', from the email', ', del correo') : r.by ? L2(', uploaded by ', ', subido por ') + r.by : '');
-    return `<span class="kprep${late ? ' late' : ''}" title="${esc(tip)}">${esc((tgAlt(D) ? hmL4(tgPms() + ' report: ', 'Reporte de ' + tgPms() + ': ', 'Relatório do ' + tgPms() + ': ', 'Rapò ' + tgPms() + ': ') : L2('Synxis report: ', 'Reporte Synxis: ')) + upd)}</span>`; };
-  // total of the hotels whose report is for the newest day
-  const fresh = hotels.map(h => by.get(h.id)).filter(r => r && r.day === newest);
-  const lacking = hotels.filter(h => !by.get(h.id) || by.get(h.id).day < newest).map(h => hotelShort(h.id));
-  const cards = [{k: 'tot', w: 's3', t: L2('All hotels', 'Todos los hoteles'), html: fresh.length > 1 ? kpiCard(L2(`All ${fresh.length} hotels`, `Los ${fresh.length} hoteles`), fresh.map(r => r.v), '', p, {total: true}) : ''}]
-    .concat(hotels.map(h => { const r = by.get(h.id); return {k: 'h-' + h.id, w: 's3', t: hotelShort(h.id), html: r ? kpiCard(hotelShort(h.id), [r.v], rep(r), p, {hotel: h.id, alt: tgAlt(D)})
-        : `<div class="kpcard kpnone"><div class="kph kpband" data-h="${esc(h.id)}"><b>${esc(hotelShort(h.id))}</b><span class="kpcode">${esc(h.id)}</span></div><div class="dnone">${L2('No report yet.', 'Aún no hay reporte.')}</div></div>`}; }));
-  const donut = kpiDonut(fresh, hotels, p), vs = kpiVs(fresh, hotels, p, KPI.metric);
-  box.innerHTML = head + `<div class="kptop">${seg}<span class="kpwhen">${esc(when)}</span></div>
-    ${p === 2 && tgAlt(D) && fresh.length && fresh.every(r => !r.v.occ || r.v.occ[2] == null) ? `<div class="kpwarn">${esc(hmL4('The report for this hotel does not cover the full year yet, so the year stays empty.', 'El reporte de este hotel todavía no cubre el año completo, por eso el año sale vacío.', 'O relatório deste hotel ainda não cobre o ano inteiro, por isso o ano fica vazio.', 'Rapò otèl sa a poko kouvri tout ane a, se poutèt sa ane a rete vid.'))}</div>` : ''}
-    ${lacking.length && fresh.length ? `<div class="kpwarn">${esc(L2('Missing the ' + kpiDayLbl(newest, {month: 'short', day: 'numeric'}) + ' report for: ', 'Falta el reporte del ' + kpiDayLbl(newest, {day: 'numeric', month: 'short'}) + ' de: ') + lacking.join(', '))}</div>` : ''}
-    ${roGrid('kpi', [...cards,
-      {k: 'donut', w: vs ? 'dn' : 'full', t: L2('Room revenue by hotel', 'Ingreso de cuartos por hotel'), html: donut},
-      {k: 'vs', w: donut ? 'vs' : 'full', t: L2('Against last year', 'Contra el año pasado'), html: vs},
-      {k: 'fc', t: L2('On the books (Forecast)', 'En libros (Forecast)'), html: kpiFc(D, hotels)},
-      {k: 'trend', t: L2('Last 30 days', 'Últimos 30 días'), html: `<div class="card kptrend"><div class="kptrh"><h3 class="srh">${L2('Last 30 days', 'Últimos 30 días')}</h3><span class="kpwhen">${esc(L2(KPI_M[KPI.metric][1], KPI_M[KPI.metric][2]))}</span></div>${kpiChart(D, hotels, KPI.metric)}${kpiTable(D, hotels, KPI.metric)}</div>`},
-      {k: 'drop', t: L2('Upload reports', 'Subir reportes'), html: drop ? `<div class="card">${drop}</div>` : ''}])}`;
+  const rep = r => { const late = r.day < newest, t = r.at ? new Date(r.at) : null, upd = t && !isNaN(t) ? t.toLocaleString(LOC(), {timeZone: TZ, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) : kpiDayLbl(r.day, kxShort);
+    const tip = kxL('Report for ', 'Reporte del ', 'Relatório de ', 'Rapò pou ') + kpiDayLbl(r.day, kxShort) + (r.source === 'email' ? kxL(', from the email', ', del correo', ', do e-mail', ', soti nan imel la') : r.by ? kxL(', uploaded by ', ', subido por ', ', enviado por ', ', chaje pa ') + r.by : '');
+    return `<span class="kprep${late ? ' late' : ''}" title="${esc(tip)}">${esc(late ? tip.split(',')[0] : kxL(pms + ' report: ', 'Reporte de ' + pms + ': ', 'Relatório do ' + pms + ': ', 'Rapò ' + pms + ': ') + upd)}</span>`; };
+  const lacking = hotels.filter(h => !by.get(h.id) || by.get(h.id).day < newest).map(h => hotelShort(h.id)), days = kxRange(D, p, newest), m = KPI.metric;
+  const o = {p, newest, days, rep, scale: multi ? hotels.flatMap(h => kxPts(D, [h.id], days, m).concat(kxPts(D, [h.id], days, m, true))).filter(v => v != null) : null};
+  const items = [];
+  if (multi) {
+    const nm = fresh.length === hotels.length ? kxAll(hotels.length) : kxL(`${fresh.length} of ${hotels.length} hotels`, `${fresh.length} de ${hotels.length} hoteles`, `${fresh.length} de ${hotels.length} hotéis`, `${fresh.length} sou ${hotels.length} otèl`);
+    items.push({k: 'tot', t: kxAll(hotels.length), html: kxHero(D, hotels, fresh.map(r => r.v), {...o, title: nm, ids: fresh.map(r => r.hotel), rep: ''})});
+    hotels.forEach(h => { const r = by.get(h.id); items.push({k: 'h-' + h.id, w: 's3', t: hotelShort(h.id), html: r ? kxHotel(D, h, r, o) : `<div class="kxcard"><div class="kpband" data-h="${esc(h.id)}"><b>${esc(hotelShort(h.id))}</b><span class="kpcode">${esc(h.id)}</span></div><p class="kxnone kxpad">${esc(kxL('No report yet.', 'Aún no hay reporte.', 'Ainda não há relatório.', 'Poko gen rapò.'))}</p></div>`}); });
+  } else if (hotels[0]) { const h = hotels[0], r = by.get(h.id); if (r) items.push({k: 'h-' + h.id, t: hotelShort(h.id), html: kxHero(D, hotels, [r.v], {...o, title: hotelShort(h.id), ids: [h.id], rep: rep(r)})}); }
+  const share = multi ? kxShare(fresh, hotels, p) : '', why = kxWhy(hotels, fresh, p), tbl = kxDays(D, hotels, newest);
+  if (multi) items.push({k: 'donut', w: why ? 'dn' : 'full', t: kxL('Room revenue by hotel', 'Ingreso de cuartos por hotel', 'Receita de quartos por hotel', 'Revni chanm pa otèl'), html: share});
+  items.push({k: 'vs', w: multi ? (share ? 'vs' : 'full') : tbl ? 'dn' : 'full', t: kxL('What moved the revenue', 'Qué movió el ingreso', 'O que mudou a receita', 'Sa ki fè revni an chanje'), html: why});
+  const T1 = {k: 'trend', w: !multi && why ? 'vs' : 'full', t: kxL('Last days', 'Últimos días', 'Últimos dias', 'Dènye jou yo'), html: tbl}, F1 = {k: 'fc', t: kxL('On the books', 'En libros', 'Reservado', 'Sou liv yo'), html: kxFc(D, hotels, alt)};
+  items.push(...(multi ? [F1, T1] : [T1, F1]), {k: 'drop', t: kxL('Upload reports', 'Subir reportes', 'Enviar relatórios', 'Chaje rapò'), html: drop});
+  box.innerHTML = head + `<div class="kptop">${seg}<span class="kpwhen">${esc(when)}</span>${noYear}</div>
+    ${lacking.length && fresh.length ? `<div class="kpwarn">${esc(kxL('Missing the ' + kpiDayLbl(newest, kxShort) + ' report for: ', 'Falta el reporte del ' + kpiDayLbl(newest, {day: 'numeric', month: 'short'}) + ' de: ', 'Falta o relatório de ' + kpiDayLbl(newest, {day: 'numeric', month: 'short'}) + ' de: ', 'Manke rapò ' + kpiDayLbl(newest, kxShort) + ' pou: ') + lacking.join(', '))}</div>` : ''}
+    ${roGrid('kpi', items)}`;
 }
 const KPI_ERR = {UNKNOWN_HOTEL: ["That report isn't from one of our hotels.", 'Ese reporte no es de uno de nuestros hoteles.'], WRONG_HOTEL: ["That report is from a hotel you don't use.", 'Ese reporte es de un hotel que tú no usas.'],
   BAD_DAY: ["The report's date doesn't look right.", 'La fecha del reporte no se ve bien.'], BAD_ROW: ["Some numbers in the report don't look right.", 'Algunos números del reporte no se ven bien.'],
@@ -10998,17 +11053,18 @@ async function kpiTake(files){
   if (bad.length) toast(esc(bad.join(' · ')));
   await kpiLoad(true); kpiRender();
 }
-// a forecast bar shows its number when pointed at or tapped; the fullest day keeps its number too
-function kpiBarOn(b){ const svg = b.closest('svg'); if (!svg) return;
-  svg.querySelectorAll('.kpbcol').forEach(g => { const on = g === b, p = g.querySelector('.kppill'); g.classList.toggle('on', on); if (p) p.setAttribute('visibility', on || g.querySelector('.kpb.hot') ? 'visible' : 'hidden'); }); }
 (function kpiWire(){
   const v = $('#view-kpi'); if (!v) return;
   v.addEventListener('click', e => {
-    const a = e.target.closest('[data-kpper]'); if (a) { KPI.per = +a.dataset.kpper; ls.set('sc.kpper', KPI.per); kpiRender(); return; }
-    const m = e.target.closest('[data-kpm]'); if (m) { KPI.metric = m.dataset.kpm; ls.set('sc.kpm', KPI.metric); kpiRender(); return; }
-    const b = e.target.closest('.kpbcol'); if (b) kpiBarOn(b);
+    const again = q => { kpiRender(); const n = v.querySelector(q); if (n) n.focus({preventScroll: true}); };
+    const a = e.target.closest('[data-kpper]'); if (a) { KPI.per = +a.dataset.kpper; ls.set('sc.kpper', KPI.per); again(`[data-kpper="${KPI.per}"]`); return; }
+    const m = e.target.closest('[data-kpm]'); if (m) { KPI.metric = m.dataset.kpm; ls.set('sc.kpm', KPI.metric); again(`[data-kpm="${KPI.metric}"]`); return; }
+    const s = e.target.closest('[data-kpsc]'); if (s) { KPI.scope = s.dataset.kpsc; again(`[data-kpsc="${CSS.escape(KPI.scope)}"]`); return; }
+    if (e.target.closest('[data-kpmore]')) { KPI.more = !KPI.more; again('[data-kpmore]'); return; }
+    const f = e.target.closest('[data-kpfd]'); if (f) { KPI.fcd = +f.dataset.kpfd; const g = f.closest('.kxfc'), o = g.querySelector('.kxro'); g.querySelectorAll('.kxfd').forEach(x => x.setAttribute('aria-pressed', x === f)); if (o) o.innerHTML = kxFcRead(KPI.fcd); }
   });
-  v.addEventListener('mouseover', e => { const b = e.target.closest('.kpbcol'); if (b) kpiBarOn(b); });
+  v.addEventListener('keydown', e => { const w = e.target.closest('.kpwrapc'), k = {ArrowLeft: -1, ArrowRight: 1, Home: -999, End: 999}[e.key]; if (!w || !k) return; e.preventDefault(); kpiHover(w, 0, w.querySelector('.kptip').hidden && k === -1 ? 0 : k); });
+  v.addEventListener('focusout', e => { const w = e.target.closest('.kpwrapc'); if (w) kpiHoverOff(w); });
   v.addEventListener('mousemove', e => { const w = e.target.closest('.kpwrapc'); if (w) kpiHover(w, e.clientX); });
   v.addEventListener('mouseout', e => { const w = e.target.closest('.kpwrapc'); if (w && !w.contains(e.relatedTarget)) kpiHoverOff(w); });
   const th = e => { const w = e.target.closest('.kpwrapc'); if (w && e.touches[0]) kpiHover(w, e.touches[0].clientX); };
