@@ -4728,8 +4728,12 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.52';
+const APP_VERSION = '2.25.54';
 const CHANGES = [
+  {v: '2.25.54', d: '2026-12-28', en: ['Radio: Seasons-Kissimmee has its own channels, apart from the 3 Developer Inn hotels. Nobody hears the other side.', 'If you work in both, the radio follows the hotel you choose at the top.'],
+    es: ['Radio: Seasons-Kissimmee tiene sus propios canales, aparte de los 3 hoteles Developer Inn. Ninguno oye al otro.', 'Si trabajas en los dos, la radio sigue al hotel que escojas arriba.'],
+    pt: ['Rádio: o Seasons-Kissimmee tem seus próprios canais, separados dos 3 hotéis Developer Inn. Um não ouve o outro.', 'Se você trabalha nos dois, o rádio segue o hotel que você escolher no topo.'],
+    ht: ['Radyo: Seasons-Kissimmee gen pwòp kanal pa l, apa de 3 otèl Developer Inn yo. Youn pa tande lòt.', 'Si ou travay nan toulede, radyo a swiv otèl ou chwazi anlè a.']},
   {v: '2.25.52', d: '2026-12-28', en: ['Hotel News: the 3 Developer Inn hotels keep sharing theirs, and Seasons-Kissimmee has its own.'],
     es: ['Hotel News: los 3 hoteles Developer Inn siguen compartiendo el suyo, y Seasons-Kissimmee tiene el propio.'],
     pt: ['Hotel News: os 3 hotéis Developer Inn continuam compartilhando o deles, e o Seasons-Kissimmee tem o próprio.'],
@@ -18565,7 +18569,8 @@ document.addEventListener('click', e => {
 /* ===== 2.7.0 Radio (push-to-talk). Hold the floating button to talk on a channel; let go and the clip goes to
    transcribe-ptt, which saves it and tells everyone on the channel (Supabase Realtime broadcast). Text comes a few
    seconds later (Deepgram, when the key is set). Channels per hotel (General, Front Desk, Housekeeping, Maintenance)
-   plus 3 Hotels for management. Sound plays only while FrankShift is open. Tables ptt_*, functions sc_ptt_*. ===== */
+   plus one for the group's management. 2.25.54: the server sends only the channels of the group of the hotel you are in ("feed": {key, name, hotels});
+   Developer Inn and Seasons never hear each other, and someone who works in both changes radio by changing hotel. Sound plays only while FrankShift is open. Tables ptt_*, functions sc_ptt_*. ===== */
 const PT = {on: false, key: '', boot: null, chans: [], prefs: {}, cur: null, scope: 'one', hotel: null, tab: 'ch', s: 'idle',
   ws: null, ref: 0, jref: {}, hb: null, retry: 0, floor: {}, pres: {}, queue: [], playing: null, log: null, logMore: true, q: '', fch: '',
   missed: 0, rec: null, stream: null, streamT: null, t0: 0, secT: null, pend: false, pri: false, mine: null, label: '', nextTry: 0};
@@ -18576,7 +18581,17 @@ const ptP = () => ({...PT_PREF0, ...(PT.prefs || {})});
 const ptCh = id => PT.chans.find(c => c.id === id);
 const ptHotels = () => [...new Set(PT.chans.filter(c => c.hotel).map(c => c.hotel))];
 const PT_EN = {'general': 'General', 'front-desk': 'Front Desk', 'housekeeping': 'Housekeeping', 'mantenimiento': 'Maintenance', 'all-properties-ops': '3 Hotels · Management'};
-const ptChName = c => { if (!c) return ''; const n = LANG === 'es' ? c.name : (PT_EN[c.slug] || c.name); return c.hotel ? c.hotel + ' · ' + n : n; };
+const ptChName = c => { if (!c) return ''; const n = LANG === 'es' ? c.name : (PT_EN[c.slug] || c.name); 
+  if (!c.hotel && ptFeed().name) { const g = ptFeed().name + ' · '; return hmL4(g + 'Management', g + 'Gerencia', g + 'Gerência', g + 'Jesyon'); }
+  return c.hotel ? c.hotel + ' · ' + n : n; };
+const ptFeed = () => (PT.boot && PT.boot.feed) || {key: '', name: '', hotels: []}; // empty while the database is not updated: reads as before
+// the talk channel picked on this device, one for each group
+const ptChKey = () => 'fsptt.ch.' + PT.boot.me.id + (ptFeed().key ? '.' + ptFeed().key : '');
+// people who work in both groups: which radio this is, and how to go to the other
+const ptOther = () => { const f = ptFeed(), o = f.key ? (S.hotels || []).filter(h => !f.hotels.includes(h.id)).map(h => hotelShort(h.id)) : []; if (!o.length) return '';
+  const me = f.name || hotelShort(PT.boot.me.hotel), or = w => o.length > 1 ? o.slice(0, -1).join(', ') + ' ' + w + ' ' + o[o.length - 1] : o[0];
+  return hmL4(`This is the ${me} radio. To hear ${or('or')}, change hotel at the top.`, `Esta es la radio de ${me}. Para oír ${or('o')}, cambia de hotel arriba.`,
+    `Este é o rádio de ${me}. Para ouvir ${or('ou')}, troque de hotel no topo.`, `Sa a se radyo ${me}. Pou tande ${or('oswa')}, chanje otèl anlè a.`); };
 const ptLoc = () => LOCALE;
 const ptTime = x => { try { return new Date(x).toLocaleTimeString(ptLoc(), {timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit'}); } catch { return ''; } };
 const ptDay = x => { try { return new Date(x).toLocaleDateString(ptLoc(), {timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric'}); } catch { return ''; } };
@@ -18617,20 +18632,22 @@ async function ptTick(){
   if (k === PT.key) return;
   if (!k) { ptOff(); PT.key = ''; return; }
   if (Date.now() < PT.nextTry && PT.key === '') return;
-  PT.key = k;
+  PT.key = k; if (PT.on) ptOff();
   try {
     const b = await call('sc_ptt_bootstrap', {});
+    if (PT.key !== k) return; // changed again while this one was loading
     if (!b || !b.channels || !b.channels.length) { ptOff(); return; }
-    PT.boot = b; PT.chans = b.channels; PT.prefs = b.prefs || {}; PT.hasRow = !!b.prefs;
+    PT.boot = b; PT.chans = b.channels; PT.prefs = b.prefs || {}; PT.hasRow = !!b.prefs && b.prefs.mon_set !== false; // false: nothing picked in this group yet
     const p = ptP(); let cur = null;
-    try { cur = localStorage.getItem('fsptt.ch.' + b.me.id); } catch {}
+    try { cur = localStorage.getItem(ptChKey()) || localStorage.getItem('fsptt.ch.' + b.me.id); } catch {}
     if (!ptCh(cur)) cur = p.default_channel_id;
     if (!ptCh(cur)) cur = ptDefCh();
     PT.cur = cur; PT.hotel = (ptCh(cur) && ptCh(cur).hotel) || b.me.hotel; PT.scope = ptCh(cur) && !ptCh(cur).hotel ? 'all' : 'one';
-    if (!b.prefs) PT.prefs = {monitor_channel_ids: ptDefMon()};
+    if (!PT.hasRow) PT.prefs = {...PT.prefs, monitor_channel_ids: ptDefMon()};
     PT.on = true; ptFab(); ptConnect();
     if (S.tab === 'radio') ptShow();
   } catch (e) {
+    if (PT.key !== k) return;
     PT.key = ''; PT.nextTry = Date.now() + (/NOT_ALLOWED/.test(e.message) ? 30 * 60e3 : 10 * 60e3); ptOff();
   }
 }
@@ -18640,15 +18657,17 @@ function ptDefCh(){
   const c = PT.chans.find(x => x.hotel === me.hotel && x.dept === dep && x.talk) || PT.chans.find(x => x.hotel === me.hotel && x.talk) || PT.chans.find(x => x.talk) || PT.chans[0];
   return c && c.id;
 }
-// heard without picking them: 3 Hotels, General and your department at your hotel; engineers hear Maintenance at every hotel they see
+// heard without picking them: the group's management, General and your department at your hotel; engineers hear Maintenance at every hotel they see
 function ptDefMon(){
   const me = PT.boot.me, dep = {hk: 'hk', hm: 'hk', sup: 'hk', fd: 'fd', eng: 'eng'}[me.role];
   return PT.chans.filter(c => !c.hotel || (c.hotel === me.hotel && (c.dept === 'general' || c.dept === dep)) || (me.role === 'eng' && c.dept === 'eng')).map(c => c.id);
 }
 const ptHears = id => id === PT.cur || (ptP().monitor_channel_ids || []).includes(id);
 function ptOff(){
-  PT.on = false; PT.boot = null; PT.chans = []; PT.queue = []; PT.floor = {}; PT.pres = {}; PT.log = null;
-  try { if (PT.ws) { PT.ws.onclose = null; PT.ws.close(); } } catch {} PT.ws = null; clearInterval(PT.hb);
+  PT.on = false; ptStopPlay(); PT.boot = null; PT.chans = []; PT.queue = []; PT.floor = {}; PT.pres = {}; PT.log = null;
+  if (PT.lp) try { ptAu().pause(); } catch {} PT.lp = null; clearInterval(PT.secT); clearTimeout(ptPrefT); ptPrefQ = {};
+  PT.s = 'idle'; PT.want = false; PT.pri = false; PT.mine = null; PT.missed = 0; PT.fch = ''; PT.q = '';
+  try { if (PT.ws) { PT.ws.onclose = PT.ws.onmessage = PT.ws.onopen = null; PT.ws.close(); } } catch {} PT.ws = null; clearInterval(PT.hb);
   if (PT.rec) try { PT.rec.onstop = null; PT.rec.stop(); } catch {} PT.rec = null; ptMicClose();
   const f = $('#ptFab'); if (f) f.hidden = true;
 }
@@ -18748,7 +18767,7 @@ async function ptStart(){
   if (!PT.on || PT.s === 'tx' || PT.pend) return;
   ptUnlock();
   const c = ptCh(PT.cur);
-  if (!c || !c.talk) { ptTone(PT_ERR, true); ptVib([80, 40, 80]); toast(esc(c && !c.hotel ? L2('Only management talks on 3 Hotels', 'Solo gerencia habla en 3 Hoteles') : L2('You can listen on this channel, not talk', 'En este canal puedes escuchar, no hablar'))); return; }
+  if (!c || !c.talk) { ptTone(PT_ERR, true); ptVib([80, 40, 80]); toast(esc(c && !c.hotel ? hmL4('Only management talks on this channel', 'En este canal solo habla gerencia', 'Neste canal só a gerência fala', 'Sou kanal sa a se sèlman jesyon ki pale') : L2('You can listen on this channel, not talk', 'En este canal puedes escuchar, no hablar'))); return; }
   if (!window.MediaRecorder || !navigator.mediaDevices) { toast(esc(L2('This browser cannot record. Try Chrome or Safari up to date.', 'Este navegador no puede grabar. Prueba Chrome o Safari al día.'))); return; }
   const f = ptBusy(c.id), pri = !!c.pri && (!!f || PT.pri);
   if (f && !c.pri) { PT.s = 'busy'; ptLabel(); ptTone(PT_ERR, true); ptVib([80, 40, 80]); setTimeout(() => { if (PT.s === 'busy') { PT.s = 'idle'; ptLabel(); } }, 900); return; }
@@ -18819,7 +18838,7 @@ async function ptSendClip(chunks, type, mine, drop){
       const r = await fetch(API + '/functions/v1/transcribe-ptt', {method: 'POST', headers: {apikey: KEY}, body: fd});
       const j = await r.json().catch(() => ({}));
       if (r.ok && j.ok) {
-        if (PT.log) PT.log.unshift({id: j.id, ch: mine.ch, from_hotel: PT.boot.me.hotel, at: new Date(mine.t).toISOString(), dur, txt: null, st: j.st || 'pending', pri: !!j.pri, pin: false, audio: true, who: PT.boot.me.name, who_role: PT.boot.me.role, by: PT.boot.me.id});
+        if (PT.log && ptCh(mine.ch)) PT.log.unshift({id: j.id, ch: mine.ch, from_hotel: PT.boot.me.hotel, at: new Date(mine.t).toISOString(), dur, txt: null, st: j.st || 'pending', pri: !!j.pri, pin: false, audio: true, who: PT.boot.me.name, who_role: PT.boot.me.role, by: PT.boot.me.id});
         PT.sending--; ptLabel(); ptPaintSoon(); return;
       }
       if (r.status === 401 || r.status === 403) { PT.sending--; ptLabel(); toast(esc(j.error === 'SESSION_EXPIRED' ? L2('Your session ended. Sign in again.', 'Tu sesión terminó. Entra de nuevo.') : L2('You cannot talk on this channel', 'No puedes hablar en este canal'))); return; }
@@ -18926,7 +18945,7 @@ function ptRender(){
   if (!PT.on) { box.innerHTML = `<div class="pt-head"><h2 class="pt-h1">Radio</h2></div><p class="pt-empty">${esc(PT.key === '' && Date.now() < PT.nextTry ? L2('The radio is not ready yet.', 'La radio todavía no está lista.') : L2('Loading…', 'Cargando…'))}</p>`; return; }
   const act = document.activeElement, keepQ = act && act.id === 'ptQ', pos = keepQ ? act.selectionStart : 0;
   const tabs = [['ch', L2('Channels', 'Canales')], ['log', L2('Log', 'Bitácora')], ['pref', L2('Preferences', 'Preferencias')]];
-  box.innerHTML = `<div class="pt-head"><div><h2 class="pt-h1">Radio</h2><p class="pt-lead">${esc(L2('Hold the round button to talk. Let go and everyone on the channel hears you.', 'Mantén el botón redondo para hablar. Suelta y todos en el canal te oyen.'))}</p></div></div>
+  box.innerHTML = `<div class="pt-head"><div><h2 class="pt-h1">Radio</h2><p class="pt-lead">${esc(L2('Hold the round button to talk. Let go and everyone on the channel hears you.', 'Mantén el botón redondo para hablar. Suelta y todos en el canal te oyen.'))}</p>${ptOther() ? `<p class="pt-lead" id="ptOther">${esc(ptOther())}</p>` : ''}</div></div>
     <div class="pt-tabs" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" data-pttab="${k}" aria-selected="${PT.tab === k}">${esc(n)}</button>`).join('')}</div>
     <div class="pt-pane">${PT.tab === 'ch' ? ptRenderCh() : PT.tab === 'log' ? ptRenderLog() : ptRenderPref()}</div>`;
   ptWire(box);
@@ -18939,7 +18958,7 @@ function ptRenderCh(){
   const list = PT.scope === 'all' ? PT.chans : PT.chans.filter(c => !c.hotel || c.hotel === hotel);
   const online = id => Object.keys(PT.pres[id] || {}).length;
   const dnd = ptP().dnd_mode;
-  return `${multi ? `<div class="pt-bar"><div class="pt-seg" role="group"><button type="button" data-ptscope="one" aria-pressed="${PT.scope === 'one'}">${esc(L2('One hotel', 'Un hotel'))}</button><button type="button" data-ptscope="all" aria-pressed="${PT.scope === 'all'}">${esc(L2('3 hotels', '3 hoteles'))}</button></div>
+  return `${multi ? `<div class="pt-bar"><div class="pt-seg" role="group"><button type="button" data-ptscope="one" aria-pressed="${PT.scope === 'one'}">${esc(L2('One hotel', 'Un hotel'))}</button><button type="button" data-ptscope="all" aria-pressed="${PT.scope === 'all'}">${esc(hmL4(hs.length + ' hotels', hs.length + ' hoteles', hs.length + ' hotéis', hs.length + ' otèl'))}</button></div>
       ${PT.scope === 'one' ? `<div class="pt-chips">${hs.map(h => `<button type="button" data-pthotel="${esc(h)}" aria-pressed="${h === hotel}">${esc(h)}</button>`).join('')}</div>` : ''}</div>` : ''}
     ${dnd !== 'off' ? `<p class="pt-note">${esc(dnd === 'mute_all' ? L2('Do not disturb is on: you hear nothing.', 'No molestar está activo: no oyes nada.') : L2('Do not disturb: you only hear priority calls.', 'No molestar: solo oyes llamadas de prioridad.'))}${PT.missed ? ' ' + esc(L2(PT.missed + ' missed, they are in the Log.', PT.missed + ' sin oír, están en la Bitácora.')) : ''}</p>` : ''}
     <ul class="pt-list">${list.map(c => { const f = ptBusy(c.id), hear = ptHears(c.id), on = c.id === PT.cur;
@@ -19034,7 +19053,7 @@ function ptWire(box){
   box.querySelectorAll('[data-pttab]').forEach(b => b.onclick = () => { PT.tab = b.dataset.pttab; if (PT.tab === 'log' && !PT.log) ptLoadLog(); if (PT.tab === 'pref') ptMics(); if (PT.tab === 'log') PT.missed = 0; ptRender(); ptLabel(); });
   box.querySelectorAll('[data-ptscope]').forEach(b => b.onclick = () => { PT.scope = b.dataset.ptscope; ptRender(); });
   box.querySelectorAll('[data-pthotel]').forEach(b => b.onclick = () => { PT.hotel = b.dataset.pthotel; ptRender(); });
-  box.querySelectorAll('[data-ptch]').forEach(b => b.onclick = () => { PT.cur = b.dataset.ptch; try { localStorage.setItem('fsptt.ch.' + PT.boot.me.id, PT.cur); } catch {} PT.pri = false; ptRender(); ptLabel(); });
+  box.querySelectorAll('[data-ptch]').forEach(b => b.onclick = () => { PT.cur = b.dataset.ptch; try { localStorage.setItem(ptChKey(), PT.cur); } catch {} PT.pri = false; ptRender(); ptLabel(); });
   box.querySelectorAll('[data-pthear]').forEach(b => b.onclick = () => { const id = b.dataset.pthear, m = new Set(ptP().monitor_channel_ids || []); m.has(id) ? m.delete(id) : m.add(id); ptPrefSave({monitor_channel_ids: [...m]}, true); ptRender(); });
   const pr = $('#ptPri'); if (pr) pr.onchange = () => { PT.pri = pr.checked; };
   const q = $('#ptQ'); if (q) q.oninput = () => { PT.q = q.value; clearTimeout(PT.qT); PT.qT = setTimeout(() => ptLoadLog(), 450); };
