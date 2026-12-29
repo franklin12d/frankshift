@@ -4728,8 +4728,12 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.54';
+const APP_VERSION = '2.25.56';
 const CHANGES = [
+  {v: '2.25.56', d: '2026-12-28', en: ['Hotel map: Seasons-Kissimmee now has its 3D map, with its 125 rooms on 3 floors, front desk, elevator, stairs, staff laundry, pool, playground and parking.', 'Tap a room or an area to see its orders or create one, as in the other 3 hotels.'],
+    es: ['Mapa del hotel: Seasons-Kissimmee ya tiene su mapa 3D, con sus 125 habitaciones en 3 pisos, el front desk, el elevador, las escaleras, la lavandería del personal, la piscina, el parque infantil y el estacionamiento.', 'Toca una habitación o un área para ver sus órdenes o crear una, como en los otros 3 hoteles.'],
+    pt: ['Mapa do hotel: o Seasons-Kissimmee já tem seu mapa 3D, com os 125 quartos em 3 andares, a recepção, o elevador, as escadas, a lavanderia da equipe, a piscina, o parquinho e o estacionamento.', 'Toque em um quarto ou uma área para ver os pedidos ou criar um, como nos outros 3 hotéis.'],
+    ht: ['Kat otèl la: Seasons-Kissimmee gen kat 3D pa l kounye a, ak 125 chanm li yo sou 3 etaj, resepsyon an, asansè a, eskalye yo, lesiv anplwaye yo, pisin nan, teren jwèt la ak pakin nan.', 'Touche yon chanm oswa yon zòn pou wè lòd li yo oswa kreye youn, menm jan ak lòt 3 otèl yo.']},
   {v: '2.25.54', d: '2026-12-28', en: ['Radio: Seasons-Kissimmee has its own channels, apart from the 3 Developer Inn hotels. Nobody hears the other side.', 'If you work in both, the radio follows the hotel you choose at the top.'],
     es: ['Radio: Seasons-Kissimmee tiene sus propios canales, aparte de los 3 hoteles Developer Inn. Ninguno oye al otro.', 'Si trabajas en los dos, la radio sigue al hotel que escojas arriba.'],
     pt: ['Rádio: o Seasons-Kissimmee tem seus próprios canais, separados dos 3 hotéis Developer Inn. Um não ouve o outro.', 'Se você trabalha nos dois, o rádio segue o hotel que você escolher no topo.'],
