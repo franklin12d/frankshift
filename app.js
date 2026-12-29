@@ -4728,8 +4728,12 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.56';
+const APP_VERSION = '2.25.58';
 const CHANGES = [
+  {v: '2.25.58', d: '2026-12-28', en: ['Laundry: Seasons-Kissimmee has its 3 washers and 3 dryers. Maingate, Fundamental and Highway keep theirs.'],
+    es: ['Laundry: Seasons-Kissimmee tiene sus 3 lavadoras y 3 secadoras. Maingate, Fundamental y Highway siguen con las suyas.'],
+    pt: ['Laundry: o Seasons-Kissimmee tem suas 3 lavadoras e 3 secadoras. Maingate, Fundamental e Highway continuam com as deles.'],
+    ht: ['Laundry: Seasons-Kissimmee gen 3 machin lave ak 3 machin seche pa l. Maingate, Fundamental ak Highway kenbe pa yo.']},
   {v: '2.25.56', d: '2026-12-28', en: ['Hotel map: Seasons-Kissimmee now has its 3D map, with its 125 rooms on 3 floors, front desk, elevator, stairs, staff laundry, pool, playground and parking.', 'Tap a room or an area to see its orders or create one, as in the other 3 hotels.'],
     es: ['Mapa del hotel: Seasons-Kissimmee ya tiene su mapa 3D, con sus 125 habitaciones en 3 pisos, el front desk, el elevador, las escaleras, la lavandería del personal, la piscina, el parque infantil y el estacionamiento.', 'Toca una habitación o un área para ver sus órdenes o crear una, como en los otros 3 hoteles.'],
     pt: ['Mapa do hotel: o Seasons-Kissimmee já tem seu mapa 3D, com os 125 quartos em 3 andares, a recepção, o elevador, as escadas, a lavanderia da equipe, a piscina, o parquinho e o estacionamento.', 'Toque em um quarto ou uma área para ver os pedidos ou criar um, como nos outros 3 hotéis.'],
@@ -5279,12 +5283,16 @@ function hpkSync(){
   hpkSync();
 })();
 
-/* ===== v1.3.0: Laundry: Washer A and B, Dryer A and B ===== */
+/* ===== v1.3.0: Laundry: washers and dryers. 2.25.58: how many is each hotel's own number (hotels.washers, hotels.dryers) ===== */
 const LN = {data: null, skew: 0, prev: {}, busy: false, n: 0};
-const LN_M = [['WA', 'Washer A', 'Lavadora A'], ['WB', 'Washer B', 'Lavadora B'], ['DA', 'Dryer A', 'Secadora A'], ['DB', 'Dryer B', 'Secadora B']];
+const LN_M2 = ['WA', 'WB', 'DA', 'DB']; // while the database does not say
+// the machines of this laundry room, plus one still running that is no longer counted, so it can be unloaded; washers first
+const lnMachines = () => { const l = (LN.data && LN.data.machines && LN.data.machines.length) ? LN.data.machines : LN_M2, x = Object.keys(lnCur()).filter(m => !l.includes(m));
+  return x.length ? [...l, ...x].sort((a, b) => (lnWash(b) - lnWash(a)) || (a < b ? -1 : 1)) : l; };
+const lnWashers = () => lnMachines().filter(lnWash), lnDryers = () => lnMachines().filter(m => !lnWash(m));
 const LN_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5Z"/></svg>';
 const LN_ICON = $('#lnTab .tic svg').outerHTML;
-const lnName = m => { const x = LN_M.find(r => r[0] === m); return x ? L2(x[1], x[2]) : m; };
+const lnName = m => /^[WD][A-Z]$/.test(m || '') ? (lnWash(m) ? hmL4('Washer ', 'Lavadora ', 'Lavadora ', 'Machin lave ') : hmL4('Dryer ', 'Secadora ', 'Secadora ', 'Machin seche ')) + m[1] : m;
 const lnWash = m => m[0] === 'W';
 const LN_LIN = [['flats', 'Flats', 'Sábana plana'], ['fitted_sheet', 'Fitted sheet', 'Sábana ajustable'], ['pillow_case', 'Pillow case', 'Funda de almohada'],
   ['duvet', 'Duvet', 'Duvet'], ['towels', 'Towels', 'Toallas'], ['face_towel', 'Face towel', 'Toalla de cara'], ['hand_towel', 'Hand towel', 'Toalla de mano'],
@@ -5308,23 +5316,26 @@ function lnTags(l){ const lin = lnLinList(l).map(t => `<span class="lntag lin">$
   if (!lnWash(l.machine)) return lin ? '<div class="lntags">' + lin + '</div>' : ''; return '<div class="lntags">' + lin + (l.soap ? `<span class="lntag">${esc(L2('Soap', 'Jabón'))}</span>` : '') + (l.bleach ? '<span class="lntag">Bleach</span>' : '') + (!l.soap && !l.bleach ? `<span class="lntag">${esc(L2('No soap or bleach', 'Sin jabón ni bleach'))}</span>` : '') + '</div>'; }
 // 1.63.0: linen waiting for a washer. Dirty linen should not sit: amber after 1 hour, red after 2 (smell)
 const LN_WHY = [['dryers_full', 'Dryers full: linen waiting to dry', 'Secadoras llenas: linen esperando secarse'],
-  ['washers_busy', 'Both washers busy', 'Las dos lavadoras ocupadas'], ['no_chem', 'No soap or chemicals', 'Falta jabón o químico'],
+  ['washers_busy', 'All washers busy', 'Todas las lavadoras ocupadas'], ['no_chem', 'No soap or chemicals', 'Falta jabón o químico'],
   ['machine_down', 'Washer broken', 'Lavadora dañada'], ['other', 'Other reason', 'Otro motivo']];
-const lnWhyName = k => { const x = LN_WHY.find(r => r[0] === k); return x ? L2(x[1], x[2]) : k; };
+const lnWhyName = k => { const x = LN_WHY.find(r => r[0] === k), n = lnWashers().length;
+  if (k === 'washers_busy') return n === 2 ? hmL4('Both washers busy', 'Las dos lavadoras ocupadas', 'As duas lavadoras ocupadas', 'De machin lave yo okipe') : n === 1 ? hmL4('Washer busy', 'Lavadora ocupada', 'Lavadora ocupada', 'Machin lave a okipe')
+    : hmL4('All washers busy', 'Todas las lavadoras ocupadas', 'Todas as lavadoras ocupadas', 'Tout machin lave yo okipe');
+  return x ? L2(x[1], x[2]) : k; };
 const lnPends = () => (LN.data && LN.data.pending) || [];
 const lnAgeMin = (p, now) => Math.max(0, Math.floor(((now || lnNow()) - lnT(p.added_at)) / 60000));
 const lnLv = min => min >= 120 ? 2 : min >= 60 ? 1 : 0;
 const lnDur = min => { const h = Math.floor(min / 60), m = min % 60; return h ? h + ' h' + (m ? ' ' + m + ' min' : '') : m + ' min'; };
 const lnBags = n => n + ' ' + L2(n === 1 ? 'bag' : 'bags', n === 1 ? 'bolsa' : 'bolsas');
-// the reason the system suggests: both dryers occupied -> dryers full; both washers running -> washers busy
+// the reason the system suggests: every dryer occupied -> dryers full; every washer running -> washers busy
 function lnWhyGuess(){
   const cur = lnCur();
-  if (cur.DA && cur.DB) return 'dryers_full';
-  if (['WA', 'WB'].every(m => lnState(cur[m]) === 'run')) return 'washers_busy';
+  if (lnDryers().every(m => cur[m])) return 'dryers_full';
+  if (lnWashers().every(m => lnState(cur[m]) === 'run')) return 'washers_busy';
   return 'dryers_full';
 }
 // washers that can take a load now: free, or finished (Start closes a finished load)
-const lnFreeW = () => { const cur = lnCur(); return ['WA', 'WB'].filter(m => lnState(cur[m]) !== 'run'); };
+const lnFreeW = () => { const cur = lnCur(); return lnWashers().filter(m => lnState(cur[m]) !== 'run'); };
 function lnPendDraw(now){
   const box = $('#lnPend'); if (!box || !LN.data) return;
   now = now || lnNow(); const ps = lnPends(), tot = ps.reduce((a, p) => a + (+p.bags || 1), 0);
@@ -5386,7 +5397,7 @@ function lnPendAdd(){
     <p class="lead" id="lnBagH">${esc(L2('How many bags or carts?', '¿Cuántas bolsas o carros?'))}</p>
     <div class="lnbags" role="group" aria-labelledby="lnBagH">${[1, 2, 3, 4, 5, 6, 8, 10].map(n => `<button type="button" data-lnbag="${n}" aria-pressed="${n === bags}">${n}</button>`).join('')}</div>
     <p class="lead" id="lnWhyH">${esc(L2('Why is it not in the washer?', '¿Por qué no está en la lavadora?'))}</p>
-    <div class="lnwhys" role="group" aria-labelledby="lnWhyH">${LN_WHY.map(r => `<button type="button" data-lnwhy="${r[0]}" aria-pressed="${r[0] === why}">${esc(L2(r[1], r[2]))}</button>`).join('')}</div>
+    <div class="lnwhys" role="group" aria-labelledby="lnWhyH">${LN_WHY.map(r => `<button type="button" data-lnwhy="${r[0]}" aria-pressed="${r[0] === why}">${esc(lnWhyName(r[0]))}</button>`).join('')}</div>
     <div class="li-pfs" id="lnpPhs"></div>
     <label class="btn spshot" id="lnpShot"><input type="file" accept="image/*" capture="environment" id="lnpFile" hidden>${SP_CAM}<span id="lnpShotT">${esc(L2('Add a photo (optional, up to 4)', 'Agregar foto (opcional, hasta 4)'))}</span></label>
     <div class="field"><label for="lnpNote">${esc(L2('Note (optional)', 'Nota (opcional)'))}</label><input id="lnpNote" maxlength="200"></div>
@@ -5422,7 +5433,7 @@ function lnPendAdd(){
 function lnPendWash(id){
   const p = lnPends().find(x => x.id === id); if (!p) { lnLoad(true); return; }
   const free = lnFreeW();
-  if (!free.length) { toast(`<b>${esc(L2('Both washers are running', 'Las dos lavadoras están corriendo'))}</b> <span>${esc(L2('It stays on the list until one finishes.', 'Sigue en la lista hasta que una termine.'))}</span>`); return; }
+  if (!free.length) { toast(`<b>${esc(lnWashers().length === 2 ? L2('Both washers are running', 'Las dos lavadoras están corriendo') : hmL4('All washers are running', 'Todas las lavadoras están corriendo', 'Todas as lavadoras estão funcionando', 'Tout machin lave yo ap mache'))}</b> <span>${esc(L2('It stays on the list until one finishes.', 'Sigue en la lista hasta que una termine.'))}</span>`); return; }
   lnPlay(free[0], p);
 }
 async function lnLoad(quiet){
@@ -5445,7 +5456,10 @@ function lnRender(){
       + hs.map(h => `<span class="lnhot" data-h="${esc(h)}">${esc(lnHotName(h))}</span>`).join('');
     sh.hidden = false;
   } else sh.hidden = true;
-  g.innerHTML = LN_M.map(([m]) => {
+  // any other number than 2 and 2: a row of washers and a row of dryers. On the phone up to 3 fit in one line, with narrower cards
+  const ws = lnWashers().length, ds = lnDryers().length, top = Math.max(ws, ds), own = top > 2 || ws !== ds;
+  g.classList.toggle('lnown', own); g.classList.toggle('lnslim', own && top > 2); g.style.cssText = own ? `--lnc:${top};--lnp:${Math.min(3, top)}` : '';
+  g.innerHTML = lnMachines().map(m => {
     const l = cur[m], st = lnState(l), wash = lnWash(m);
     const stTxt = st === 'idle' ? L2('Free', 'Libre') : st === 'run' ? (wash ? L2('Washing', 'Lavando') : L2('Drying', 'Secando')) : L2('Ready to unload', 'Lista para sacar');
     let body = '';

@@ -103,7 +103,7 @@ function pushSeg(s, i){
   if ((m = t.match(/^(.+?) (marked it received|cancelled it)\.(.*)$/)))
     return (m[1] === 'A manager' ? P('Um gerente', 'Yon manadjè') : m[1]) + (m[2] === 'cancelled it' ? P(' cancelou.', ' anile li.') : P(' marcou como recebido.', ' make li resevwa.')) + m[3];
   if ((m = t.match(/^(.+) running low$/))) return (D[m[1]] || m[1]) + P(' acabando', ' ap fini');
-  if ((m = t.match(/^(Washer|Dryer) ([AB]) (stopped|finished)$/)))
+  if ((m = t.match(/^(Washer|Dryer) ([A-Z]) (stopped|finished)$/)))
     return (m[1] === 'Washer' ? P('Lavadora ', 'Machin lave ') : P('Secadora ', 'Machin seche ')) + m[2] + (m[3] === 'stopped' ? P(' parada', ' kanpe') : P(' terminou', ' fini'));
   if ((m = t.match(/^Ready to unload\. You started it at (.+?) \((\d+) min\)\.?$/)))
     return P(`Pronta para tirar. Você ligou às ${m[1]} (${m[2]} min).`, `Pare pou retire. Ou te mete l a ${m[1]} (${m[2]} min).`);
@@ -136,7 +136,7 @@ function pushSeg(s, i){
   if ((m = t.match(/^(.+): not a task$/))) return m[1] + P(': não é tarefa', ': se pa yon travay');
   if ((m = t.match(/^(.+) changed it$/))) return (m[1] === 'Someone' ? P('Alguém', 'Yon moun') : m[1]) + P(' alterou', ' chanje l');
   if ((m = t.match(/^(Check-out|Stayover) ready$/))) return m[1] + P(' pronto', ' pare');
-  if ((m = t.match(/^(Washer|Dryer) ([AB])$/))) return (m[1] === 'Washer' ? P('Lavadora ', 'Machin lave ') : P('Secadora ', 'Machin seche ')) + m[2];
+  if ((m = t.match(/^(Washer|Dryer) ([A-Z])$/))) return (m[1] === 'Washer' ? P('Lavadora ', 'Machin lave ') : P('Secadora ', 'Machin seche ')) + m[2];
   if ((m = t.match(/^Started (.+)$/))) return P('Você ligou às ', 'Ou te mete l a ') + m[1];
   if ((m = t.match(/^Stopped by (.+) at (.+)$/))) return (m[1] === 'someone' ? P('Alguém', 'Yon moun') : m[1]) + P(' parou às ', ' kanpe l a ') + m[2];
   if ((m = t.match(/^(\d+) min left$/))) return P(`faltavam ${m[1]} min`, `te rete ${m[1]} min`);

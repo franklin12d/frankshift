@@ -1099,6 +1099,10 @@ header.top .brand .bt.hpkon{cursor:pointer}
 .tabs .lnst.ready{background:var(--high-soft);color:var(--high)}
 .lngrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media (min-width:900px){.lngrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.lngrid.lnown{grid-template-columns:repeat(var(--lnp,3),minmax(0,1fr))}.lngrid.lnown .lncard[data-m="DA"]{grid-column:1}
+@media (min-width:900px){.lngrid.lnown{grid-template-columns:repeat(var(--lnc,3),minmax(0,1fr))}}
+@media (max-width:599px){.lngrid.lnslim{gap:6px}.lnslim .lncard{padding:9px 7px 7px;gap:6px;border-radius:13px}.lnslim .lnhead{flex-direction:column;align-items:flex-start;gap:4px}.lnslim .lnico{width:30px;height:30px;border-radius:9px}.lnslim .lnico svg{width:19px;height:19px}.lngrid.lnslim .lnhead b{font-size:14px;line-height:1.2}.lnslim .lnhead .lnstate{font-size:12px;line-height:1.25}.lngrid.lnslim .lntime{font-size:clamp(20px,6.6vw,26px)}.lngrid.lnslim .lncard[data-st="ready"] .lntime{font-size:14px}.lnslim .lnmeta,.lnslim .lnstop{font-size:12px}.lnslim .lnstop{padding:6px}.lnslim .lntags{gap:4px}.lnslim .lntag{padding:2px 6px;max-width:100%;white-space:normal;border-radius:9px}.lnslim .lnact{flex-direction:column}.lngrid.lnslim .lnact .btn{flex:none;width:100%;min-height:44px;padding:4px;font-size:13.5px;line-height:1.15;white-space:normal;gap:4px}.lnslim .lnact .btn svg{width:13px;height:13px;flex:none}}
+@media (max-width:359px){.lnslim .lnact .btn svg{display:none}}
 .lncard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0;border-top:4px solid var(--line)}
 .lncard[data-st="run"]{border-top-color:var(--ok)}
 .lncard[data-st="ready"]{border-top-color:var(--high);background:color-mix(in srgb,var(--high-soft) 55%,var(--surface))}
@@ -1110,7 +1114,7 @@ header.top .brand .bt.hpkon{cursor:pointer}
 .lncard[data-st="run"] .lnico .drum{transform-origin:12px 13.5px;animation:lnSpin 1.6s linear infinite}
 @keyframes lnSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.lncard .lnico .drum{animation:none!important}}
-.lnhead b{display:block;font-size:15px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lnhead b{display:block;font-size:15px;color:var(--ink);overflow-wrap:break-word}
 .lnhead .lnstate{display:block;font-size:12.5px;font-weight:600;color:var(--ink-3)}
 .lncard[data-st="run"] .lnstate{color:var(--ok)}
 .lncard[data-st="ready"] .lnstate{color:var(--high)}
