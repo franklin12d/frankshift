@@ -4728,8 +4728,12 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.50';
+const APP_VERSION = '2.25.52';
 const CHANGES = [
+  {v: '2.25.52', d: '2026-12-28', en: ['Hotel News: the 3 Developer Inn hotels keep sharing theirs, and Seasons-Kissimmee has its own.'],
+    es: ['Hotel News: los 3 hoteles Developer Inn siguen compartiendo el suyo, y Seasons-Kissimmee tiene el propio.'],
+    pt: ['Hotel News: os 3 hotéis Developer Inn continuam compartilhando o deles, e o Seasons-Kissimmee tem o próprio.'],
+    ht: ['Hotel News: 3 otèl Developer Inn yo kontinye pataje pa yo a, epi Seasons-Kissimmee gen pa l.']},
   {v: '2.25.49', d: '2026-12-27', en: ['Alerts on the phone and the watch: a one-word title (Urgent, Repair, Guest, Inspect, Done) so it shows whole, the room and what is wrong first, then who, how long, the hotel and the order.', 'The room number shows on the circle in the hotel color.', 'Orders made on the map no longer say "Other" when that was the category picked.'],
     es: ['Alertas en el teléfono y el reloj: título de una palabra (Urgente, Avería, Huésped, Revisar, Listo) para que se vea completo, primero la habitación y qué pasa, después quién, cuánto lleva, el hotel y la orden.', 'El número de la habitación sale en el círculo con el color del hotel.', 'Las órdenes creadas en el mapa ya no dicen "Otro" cuando esa fue la categoría elegida.'],
     pt: ['Alertas no celular e no relógio: título de uma palavra (Urgente, Reparo, Hóspede, Inspeção, Concluído) para aparecer inteiro, primeiro o quarto e o problema, depois quem, quanto tempo, o hotel e o pedido.', 'O número do quarto aparece no círculo com a cor do hotel.', 'Os pedidos criados no mapa não dizem mais "Outro" quando essa foi a categoria escolhida.'],
@@ -11551,8 +11555,26 @@ const hmDay = (iso, o) => new Date(iso + 'T12:00:00Z').toLocaleDateString(LOC(),
 function hmClock(m){ const h = Math.floor(m / 60), mi = m % 60; return `${((h + 11) % 12) + 1}:${String(mi).padStart(2, '0')} ${h < 12 ? L2('AM', 'a. m.') : L2('PM', 'p. m.')}`; }
 const hmTime = x => x.start == null ? x.label : hmClock(x.start) + (x.end != null ? ' – ' + hmClock(x.end) : '');
 const hmHot = id => fsHC(id);
-// 1.88.0: a post's 'from' is a hotel id or 'ALL' (All Hotels)
-const hmFromName = id => id === 'ALL' ? L2('All Hotels', 'Todos los hoteles') : hotelShort(id);
+/* 2.25.52: Hotel News by group. The server sends "feed": {key, name, hotels}: Maingate, Fundamental and Highway share the "Developer Inn" feed;
+   a hotel with no group (Seasons, or any new one) has its own, and name comes null. Without "feed" (database not updated yet) it reads as before. */
+const hmL4 = (en, es, pt, ht) => ({es, pt, ht})[LANG] || en;
+const hmFeed = () => { const d = HM.d || {}, f = d.feed || {name: '', hotels: ['HWY', 'FDT', 'MGT']}, n = (f.hotels || []).length;
+  return {n, solo: n < 2, name: f.name || '', hot: hotelShort(d.hotel), sfx: f.name ? ' ' + f.name : ''}; };
+// 1.88.0: a post's 'from' is a hotel id or 'ALL' (every hotel of the group)
+const hmFromName = id => { if (id !== 'ALL') return hotelShort(id); const g = hmFeed().name;
+  return g ? hmL4('All ' + g, 'Todos los ' + g, 'Todos os ' + g, 'Tout ' + g + ' yo') : L2('All Hotels', 'Todos los hoteles'); };
+const HM_T = {
+  head: f => f.solo ? hmL4('Only ' + f.hot, 'Solo ' + f.hot, 'Só ' + f.hot, 'Sèlman ' + f.hot)
+    : (f.name ? f.name + ' · ' : '') + hmL4(f.n + ' hotels', f.n + ' hoteles', f.n + ' hotéis', f.n + ' otèl'),
+  all: f => hmL4(`A post for the ${f.n}${f.sfx} hotels.`, `Una publicación para los ${f.n} hoteles${f.sfx}.`, `Uma publicação para os ${f.n} hotéis${f.sfx}.`, `Yon piblikasyon pou ${f.n} otèl${f.sfx} yo.`),
+  see: f => hmL4(`The ${f.n}${f.sfx} hotels see it.`, `La ven los ${f.n} hoteles${f.sfx}.`, `Os ${f.n} hotéis${f.sfx} veem.`, `${f.n} otèl${f.sfx} yo wè l.`),
+  and: f => f.solo ? hmL4('and only this hotel sees it.', 'y solo la ve este hotel.', 'e só este hotel vê.', 'epi se otèl sa a sèlman ki wè l.')
+    : hmL4(`and the ${f.n}${f.sfx} hotels see it.`, `y la ven los ${f.n} hoteles${f.sfx}.`, `e os ${f.n} hotéis${f.sfx} veem.`, `epi ${f.n} otèl${f.sfx} yo wè l.`),
+  none: f => f.solo ? hmL4('No posts yet. Your first announcement will show here, for this hotel only.', 'Todavía no hay publicaciones. Tu primer anuncio saldrá aquí, solo para este hotel.', 'Ainda não há publicações. Seu primeiro aviso vai aparecer aqui, só para este hotel.', 'Poko gen piblikasyon. Premye anons ou ap parèt isit la, pou otèl sa a sèlman.')
+    : hmL4(`No posts yet. Your first announcement will show here for the ${f.n}${f.sfx} hotels.`, `Todavía no hay publicaciones. Tu primer anuncio saldrá aquí para los ${f.n} hoteles${f.sfx}.`, `Ainda não há publicações. Seu primeiro aviso vai aparecer aqui para os ${f.n} hotéis${f.sfx}.`, `Poko gen piblikasyon. Premye anons ou ap parèt isit la pou ${f.n} otèl${f.sfx} yo.`),
+  sent: f => f.solo ? hmL4('Posted for ' + f.hot, 'Publicado para ' + f.hot, 'Publicado para ' + f.hot, 'Pibliye pou ' + f.hot)
+    : hmL4(`Posted for the ${f.n}${f.sfx} hotels`, `Publicado para los ${f.n} hoteles${f.sfx}`, `Publicado para os ${f.n} hotéis${f.sfx}`, `Pibliye pou ${f.n} otèl${f.sfx} yo`)};
+const hmTx = k => esc(HM_T[k](hmFeed()));
 function hmAgo(x){
   const s = Math.max(0, (Date.now() - Date.parse(x)) / 1000);
   if (s < 60) return L2('just now', 'ahora');
@@ -11624,7 +11646,7 @@ function hmPostHtml(p){
   const d = HM.d, from = p.from || (p.hotels || [])[0], fresh = HM.seen0 !== null && p.staff_id !== S.me.id && Date.parse(p.at) > HM.seen0;
   const ph = p.photo ? HM.photos.get(p.id) : null;
   return `<article class="hmpost${p.pinned ? ' pin' : ''}${fresh ? ' fresh' : ''}" data-hmp="${esc(p.id)}">
-    <header><span class="av hmav${avClass(p.staff_id)}">${esc(initials(p.author))}</span><div class="grow"><b>${esc(p.author)}${from ? ` <span class="hmhchip${from === 'ALL' ? ' all' : ''}" style="--hc:${hmHot(from)}">${esc(hmFromName(from))}</span>` : ''}</b>
+    <header><span class="av hmav${avClass(p.staff_id)}">${esc(initials(p.author))}</span><div class="grow"><b>${esc(p.author)}${from && !hmFeed().solo ? ` <span class="hmhchip${from === 'ALL' ? ' all' : ''}" style="--hc:${hmHot(from)}">${esc((from === 'ALL' && hmFeed().name) || hmFromName(from))}</span>` : ''}</b>
       <span class="hmmeta">${esc(hmAgo(p.at))}${p.edited ? ' · ' + esc(L2('edited', 'editado')) : ''}</span></div>
       ${p.pinned ? `<span class="hmpinb">${ftIco('pin')}${esc(L2('Pinned', 'Fijado'))}</span>` : ''}${fresh ? `<span class="hmnew">${esc(L2('New', 'Nuevo'))}</span>` : ''}
       ${p.can_edit || p.can_delete ? `<button type="button" class="iconbtn hmmore" data-hmmore aria-label="${esc(L2('Post options', 'Opciones'))}">⋯</button>` : ''}</header>
@@ -11643,16 +11665,16 @@ function hmComposerHtml(){
     ${d.can_post_all ? `<div class="hmfrom hmfromsel" role="radiogroup" aria-label="${esc(L2('Post from', 'Publicar desde'))}"><span>${esc(L2('Post from', 'Publicar desde'))}</span>
       <button type="button" role="radio" class="hmchip hot${dr.all ? '' : ' on'}" style="--hc:${hmHot(d.hotel)}" data-hmall="0" aria-checked="${!dr.all}">${esc(hotelShort(d.hotel))}</button>
       <button type="button" role="radio" class="hmchip hot${dr.all ? ' on' : ''}" style="--hc:${hmHot('ALL')}" data-hmall="1" aria-checked="${!!dr.all}">${esc(hmFromName('ALL'))}</button>
-      <span class="hmfromt">${esc(dr.all ? L2('A post for the 3 hotels.', 'Una publicación para los 3 hoteles.') : L2('All 3 hotels see it.', 'Lo ven los 3 hoteles.'))}</span></div>`
-    : `<p class="hmfrom">${esc(L2('Posts from', 'Se publica desde'))} <span class="hmhchip" style="--hc:${hmHot(d.hotel)}">${esc(hotelShort(d.hotel))}</span> ${esc(L2('and all 3 hotels see it.', 'y lo ven los 3 hoteles.'))}</p>`}
+      <span class="hmfromt">${hmTx(dr.all ? 'all' : 'see')}</span></div>`
+    : `<p class="hmfrom">${esc(L2('Posts from', 'Se publica desde'))} <span class="hmhchip" style="--hc:${hmHot(d.hotel)}">${esc(hotelShort(d.hotel))}</span> ${hmTx('and')}</p>`}
     <input type="file" id="hmFile" accept="image/*" hidden></form>`;
 }
 function hmFeedHtml(){
   const d = HM.d; if (!d) return '';
   const posts = (d.posts || []).concat(HM.older);
-  return `<div class="card hmcard hmfeed" data-hm="feed"><div class="hmhead"><h3 class="srh">Hotel News</h3><span class="hmmute">${esc(L2('All 3 hotels', 'Los 3 hoteles'))}</span></div>
+  return `<div class="card hmcard hmfeed" data-hm="feed"><div class="hmhead"><h3 class="srh">Hotel News</h3><span class="hmmute">${hmTx('head')}</span></div>
     ${hmComposerHtml()}
-    <div id="hmPosts">${posts.length ? posts.map(hmPostHtml).join('') : `<p class="hint">${esc(d.can_post ? L2('No posts yet. Your first announcement will show here for all 3 hotels.', 'Todavía no hay publicaciones. Tu primer anuncio saldrá aquí para los 3 hoteles.') : L2('No announcements yet.', 'Todavía no hay anuncios.'))}</p>`}</div>
+    <div id="hmPosts">${posts.length ? posts.map(hmPostHtml).join('') : `<p class="hint">${d.can_post ? hmTx('none') : esc(L2('No announcements yet.', 'Todavía no hay anuncios.'))}</p>`}</div>
     ${posts.length >= 20 && HM.more ? `<button type="button" class="btn sm hmolder" data-hmolder>${esc(L2('Older posts', 'Publicaciones anteriores'))}</button>` : ''}</div>`;
 }
 function hmRender(){
@@ -11676,7 +11698,7 @@ async function hmLoad(force){
   try { bfHomeLoad(force); } catch {} // 2.25.22 Breakfast Inventory on Home
   if (!force && HM.d && Date.now() - HM.at < 60e3 && HM.hotel === (S.hotel && S.hotel.id)) return;
   HM.busy = true;
-  try { const d = await call('sc_home', {}); if (HM.d && HM.d.hotel !== d.hotel) { HM.older = []; HM.more = true; HM.draft.hotels = null; }
+  try { const d = await call('sc_home', {}); if (HM.d && HM.d.hotel !== d.hotel) { HM.older = []; HM.more = true; HM.draft.hotels = null; HM.draft.all = false; HM.seen0 = null; }
     HM.d = d; HM.at = Date.now(); HM.hotel = d.hotel; HM.missing = false;
     if (S.tab === 'home') { if (HM.seen0 === null) HM.seen0 = d.seen ? Date.parse(d.seen) : Date.now() - 14 * 864e5; hmRender(); hmSeen(); } hmCnt(); }
   catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) { HM.missing = true; if (S.tab === 'home') hmRender(); } else if (S.tab === 'home' && !HM.d) toast(esc(hmErr(e))); }
@@ -11773,7 +11795,7 @@ async function hmSend(){
     if (dr.photo) HM.photos.set(p.id, dr.photo);
     HM.draft = {body: '', photo: null, hotels: null, pin: false, all: false};
     if ($('#hmText')) $('#hmText').value = '';
-    toast(esc(L2('Posted for all 3 hotels', 'Publicado para los 3 hoteles')), 'new');
+    toast(hmTx('sent'), 'new');
     HM.sending = false; await hmLoad(true); }
   catch (e) { HM.sending = false; hmRender(); toast(esc(hmErr(e))); }
 }
