@@ -4746,7 +4746,7 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.61';
+const APP_VERSION = '2.25.62';
 const CHANGES = [
   {v: '2.25.61', d: '2026-12-28', en: ['KPI has a new look: your four numbers on top, and tapping one draws it day by day against last year.', 'New: what moved the revenue. It shows how much came from selling more or fewer rooms, and how much from the rate.', 'On the books shows each night of the next two weeks, with the rooms left and the ADR.'],
     es: ['KPI tiene una vista nueva: tus cuatro números arriba, y al tocar uno lo ves día por día contra el año pasado.', 'Nuevo: qué movió el ingreso. Dice cuánto vino de vender más o menos cuartos y cuánto de la tarifa.', 'En libros muestra cada noche de las próximas dos semanas, con los cuartos libres y el ADR.'],
@@ -9104,18 +9104,18 @@ function gpRow(r){
     <div class="gc gcl" data-l="Late check out">${lCell}</div>
     <div class="gc gce" data-l="${esc(L2('Extension', 'Extensión'))}">${eCell}</div>
     <div class="gc gcd" data-l="No show">${dCell}</div>
-    <div class="gc gcs"><span class="gpst" data-k="${esc(k)}">${esc(label)}</span><small title="${esc(sub)}">${esc(sub)}</small>${GP.f === 'ns' ? naHk(r) : ''}</div></div>`;
+    <div class="gc gcs"><span class="gpst" data-k="${esc(k)}">${esc(label)}</span><small title="${esc(sub)}">${esc(sub)}</small>${GP.f === 'ns' ? naHk(r) : ''}</div>${GP.f === 'ns' && nrOn() ? '<div class="gc gcr">' + nrHtml(r.room) + '</div>' : ''}</div>`;
 }
 function gpListHtml(){
   const rooms = gpRooms(), q = GP.q.trim(), f = GP.f === 'ns' ? GP_NS : GP_F.find(x => x[0] === GP.f) || GP_F[0];
   const list = (q ? rooms.filter(r => r.room.startsWith(q)) : rooms.filter(f[3])).sort((a, b) => +a.room - +b.room);
   const guest = gpHasGuest();
   const head = `<div class="gpr gph" role="row"><div class="gc" role="columnheader">${esc(L2('Room', 'Hab.'))}</div>${guest ? `<div class="gc" role="columnheader">${esc(L2('Guest', 'Huésped'))}</div>` : ''}<div class="gc" role="columnheader">${esc(L2('Vacant?', '¿Vacía?'))}</div><div class="gc" role="columnheader">${esc(L2('Out of the system?', '¿Sacada del sistema?'))}</div><div class="gc" role="columnheader">Late check out</div><div class="gc" role="columnheader">${esc(L2('Extension', 'Extensión'))}</div><div class="gc" role="columnheader">No show</div><div class="gc" role="columnheader">${esc(L2('Housekeeping', 'Limpieza'))}</div></div>`;
-  if (GP.f === 'ns' && !q && GP.d) { const o = naOffHtml(); if (list.length || o) return naTop() + (list.length ? head + list.map(gpRow).join('') : '') + o; }
+  if (GP.f === 'ns' && !q && GP.d) { const o = naOffHtml(); if (list.length || o) return nrSumHtml() + naTop() + (list.length ? head + list.map(gpRow).join('') : '') + o; }
   if (list.length) return head + list.map(gpRow).join('');
   if (!GP.d) return `<div class="gpnone">${esc(L2('Loading…', 'Cargando…'))}</div>`;
   if (q) return `<div class="gpnone">${esc(L2(`Room ${q} is not on today’s list.`, `La habitación ${q} no está en la lista de hoy.`))}</div>`;
-  if (GP.f === 'ns') return `<div class="gpnone">${esc(L2('No room is marked No Show today.', 'Ningún cuarto está marcado No Show hoy.'))}</div>`;
+  if (GP.f === 'ns') return nrSumHtml() + `<div class="gpnone">${esc(L2('No room is marked No Show today.', 'Ningún cuarto está marcado No Show hoy.'))}</div>`;
   if (!rooms.some(GP_F[0][3])) return `<div class="gpnone">${esc(pmsT(L2('No check-outs yet today. They arrive with the morning SynXis report, or Front desk adds them in Board.', 'Todavía no hay salidas hoy. Llegan con el reporte de SynXis de la mañana, o Front desk las agrega en Board.')))}</div>`;
   return `<div class="gpnone">${esc(L2('Nothing here right now.', 'Nada aquí por ahora.'))}</div>`;
 }
@@ -24763,7 +24763,83 @@ const naOff = () => { const on = new Set(gpRooms().map(r => r.room)); return naL
 const naConf = r => { const n = naList().find(x => x.room === r.room); return n && n.conf ? `<small>${esc(L2('Conf. ', 'Conf. ') + n.conf)}</small>` : ''; };
 const naHk = r => rcCln(r) || (r.clean_at && r.status === 'returned') ? `<button type="button" class="gpcl" data-bcsee="${esc(r.id)}">${ftIco('camera')}<span>${esc(bcWho(r))}</span></button>` : `<small>${esc(L2('Housekeeping: ', 'Limpieza: ') + gpClean(r)[1])}</small>`;
 const naTop = () => GP.d && 'na_ns' in GP.d ? `<p class="gpnstx">${esc(L2('The no shows from the night audit’s Shift Report come here by themselves, with the ones marked by hand.', 'Los no shows que el night audit pone en su Shift Report llegan aquí solos, junto con los que se marcan a mano.'))}</p>` : '';
-function naOffHtml(){ const l = naOff(); return !l.length ? '' : `<div class="gpnaoff"><h3>${esc(L2('Reported by the night audit, not on today’s board', 'Los reportó el night audit y no están en el board de hoy'))}</h3>${l.map(n => `<div><b class="gpnum">${esc(n.room)}</b><span>${esc(n.guest || '')}${n.conf ? `<small>${esc(L2('Conf. ', 'Conf. ') + n.conf)}</small>` : ''}</span><small>${esc(gpFirst(n.by) + ' · ' + gpTm(n.at))}</small></div>`).join('')}</div>`; }
+function naOffHtml(){ const l = naOff(); return !l.length ? '' : `<div class="gpnaoff"><h3>${esc(L2('Reported by the night audit, not on today’s board', 'Los reportó el night audit y no están en el board de hoy'))}</h3>${l.map(n => `<div><b class="gpnum">${esc(n.room)}</b><span>${esc(n.guest || '')}${n.conf ? `<small>${esc(L2('Conf. ', 'Conf. ') + n.conf)}</small>` : ''}</span><small>${esc(gpFirst(n.by) + ' · ' + gpTm(n.at))}</small>${nrHtml(n.room)}</div>`).join('')}</div>`; }
+
+/* 2.25.62 · No shows: housekeeping's review of each no show (confirmed / belongings / occupied and dirty) and the managers' view by hotel */
+Object.assign(BD_ERR, {NOT_A_NO_SHOW: ['That room is not a No Show today.', 'Ese cuarto no está como No Show hoy.'], BAD_ANSWER: ['Pick one of the three answers.', 'Elige una de las tres respuestas.'],
+  MANAGERS_ONLY: ['Only managers can see this.', 'Solo gerencia puede ver esto.']});
+const NR_A = {confirmed: ['No Show confirmed', 'No Show confirmado', '✓'], belongings: ['Belongings in the room', 'Hay pertenencias', '🧳'], occupied: ['Occupied and dirty', 'Ocupada y sucia', '🛏️']};
+const nrTxt = a => L2(NR_A[a][0], NR_A[a][1]);
+const nrChk = room => (GP.d && GP.d.na_chk && GP.d.na_chk[room]) || null;
+const nrOn = () => !!(GP.d && GP.d.na_chk !== undefined && GP.d.na_chk !== null);
+const nrWho = c => gpFirst(c.by) + ' · ' + gpTm(c.at) + (c.note ? ' · ' + c.note : '');
+function nrHtml(room){
+  if (!nrOn()) return '';
+  const c = nrChk(room);
+  if (!GP.d.na_can) return `<div class="nrro" data-a="${c ? esc(c.a) : 'none'}">${c ? `<b>${NR_A[c.a][2]} ${esc(nrTxt(c.a))}</b><small>${esc(nrWho(c))}</small>` : `<b>${esc(L2('HK has not checked it yet', 'HK aún no lo revisa'))}</b>`}</div>`;
+  return `<div class="nrbx" role="group" aria-label="${esc(L2('HK review, room ', 'Revisión de HK, cuarto ') + room)}">${Object.keys(NR_A).map(a =>
+    `<button type="button" class="nrb" data-a="${a}" data-nra="${a}" data-nrr="${esc(room)}" aria-pressed="${!!c && c.a === a}">${NR_A[a][2]} ${esc(nrTxt(a))}</button>`).join('')}${c ? `<small>${esc(nrWho(c))}</small>` : ''}</div>`;
+}
+function nrAsk(room, a){
+  openModal(`<div data-noi18n class="nrm"><h2>${NR_A[a][2]} ${esc(L2('Room ', 'Cuarto ') + room + ' · ' + nrTxt(a))}</h2>
+    <p class="hint">${esc(L2('Front desk gets a notice so they can check the reservation.', 'Front desk recibe un aviso para que revise la reserva.'))}</p>
+    <label class="nrl" for="nrNote">${esc(L2('Note (optional)', 'Nota (opcional)'))}</label>
+    <textarea id="nrNote" maxlength="300" rows="3" placeholder="${esc(a === 'belongings' ? L2('E.g. suitcase in the closet', 'Ej.: maleta en el closet') : L2('E.g. bed used, towels on the floor', 'Ej.: cama usada, toallas en el piso'))}"></textarea>
+    <div class="btnrow"><button class="btn pri" type="button" data-nrok="${a}" data-nrr="${esc(room)}">${esc(L2('Save and alert Front desk', 'Guardar y avisar a Front desk'))}</button><button class="btn" type="button" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
+  setTimeout(() => { const t = $('#nrNote'); if (t) t.focus(); }, 50);
+}
+async function nrSave(room, a, note, el){
+  if (el) el.disabled = true;
+  try {
+    const d = await call('sc_na_check', {p_room: room, p_answer: a, p_note: note || null});
+    if (!$('#modal').hidden && $('#modal .nrm')) closeModal();
+    gpSet(d); if (typeof BD !== 'undefined' && BD && BD.date === d.date) bdSet(d, true);
+    if (a === 'belongings' || a === 'occupied') {
+      const ok = await bdTell(`@front ${NR_A[a][2]} No Show · ${L2('Room ', 'Hab. ')}${room}: ${nrTxt(a).toLowerCase()}${note ? ' (' + note + ')' : ''}. `
+        + L2('Checked by ', 'Lo revisó ') + hxFirst(bdMeName()) + '. ' + L2('Please check the reservation.', 'Revisen la reserva, por favor.'), {staff: [], groups: ['fd']}, room);
+      toast(esc(L2('Room ', 'Habitación ') + room + ': ' + nrTxt(a) + (ok ? ' · ' + L2('Front desk alerted', 'Front desk avisado') : '')), 'new');
+    } else if (a) { fx('done'); toast(esc(L2('Room ', 'Habitación ') + room + ': ' + nrTxt(a)), 'new'); }
+    else toast(esc(L2('Room ', 'Habitación ') + room + ': ' + L2('review cleared', 'revisión borrada')));
+    nrSumLoad(true);
+  } catch (e) { if (el) el.disabled = false; toast(esc(bdErr(e))); gpPaint(); }
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-nra],[data-nrok]'); if (!t) return; e.stopPropagation();
+  const room = t.dataset.nrr;
+  if (t.dataset.nrok) { const n = $('#nrNote'); return nrSave(room, t.dataset.nrok, n ? n.value.trim() : '', t); }
+  const a = t.dataset.nra, c = nrChk(room);
+  if (c && c.a === a) return nrSave(room, null, null, t);           // pressing the chosen answer again clears it
+  if (a === 'confirmed') return nrSave(room, a, null, t);
+  nrAsk(room, a);
+}, true);
+/* managers: every hotel of their group (Seasons stays apart), with what SynXis Statistics counted the night before */
+const NRS = {d: null, at: 0, h: '', busy: false, tried: 0};
+const nrMgr = () => !!(S.me && (S.me.role === 'mgr' || S.me.role === 'sub'));
+async function nrSumLoad(force){
+  if (!nrMgr() || NRS.busy) return;
+  const h = (S.hotel && S.hotel.id) || '';
+  if (!force && NRS.h === h && Date.now() - NRS.at < 60000) return;
+  NRS.busy = true; NRS.tried = Date.now();
+  try { const d = await call('sc_na_summary', {p_date: null}); NRS.d = d; NRS.at = Date.now(); NRS.h = h; if (GP.f === 'ns' && GP.mode === 'out') gpPaint(); }
+  catch {} finally { NRS.busy = false; }
+}
+function nrSumHtml(){
+  if (!nrMgr() || !nrOn()) return '';
+  const h = (S.hotel && S.hotel.id) || '';
+  if ((!NRS.d || NRS.h !== h || Date.now() - NRS.at > 60000) && Date.now() - NRS.tried > 15000) setTimeout(() => nrSumLoad(), 0);
+  if (!NRS.d || NRS.h !== h) return '';
+  const hs = NRS.d.hotels || []; if (!hs.length) return '';
+  const row = x => {
+    const rs = x.rooms || [], n = rs.length, done = rs.filter(r => r.a).length, night = rs.filter(r => r.night).length;
+    const bel = rs.filter(r => r.a === 'belongings').map(r => r.room), occ = rs.filter(r => r.a === 'occupied').map(r => r.room);
+    const st = x.stats == null ? null : +x.stats, off = st != null && st !== night;
+    return `<div class="nrsr"><b>${esc(x.name)}</b><span class="nrsn">${n ? esc(L2(`${done} of ${n} checked`, `${done} de ${n} revisados`)) : esc(L2('No no shows', 'Sin no shows'))}</span>`
+      + (bel.length ? `<span class="nrsc" data-a="belongings">🧳 ${esc(bel.join(', '))}</span>` : '') + (occ.length ? `<span class="nrsc" data-a="occupied">🛏️ ${esc(occ.join(', '))}</span>` : '')
+      + (st != null ? `<span class="nrss${off ? ' off' : ''}" title="${esc(off ? L2('The night audit listed a different number of no shows than SynXis Statistics.', 'El night audit anotó un número distinto de no shows que SynXis Statistics.') : '')}">${esc(L2('SynXis Statistics: ', 'SynXis Statistics: ') + st + (off ? ' · ' + L2(`night audit listed ${night}`, `night audit anotó ${night}`) : ''))}</span>` : '')
+      + '</div>';
+  };
+  return `<section class="nrsum" aria-label="${esc(L2('No shows by hotel', 'No shows por hotel'))}"><h3>${esc(L2('No shows by hotel · today', 'No shows por hotel · hoy'))}</h3>${hs.map(row).join('')}</section>`;
+}
 
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();
