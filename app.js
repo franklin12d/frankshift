@@ -4746,8 +4746,12 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.62';
+const APP_VERSION = '2.25.63';
 const CHANGES = [
+  {v: '2.25.63', d: '2026-12-29', en: ['Night Audit in Seasons-Kissimmee, for managers: each night with its rooms, what was collected, where guests came from, taxes and balances.', 'It checks the report by itself and lists what to clear up. Mark each point when it is settled, with a note.', 'From 9 AM, Home says if last night’s audit hasn’t come in. You can also upload the PDF yourself.'],
+    es: ['Night Audit en Seasons-Kissimmee, para gerentes: cada noche con sus cuartos, lo cobrado, de dónde vinieron, impuestos y saldos.', 'Revisa el reporte solo y dice qué hay que aclarar. Marca cada punto cuando quede resuelto, con una nota.', 'Desde las 9 AM, Home avisa si no ha llegado la auditoría de anoche. También puedes subir el PDF a mano.'],
+    pt: ['Night Audit no Seasons-Kissimmee, para gerentes: cada noite com seus quartos, o que foi recebido, de onde vieram, impostos e saldos.', 'Ele confere o relatório sozinho e lista o que esclarecer. Marque cada ponto quando estiver resolvido, com uma nota.', 'A partir das 9h, a Home avisa se a auditoria da noite não chegou. Você também pode enviar o PDF à mão.'],
+    ht: ['Night Audit nan Seasons-Kissimmee, pou manadjè yo: chak nwit ak chanm li yo, lajan ki antre, kote kliyan yo soti, taks ak balans.', 'Li verifye rapò a poukont li epi li di sa ki pou klè. Make chak pwen lè li rezoud, ak yon nòt.', 'Apati 9 AM, Home di si odit nwit anvan an poko rive. Ou ka mete PDF la alamen tou.']},
   {v: '2.25.61', d: '2026-12-28', en: ['KPI has a new look: your four numbers on top, and tapping one draws it day by day against last year.', 'New: what moved the revenue. It shows how much came from selling more or fewer rooms, and how much from the rate.', 'On the books shows each night of the next two weeks, with the rooms left and the ADR.'],
     es: ['KPI tiene una vista nueva: tus cuatro números arriba, y al tocar uno lo ves día por día contra el año pasado.', 'Nuevo: qué movió el ingreso. Dice cuánto vino de vender más o menos cuartos y cuánto de la tarifa.', 'En libros muestra cada noche de las próximas dos semanas, con los cuartos libres y el ADR.'],
     pt: ['O KPI tem um visual novo: seus quatro números em cima e, ao tocar em um, você o vê dia a dia contra o ano passado.', 'Novo: o que mudou a receita. Mostra quanto veio de vender mais ou menos quartos e quanto da tarifa.', 'Reservado mostra cada noite das próximas duas semanas, com os quartos livres e o ADR.'],
@@ -11799,7 +11803,7 @@ function hmRender(){
   box.innerHTML = `<div class="hmhero" style="--hc:${hmHot(hid)}"><div class="grow"><span class="hmhi">${esc(hmHi())},</span><h2>${esc(me.first_name || '')}</h2>
       <span class="hmdate">${esc(new Date().toLocaleDateString(LOC(), {timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric'}))}</span></div>
       <span class="hmhchip big" style="--hc:${hmHot(hid)}">${esc(hotelShort(hid))}</span></div>
-    ${rmCardHtml()}${bfHomeHtml()}${eomHomeHtml()}
+    ${rmCardHtml()}${vaHomeHtml()}${bfHomeHtml()}${eomHomeHtml()}
     <div class="card hmcard" data-hm="week"><div class="hmhead"><h3 class="srh">${L2('My shifts', 'Mis turnos')}</h3>${typeof catTabOk !== 'function' || catTabOk('sched') ? `<button type="button" class="linkbtn" data-hmgo="sched">${L2('Full schedule', 'Horario completo')} →</button>` : ''}</div>${hmWeekHtml()}</div>
     ${hmKpiHtml()}${hmGoHtml()}${hmFeedHtml()}`;
   hmPhotos();
@@ -11810,6 +11814,7 @@ async function hmLoad(force){
   rmLoad(force);
   try { eoHomeLoad(force); } catch {} // 2.25.19 End of the Month reminders on Home
   try { bfHomeLoad(force); } catch {} // 2.25.22 Breakfast Inventory on Home
+  try { vaHomeLoad(force); } catch {} // 2.25.63 night audit that hasn't come in
   if (!force && HM.d && Date.now() - HM.at < 60e3 && HM.hotel === (S.hotel && S.hotel.id)) return;
   HM.busy = true;
   try { const d = await call('sc_home', {}); if (HM.d && HM.d.hotel !== d.hotel) { HM.older = []; HM.more = true; HM.draft.hotels = null; HM.draft.all = false; HM.seen0 = null; }
@@ -19693,7 +19698,7 @@ const naYmd = (d, m, y) => { const i = NA_MON.indexOf(String(m).slice(0, 3)); if
 const naToday = () => new Date().toLocaleDateString('en-CA', {timeZone: 'America/New_York'});
 const naAddDay = (s, n) => { const d = new Date(s + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const naDay = d => d ? new Date(d + 'T12:00:00').toLocaleDateString(LOC(), {weekday: 'short', month: 'short', day: 'numeric'}) : '';
-const NA_KIND = {list: ['Reservation List', 'Reservation List'], stats: ['Statistics', 'Statistics'], forecast: ['Forecast', 'Forecast'], created: ['Created Reservations', 'Reservas creadas']};
+const NA_KIND = {list: ['Reservation List', 'Reservation List'], stats: ['Statistics', 'Statistics'], forecast: ['Forecast', 'Forecast'], created: ['Created Reservations', 'Reservas creadas'], audit: ['Night Audit', 'Night Audit']};
 const naKind = k => L2(...(NA_KIND[k] || [k, k]));
 const NA_GOES = {list: ['Housekeeping board', 'Board de Housekeeping'], stats: ['KPI', 'KPI'], forecast: ['Live Forecast', 'Live Forecast'], created: ['Rate Audit', 'Rate Audit']};
 const NA_ERR = {MANAGER_ONLY: ['Night Audit is for managers and sub managers.', 'Night Audit es para gerentes y sub gerentes.'], WRONG_HOTEL: ["That hotel isn't one of yours.", 'Ese hotel no es tuyo.'],
@@ -19926,7 +19931,7 @@ async function naLoad(force){
   catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) NA.missing = true; else NA.err = naE(e); }
   NA.loading = false; NA.at = Date.now(); if (S.tab === 'naudit') naRender();
 }
-function naShow(){ if (!naAllowed()) { setTab('chat'); return; } naRender(); naLoad(true); }
+function naShow(){ if (!naAllowed()) { setTab('chat'); return; } naRender(); naLoad(true); if (vaOn()) vaLoad(); }
 function naLine(x){
   const what = `<b>${esc(x.h ? hotelShort(x.h) : x.file)}</b><span class="na-k">${esc(x.kind ? naKind(x.kind) : '')}${x.day ? ' · ' + esc(naDay(x.day)) : ''}</span>`;
   if (x.err) return `<div class="gs-okl bad" style="--hc:var(--urgent)"><i></i>${what}<span class="grow">${esc(x.err)}</span><small class="na-f">${esc(x.file)}</small></div>`;
@@ -19943,7 +19948,7 @@ function naHist(){
   const l = NA.log || []; if (!l.length) return `<p class="gs-sub">${esc(L2('Nothing uploaded here yet.', 'Todavía no se ha subido nada aquí.'))}</p>`;
   const sum = e => { const s = e.summary || {};
     return e.kind === 'list' ? L2(`${s.co ?? 0} check-outs, ${s.so ?? 0} stayovers`, `${s.co ?? 0} salidas, ${s.so ?? 0} stayovers`) : e.kind === 'forecast' ? L2(`${s.days ?? 0} days`, `${s.days ?? 0} días`)
-      : e.kind === 'created' ? L2(`${s.rows ?? 0} reservations, ${s.red ?? 0} red`, `${s.rows ?? 0} reservas, ${s.red ?? 0} en rojo`) : 'KPI'; };
+      : e.kind === 'created' ? L2(`${s.rows ?? 0} reservations, ${s.red ?? 0} red`, `${s.rows ?? 0} reservas, ${s.red ?? 0} en rojo`) : e.kind === 'audit' ? ((s.parts || []).includes('seg') && !(s.parts || []).includes('led') ? L2('Segments', 'Segmentos') : (s.parts || []).includes('led') ? L2('Balances', 'Saldos') : L2('Movements', 'Movimientos')) : 'KPI'; };
   return `<div class="gs-scroll"><table class="gs-tbl na-tbl"><thead><tr><th>${esc(L2('When', 'Cuándo'))}</th><th>Hotel</th><th>${esc(L2('Report', 'Reporte'))}</th><th>${esc(L2('Day', 'Día'))}</th><th>${esc(L2('Result', 'Resultado'))}</th><th>${esc(L2('By', 'Por'))}</th></tr></thead><tbody>${l.map(e => `<tr>
     <td>${esc(new Date(e.at).toLocaleString(LOC(), {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}))}</td><td><span class="na-dot" style="--hc:${liHot(e.hotel)}"></span>${esc(hotelShort(e.hotel))}</td>
     <td>${esc(naKind(e.kind))}</td><td>${esc(naDay(e.day))}</td><td>${esc(sum(e))}</td><td>${esc(e.by || '')}</td></tr>`).join('')}</tbody></table></div>`;
@@ -19953,6 +19958,7 @@ function naRender(){
   const head = `<div class="li-head"><div><h1 class="li-h1">Night Audit</h1><p class="li-lead">${esc(L2('When the SynXis e-mails arrive without their PDFs, upload the reports here and the app loads them the same way the morning routine does.', 'Cuando los correos de SynXis llegan sin PDF, sube aquí los reportes y el app los carga igual que la rutina de la mañana.'))}</p></div></div>`;
   if (NA.missing) { box.innerHTML = head + `<div class="card li-empty">${esc(L2('Night Audit turns on with the database update.', 'Night Audit se activa con la actualización de la base de datos.'))}</div>`; return; }
   if (fsSolo() && pmsT('SynXis') !== 'SynXis') {
+    if (vaOn() && !VA.missing) { if (VA.hotel !== (S.hotel && S.hotel.id)) { VA.d = null; VA.day = null; } vaRender(); return; } // 2.25.63 the audit night by night
     box.innerHTML = `<div class="li-head"><div><h1 class="li-h1">Night Audit</h1><p class="li-lead">${esc(hmL4(`What has come in from this hotel’s ${tgPms()} reports.`, `Lo que ha entrado de los reportes de ${tgPms()} de este hotel.`, `O que chegou dos relatórios do ${tgPms()} deste hotel.`, `Sa ki antre nan rapò ${tgPms()} otèl sa a.`))}</p></div></div><section class="gs-panel">${NA.log && NA.log.length ? naHist() : `<p class="gs-sub">${esc(NA.err || (NA.log ? hmL4('Nothing has come in yet.', 'Todavía no ha entrado nada.', 'Ainda não chegou nada.', 'Anyen poko antre.') : L2('Loading…', 'Cargando…')))}</p>`}</section>`; return; }
   const drop = `<label class="gs-drop" data-nadrop><input type="file" accept=".pdf,application/pdf" multiple hidden data-nain>${NA_ICO}<span><b>${esc(L2('Drop the SynXis PDFs here', 'Suelta aquí los PDF de SynXis'))}</b><span>${esc(L2('Reservation List, Statistics, Forecast and Created Reservations, one hotel or all three together, or click to choose. I recognize the hotel and the day from each report and show you what I read before loading.', 'Reservation List, Statistics, Forecast y Reservas creadas, de un hotel o de los tres juntos, o haz clic para elegir. Reconozco el hotel y el día de cada reporte y te enseño qué leí antes de cargar.'))}</span></span></label>`;
   const guide = `<div class="na-guide">${['list', 'stats', 'forecast', 'created'].map(k => `<div><b>${esc(naKind(k))}</b><span>→ ${esc(L2(...NA_GOES[k]))}</span></div>`).join('')}</div>`;
@@ -23879,7 +23885,7 @@ const RBI = (() => { const ic = p => `<svg viewBox="0 0 24 24" fill="none" strok
     const box = $('#hmBody'); if (!on() || !box || HM.missing || !HM.d) { if (box) box.classList.remove('rbhome'); return bh0.apply(this, arguments); }
     const keep = $('#hmText') ? $('#hmText').value : null; if (keep !== null) HM.draft.body = keep;
     const b = seesBoard(), o = seesOrders(), m = b || o; box.classList.add('rbhome');
-    const extra = ldHtml() + rmCardHtml() + bfHomeHtml() + eomHomeHtml();
+    const extra = ldHtml() + rmCardHtml() + vaHomeHtml() + bfHomeHtml() + eomHomeHtml();
     const dayS = new Date().toLocaleDateString(LOC(), {timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric'});
     box.innerHTML = `<div class="rbhi"><div class="rbhn"><h2>${esc(hmHi())}, ${esc((S.me || {}).first_name || '')}</h2><span>${esc(dayS.charAt(0).toUpperCase() + dayS.slice(1))}</span></div><div id="hmToday"></div></div>
       ${extra.trim() ? `<div class="rbx">${extra}</div>` : ''}
@@ -24840,6 +24846,337 @@ function nrSumHtml(){
   };
   return `<section class="nrsum" aria-label="${esc(L2('No shows by hotel', 'No shows por hotel'))}"><h3>${esc(L2('No shows by hotel · today', 'No shows por hotel · hoy'))}</h3>${hs.map(row).join('')}</section>`;
 }
+
+const VM_HOTELS = {'SEASONS FLORIDA RESORT': {h: 'SEA'}};
+const VM_ROWS = {'Occupied': 'occ_rooms', 'No Show': 'noshow', 'Total Rooms': 'occupied', 'Occupancy %': 'occ', 'Out of Service': 'ooo', 'Comps': 'comp',
+  'Total Rm Rev': 'room_rev', 'ADR': 'adr', 'ADR w/comps': 'adr_c', 'RevPar': 'revpar'};
+const VM_NEED = ['occupied', 'occ', 'room_rev', 'adr', 'revpar'];
+// "$6,079.64" "($306.51)" "-65.02" "3,014.00" -> number, anything else -> undefined
+const vmNum = s => { s = String(s).trim(); const neg = /^\(.*\)$/.test(s) || /^-/.test(s); const t = s.replace(/[()$,\s%-]/g, '');
+  if (!/^\d+(\.\d+)?$/.test(t)) return undefined; return (neg ? -1 : 1) * parseFloat(t); };
+const vmUs = s => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/.exec(String(s).trim()); if (!m) return null;
+  const y = m[3].length === 2 ? '20' + m[3] : m[3]; return `${y}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`; };
+// pdf.js text items of one page -> lines top to bottom, each a list of cell strings left to right
+function vmLines(items){
+  const rows = [];
+  for (const it of items) { const s = String(it.str || '').trim(); if (!s) continue; const y = it.transform[5], x = it.transform[4];
+    let r = rows.find(r => Math.abs(r.y - y) <= 2.5); if (!r) { r = {y, c: []}; rows.push(r); } r.c.push({x, s}); }
+  return rows.sort((a, b) => b.y - a.y).map(r => r.c.sort((a, b) => a.x - b.x).map(c => c.s));
+}
+// one Recap page (lines) -> {h, code, day, printed, v} or throws with a short reason
+function vmRecap(lines, today){
+  const head = lines.find(l => /\d{1,2}\/\d{1,2}\/\d{4}\s+\d{1,2}:\d{2}/.test(l.join(' ')));
+  if (!head) throw new Error('no page heading');
+  const hm = /^(.*?)\s+(\d{1,2}\/\d{1,2}\/\d{4})\s+\d{1,2}:\d{2}/.exec(head.join(' '));
+  const name = hm ? hm[1].trim().toUpperCase() : ''; const hotel = VM_HOTELS[name];
+  if (!hotel) throw new Error('hotel "' + name.slice(0, 40) + '" is not set up for Visual Matrix');
+  const printed = vmUs(hm[2]);
+  const ti = lines.findIndex(l => l.join(' ').trim() === 'Statistical Recap'); if (ti < 0) throw new Error('no Statistical Recap title');
+  const dl = lines.slice(ti + 1, ti + 4).find(l => l.length === 1 && vmUs(l[0]));
+  if (!dl) throw new Error('no business day under the title');
+  const day = vmUs(dl[0]);
+  // the night audit closes the day it prints for; it is printed that night or a little later, never before
+  const gap = (Date.parse(printed) - Date.parse(day)) / 864e5;
+  if (!(gap >= 0 && gap <= 3)) throw new Error(`business day ${day} does not fit the print date ${printed}`);
+  if (day > today) throw new Error('business day ' + day + ' is in the future');
+  const hi = lines.findIndex(l => l[0] === 'Category' && l.join(' ').includes('Last Year MTD'));
+  if (hi < 0) throw new Error('no column heading');
+  const got = {};
+  for (const l of lines.slice(hi + 1)) {
+    const key = VM_ROWS[l[0]]; if (!key || got[key]) continue;
+    const n = l.slice(1).map(vmNum);
+    if (n.length !== 7 || n.some(x => x === undefined)) throw new Error('could not read the "' + l[0] + '" row');
+    got[key] = n; // Today, MTD, Last Year MTD, % Var, YTD, Last Year YTD, % Var
+  }
+  const miss = VM_NEED.filter(k => !got[k]); if (miss.length) throw new Error('missing rows: ' + miss.join(', '));
+  // FrankShift keeps [today, month, year, today last year, month last year, year last year]; the Recap has no "today last year",
+  // and its year-to-date does not cover the whole year (LEEME), so both stay empty
+  const six = a => [a[0], a[1], null, null, a[2], null];
+  const v = {};
+  for (const k of ['occupied', 'occ', 'room_rev', 'adr', 'revpar', 'adr_c', 'ooo', 'comp', 'noshow']) if (got[k]) v[k] = six(got[k]);
+  const r2 = x => Math.round(x * 100) / 100;
+  v.avail = v.occupied.map((o, i) => o == null || !v.occ[i] ? null : Math.round(o / v.occ[i] * 100));
+  // like the December load: rooms, available and rentable are all the hotel's rooms (121), because Visual Matrix counts occupancy over all of them
+  v.rooms = v.avail.slice(); v.rentable = v.avail.slice();
+  if (v.comp) v.paid = v.occupied.map((o, i) => o == null || v.comp[i] == null ? null : o - v.comp[i]);
+  // the page's own numbers must agree with each other, or a column was read wrong
+  for (const i of [0, 1, 4]) {
+    const o = v.occupied[i], rev = v.room_rev[i], adr = v.adr[i], a = v.avail[i];
+    if (o > 0 && Math.abs(rev / o - adr) > 1) throw new Error('ADR does not match revenue / rooms');
+    if (a > 0 && Math.abs(rev / a - v.revpar[i]) > 1) throw new Error('RevPAR does not match revenue / rooms');
+    if (a && (a < 50 || a > 5000 * 31)) throw new Error('rooms available look wrong');
+  }
+  for (const k of Object.keys(v)) v[k] = v[k].map(x => x == null ? null : r2(x));
+  return {h: hotel.h, code: hotel.code, day, printed, v};
+}
+// ---- 2.25.63 Night audit of a Visual Matrix hotel: the day's totals. Same code in the app and in na-mail ----
+// Only three pages are turned into numbers: Daily Report "Statistical Recap" (deposits and ledgers), Daily Report "Detail Listing" (totals per posting code)
+// and "Market Segment Report". None of them has guest names or card data; every other page is only checked for its title.
+const vaR2 = x => Math.round(x * 100) / 100 + 0;
+const vaTitle = lines => { const t = lines.slice(0, 5).map(l => l.join(' ').trim()); return t.includes('Statistical Recap') ? 'recap' : t.includes('Detail Listing') ? 'detail' : t.includes('Market Segment Report') ? 'seg' : ''; };
+// hotel name, print date and time from the heading; the business day under the title ("12/28/26" or "Mon, 12/28/26")
+function vaHead(lines){
+  const m = lines.slice(0, 3).map(l => /^(.*?)\s+(\d{1,2}\/\d{1,2}\/\d{4})\s+(\d{1,2}:\d{2})/.exec(l.join(' '))).find(Boolean); if (!m) throw new Error('no page heading');
+  let day = null; for (const l of lines.slice(1, 7)) { const d = l.length === 1 && vmUs(l[0].replace(/^[A-Z][a-z]{2},\s*/, '')); if (d) { day = d; break; } }
+  if (!day) throw new Error('no business day under the title');
+  return {name: m[1].trim().toUpperCase(), printed: vmUs(m[2]) + ' ' + m[3].padStart(5, '0'), day};
+}
+// the Recap page below the statistics: money taken (cash, cards, gift) and the three balances. Money taken comes in parentheses; here it is positive
+function vaRecap(lines){
+  const at = s => lines.findIndex(l => l[0] === s), a = at('Deposit Totals'), b = at('Ledger Summary'); if (a < 0 || b < a) throw new Error('no Deposit Totals or Ledger Summary');
+  const pay = []; let sec = '', sum = [0, 0], tot = null;
+  for (const l of lines.slice(a + 1, b)) {
+    if (l.length === 1) { sec = /CASH/.test(l[0]) ? 'cash' : /CARD/.test(l[0]) ? 'card' : 'other'; continue; }
+    const n = l.slice(1).map(vmNum); if (n.length !== 3 || n.some(x => x === undefined)) throw new Error('could not read the "' + l[0] + '" deposit row');
+    if (l[0] === 'DEPOSIT TOTAL') { tot = n; continue; } if (l[0] === 'TOTAL') continue;
+    sum = [sum[0] + n[0], sum[1] + n[1]]; pay.push([sec, l[0], vaR2(-n[0]), vaR2(-n[1])]);
+  }
+  if (!tot || Math.abs(tot[0] - sum[0]) > .02 || Math.abs(tot[1] - sum[1]) > .02) throw new Error('deposits do not add up to DEPOSIT TOTAL');
+  const led = {}, K = {'ADVANCE DEPOSITS': 'adv', 'CITY LEDGER': 'city', 'GUEST LEDGER': 'guest'};
+  for (const l of lines.slice(b + 1)) { const k = K[l[0]] || (l.length === 4 && vmNum(l[0]) !== undefined ? 'tot' : ''); if (!k || led[k]) continue;
+    const n = (k === 'tot' ? l : l.slice(1)).map(vmNum); if (n.length !== 4 || n.some(x => x === undefined)) throw new Error('could not read the "' + l[0] + '" balance');
+    if (Math.abs(n[0] + n[1] + n[2] - n[3]) > .02) throw new Error('the "' + l[0] + '" balance does not add up'); led[k] = n.map(vaR2); }
+  if (!led.adv || !led.city || !led.guest) throw new Error('missing balances');
+  return {pay, led};
+}
+// the Detail Listing pages together: [group, code, name, how many, today, month]. Only codes that moved that day (balances carried forward are left out)
+function vaDetail(pages){
+  const lines = [], got = {}; let grp = '', open = null, taxOf = null;
+  for (const l of pages.flat()) {
+    const last = vmNum(l[1]);
+    if (l.length === 2 && last !== undefined && /^(Opening Balance|Closing Balance|Net Change|Guest Ledger Total|Difference)$/.test(l[0])) { got[l[0]] = last; continue; }
+    if (l[0] === 'Totals') { if (/ROOM TAX/.test(grp) && l.length >= 5) taxOf = l.slice(2, 5).map(vmNum); continue; }
+    let r = l; if (/^(GL|CL) /.test(l[0]) && l.length >= 10) { grp = l[0]; r = l.slice(1); }
+    if (r.length < 9 || !/^[A-Z0-9]{1,5}$/.test(r[0]) || !/^\d+$/.test(r[2])) continue; if (!grp) throw new Error('a posting without its group');
+    const n = +r[2], t = vmNum(r[3]), m = vmNum(r[4]); if (t === undefined || m === undefined) throw new Error('could not read posting ' + r[0]);
+    if ((n || t) && !['71', 'D1'].includes(r[0])) lines.push([grp, r[0], r[1].replace(/[^A-Za-z0-9 &/.$%()+-]/g, '').slice(0, 48), n, vaR2(t), vaR2(m)]);
+  }
+  if (got['Difference'] === undefined || got['Guest Ledger Total'] === undefined) throw new Error('no Guest Ledger total');
+  if (Math.abs(lines.filter(x => /^GL /.test(x[0])).reduce((s, x) => s + x[4], 0) - got['Guest Ledger Total']) > .02) throw new Error('the postings do not add up to Guest Ledger Total');
+  if (!taxOf || taxOf.some(x => x === undefined)) throw new Error('no room tax total');
+  return {lines, net: vaR2(got['Net Change']), diff: vaR2(got['Difference']), tax: taxOf.map(vaR2)};
+}
+// Market Segment: [code, name, revenue, rooms, month revenue, month rooms]. The name sits on two lines, so it goes by the code
+const VA_SEG = {OTA: 'On-line travel company', HOTEL: 'Phone and walk-in', WEB: 'Hotel website'};
+function vaSeg(lines){
+  const seg = []; let tot = null;
+  for (const l of lines) {
+    const n = l.map(vmNum), i = n.findIndex((x, j) => j > 0 && x !== undefined && /^\(?\$/.test(l[j])); if (i < 0) continue;
+    if (l[0] === 'Totals') { tot = n.slice(i); continue; } const v = n.slice(i); if (!/^[A-Z0-9]{2,10}$/.test(l[0]) || v.length !== 15 || v.some(x => x === undefined)) throw new Error('could not read segment "' + l[0] + '"');
+    seg.push([l[0], VA_SEG[l[0]] || l.slice(1, i).join(' ').replace(/[^A-Za-z0-9 &/.$%()+-]/g, '').slice(0, 48), vaR2(v[0]), v[1], vaR2(v[5]), v[6]]);
+  }
+  if (!seg.length || !tot || tot.length !== 9) throw new Error('no segments');
+  const s = j => seg.reduce((a, x) => a + x[j], 0); if (Math.abs(s(2) - tot[0]) > .02 || s(3) !== tot[1] || Math.abs(s(4) - tot[3]) > .02 || s(5) !== tot[4]) throw new Error('the segments do not add up to Totals');
+  return {seg};
+}
+// all the pages of one PDF, one at a time: next(lines) as they come, end() at the last one. Each gives [{part, name, day, v | err}]
+function vaReader(){
+  let det = [], dh = null, rec = null;
+  const one = (part, head, f) => { try { return [{part, ...head, v: part === 'seg' ? f() : {printed: head.printed, ...f()}}]; } catch (e) { return [{part, ...head, err: String(e.message || e).slice(0, 120)}]; } };
+  return {
+    next(lines){ const t = vaTitle(lines); if (!t) return []; let h; try { h = vaHead(lines); } catch (e) { return [{part: t, err: String(e.message || e)}]; }
+      if (t === 'recap') { rec = h; return one('recap', h, () => vaRecap(lines)); }
+      if (t === 'seg') return one('seg', h, () => vaSeg(lines));
+      if (dh && dh.day !== h.day) return [{part: 'detail', ...h, err: 'two business days in one Detail Listing'}]; dh = h; det.push(lines); return []; },
+    end(){ if (!det.length) return []; const p = det, h = dh; det = []; dh = null; return one('detail', h, () => vaDetail(p)); }
+  };
+}
+/* ===== 2.25.63 Night audit, day by day, for a hotel whose system is Visual Matrix. sc_vma answers only for the hotel you are in and only to who sees KPI.
+   Totals only: no guest names and no card data ever reach this screen. The checks run here, on the report's own numbers; what a manager settles is saved. ===== */
+const VA = {d: null, hotel: '', at: 0, busy: false, missing: false, err: '', day: null, pend: null, saving: false, late: null, lateAt: 0, lateH: '', lateBusy: false, lateMissing: false, open: {}};
+const vaL = (en, es, pt, ht) => hmL4(en, es, pt, ht);
+const vaOn = () => pmsT('SynXis') !== 'SynXis' && tgPms() === 'Visual Matrix' && kpiAllowed();
+const vaM = v => v == null ? '' : (v < 0 ? '−' : '') + kpiMoney(Math.abs(v));
+const vaE = e => { const m = String(e && e.message || e), T = {MANAGER_ONLY: vaL('Only managers can see the night audit.', 'Solo los gerentes ven la auditoría.', 'Só os gerentes veem a auditoria.', 'Se manadjè yo sèlman ki wè odit la.'), WRONG_PMS: vaL('This hotel’s reports come from another system.', 'Los reportes de este hotel vienen de otro sistema.', 'Os relatórios deste hotel vêm de outro sistema.', 'Rapò otèl sa a soti nan yon lòt sistèm.'),
+  BAD_ROW: vaL('Something in the report did not read right. Nothing was saved.', 'Algo del reporte no se leyó bien. No se guardó nada.', 'Algo do relatório não foi lido direito. Nada foi salvo.', 'Gen yon bagay nan rapò a ki pa li byen. Anyen pa anrejistre.'), BAD_DAY: vaL('That day can’t be saved.', 'Ese día no se puede guardar.', 'Esse dia não pode ser salvo.', 'Jou sa a pa ka anrejistre.')};
+  const k = Object.keys(T).find(x => m.includes(x)); return k ? T[k] : vaL('Could not load. Try again.', 'No se pudo cargar. Intenta de nuevo.', 'Não foi possível carregar. Tente de novo.', 'Li pa t ka chaje. Eseye ankò.'); };
+const VA_LONG = {weekday: 'long', month: 'long', day: 'numeric'}, VA_SH = {weekday: 'short', month: 'short', day: 'numeric'};
+const vaCap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+const vaRow = day => ((VA.d && VA.d.days) || []).find(x => x.day === day) || null;
+const vaSum = (list, i) => (list || []).reduce((s, x) => s + (+x[i] || 0), 0);
+const vaPay = (v, sec, i) => vaSum((v.pay || []).filter(x => !sec || x[0] === sec), i);
+/* The checks. Each one gives {key, ok} when it holds, or {key, sev, t, d} when a manager should look. Nothing when the numbers it needs are not there */
+const VA_REF = ['AD', 'AI', 'AXR', 'VSR', 'CAR', 'RH', '8A', '8C', '8G', '8H', '8I', '8P', '8V'], VA_ADJ = ['MA', 'AR', 'COMP', 'DW', 'FD', '9A', '91A', '92A'];
+function vaChecks(x){
+  const v = x.v || {}, k = x.k || {}, out = [], prev = vaRow(kpiAdd(x.day, -1)), pv = prev && prev.v, ok = (key, t) => out.push({key, ok: true, t}), ask = (key, t, d) => out.push({key, sev: 'ask', t, d}), off = (a, b, tol) => Math.abs(a - b) > (tol || .02), at = (o, i) => o && o[i] != null ? +o[i] : null;
+  if (v.diff != null) { if (off(v.diff, 0)) ask('diff', vaL(`Guest Ledger difference of ${vaM(v.diff)}`, `Diferencia de ${vaM(v.diff)} en el Guest Ledger`, `Diferença de ${vaM(v.diff)} no Guest Ledger`, `Diferans ${vaM(v.diff)} nan Guest Ledger`),
+      vaL('Money moved in codes the Daily Report doesn’t list. Ask for the transaction log of that night and the cash count.', 'Se movió dinero en códigos que el Daily Report no lista. Pide el Transaction Log de esa noche y el conteo de caja.', 'Houve dinheiro em códigos que o Daily Report não lista. Peça o Transaction Log dessa noite e a contagem do caixa.', 'Gen lajan ki bouje nan kòd Daily Report la pa montre. Mande Transaction Log nwit sa a ak kontaj kès la.'));
+    else ok('diff', vaL('Guest Ledger has no difference', 'Guest Ledger sin diferencia', 'Guest Ledger sem diferença', 'Guest Ledger san diferans')); }
+  if (v.led && pv && pv.led) { const b = ['adv', 'city', 'guest'].filter(q => off(v.led[q][0], pv.led[q][3]));
+    if (b.length) ask('open', vaL('Opening balance doesn’t match the night before', 'El saldo inicial no es el cierre de la noche anterior', 'O saldo inicial não é o fechamento da noite anterior', 'Balans ouvèti a pa menm ak fèmti nwit anvan an'), b.map(q => `${vaLed(q)}: ${vaM(pv.led[q][3])} → ${vaM(v.led[q][0])}`).join(' · '));
+    else ok('open', vaL('Balances open where last night closed', 'Los saldos abren donde cerró la noche anterior', 'Os saldos abrem onde a noite anterior fechou', 'Balans yo louvri kote nwit anvan an te fèmen')); }
+  if (v.pay && pv && pv.pay && x.day.slice(0, 7) === prev.day.slice(0, 7)) { const L = [[vaL('cards', 'tarjetas', 'cartões', 'kat'), 'card'], [vaL('cash', 'efectivo', 'dinheiro', 'lajan kach'), 'cash']].map(([n, s]) => [n, vaPay(v, s, 3) - vaPay(pv, s, 3) - vaPay(v, s, 2)]);
+    const a = at(k.room_rev, 1), b = at(prev.k && prev.k.room_rev, 1), c = at(k.room_rev, 0); if (a != null && b != null && c != null) L.push([vaL('room revenue', 'ingreso de cuartos', 'receita de quartos', 'revni chanm'), a - b - c]);
+    const q = L.filter(r => off(r[1], 0, .05)); if (q.length) ask('mtd', vaL('Something changed in a night already closed', 'Algo cambió en una noche ya cerrada', 'Algo mudou em uma noite já fechada', 'Gen yon bagay ki chanje nan yon nwit ki te deja fèmen'),
+      vaL('The month moved more than the day: ', 'El mes se movió más que el día: ', 'O mês mudou mais que o dia: ', 'Mwa a bouje plis pase jou a: ') + q.map(r => `${r[0]} ${vaM(r[1])}`).join(' · '));
+    else ok('mtd', vaL('The month grew by exactly this day', 'El mes subió justo lo de este día', 'O mês subiu exatamente este dia', 'Mwa a monte egzakteman jou sa a')); }
+  if (v.seg && at(k.room_rev, 0) != null) { const r = vaSum(v.seg, 2), n = vaSum(v.seg, 3); if (off(r, k.room_rev[0]) || n !== +k.occupied[0]) ask('seg', vaL('Market Segment doesn’t match the Daily Report', 'El Market Segment no cuadra con el Daily Report', 'O Market Segment não bate com o Daily Report', 'Market Segment la pa dakò ak Daily Report la'), `${kpiInt(n)} · ${vaM(r)} / ${kpiInt(k.occupied[0])} · ${vaM(+k.room_rev[0])}`);
+    else ok('seg', vaL('Segments add up to the day', 'Los segmentos suman el día', 'Os segmentos somam o dia', 'Segman yo fè total jou a')); }
+  const tr = VA.d && +VA.d.taxr; if (v.tax && tr && at(k.room_rev, 0)) { const w = k.room_rev[0] * tr, p = (tr * 100).toLocaleString(LOC(), {maximumFractionDigits: 2}) + '%'; if (Math.abs(v.tax[0] - w) > Math.max(2, k.room_rev[0] * .001)) ask('tax', vaL(`Room tax isn’t ${p}`, `El impuesto de cuartos no es ${p}`, `O imposto dos quartos não é ${p}`, `Taks chanm nan pa ${p}`),
+      vaL(`Charged ${vaM(v.tax[0])}; ${p} of the revenue is ${vaM(w)}. A tax-exempt stay can explain it.`, `Se cobró ${vaM(v.tax[0])}; el ${p} del ingreso es ${vaM(w)}. Una estadía exenta puede explicarlo.`, `Foi cobrado ${vaM(v.tax[0])}; ${p} da receita é ${vaM(w)}. Uma estadia isenta pode explicar.`, `Yo te touche ${vaM(v.tax[0])}; ${p} revni a se ${vaM(w)}. Yon sejou san taks ka eksplike sa.`));
+    else ok('tax', vaL(`Room tax is ${p}`, `Impuesto de cuartos al ${p}`, `Imposto dos quartos a ${p}`, `Taks chanm nan se ${p}`)); }
+  if (v.lines) { const by = c => v.lines.filter(r => c.includes(r[1]) && +r[4]), li = q => q.map(r => `${vaCode(r)} ${vaM(Math.abs(r[4]))}`).join(' · '), rf = by(VA_REF), ad = by(VA_ADJ), ns = by(['RNS', 'CXR']);
+    if (rf.length) ask('refund', vaL(`Refunds: ${vaM(Math.abs(vaSum(rf, 4)))}`, `Devoluciones: ${vaM(Math.abs(vaSum(rf, 4)))}`, `Reembolsos: ${vaM(Math.abs(vaSum(rf, 4)))}`, `Ranbousman: ${vaM(Math.abs(vaSum(rf, 4)))}`), li(rf));
+    if (ad.length) ask('adjust', vaL('Adjustments made by hand', 'Ajustes hechos a mano', 'Ajustes feitos à mão', 'Ajisteman fèt alamen'), li(ad));
+    if (ns.length && at(k.noshow, 0) === 0 && ns.some(r => r[1] === 'RNS')) ask('noshow', vaL('No shows charged, none counted', 'Se cobraron no shows y el conteo dice 0', 'No-shows cobrados e a contagem diz 0', 'Yo touche no show, men kontaj la di 0'), li(ns)); }
+  const h = (v.seg || []).find(r => r[0] === 'HOTEL'); if (h && +h[3] && x.bar) { const adr = h[2] / h[3]; if (adr < x.bar * .98) ask('bar', vaL('Direct sales below the BAR', 'Venta directa por debajo del BAR', 'Venda direta abaixo do BAR', 'Vant dirèk anba BAR la'),
+    vaL(`Phone and walk-in averaged ${vaM(adr)}, and that night’s BAR was ${vaM(+x.bar)}.`, `Teléfono y walk-in promediaron ${vaM(adr)}, y el BAR de esa noche era ${vaM(+x.bar)}.`, `Telefone e walk-in ficaram em média a ${vaM(adr)}, e o BAR da noite era ${vaM(+x.bar)}.`, `Telefòn ak walk-in te fè ${vaM(adr)} an mwayèn, epi BAR nwit la te ${vaM(+x.bar)}.`)); }
+  return out;
+}
+// the checks plus what was written by hand; one written by hand replaces the check with the same key
+function vaPoints(x){
+  const ch = vaChecks(x), pts = ((VA.d && VA.d.pts) || []).filter(p => p.day === x.day), seen = new Set(), out = [];
+  for (const p of pts) { if (!p.txt) continue; seen.add(p.key); const t = p.txt[LANG] || p.txt.en || p.txt.es || {}; out.push({key: p.key, sev: p.sev, t: t.t || '', d: t.d || '', done: p.done, by: p.by, note: p.note}); }
+  for (const c of ch) { if (c.ok || seen.has(c.key)) continue; const p = pts.find(q => q.key === c.key) || {}; out.push(Object.assign({}, c, {done: p.done, by: p.by, note: p.note})); }
+  return {ask: out.filter(p => p.sev !== 'know'), know: out.filter(p => p.sev === 'know'), ok: ch.filter(c => c.ok && !seen.has(c.key))};
+}
+const vaLed = k => ({adv: vaL('Advance deposits', 'Depósitos adelantados', 'Depósitos antecipados', 'Depo davans'), city: 'City Ledger', guest: 'Guest Ledger'})[k];
+const VA_CODE = {RC: ['Room charge', 'Cargo de cuarto'], RD: ['Rate discount', 'Descuento de tarifa'], AR: ['Room charge adjustment', 'Ajuste al cargo de cuarto'], COMP: ['Comp rooms', 'Cortesías'], RNS: ['No show charged', 'No show cobrado'], CXR: ['Cancellation charge', 'Cargo por cancelación'],
+  9: ['County tax', 'Impuesto del condado'], 91: ['Occupancy tax', 'Impuesto de ocupación'], 92: ['Sales tax', 'Impuesto de ventas'], '9A': ['County tax adjustment', 'Ajuste de impuesto del condado'], '91A': ['Occupancy tax adjustment', 'Ajuste de impuesto de ocupación'], '92A': ['Sales tax adjustment', 'Ajuste de impuesto de ventas'],
+  BEV: ['Lobby drinks', 'Bebidas del lobby'], ROLL: ['Rollaway bed', 'Cama extra'], CRIB: ['Crib', 'Cuna'], ECI: ['Early check-in', 'Early check-in'], LCO: ['Late check-out', 'Late check-out'], PET: ['Pet fee', 'Cargo por mascota'], SMK: ['Smoking fee', 'Cargo por fumar'], MS: ['Other charge', 'Otro cargo'], MA: ['Other adjustment', 'Otro ajuste'],
+  CA: ['Cash', 'Efectivo'], CAR: ['Cash refund', 'Devolución en efectivo'], CK: ['Check', 'Cheque'], RH: ['Check refund', 'Devolución en cheque'], VS: ['Visa / Mastercard', 'Visa / Mastercard'], VSR: ['Visa / Mastercard refund', 'Devolución Visa / Mastercard'], AX: ['Amex', 'Amex'], AXR: ['Amex refund', 'Devolución Amex'], DC: ['Discover', 'Discover'], AI: ['Discover refund', 'Devolución Discover'],
+  '7A': ['Amex', 'Amex'], '7C': ['Cash', 'Efectivo'], '7G': ['Diners', 'Diners'], '7H': ['Check', 'Cheque'], '7I': ['Discover', 'Discover'], '7P': ['Prepaid', 'Prepago'], '7V': ['Visa / Mastercard', 'Visa / Mastercard'], '8A': ['Amex deposit refund', 'Devolución de depósito Amex'], '8C': ['Cash deposit refund', 'Devolución de depósito en efectivo'],
+  '8H': ['Check deposit refund', 'Devolución de depósito en cheque'], '8I': ['Discover deposit refund', 'Devolución de depósito Discover'], '8V': ['Visa / Mastercard deposit refund', 'Devolución de depósito Visa / Mastercard'], FD: ['Deposit kept', 'Depósito retenido'], '7T': ['Deposits applied to stays', 'Depósitos aplicados a estadías'], DW: ['Direct bill write-off', 'Cuenta directa dada por perdida']};
+const vaCode = r => VA_CODE[r[1]] ? L2(...VA_CODE[r[1]]) : String(r[2] || r[1]).toLowerCase().replace(/^./, c => c.toUpperCase());
+// money in is shown positive: payments come as credits, so those groups change sign
+function vaMoves(v){
+  const G = [[/^GL (ROOM REV|Room CXL|No Shows)/i, vaL('Rooms', 'Cuartos', 'Quartos', 'Chanm'), 1], [/^GL ROOM TAX/i, vaL('Taxes', 'Impuestos', 'Impostos', 'Taks'), 1], [/^GL MISC/i, vaL('Extras', 'Extras', 'Extras', 'Lòt bagay'), 1], [/^GL (CASH|CREDIT)/i, vaL('Paid at the hotel', 'Pagado en el hotel', 'Pago no hotel', 'Peye nan otèl la'), -1],
+    [/^CL ADV/i, vaL('Paid in advance', 'Pagado por adelantado', 'Pago antecipado', 'Peye davans'), -1], [/^GL ARD/i, vaL('Moved to stays', 'Pasado a estadías', 'Passado às estadias', 'Pase nan sejou'), -1], [/DIRECT|DB CONTROL/i, vaL('Direct bill', 'Cuentas directas', 'Faturamento direto', 'Kont dirèk'), 1]];
+  return G.map(([re, n, s]) => ({n, rows: (v.lines || []).filter(r => re.test(r[0]) && r[1] !== '72' && G.find(g => g[0].test(r[0]))[1] === n).map(r => ({l: vaCode(r), c: r[1], n: r[3], a: r[4] * s, m: r[5] * s}))})).filter(g => g.rows.length);
+}
+function vaPt(p){
+  const k = esc(p.key);
+  return `<li class="vapt${p.done ? ' done' : ''}" data-vapt="${k}"><i class="vadot ${p.done ? 'ok' : p.sev === 'know' ? 'know' : 'ask'}" aria-hidden="true"></i><div class="grow"><b>${esc(p.t)}</b>${p.d ? `<p>${esc(p.d)}</p>` : ''}${p.done ? `<small>${esc(vaL('Cleared', 'Aclarado', 'Esclarecido', 'Klè') + ' · ' + (p.by || '') + ', ' + new Date(p.done).toLocaleDateString(LOC(), {timeZone: TZ, month: 'short', day: 'numeric'}))}${p.note ? `<span>${esc(p.note)}</span>` : ''}</small>` : ''}</div>
+    ${p.sev === 'know' ? '' : `<button type="button" class="btn sm" data-vadone="${k}" data-on="${p.done ? 0 : 1}">${esc(p.done ? vaL('Reopen', 'Reabrir', 'Reabrir', 'Louvri ankò') : vaL('Mark cleared', 'Marcar aclarado', 'Marcar esclarecido', 'Make l klè'))}</button>`}</li>`;
+}
+function vaDayHtml(x){
+  const v = x.v, k = x.k || {}, g = (q, i) => k[q] && k[q][i] != null ? +k[q][i] : null, hc = kpHC(VA.d.hotel), P = vaPoints(x), open = P.ask.filter(p => !p.done), mon = kpiDayLbl(x.day, {month: 'long'}), H = (t, s) => `<header><h3>${esc(t)}</h3>${s ? `<span>${esc(s)}</span>` : ''}</header>`;
+  const cell = (l, a, s) => a == null ? '' : `<div class="vam"><span>${esc(l)}</span><b>${a}</b>${s ? `<small>${esc(s)}</small>` : ''}</div>`, tot = v.pay ? vaPay(v, '', 2) : null, cards = v.pay ? vaPay(v, 'card', 2) : 0, cash = v.pay ? vaPay(v, 'cash', 2) : 0;
+  const src = x.source === 'email' ? vaL('By e-mail', 'Por correo', 'Por e-mail', 'Pa imèl') : x.source === 'upload' ? vaL('Uploaded by ', 'Subida por ', 'Enviado por ', 'Moun ki mete l: ') + (x.by || '') : vaL('Loaded by hand', 'Cargada a mano', 'Carregado à mão', 'Chaje alamen');
+  const hero = `<section class="vac vahero" style="--c:${hc}"><div class="kpband" style="--hc:${hc}"><b>${esc(vaCap(kpiDayLbl(x.day, VA_LONG)))}</b><span class="kprep">${esc(src + ' · ' + new Date(x.at).toLocaleString(LOC(), {timeZone: TZ, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}))}</span></div>
+    <div class="vams">${cell(vaL('Rooms sold', 'Cuartos vendidos', 'Quartos vendidos', 'Chanm vann'), g('occupied', 0) == null ? null : kpiInt(g('occupied', 0)) + (g('rentable', 0) ? ` <em>${vaL('of', 'de', 'de', 'sou')} ${kpiInt(g('rentable', 0))}</em>` : ''), g('occ', 0) == null ? '' : kpiPct(g('occ', 0)) + (g('ooo', 0) ? ' · ' + kpiInt(g('ooo', 0)) + ' ' + vaL('out of service', 'fuera de servicio', 'fora de serviço', 'pa an sèvis') : ''))}
+      ${cell('ADR', g('adr', 0) == null ? null : kpiMoney(g('adr', 0)), g('revpar', 0) == null ? '' : 'RevPAR ' + kpiMoney(g('revpar', 0)))}
+      ${cell(vaL('Room revenue', 'Ingreso de cuartos', 'Receita de quartos', 'Revni chanm'), g('room_rev', 0) == null ? null : kpiMoney(g('room_rev', 0)), v.tax ? vaL('plus ', 'más ', 'mais ', 'plis ') + kpiMoney(v.tax[0]) + ' ' + vaL('tax', 'de impuestos', 'de impostos', 'taks') : '')}
+      ${cell(vaL('Collected', 'Cobrado', 'Recebido', 'Lajan antre'), tot == null ? null : vaM(tot), tot == null ? '' : `${vaL('Cards', 'Tarjetas', 'Cartões', 'Kat')} ${vaM(cards)}`)}</div></section>`;
+  const pts = `<section class="vac vapts"><header><h3>${esc(open.length ? vaL(open.length === 1 ? '1 thing to clear up' : `${open.length} things to clear up`, open.length === 1 ? '1 punto por aclarar' : `${open.length} puntos por aclarar`, open.length === 1 ? '1 ponto a esclarecer' : `${open.length} pontos a esclarecer`, `${open.length} bagay pou klè`) : vaL('Nothing left to clear up', 'Nada por aclarar', 'Nada a esclarecer', 'Pa gen anyen pou klè'))}</h3></header>
+    ${P.ask.length ? `<ul>${open.concat(P.ask.filter(p => p.done)).map(vaPt).join('')}</ul>` : ''}
+    ${P.know.length ? `<details${VA.open.know ? ' open' : ''} data-vaopen="know"><summary>${esc(vaL('Good to know', 'Para tener en cuenta', 'Bom saber', 'Bon pou konnen'))} (${P.know.length})</summary><ul>${P.know.map(vaPt).join('')}</ul></details>` : ''}
+    ${P.ok.length ? `<div class="vaok"><b>${esc(vaL('Checked and right', 'Revisado y cuadra', 'Conferido e certo', 'Verifye epi bon'))}</b><ul>${P.ok.map(c => `<li>${esc(c.t)}</li>`).join('')}</ul></div>` : ''}</section>`;
+  const none = t => `<p class="vano">${esc(t)}</p>`, th = (a, o) => `<thead><tr>${a.map((t, i) => `<th scope="col"${i ? ` class="n${o && i < a.length - 1 ? ' o' : ''}"` : ''}>${esc(t)}</th>`).join('')}</tr></thead>`;
+  const PN = {CASH: vaL('Cash', 'Efectivo', 'Dinheiro', 'Lajan kach'), 'VISA/MASTER': 'Visa / Mastercard', AMEX: 'Amex', DISCOVER: 'Discover', 'DINERS CARD': 'Diners', GIFT: vaL('Prepaid / gift', 'Prepago / regalo', 'Pré-pago / presente', 'Prepeye / kado'), CHECK: vaL('Check', 'Cheque', 'Cheque', 'Chèk')};
+  const pay = (v.pay || []).filter(r => +r[2] || +r[3]).sort((a, b) => b[2] - a[2] || b[3] - a[3]), pm = Math.max(1, ...pay.map(r => r[2]));
+  const col = `<section class="vac">${H(vaL('Collected', 'Cobrado', 'Recebido', 'Lajan antre'))}${v.pay ? `<table>${th(['', vaL('That day', 'Ese día', 'Nesse dia', 'Jou sa a'), vaCap(mon)])}<tbody>${pay.map(r => `<tr><th scope="row">${esc(PN[r[1]] || r[1])}<i class="vab"><u style="width:${(Math.max(0, r[2]) / pm * 100).toFixed(1)}%"></u></i></th><td class="n"><b>${vaM(r[2])}</b></td><td class="n">${vaM(r[3])}</td></tr>`).join('')}
+    <tr class="tot"><th scope="row">Total</th><td class="n"><b>${vaM(tot)}</b></td><td class="n">${vaM(vaPay(v, '', 3))}</td></tr></tbody></table>` : none(vaL('The Daily Report hasn’t come in.', 'Falta el Daily Report.', 'Falta o Daily Report.', 'Daily Report la poko rive.'))}</section>`;
+  const SN = {OTA: vaL('Travel sites (OTA)', 'Agencias en línea (OTA)', 'Agências online (OTA)', 'Sit vwayaj (OTA)'), HOTEL: vaL('Phone and walk-in', 'Teléfono y walk‑in', 'Telefone e walk‑in', 'Telefòn ak walk‑in'), WEB: vaL('Hotel website', 'Página del hotel', 'Site do hotel', 'Sit otèl la')}, sg = v.seg || [], sn = vaSum(sg, 3), adr = (r, n) => n ? kpiMoney(r / n) : '';
+  const seg = `<section class="vac">${H(vaL('Where they came from', 'De dónde vinieron', 'De onde vieram', 'Kote yo soti'))}${sg.length ? `<div class="vasb" role="img" aria-label="${esc(sg.map(r => `${SN[r[0]] || r[1]} ${kpiInt(r[3])}`).join(', '))}">${sg.map((r, i) => +r[3] ? `<i class="s${i}" style="flex:${r[3]}"></i>` : '').join('')}</div>
+    <table>${th(['', vaL('Rooms', 'Cuartos', 'Quartos', 'Chanm'), 'ADR', vaL('Revenue', 'Ingreso', 'Receita', 'Revni')])}<tbody>${sg.map((r, i) => `<tr><th scope="row"><i class="vak s${i}"></i>${esc(SN[r[0]] || r[1])}<small>${esc(vaCap(mon))}: ${kpiInt(r[5])} · ${kpiPct(vaSum(sg, 5) ? r[5] / vaSum(sg, 5) * 100 : 0)}</small></th><td class="n"><b>${kpiInt(r[3])}</b><small>${sn ? kpiPct(r[3] / sn * 100) : ''}</small></td><td class="n">${adr(r[2], r[3])}<small>${adr(r[4], r[5])}</small></td><td class="n">${vaM(r[2])}<small>${vaM(r[4])}</small></td></tr>`).join('')}</tbody></table>`
+    : none(vaL('The Market Segment report hasn’t come in.', 'Falta el reporte Market Segment.', 'Falta o relatório Market Segment.', 'Rapò Market Segment la poko rive.'))}</section>`;
+  const LX = {adv: vaL('Already paid for stays to come', 'Ya cobrado por estadías que vienen', 'Já recebido por estadias futuras', 'Deja peye pou sejou k ap vini'), city: vaL('Companies that owe the hotel', 'Empresas que le deben al hotel', 'Empresas que devem ao hotel', 'Konpayi ki dwe otèl la'), guest: vaL('Guests in the hotel now', 'Huéspedes que están en el hotel', 'Hóspedes que estão no hotel', 'Kliyan ki nan otèl la kounye a')};
+  const led = `<section class="vac wide">${H(vaL('Balances', 'Saldos', 'Saldos', 'Balans'))}${v.led ? `<table class="vald">${th(['', vaL('Opening', 'Inicial', 'Inicial', 'Ouvèti'), vaL('Charges', 'Cargos', 'Débitos', 'Chaj'), vaL('Payments', 'Pagos', 'Pagamentos', 'Peman'), vaL('Closing', 'Final', 'Final', 'Fèmti')], 1)}<tbody>${['adv', 'city', 'guest'].map(q => { const r = v.led[q]; return `<tr><th scope="row">${esc(vaLed(q))}<small>${esc(LX[q])}</small></th><td class="n o">${vaM(r[0])}</td><td class="n o">${vaM(r[1])}</td><td class="n o">${vaM(r[2])}</td><td class="n"><b>${vaM(r[3])}</b><small>${esc(Math.abs(r[3]) < .005 ? '' : r[3] < 0 ? vaL('in guests’ favor', 'a favor del huésped', 'a favor do hóspede', 'an favè kliyan') : vaL('owed to the hotel', 'le deben al hotel', 'devido ao hotel', 'yo dwe otèl la'))}</small></td></tr>`; }).join('')}</tbody></table>`
+    : none(vaL('The Daily Report hasn’t come in.', 'Falta el Daily Report.', 'Falta o Daily Report.', 'Daily Report la poko rive.'))}</section>`;
+  const mv = vaMoves(v), mov = mv.length ? `<section class="vac wide"><details${VA.open.mov ? ' open' : ''} data-vaopen="mov"><summary>${esc(vaL('Every movement of the day', 'Todos los movimientos del día', 'Todos os movimentos do dia', 'Tout mouvman jou a'))}</summary>
+    <table>${th([vaL('Movement', 'Movimiento', 'Movimento', 'Mouvman'), '#', vaL('That day', 'Ese día', 'Nesse dia', 'Jou sa a'), vaCap(mon)])}${mv.map(q => `<tbody><tr class="sec"><th scope="rowgroup" colspan="4">${esc(q.n)}</th></tr>${q.rows.map(r => `<tr><th scope="row">${esc(r.l)}</th><td class="n">${kpiInt(r.n)}</td><td class="n"><b>${vaM(r.a)}</b></td><td class="n">${vaM(r.m)}</td></tr>`).join('')}</tbody>`).join('')}</table></details></section>` : '';
+  return hero + pts + col + seg + led + mov;
+}
+// the last nights: what was collected, the difference and what is still open. A night with no audit says so
+function vaLastHtml(days){
+  if (days.length < 2) return ''; const all = VA.open.all, list = days.slice().reverse().slice(0, all ? 32 : 7);
+  return `<section class="vac wide"><header><h3>${esc(vaL('Last nights', 'Últimas noches', 'Últimas noites', 'Dènye nwit yo'))}</h3></header><div class="vascroll"><table class="valn"><thead><tr><th scope="col">${esc(vaL('Night', 'Noche', 'Noite', 'Nwit'))}</th><th scope="col" class="n">${esc(vaL('Rooms', 'Cuartos', 'Quartos', 'Chanm'))}</th><th scope="col" class="n o">${esc(vaL('Revenue', 'Ingreso', 'Receita', 'Revni'))}</th><th scope="col" class="n">${esc(vaL('Collected', 'Cobrado', 'Recebido', 'Antre'))}</th><th scope="col" class="n">${esc(vaL('To clear', 'Por aclarar', 'A esclarecer', 'Pou klè'))}</th></tr></thead><tbody>
+    ${list.map(d => { const x = vaRow(d), n = x ? vaPoints(x).ask.filter(p => !p.done).length : 0; return `<tr${d === VA.day ? ' class="on"' : ''}><th scope="row"><button type="button" class="linkbtn" data-vaday="${d}">${esc(kpiDayLbl(d, VA_SH))}</button></th>${x ? `<td class="n">${x.k && x.k.occupied ? kpiInt(x.k.occupied[0]) : ''}</td><td class="n o">${x.k && x.k.room_rev ? kpiMoney0(x.k.room_rev[0]) : ''}</td><td class="n"><b>${x.v.pay ? kpiMoney0(vaPay(x.v, '', 2)) : ''}</b></td><td class="n">${n ? `<span class="vacnt">${n}</span>` : '<span class="vaz">0</span>'}</td>` : `<td colspan="4" class="vamiss">${esc(vaL('No audit', 'Sin auditoría', 'Sem auditoria', 'Pa gen odit'))}</td>`}</tr>`; }).join('')}</tbody></table></div>
+    ${days.length > 7 ? `<button type="button" class="btn sm" data-vaall>${esc(all ? vaL('Show fewer', 'Ver menos', 'Ver menos', 'Montre mwens') : vaL('Show more', 'Ver más', 'Ver mais', 'Montre plis'))}</button>` : ''}</section>`;
+}
+const vaLateTxt = l => [vaL(`The night audit of ${kpiDayLbl(l.day, VA_SH)} hasn’t come in`, `No ha llegado la auditoría del ${kpiDayLbl(l.day, VA_SH)}`, `A auditoria de ${kpiDayLbl(l.day, VA_SH)} não chegou`, `Odit ${kpiDayLbl(l.day, VA_SH)} la poko rive`),
+  vaL('It was due by 9 AM. In Visual Matrix, whoever closes presses Generate Reports so the e-mail goes out.', 'Tocaba antes de las 9 AM. En Visual Matrix, quien cierra pulsa Generate Reports para que salga el correo.', 'Era para antes das 9h. No Visual Matrix, quem fecha aperta Generate Reports para o e-mail sair.', 'Li te dwe rive anvan 9 AM. Nan Visual Matrix, moun ki fèmen an peze Generate Reports pou imèl la ka soti.')];
+function vaUpHtml(){
+  const p = VA.pend, nm = {kpi: 'KPI', led: vaL('balances', 'saldos', 'saldos', 'balans'), lines: vaL('movements', 'movimientos', 'movimentos', 'mouvman'), seg: vaL('segments', 'segmentos', 'segmentos', 'segman')};
+  const chk = p ? `<div class="vapend" id="vaPend">${p.days.map(d => `<div><b>${esc(vaCap(kpiDayLbl(d.day, VA_LONG)))}</b><span>${esc(['kpi', 'led', 'lines', 'seg'].filter(q => q === 'kpi' ? d.kpi : d.v[q]).map(q => nm[q]).join(', '))}</span></div>`).join('')}${p.bad.map(b => `<div class="bad"><b>${esc(b.file)}</b><span>${esc(b.msg)}</span></div>`).join('')}
+    <div class="btnrow">${p.days.length ? `<button type="button" class="btn pri" data-vasave ${VA.saving ? 'disabled' : ''}>${esc(VA.saving ? vaL('Saving…', 'Guardando…', 'Salvando…', 'Ap anrejistre…') : vaL('Save', 'Guardar', 'Salvar', 'Anrejistre'))}</button>` : ''}<button type="button" class="btn" data-vano>${esc(vaL('Cancel', 'Cancelar', 'Cancelar', 'Anile'))}</button></div></div>` : '';
+  return `<section class="vac wide vaup"><header><h3>${esc(vaL('Upload the PDF yourself', 'Subir el PDF a mano', 'Enviar o PDF à mão', 'Mete PDF la alamen'))}</h3></header>
+    <label class="gs-drop" data-vadrop><input type="file" accept=".pdf,application/pdf" multiple hidden data-vain>${NA_ICO}<span><b>${esc(vaL('Drop the Daily Report and the Market Segment here', 'Suelta aquí el Daily Report y el Market Segment', 'Solte aqui o Daily Report e o Market Segment', 'Lage Daily Report ak Market Segment isit la'))}</b><span>${esc(vaL('Or the whole night audit packet. It is read on this device, and only the totals are saved: no guest names or cards.', 'O el paquete completo de la auditoría. Se lee en este aparato y solo se guardan los totales: ni nombres ni tarjetas.', 'Ou o pacote completo da auditoria. É lido neste aparelho e só os totais são salvos: nem nomes nem cartões.', 'Oswa tout pake odit la. Se sou aparèy sa a li li, epi se total yo sèlman ki anrejistre: pa gen non kliyan ni kat.'))}</span></span></label>${chk}</section>`;
+}
+function vaNights(){ // every night from the first one loaded to yesterday, or to the newest audit
+  const D = VA.d, rows = D.days || []; if (!rows.length) return []; const last = rows[rows.length - 1].day, y = kpiAdd(D.today, -1), end = D.to < D.today ? D.to : last > y ? last : y, out = []; let d = D.first && D.first > D.from ? D.first : D.from; for (; d <= end && out.length < 40; d = kpiAdd(d, 1)) out.push(d); return out;
+}
+function vaRender(){
+  const box = $('#naBody'); if (!box) return; const D = VA.d, sc = box.scrollTop;
+  const head = nav => `<div class="li-head vahead"><div><h1 class="li-h1">Night Audit</h1><p class="li-lead">${esc(vaL('Each night as Visual Matrix closed it, and what doesn’t add up.', 'Cada noche como la cerró Visual Matrix, y lo que no cuadra.', 'Cada noite como o Visual Matrix fechou, e o que não bate.', 'Chak nwit jan Visual Matrix te fèmen l, ak sa ki pa dakò.'))}</p></div>${nav || ''}</div>`;
+  if (!D) { box.innerHTML = head() + `<div class="card li-empty">${esc(VA.err || L2('Loading…', 'Cargando…'))}</div>`; return; }
+  const days = vaNights(); if (!days.includes(VA.day)) VA.day = (D.days.length ? D.days[D.days.length - 1].day : null);
+  const i = days.indexOf(VA.day), x = VA.day && vaRow(VA.day), b = (q, on, l, ic) => `<button type="button" class="iconbtn" data-vago="${q}" aria-label="${esc(l)}"${on ? '' : ' disabled'}>${ic}</button>`, older = D.first && days.length && D.first < days[0];
+  const ar = d => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  const nav = days.length ? `<div class="vanav" role="group" aria-label="${esc(vaL('Night', 'Noche', 'Noite', 'Nwit'))}">${b(-1, i > 0 || older, vaL('Night before', 'Noche anterior', 'Noite anterior', 'Nwit anvan'), ar('m15 18-6-6 6-6'))}<b aria-live="polite">${esc(kpiDayLbl(VA.day, VA_SH))}</b>${b(1, i < days.length - 1 || D.to < D.today, vaL('Next night', 'Noche siguiente', 'Noite seguinte', 'Nwit apre'), ar('m9 18 6-6-6-6'))}</div>` : '';
+  const l = D.late, late = l ? `<div class="valate" role="status"><b>${esc(vaLateTxt(l)[0])}</b><p>${esc(vaLateTxt(l)[1])}</p></div>` : '';
+  const hist = NA.log && NA.log.length ? `<section class="vac wide"><details${VA.open.hist ? ' open' : ''} data-vaopen="hist"><summary>${esc(vaL('What has come in', 'Lo que ha entrado', 'O que chegou', 'Sa ki antre'))}</summary>${naHist()}</details></section>` : '';
+  box.innerHTML = head(nav) + late + `<div class="va">${x ? vaDayHtml(x) : `<section class="vac wide"><p class="vano">${esc(days.length ? vaL('This night has no audit. You can upload its PDF below.', 'Esta noche no tiene auditoría. Puedes subir su PDF abajo.', 'Esta noite não tem auditoria. Você pode enviar o PDF abaixo.', 'Nwit sa a pa gen odit. Ou ka mete PDF li anba a.') : vaL('No night audit yet. It comes in by e-mail when the audit closes, or upload its PDF below.', 'Todavía no hay auditorías. Entran por correo cuando se cierra la noche, o sube el PDF abajo.', 'Ainda não há auditorias. Chegam por e-mail quando a noite fecha, ou envie o PDF abaixo.', 'Poko gen odit. Yo antre pa imèl lè nwit la fèmen, oswa mete PDF la anba a.'))}</p></section>`}${vaLastHtml(days)}${vaUpHtml()}${hist}</div>` + (VA.err ? `<p class="err">${esc(VA.err)}</p>` : '');
+  box.scrollTop = sc;
+}
+async function vaLoad(to){
+  if (VA.busy || VA.missing || !S.token || !S.me) return; const h = S.hotel && S.hotel.id; VA.busy = true;
+  try { const d = await call('sc_vma', {p_to: to || null}); if (h === (S.hotel && S.hotel.id)) { VA.d = d; VA.hotel = h; VA.err = ''; VA.at = Date.now(); } }
+  catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) VA.missing = true; else VA.err = vaE(e); }
+  VA.busy = false; if (S.tab === 'naudit') naRender();
+}
+// the PDFs are read here, on the device; pages with guests are only checked for their title and never leave it
+async function vaRead(files){
+  const by = {}, bad = [], here = S.hotel && S.hotel.id, slot = d => by[d] || (by[d] = {day: d, v: {}, files: []});
+  for (const f of files) { let n = 0; const no = msg => bad.push({file: f.name, msg});
+    try {
+      const doc = await (await ivPdfLib()).getDocument({isEvalSupported: false, data: new Uint8Array(await f.arrayBuffer())}).promise, rd = vaReader();
+      const take = q => { for (const p of q) { n++; if (p.err) { no(vaL('Not read: ', 'No se leyó: ', 'Não foi lido: ', 'Pa li: ') + p.err); continue; } const h = VM_HOTELS[p.name]; if (!h || h.h !== here) { no(vaL('This report is from another hotel.', 'Este reporte es de otro hotel.', 'Este relatório é de outro hotel.', 'Rapò sa a se pou yon lòt otèl.')); continue; }
+        if (p.day > naToday()) { no(vaE('BAD_DAY')); continue; } const s = slot(p.day); Object.assign(s.v, p.v); if (!s.files.includes(f.name)) s.files.push(f.name); } };
+      for (let i = 1; i <= Math.min(doc.numPages, 150); i++) { const L = vmLines((await (await doc.getPage(i)).getTextContent()).items);
+        if (vaTitle(L) === 'recap') { try { const r = vmRecap(L, naToday()); if (r.h === here) slot(r.day).kpi = r.v; } catch (e) { no(vaL('KPI not read: ', 'KPI no se leyeron: ', 'KPI não lidos: ', 'KPI pa li: ') + String(e.message || e)); } }
+        take(rd.next(L)); }
+      take(rd.end()); if (!n) no(vaL('This is not a Daily Report or a Market Segment.', 'Este no es un Daily Report ni un Market Segment.', 'Este não é um Daily Report nem um Market Segment.', 'Sa a pa yon Daily Report ni yon Market Segment.'));
+    } catch (e) { no(vaL('I couldn’t open this PDF.', 'No pude abrir este PDF.', 'Não consegui abrir este PDF.', 'Mwen pa t ka louvri PDF sa a.')); } }
+  const days = Object.values(by).filter(d => Object.keys(d.v).length).sort((a, b) => a.day < b.day ? -1 : 1); return {days, bad: bad.filter((b, i) => bad.findIndex(q => q.file === b.file && q.msg === b.msg) === i)};
+}
+async function vaDrop(files){ files = [...files].filter(Boolean); if (!files.length || VA.saving) return; toast(esc(vaL('Reading…', 'Leyendo…', 'Lendo…', 'Ap li…'))); VA.pend = await vaRead(files); vaRender(); const p = $('#vaPend'); if (p) p.scrollIntoView({behavior: 'smooth', block: 'center'}); }
+async function vaSave(){
+  if (!VA.pend || VA.saving) return; VA.saving = true; vaRender(); let last = null; const left = [];
+  for (const d of VA.pend.days) { try { await call('sc_vma_put', {p_day: d.day, p_v: d.v, p_kpi: d.kpi || null, p_file: d.files.join(', ')}); last = d.day; } catch (e) { left.push({file: d.files.join(', '), msg: vaE(e)}); } }
+  VA.saving = false; VA.pend = left.length ? {days: [], bad: left} : null; if (last) { toast(esc(vaL('Night audit saved', 'Auditoría guardada', 'Auditoria salva', 'Odit la anrejistre'))); VA.day = last; VA.lateAt = 0; NA.at = 0; }
+  await vaLoad(last && VA.d && last < VA.d.from ? last : null); naLoad(true); naRender();
+}
+function vaAsk(key){
+  const x = vaRow(VA.day), p = x && vaPoints(x).ask.find(q => q.key === key); if (!p) return;
+  openModal(`<div data-noi18n class="nrm"><h2>${esc(p.t)}</h2><p class="hint">${esc(vaL('It stays on that night, with your name and the date.', 'Se queda en esa noche, con tu nombre y la fecha.', 'Fica nessa noite, com seu nome e a data.', 'Li rete nan nwit sa a, ak non w ak dat la.'))}</p><label class="nrl" for="vaNote">${esc(vaL('How was it cleared? (optional)', '¿Cómo se aclaró? (opcional)', 'Como foi esclarecido? (opcional)', 'Kijan li te klè? (si w vle)'))}</label><textarea id="vaNote" maxlength="300" rows="3"></textarea>
+    <div class="btnrow"><button class="btn pri" type="button" data-vaok="${esc(key)}">${esc(vaL('Mark as cleared', 'Marcar como aclarado', 'Marcar como esclarecido', 'Make l klè'))}</button><button class="btn" type="button" data-close>${esc(vaL('Cancel', 'Cancelar', 'Cancelar', 'Anile'))}</button></div></div>`);
+  setTimeout(() => { const t = $('#vaNote'); if (t) t.focus(); }, 50);
+}
+async function vaDone(key, on, note, el){
+  if (el) el.disabled = true; const day = VA.day;
+  try { const d = await call('sc_vma_done', {p_day: day, p_key: key, p_on: on, p_note: note || null}); if (!$('#modal').hidden && $('#modal #vaNote')) closeModal(); if (VA.d && VA.d.to < VA.d.today) await vaLoad(VA.d.to); else VA.d = d; vaRender(); const b = document.querySelector(`#naBody [data-vapt="${key}"] button`); if (b) b.focus({preventScroll: true}); }
+  catch (e) { if (el) el.disabled = false; toast(esc(vaE(e))); }
+}
+async function vaGo(n){
+  const days = vaNights(), i = days.indexOf(VA.day) + n; let d = days[i];
+  if (!d) { d = kpiAdd(VA.day, n); await vaLoad(n < 0 ? d : kpiAdd(d, 31) > VA.d.today ? null : kpiAdd(d, 31)); }
+  VA.day = d; vaRender(); const b = document.querySelector(`#naBody [data-vago="${n}"]`); if (b && !b.disabled) b.focus({preventScroll: true});
+}
+/* ---- Home: from 9 AM, if last night's audit hasn't come in ---- */
+async function vaHomeLoad(force){
+  const h = S.hotel && S.hotel.id; if (VA.lateBusy || VA.lateMissing || !S.token || !S.me) return; if (!vaOn()) { VA.late = null; return; }
+  if (!force && VA.lateH === h && Date.now() - VA.lateAt < 6e4) return; VA.lateBusy = true;
+  try { const l = await call('sc_vma_late', {}); if (h === (S.hotel && S.hotel.id)) { VA.late = l; VA.lateH = h; VA.lateAt = Date.now(); } } catch (e) { if (/Could not find the function|PGRST202/.test(e.message)) VA.lateMissing = true; }
+  VA.lateBusy = false; const b = $('#hmVa'); if (b && S.tab === 'home') b.outerHTML = vaHomeHtml();
+}
+function vaHomeHtml(){
+  const l = VA.late; if (!l || !vaOn() || VA.lateH !== (S.hotel && S.hotel.id)) return '<div id="hmVa" hidden></div>'; const t = vaLateTxt(l);
+  return `<div class="card hmcard bf-hm late" id="hmVa" data-hm="va"><div class="hmhead"><h3 class="srh">Night Audit</h3><button type="button" class="linkbtn" data-hmgo="naudit">${esc(L2('Open', 'Abrir'))} →</button></div><p class="bf-hmt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>${esc(t[0])}</b><small>${esc(t[1])}</small></span></p></div>`;
+}
+(function vaWire(){
+  const v = $('#view-naudit'); if (!v) return;
+  v.addEventListener('click', e => { const q = s => e.target.closest(s); let t;
+    if ((t = q('[data-vago]'))) return void vaGo(+t.dataset.vago);
+    if ((t = q('[data-vaday]'))) { VA.day = t.dataset.vaday; vaRender(); const h = $('#naBody .vahead'); if (h) h.scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
+    if ((t = q('[data-vadone]'))) return void (t.dataset.on === '1' ? vaAsk(t.dataset.vadone) : vaDone(t.dataset.vadone, false, null, t));
+    if (q('[data-vaall]')) { VA.open.all = !VA.open.all; return void vaRender(); } if (q('[data-vasave]')) return void vaSave(); if (q('[data-vano]')) { VA.pend = null; vaRender(); } });
+  v.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.vaopen) VA.open[d.dataset.vaopen] = d.open; }, true);
+  v.addEventListener('change', e => { if (e.target.matches('[data-vain]')) { vaDrop([...e.target.files]); e.target.value = ''; } });
+  for (const n of ['dragover', 'dragleave', 'drop']) v.addEventListener(n, e => { const d = e.target.closest('[data-vadrop]'); if (!d) return; e.preventDefault(); d.classList.toggle('over', n === 'dragover'); if (n === 'drop') vaDrop(e.dataTransfer.files); });
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#modalBody [data-vaok]'); if (b) vaDone(b.dataset.vaok, true, ($('#vaNote') || {}).value, b); });
+})();
 
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();
