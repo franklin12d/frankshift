@@ -114,6 +114,7 @@ const HOTELS = [
   {id: 'FDT', name: 'Travelodge Fundamental'},
   {id: 'MGT', name: 'Baymont Maingate'},
   {id: 'HWY', name: 'Howard Johnson Highway'},
+  {id: 'SEA', name: 'Seasons-Kissimmee', own: true}, // its QR opens it; it is not in the list of the other three
 ];
 const T = {
   en: {title: 'Guest check-in', lead: 'Fill this in instead of the paper card at the front desk. It takes under a minute.',
@@ -162,7 +163,7 @@ const t = k => T[lang][k];
 
 function hotelsPaint(){
   $('#hotelSet').hidden = LOCK;
-  if (!LOCK) $('#hotels').innerHTML = HOTELS.map(h => `<button type="button" role="radio" data-h="${h.id}" aria-checked="${h.id === hotel}"><span class="dot"></span><span>${h.name}</span></button>`).join('');
+  if (!LOCK) $('#hotels').innerHTML = HOTELS.filter(h => !h.own).map(h => `<button type="button" role="radio" data-h="${h.id}" aria-checked="${h.id === hotel}"><span class="dot"></span><span>${h.name}</span></button>`).join('');
   const h = HOTELS.find(x => x.id === hotel);
   $('#brand').innerHTML = h ? h.name + '<small>' + t('title') + '</small>' : 'FrankShift<small>' + t('title') + '</small>';
 }
