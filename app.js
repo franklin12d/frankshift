@@ -4746,8 +4746,12 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.63';
+const APP_VERSION = '2.25.64';
 const CHANGES = [
+  {v: '2.25.64', d: '2026-12-30', en: ['My rooms: each check-out now says Vacant in green once the guest left, or Occupied while the guest is still in. With a late check out it says the time.', 'Housekeepers: if you see the guest already left, go into the room and tap “The guest already left”. Front desk gets the alert.', 'Check-Outs: a room the housekeeper marked vacant shows in orange, with her name.'],
+    es: ['Mis cuartos: cada salida dice Vacía en verde cuando el huésped ya salió, u Ocupada mientras sigue en el cuarto. Con late check out dice la hora.', 'Housekeepers: si ves que el huésped ya salió, entra al cuarto en la app y toca “El huésped ya salió”. Front desk recibe el aviso.', 'Check-Outs: la habitación que marcó vacía la housekeeper sale en naranja, con su nombre.'],
+    pt: ['Meus quartos: cada saída diz Vago em verde quando o hóspede já saiu, ou Ocupado enquanto ele ainda está no quarto. Com late check out mostra a hora.', 'Housekeepers: se você vir que o hóspede já saiu, entre no quarto no app e toque em “O hóspede já saiu”. A recepção recebe o aviso.', 'Check-Outs: o quarto que a housekeeper marcou como vago aparece em laranja, com o nome dela.'],
+    ht: ['Chanm mwen yo: chak depa di Vid an vèt lè kliyan an ale, oswa Okipe toutotan li la toujou. Ak late check out li di lè a.', 'Housekeeper yo: si ou wè kliyan an deja ale, antre nan chanm nan nan app la epi peze “Kliyan an deja ale”. Resepsyon an ap resevwa avi a.', 'Check-Outs: chanm housekeeper la make vid la parèt an zoranj, ak non li.']},
   {v: '2.25.63', d: '2026-12-29', en: ['Night Audit in Seasons-Kissimmee, for managers: each night with its rooms, what was collected, where guests came from, taxes and balances.', 'It checks the report by itself and lists what to clear up. Mark each point when it is settled, with a note.', 'From 9 AM, Home says if last night’s audit hasn’t come in. You can also upload the PDF yourself.'],
     es: ['Night Audit en Seasons-Kissimmee, para gerentes: cada noche con sus cuartos, lo cobrado, de dónde vinieron, impuestos y saldos.', 'Revisa el reporte solo y dice qué hay que aclarar. Marca cada punto cuando quede resuelto, con una nota.', 'Desde las 9 AM, Home avisa si no ha llegado la auditoría de anoche. También puedes subir el PDF a mano.'],
     pt: ['Night Audit no Seasons-Kissimmee, para gerentes: cada noite com seus quartos, o que foi recebido, de onde vieram, impostos e saldos.', 'Ele confere o relatório sozinho e lista o que esclarecer. Marque cada ponto quando estiver resolvido, com uma nota.', 'A partir das 9h, a Home avisa se a auditoria da noite não chegou. Você também pode enviar o PDF à mão.'],
@@ -7314,14 +7318,14 @@ function bdMineHtml(all){
     const step = (n, en, es, s) => `<li data-st="${s}"><i>${s === 'ok' ? '✓' : n}</i>${esc(L2(en, es))}</li>`;
     next = `<button type="button" class="rdnext" data-t="${nx.kind === 'so' ? 'so' : 'co'}" data-rcgo="${id}" data-s="${k}" aria-label="${esc(L2('Go into room ', 'Entrar al cuarto ') + nx.room)}">
       <div class="rdnxh"><span>${esc(on ? L2('You are cleaning', 'Estás limpiando') : k === 'ret' ? L2('Fix this room', 'Corrige este cuarto') : L2('Next up', 'Sigue'))}</span>${on ? `<b class="rdclk" data-bdclock="${id}">${bdClock(bdSecs(nx))}</b>` : ''}</div>
-      <div class="rdnxm"><b>${esc(nx.room)}</b><div><span class="rck" data-k="${nx.kind === 'so' ? 'so' : 'co'}">${esc(rcKind(nx))}</span><span class="rdnxs">${esc(rcSt(nx))}</span></div><span class="rdgo" aria-hidden="true">›</span></div>
+      <div class="rdnxm"><b>${esc(nx.room)}</b><div><span class="rck" data-k="${nx.kind === 'so' ? 'so' : 'co'}">${esc(rcKind(nx))}</span>${rcOcc(nx) ? `<span class="rcocc" data-o="${rcOcc(nx)}">${rcOccIn(nx)}</span>` : `<span class="rdnxs">${esc(rcSt(nx))}</span>`}</div><span class="rdgo" aria-hidden="true">›</span></div>
       <ol class="rdsteps">${step(1, 'Before photo', 'Foto antes', on || k === 'ret' ? 'ok' : 'now')}${step(2, 'Clean', 'Limpiar', on || k === 'ret' ? 'now' : '')}${step(3, 'After photo', 'Foto después', '')}</ol></button>`; }
   const seg = list.length ? `<div class="rdseg" role="tablist" data-on="${BDSeg}"><i aria-hidden="true"></i>
       <button type="button" role="tab" data-rdseg="open" aria-selected="${BDSeg === 'open'}">${esc(L2('Pending', 'Pendientes'))} <b>${open.length}</b></button>
       <button type="button" role="tab" data-rdseg="done" aria-selected="${BDSeg === 'done'}">${esc(L2('Done', 'Terminados'))} <b>${fin.length}</b></button></div>` : '';
   const tile = r => { const k = rcStKey(r);
-    return `<button type="button" class="rdtile" data-t="${r.kind === 'so' ? 'so' : 'co'}" data-rcgo="${esc(r.id)}" data-s="${k}" aria-label="${esc(L2('Room ', 'Cuarto ') + r.room + ' · ' + rcKind(r) + (r.noshow ? ' · No Show' : '') + ' · ' + rcSt(r))}">`
-      + `<span class="rdtn">${esc(r.room)}</span>${r.noshow ? '<em class="rdns" title="No Show">N/S</em>' : ''}${pmTag(r.room, 'pmt')}<span class="rdtk">${esc(rcKind(r))}</span><span class="rdts"><i aria-hidden="true">${rcIco[k] || '●'}</i>${esc(rcSt(r))}</span></button>`; };
+    return `<button type="button" class="rdtile" data-t="${r.kind === 'so' ? 'so' : 'co'}" data-rcgo="${esc(r.id)}" data-s="${k}"${rcOcc(r) ? ` data-o="${rcOcc(r)}"` : ''} aria-label="${esc(L2('Room ', 'Cuarto ') + r.room + ' · ' + rcKind(r) + (r.noshow ? ' · No Show' : '') + ' · ' + (rcOccTxt(r) || rcSt(r)))}">`
+      + `<span class="rdtn">${esc(r.room)}</span>${r.noshow ? '<em class="rdns" title="No Show">N/S</em>' : ''}${pmTag(r.room, 'pmt')}<span class="rdtk">${esc(rcKind(r))}</span>${rcOcc(r) ? `<span class="rcocc" data-o="${rcOcc(r)}">${rcOccIn(r)}</span>` : `<span class="rdts"><i aria-hidden="true">${rcIco[k] || '●'}</i>${esc(rcSt(r))}</span>`}</button>`; };
   const doneTile = r => `<div class="rdtile" data-t="${r.kind === 'so' ? 'so' : 'co'}" data-s="done" role="listitem" aria-label="${esc(L2('Room ', 'Cuarto ') + r.room + ' · ' + L2('done', 'terminado'))}"><span class="rdtn">${esc(r.room)}</span><span class="rdtk">${esc(rcKind(r))}</span><span class="rdts"><i aria-hidden="true">✓</i>${esc(r.score != null ? r.score + '%' : r.status === 'insp' ? L2('Inspected', 'Inspeccionado') : L2('Done', 'Terminado'))}</span></div>`;
   let grid = '';
   if (BDSeg === 'done') grid = rdCols(fin, doneTile, true);
@@ -7346,7 +7350,7 @@ function rcRoomHtml(r){
     const knock = bdOut(r) ? `<div class="rcmsg warn">🚪 ${esc(bdLateOn(r) ? L2('Late check out at ' + bdHM(r.late_at) + '. Knock before going in.', 'Late check out a las ' + bdHM(r.late_at) + '. Toca la puerta antes de entrar.')
       : L2('Front desk has not marked the guest out yet. Knock before going in.', 'Front desk todavía no marcó la salida. Toca la puerta antes de entrar.'))}</div>` : '';
     const has = +r.before_photos > 0;
-    body = rcNsMsg(r) + knock + `<button class="btn pri rcbig rcstart" type="button" data-rcstart="${id}">${has ? '▶ ' : '📷 '}${esc(L2('Start', 'Empezar'))}</button>
+    body = rcNsMsg(r) + knock + rcGoneHtml(r) + `<button class="btn pri rcbig rcstart" type="button" data-rcstart="${id}">${has ? '▶ ' : '📷 '}${esc(L2('Start', 'Empezar'))}</button>
       <p class="rchint">${esc(has ? L2('The before photo is already saved.', 'La foto del antes ya está guardada.') : L2('First take a photo of how you found the room. Then the room starts.', 'Primero toma una foto de cómo encontraste el cuarto. Después empieza el cuarto.'))}</p>
       ${rcClnBtn(r)}
       <button class="btn rcbig rcno" type="button" data-rcnosvc="${id}">🚫 ${esc(L2('Does not want service', 'No quiere servicio'))}</button>`;
@@ -7370,7 +7374,7 @@ function rcRoomHtml(r){
     ? `<div class="bdnote"><b>${esc(L2('Sent back', 'Devuelto') + (r.returned_by ? ' · ' + r.returned_by : ''))}</b><span>${esc(r.note || '')}</span>${r.photos ? `<button class="btn sm" type="button" data-bdpics="${id}">${esc(L2(`See ${r.photos} photo${r.photos > 1 ? 's' : ''}`, `Ver ${r.photos} foto${r.photos > 1 ? 's' : ''}`))}</button>` : ''}</div>` : '';
   return `<div class="card rcroom" data-st="${st}">
       <button class="rcback" type="button" data-rcback>‹ ${esc(L2('My rooms', 'Mis cuartos'))}</button>
-      <div class="rchead"><b class="rcnum">${esc(r.room)}</b>${pmTag(r.room)}<div class="grow"><span class="rck" data-k="${r.kind === 'so' ? 'so' : 'co'}">${esc(rcKind(r))}</span><span class="rcs" data-s="${rcStKey(r)}">${esc(rcSt(r))}</span></div>${off ? '' : bdFlagBtn(r)}</div>${pmLine(r.room)}
+      <div class="rchead"><b class="rcnum">${esc(r.room)}</b>${pmTag(r.room)}<div class="grow"><span class="rck" data-k="${r.kind === 'so' ? 'so' : 'co'}">${esc(rcKind(r))}</span>${rcOcc(r) ? `<span class="rcocc" data-o="${rcOcc(r)}">${rcOccIn(r)}</span>` : `<span class="rcs" data-s="${rcStKey(r)}">${esc(rcSt(r))}</span>`}</div>${off ? '' : bdFlagBtn(r)}</div>${pmLine(r.room)}
       ${bdAsgNoteHtml(r)}${back}
       <div class="rcbody">${body}</div></div>`;
 }
@@ -7546,6 +7550,7 @@ $('#view-board').addEventListener('click', e => {
   if (e.target.closest('[data-rcback]')) { BDRoom = null; bdRender(); return; }
   const s = e.target.closest('[data-rcstart]'); if (s) { const r = (BD.rooms || []).find(x => x.id === s.dataset.rcstart); if (!r) return;
     return +r.before_photos > 0 ? bdAct(r.id, 'start', null, s) : rcCam(r.id, 'before'); }
+  const go = e.target.closest('[data-rcgone]'); if (go) return rcGone(go.dataset.rcgone);
   const d = e.target.closest('[data-rcdone]'); if (d) return rcFinish(d.dataset.rcdone);
   const nv = e.target.closest('[data-nsvedit]'); if (nv) return nsvAsk(nv.dataset.nsvedit, true); const n = e.target.closest('[data-rcnosvc]'); if (n) return rcNoSvc(n.dataset.rcnosvc);
   const nt = e.target.closest('[data-rcnote]'); if (nt) return rcNote(nt.dataset.rcnote);
@@ -7756,6 +7761,7 @@ function bdSet(d, quiet){
     }
   }
   BDSeen = now;
+  rcVacNews(d, same && !quiet);
   bdCount();
   if (S.tab === 'board') bdRender();
 }
@@ -8662,7 +8668,7 @@ $('#view-board').addEventListener('click', e => {
   const fl = e.target.closest('[data-bdflow]'); if (fl && fl.tagName === 'BUTTON') { BDView = BDView === 'f:' + fl.dataset.bdflow ? 'all' : 'f:' + fl.dataset.bdflow; pip(); return bdRender(); }
   const q = e.target.closest('[data-bdq]'); if (q) return bdAct(q.dataset.id, 'set', q.dataset.bdq, q);
   const vac = e.target.closest('[data-bdvac]'); if (vac) return bdAct(vac.dataset.bdvac, 'vacate', null, vac);
-  const xo = e.target.closest('[data-bdxoff]'); if (xo) return bdAct(xo.dataset.bdxoff, 'ext', 'none', xo);
+  const xo = e.target.closest('[data-bdxoff]'); if (xo) return bdAct(xo.dataset.bdxoff, 'ext', 'none', xo).then(() => rcGoneExt(xo.dataset.bdxoff)); // 2.25.64 it says the guest left: the room turns vacant too
   const oc = e.target.closest('[data-bdocc]'); if (oc) return bdAct(oc.dataset.bdocc, oc.getAttribute('aria-pressed') === 'true' ? 'occupy' : 'vacate', null, oc);
   const pm = e.target.closest('[data-bdpms]'); if (pm) return bdAct(pm.dataset.bdpms, 'pms', pm.getAttribute('aria-pressed') === 'true' ? 'off' : 'on', pm);
   const rt = e.target.closest('[data-bdret]'); if (rt) return bdReturn(rt.dataset.bdret);
@@ -9091,8 +9097,8 @@ const gpDay = (a, b) => { try { const f = d => new Date(d + 'T12:00:00'); const 
 function gpRow(r){
   const id = esc(r.id), co = r.kind === 'co', can = gpCan(), open = co && r.status === 'dirty', no = '<span class="gpno" aria-hidden="true">—</span>';
   const vac = r.occ === 'vacant', late = co && r.late_at, [k, label, sub] = GP.f === 'ns' && r.noshow ? gpNsSt(r) : gpClean(r), rm = esc(r.room);
-  const vhk = vac && !!r.vac_hk;
-  const vCell = co ? `<button type="button" class="gptg${vhk ? ' hk' : ''}" data-gpv="${id}" aria-pressed="${vac}" ${can && open ? '' : 'disabled'} ${vhk ? `title="${esc(L2('Marked vacant when ', 'Marcada vacía cuando ') + (gpFirst(r.vacated_by) || L2('the housekeeper', 'la housekeeper')) + L2(' started the room', ' empezó la habitación') + (r.vacated_at ? ' · ' + gpTm(r.vacated_at) : ''))}"` : ''} aria-label="${esc(L2('Vacant: room ', 'Vacía: habitación ') + r.room + (vhk ? L2(', marked by housekeeping', ', marcada por housekeeping') : ''))}">${GP_BOX}<span>${esc(vac ? L2('Vacant', 'Vacía') : L2('Occupied', 'Ocupada'))}</span></button>` : no;
+  const vhk = vac && gpByHk(r);
+  const vCell = co ? `<button type="button" class="gptg${vhk ? ' hk' : ''}" data-gpv="${id}" aria-pressed="${vac}" ${can && open ? '' : 'disabled'} ${vhk ? `title="${esc((r.vac_hk ? L2('Marked vacant when ', 'Marcada vacía cuando ') + (gpFirst(r.vacated_by) || L2('the housekeeper', 'la housekeeper')) + L2(' started the room', ' empezó la habitación') : L2('Marked vacant by ', 'La marcó vacía ') + gpFirst(r.vacated_by)) + (r.vacated_at ? ' · ' + gpTm(r.vacated_at) : ''))}"` : ''} aria-label="${esc(L2('Vacant: room ', 'Vacía: habitación ') + r.room + (vhk ? L2(', marked by housekeeping', ', marcada por housekeeping') : ''))}">${GP_BOX}<span>${esc(vac ? L2('Vacant', 'Vacía') : L2('Occupied', 'Ocupada'))}</span></button>` : no;
   const desk = bdDesk();
   const pCell = co ? `<button type="button" class="gptg" data-gpp="${id}" aria-pressed="${!!r.pms_out}" ${can && desk ? '' : 'disabled'} aria-label="${esc(L2('Checked out of the system: room ', 'Sacada del sistema: habitación ') + r.room)}">${GP_BOX}<span>${esc(r.pms_out ? L2('Out', 'Sacada') : L2('Missing', 'Falta'))}</span></button>` : no;
   const lCell = co ? `<button type="button" class="gplate${late ? ' on' : ''}" data-gpl="${id}" aria-haspopup="menu" ${can && open && !vac ? '' : 'disabled'} aria-label="${esc('Late check out ' + r.room + ': ' + (late ? bdHM(r.late_at) : L2('none', 'ninguno')))}">${late ? GP_CLK + esc(bdHM(r.late_at)) : esc(L2('Give late', 'Dar late'))}</button>` : no;
@@ -9140,8 +9146,8 @@ function gpSideHtml(){
   else if (GP.d && today) clk = `<div class="gpclk past${v ? ' bad' : ''}" id="gpClk"><span>${esc(L2('Check-out time (11:00) has passed', 'Ya pasó la hora de salida (11:00)'))}</span>
       <b>${v}</b><p>${esc(v ? L2(`for ${sup} to check one by one: call or knock, then mark Vacant, Late or Extension.`, `para que ${sup} las revise una por una: llamar o tocar la puerta, y marcar Vacía, Late o Extensión.`) : L2('Nothing to check.', 'Nada que revisar.'))}</p></div>`;
   const take = rooms.filter(bdTakeOut).sort((a, b) => +a.room - +b.room), pend = rooms.filter(r => r.ext === 'pending').sort((a, b) => +a.room - +b.room);
-  const pad = `<div class="gpcard gppad"><h3>${esc(L2('Your notepad', 'Tu bloc de notas'))}</h3><p>${esc(L2('Vacant for the team, but not checked out of the reservation system yet. Tap one once you do it:', 'Vacías para el equipo, pero aún no sacadas del sistema de reservas. Toca la que ya sacaste:'))}</p>${take.some(r => r.vac_hk) ? `<p class="gphkk"><i></i>${esc(L2('Orange: the housekeeper marked it vacant when she went in.', 'Naranja: la marcó vacía la housekeeper al entrar.'))}</p>` : ''}
-      ${take.length ? `<div class="gppadc">${take.map(r => `<button type="button" data-gpp="${esc(r.id)}"${r.vac_hk ? ' class="hk"' : ''} aria-pressed="false" ${gpCan() ? '' : 'disabled'} aria-label="${esc(L2('Checked out of the system: ', 'Sacada del sistema: ') + r.room)}">${esc(r.room)}</button>`).join('')}</div>` : `<div class="gpok">${esc(L2('Nothing pending.', 'Nada pendiente.'))}</div>`}</div>`;
+  const pad = `<div class="gpcard gppad"><h3>${esc(L2('Your notepad', 'Tu bloc de notas'))}</h3><p>${esc(L2('Vacant for the team, but not checked out of the reservation system yet. Tap one once you do it:', 'Vacías para el equipo, pero aún no sacadas del sistema de reservas. Toca la que ya sacaste:'))}</p>${take.some(gpByHk) ? `<p class="gphkk"><i></i>${esc(L2('Orange: the housekeeper marked it vacant.', 'Naranja: la marcó vacía la housekeeper.'))}</p>` : ''}
+      ${take.length ? `<div class="gppadc">${take.map(r => `<button type="button" data-gpp="${esc(r.id)}"${gpByHk(r) ? ' class="hk"' : ''} aria-pressed="false" ${gpCan() ? '' : 'disabled'} aria-label="${esc(L2('Checked out of the system: ', 'Sacada del sistema: ') + r.room)}">${esc(r.room)}</button>`).join('')}</div>` : `<div class="gpok">${esc(L2('Nothing pending.', 'Nada pendiente.'))}</div>`}</div>`;
   const nums = pend.map(r => r.room);
   const ext = `<div class="gpcard gpextc${pend.length ? ' on' : ''}"><h3>${esc(L2('Extensions not confirmed', 'Extensiones sin confirmar'))} · ${pend.length}</h3>
       ${pend.length ? `<div class="gppadc">${pend.map(r => `<button type="button" data-gpgo="${esc(r.id)}">${esc(r.room)}</button>`).join('')}</div>
@@ -25177,6 +25183,60 @@ function vaHomeHtml(){
   for (const n of ['dragover', 'dragleave', 'drop']) v.addEventListener(n, e => { const d = e.target.closest('[data-vadrop]'); if (!d) return; e.preventDefault(); d.classList.toggle('over', n === 'dragover'); if (n === 'drop') vaDrop(e.dataTransfer.files); });
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#modalBody [data-vaok]'); if (b) vaDone(b.dataset.vaok, true, ($('#vaNote') || {}).value, b); });
 })();
+
+/* ===== 2.25.64: My rooms says which check-outs are vacant and which still have the guest, and the housekeeper can say the guest left.
+   Front desk sees it on Check-Outs, Room View and the Board, and gets the alert in the chat. No database change: sc_board_act 'vacate' already takes her own rooms. ===== */
+if (XON) [['Vacant', 'Vago', 'Vid'], ['Occupied', 'Ocupado', 'Okipe'], ['Vacant. The guest already left.', 'Vago. O hóspede já saiu.', 'Vid. Kliyan an deja ale.'], ['Marked by ', 'Marcado por ', 'Make pa '],
+  ['The guest already left', 'O hóspede já saiu', 'Kliyan an deja ale'], ['Did the guest leave room ', 'O hóspede já saiu do quarto ', 'Èske kliyan an kite chanm '],
+  ['Make sure nobody is in the room and no bags are left. Front desk gets the alert.', 'Confira que não tem ninguém no quarto nem malas. A recepção recebe o aviso.', 'Asire w pa gen moun nan chanm nan ni malèt. Resepsyon an ap resevwa avi a.'],
+  ['Yes, it is vacant', 'Sim, está vago', 'Wi, li vid'], [': vacant', ': vago', ': vid'], ['Vacant, the guest left: ', 'Vago, o hóspede saiu: ', 'Vid, kliyan an ale: '],
+  ['Marked vacant by ', 'Marcado como vago por ', 'Make vid pa '], ['Orange: the housekeeper marked it vacant.', 'Laranja: a housekeeper marcou como vago.', 'Zoranj: housekeeper la make l vid.'], ['Leaves ', 'Sai ', 'Ap soti ']
+].forEach(([k, p, h]) => { k = k.trim(); if (!XMAP.has(k)) XMAP.set(k, (XI ? h : p).trim()); });
+// only a check-out still to clean: 'vac' the guest left, 'late' leaves at an agreed time, 'occ' still in. A no show was never in, so it says neither
+const rcOcc = r => r.kind !== 'co' || rcStKey(r) !== 'todo' ? '' : r.occ === 'vacant' ? 'vac' : !bdOut(r) || r.noshow ? '' : bdLateOn(r) ? 'late' : 'occ';
+const rcOccTxt = r => { const o = rcOcc(r); return !o ? '' : o === 'vac' ? L2('Vacant', 'Vacía') : o === 'late' ? L2('Leaves ', 'Sale ') + bdHM(r.late_at) : L2('Occupied', 'Ocupada'); };
+const rcOccIn = r => `<i aria-hidden="true">${rcOcc(r) === 'vac' ? '✓' : ''}</i>${esc(rcOccTxt(r))}`;
+function rcGoneHtml(r){
+  const o = rcOcc(r); if (!o) return '';
+  if (o === 'vac') return `<div class="rcmsg rcvac"><b>✓ ${esc(L2('Vacant. The guest already left.', 'Vacía. El huésped ya salió.'))}</b>${r.vacated_by ? `<small>${esc(L2('Marked by ', 'La marcó ') + r.vacated_by + (r.vacated_at ? ' · ' + hxTime(r.vacated_at) : ''))}</small>` : ''}</div>`;
+  return `<button class="btn rcbig rcgone" type="button" data-rcgone="${esc(r.id)}">🚪 ${esc(L2('The guest already left', 'El huésped ya salió'))}</button>`;
+}
+// asks once, because only Front desk or the supervisor can put it back to occupied
+function rcGone(id){
+  const r = (BD.rooms || []).find(x => x.id === id); if (!r) return;
+  openModal(`<div data-noi18n><h2>🚪 ${esc(L2('Did the guest leave room ', '¿El huésped ya salió del ') + r.room + '?')}</h2>
+    <p class="hint">${esc(L2('Make sure nobody is in the room and no bags are left. Front desk gets the alert.', 'Mira que no haya nadie en el cuarto ni maletas. Front desk recibe el aviso.'))}</p>
+    <div class="btnrow rcbtns"><button class="btn pri rcbig" type="button" id="rcgGo">✓ ${esc(L2('Yes, it is vacant', 'Sí, está vacía'))}</button><button class="btn" type="button" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
+  $('#rcgGo').onclick = () => { closeModal(); rcGoneSave(id); };
+}
+async function rcGoneSave(id){
+  if (RC.busy) return; RC.busy = true;
+  try { bdSet(await call('sc_board_act', {p_id: id, p_act: 'vacate', p_status: null}), true); }
+  catch (e) { RC.busy = false; toast(esc(bdErr(e))); return bdRender(); }
+  RC.busy = false; fx('done');
+  const r = (BD.rooms || []).find(x => x.id === id); if (!r) return; const t = L2('Room ', 'Cuarto ') + r.room + L2(': vacant', ': vacía');
+  if (r.vacated_by && r.vacated_by !== bdMeName()) return toast(esc(t), 'new'); // Front desk got there first: nothing to tell
+  // sub managers run Front desk too, but the @front group only takes them when Front desk is among their departments
+  const subs = (S.staff || []).filter(s => s.role === 'sub' && s.id !== S.me.id && !inGroup(s, 'fd')).map(s => s.id);
+  const ok = await bdTell(`@front 🚪 ${L2('Room ', 'Hab. ')}${r.room}: ` + L2(`vacant, the guest left. Marked by ${hxFirst(bdMeName())}.`, `vacía, el huésped ya salió. La marcó ${hxFirst(bdMeName())}.`), {staff: subs, groups: ['fd']}, r.room);
+  toast(esc(t + (ok ? L2(' · Front desk alerted', ' · Front desk avisado') : '')), 'new');
+}
+// "Guest left · take off Pending check out" already tells Front desk that the guest left, so the room turns vacant with no second alert
+async function rcGoneExt(id){
+  const r = BD && (BD.rooms || []).find(x => x.id === id); if (!r || r.ext !== 'none' || !bdOut(r)) return;
+  try { bdSet(await call('sc_board_act', {p_id: id, p_act: 'vacate', p_status: null}), true); } catch (e) { toast(esc(bdErr(e))); }
+}
+// the housekeeper hears when one of her occupied check-outs turns vacant while the app is open
+var RCOut = null;
+function rcVacNews(d, tell){
+  if (!S.me || S.me.role !== 'hk') return;
+  const my = (d.rooms || []).filter(r => r.to === S.me.id), was = RCOut; RCOut = new Set(my.filter(bdOut).map(r => r.id));
+  if (!tell || !was || d.date !== d.today) return;
+  const l = my.filter(r => was.has(r.id) && rcOcc(r) === 'vac').sort(rcByNum); if (!l.length) return;
+  toast(esc(L2('Vacant, the guest left: ', 'Vacía, el huésped ya salió: ') + l.map(r => r.room).join(', ')), 'new'); chime('clean');
+}
+// Check-Outs: vacant because of the housekeeper, on going in (vac_hk) or with her own button (her name is on it)
+const gpByHk = r => { if (r.vac_hk) return true; if (!r.vacated_by) return false; const s = (S.staff || []).filter(x => x.name === r.vacated_by); return s.length ? s.some(x => x.role === 'hk') : r.vacated_by === r.to_name; };
 
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();

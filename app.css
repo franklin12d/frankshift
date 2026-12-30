@@ -7308,3 +7308,18 @@ html[data-theme="dark"] #view-kpi{--kx-up:var(--ok);--kx-dn:var(--urgent)}
   .vam{padding:12px 8px 14px 14px}.vam>b{font-size:22px}.vam em{font-size:13px}.vanav{width:100%;justify-content:space-between}
   .vapt{flex-wrap:wrap;gap:6px 12px}.vapt .grow{flex:1 1 calc(100% - 30px)}.vapt .btn{margin-left:22px}.va table{font-size:13px}.va th,.va td{padding-left:8px}.va .o{display:none}
 }
+/* ===== 2.25.64 My rooms: vacant or still occupied ===== */
+.rcocc{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 7px;border-radius:999px;font:800 14px/1.15 var(--f-body);background:#fff;color:#57534E;border:1.5px solid #A8A29E}
+.rcocc i{flex:none;display:grid;place-items:center;width:12px;height:12px;border-radius:50%;font:800 12px/1 var(--f-body);background:#78716C}
+.rcocc[data-o="vac"]{background:#15803D;border-color:#15803D;color:#fff}
+.rcocc[data-o="vac"] i{width:18px;height:18px;background:#fff;color:#15803D}
+.rdtile .rcocc{margin-left:-3px}
+.rdtile[data-t][data-o="vac"]{border:2.5px solid #15803D}
+.rdtile[data-t][data-o="occ"],.rdtile[data-t][data-o="late"]{background:var(--surface);border-style:dashed}
+.rchead .rcocc{font-size:16px;margin-top:4px}
+.rcmsg.rcvac{background:#F0FDF4;color:#14532D}.rcvac b{display:block;font-weight:800}.rcvac small{display:block;margin-top:2px;font-size:14px;font-weight:600}
+.rcgone{color:var(--accent);border:2px solid var(--accent);background:var(--surface)}
+:root[data-theme="dark"] .rcocc:not([data-o="vac"]){background:var(--surface-2);color:var(--ink);border-color:var(--ink-3)}
+:root[data-theme="dark"] .rcocc:not([data-o="vac"]) i{background:var(--ink-3)}
+:root[data-theme="dark"] .rcmsg.rcvac{background:#0F2A1A;color:#86EFAC;border-color:#166534}
+.rdtile .rcocc[data-o="late"]{padding:5px 9px;font-size:12.5px;border-radius:14px}.rdtile .rcocc[data-o="late"] i{display:none}
