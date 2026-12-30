@@ -4170,12 +4170,17 @@ function bwSvc(r){
   const n = Math.round((new Date(BD.date + 'T12:00:00') - new Date(String(r.arr).slice(0, 10) + 'T12:00:00')) / 864e5);
   if (!isFinite(n) || n < 1) return null;
   // 2.25.4 (Franklin, Dec 17): day 0 is the check-in day; even days get service, every 4th day also sheets; nothing on the day the guest leaves
-  if (r.dep && String(r.dep).slice(0, 10) <= BD.date) return null;
+  // 2.25.66: a DND on a due day moves the count (svcWalk). An extension granted today is not a departure for a pending room
+  const w = svcWalk(String(r.arr).slice(0, 10), n, r.svc_h), dep = r.dep ? String(r.dep).slice(0, 10) : '';
+  if (dep && dep <= BD.date && !(w.carry && r.ext === 'yes')) return null;
+  const k = n - w.shift, off = rcOff(r);
   const ad = new Date(String(r.arr).slice(0, 10) + 'T12:00:00'), md = ad.getDate() + ' ' + ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'][ad.getMonth()], mden = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][ad.getMonth()] + ' ' + ad.getDate();
-  return {n, svc: n % 2 === 0, linen: n % 4 === 0, lim: false, md, mden, done: !!r.linen_at};
+  return {n, svc: k % 2 === 0, linen: k % 4 === 0, lim: false, md, mden, done: !!r.linen_at, shift: w.shift, last: w.last, pend: w.carry && !off && !rcFin(r), next: k % 2 === 0 && off && !(dep && dep <= svcDay(BD.date, 1))};
 }
-const bwSvcWhy = s => L2(`Day ${s.n} since check-in (${s.mden}): ` + (s.linen ? 'service and sheet change today' + (s.done ? ', sheets changed' : '') : s.svc ? 'regular service today' : 'no service today'),
-  `Día ${s.n} desde el check in (${s.md}): ` + (s.linen ? 'hoy toca servicio con cambio de sábanas' + (s.done ? ', sábanas ya cambiadas' : '') : s.svc ? 'hoy toca servicio regular' : 'hoy no toca servicio'));
+const bwSvcWhy = s => s.pend ? svcPendName() + '. ' + svcSaid(s) + '; ' + svcToday(s) : svL(`Day ${s.n} since check-in (${s.mden}): `, `Día ${s.n} desde el check in (${s.md}): `, `Dia ${s.n} desde o check-in (${s.md}): `, `Jou ${s.n} depi check-in (${s.md}): `)
+  + (s.linen ? svL('service and sheet change today', 'hoy toca servicio con cambio de sábanas', 'hoje tem serviço com troca de lençóis', 'jodi a gen sèvis ak chanjman dra') + (s.done ? svL(', sheets changed', ', sábanas ya cambiadas', ', lençóis já trocados', ', dra yo deja chanje') : '')
+    : s.svc ? svL('regular service today', 'hoy toca servicio regular', 'hoje tem serviço regular', 'jodi a gen sèvis regilye') : svL('no service today', 'hoy no toca servicio', 'hoje não tem serviço', 'jodi a pa gen sèvis'))
+  + (s.next ? '. ' + svcMoves() : s.shift ? svL(` · the count moved ${s.shift} day${s.shift > 1 ? 's' : ''} (DND)`, ` · la cuenta corrió ${s.shift} día${s.shift > 1 ? 's' : ''} (DND)`, ` · a conta andou ${s.shift} dia${s.shift > 1 ? 's' : ''} (DND)`, ` · kont lan deplase ${s.shift} jou (DND)`) : '');
 // 2.25.4 the "Sábanas cambiadas" mark: the housekeeper on her room, or a supervisor
 const bdLinenCan = r => !!(r && r.kind === 'so' && S.me && (bdBoss() || r.to === S.me.id));
 const bdLinenTxt = r => L2('Sheets changed', 'Sábanas cambiadas') + (r.linen_at ? ' · ' + fmtTime(T(r.linen_at)) : '') + (r.linen_by ? ' · ' + r.linen_by : '');
@@ -4746,8 +4751,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.64';
+const APP_VERSION = '2.25.66';
 const CHANGES = [
+  {v: '2.25.66', d: '2026-12-30', en: ['Stayovers: when the guest does not want service (DND) on the day it was due, the count moves one day. The next day the room shows Service pending in the housekeeper’s table, on her phone, on the Board and on the printed sheet, with the sheet change if it was due.', 'It stays pending until a housekeeper has it. In Assign, one tap picks the pending rooms nobody has yet.', 'A DND on a day without service changes nothing, and the day the guest leaves gets no service, as before.'],
+    es: ['Stayovers: cuando el huésped no quiere servicio (DND) el día que le tocaba, la cuenta corre un día. Al día siguiente el cuarto sale como Servicio pendiente en la tabla de la housekeeper, en su teléfono, en el Board y en la hoja impresa, con el cambio de sábanas si le tocaba.', 'Sigue pendiente hasta que una housekeeper lo tenga. En Asignación, un toque escoge los pendientes que nadie tiene todavía.', 'Un DND en un día sin servicio no cambia nada, y el día que el huésped se va no lleva servicio, como antes.']},
   {v: '2.25.64', d: '2026-12-30', en: ['My rooms: each check-out now says Vacant in green once the guest left, or Occupied while the guest is still in. With a late check out it says the time.', 'Housekeepers: if you see the guest already left, go into the room and tap “The guest already left”. Front desk gets the alert.', 'Check-Outs: a room the housekeeper marked vacant shows in orange, with her name.'],
     es: ['Mis cuartos: cada salida dice Vacía en verde cuando el huésped ya salió, u Ocupada mientras sigue en el cuarto. Con late check out dice la hora.', 'Housekeepers: si ves que el huésped ya salió, entra al cuarto en la app y toca “El huésped ya salió”. Front desk recibe el aviso.', 'Check-Outs: la habitación que marcó vacía la housekeeper sale en naranja, con su nombre.'],
     pt: ['Meus quartos: cada saída diz Vago em verde quando o hóspede já saiu, ou Ocupado enquanto ele ainda está no quarto. Com late check out mostra a hora.', 'Housekeepers: se você vir que o hóspede já saiu, entre no quarto no app e toque em “O hóspede já saiu”. A recepção recebe o aviso.', 'Check-Outs: o quarto que a housekeeper marcou como vago aparece em laranja, com o nome dela.'],
@@ -7205,7 +7212,8 @@ function bdBadges(r){
   const b = [], sv = r.kind === 'so' ? bwSvc(r) : null;
   if (PMAP[r.room]) b.push(pmTag(r.room));
   if (r.dirtyY) b.push(bdYestTag(r, 'bd'));
-  if (sv) b.push(sv.linen ? `<span class="bdb bdbln${sv.done ? ' ok' : ''}" title="${esc(bwSvcWhy(sv))}">${ftIco('bed')}${esc(sv.done ? L2('Sheets changed', 'Sábanas cambiadas') : L2('Service + sheets', 'Servicio + sábanas'))}</span>`
+  b.push(svcPendTag(sv, 'bdb'));
+  if (sv) b.push(sv.pend && !sv.linen ? '' : sv.linen ? `<span class="bdb bdbln${sv.done ? ' ok' : ''}" title="${esc(bwSvcWhy(sv))}">${ftIco('bed')}${esc(sv.done ? L2('Sheets changed', 'Sábanas cambiadas') : L2('Service + sheets', 'Servicio + sábanas'))}</span>`
     : sv.svc ? `<span class="bdb bdbsv" title="${esc(bwSvcWhy(sv))}">${esc(L2('Regular service', 'Servicio regular'))}</span>` : `<span class="bdb bdbnsv" title="${esc(bwSvcWhy(sv))}">${esc(L2('No service today', 'Hoy sin servicio'))}</span>`);
   else if (r.kind === 'so' && r.linen_at) b.push(`<span class="bdb bdbln ok">${ftIco('bed')}${esc(L2('Sheets changed', 'Sábanas cambiadas'))}</span>`);
   if (r.noshow) b.push(bdNsBadge(r));
@@ -7318,14 +7326,14 @@ function bdMineHtml(all){
     const step = (n, en, es, s) => `<li data-st="${s}"><i>${s === 'ok' ? '✓' : n}</i>${esc(L2(en, es))}</li>`;
     next = `<button type="button" class="rdnext" data-t="${nx.kind === 'so' ? 'so' : 'co'}" data-rcgo="${id}" data-s="${k}" aria-label="${esc(L2('Go into room ', 'Entrar al cuarto ') + nx.room)}">
       <div class="rdnxh"><span>${esc(on ? L2('You are cleaning', 'Estás limpiando') : k === 'ret' ? L2('Fix this room', 'Corrige este cuarto') : L2('Next up', 'Sigue'))}</span>${on ? `<b class="rdclk" data-bdclock="${id}">${bdClock(bdSecs(nx))}</b>` : ''}</div>
-      <div class="rdnxm"><b>${esc(nx.room)}</b><div><span class="rck" data-k="${nx.kind === 'so' ? 'so' : 'co'}">${esc(rcKind(nx))}</span>${rcOcc(nx) ? `<span class="rcocc" data-o="${rcOcc(nx)}">${rcOccIn(nx)}</span>` : `<span class="rdnxs">${esc(rcSt(nx))}</span>`}</div><span class="rdgo" aria-hidden="true">›</span></div>
+      <div class="rdnxm"><b>${esc(nx.room)}</b><div><span class="rck" data-k="${nx.kind === 'so' ? 'so' : 'co'}">${esc(rcKind(nx))}</span>${rcPend(nx) && k === 'todo' ? rcPendIn(nx) : rcOcc(nx) ? `<span class="rcocc" data-o="${rcOcc(nx)}">${rcOccIn(nx)}</span>` : `<span class="rdnxs">${esc(rcSt(nx))}</span>`}</div><span class="rdgo" aria-hidden="true">›</span></div>
       <ol class="rdsteps">${step(1, 'Before photo', 'Foto antes', on || k === 'ret' ? 'ok' : 'now')}${step(2, 'Clean', 'Limpiar', on || k === 'ret' ? 'now' : '')}${step(3, 'After photo', 'Foto después', '')}</ol></button>`; }
   const seg = list.length ? `<div class="rdseg" role="tablist" data-on="${BDSeg}"><i aria-hidden="true"></i>
       <button type="button" role="tab" data-rdseg="open" aria-selected="${BDSeg === 'open'}">${esc(L2('Pending', 'Pendientes'))} <b>${open.length}</b></button>
       <button type="button" role="tab" data-rdseg="done" aria-selected="${BDSeg === 'done'}">${esc(L2('Done', 'Terminados'))} <b>${fin.length}</b></button></div>` : '';
   const tile = r => { const k = rcStKey(r);
-    return `<button type="button" class="rdtile" data-t="${r.kind === 'so' ? 'so' : 'co'}" data-rcgo="${esc(r.id)}" data-s="${k}"${rcOcc(r) ? ` data-o="${rcOcc(r)}"` : ''} aria-label="${esc(L2('Room ', 'Cuarto ') + r.room + ' · ' + rcKind(r) + (r.noshow ? ' · No Show' : '') + ' · ' + (rcOccTxt(r) || rcSt(r)))}">`
-      + `<span class="rdtn">${esc(r.room)}</span>${r.noshow ? '<em class="rdns" title="No Show">N/S</em>' : ''}${pmTag(r.room, 'pmt')}<span class="rdtk">${esc(rcKind(r))}</span>${rcOcc(r) ? `<span class="rcocc" data-o="${rcOcc(r)}">${rcOccIn(r)}</span>` : `<span class="rdts"><i aria-hidden="true">${rcIco[k] || '●'}</i>${esc(rcSt(r))}</span>`}</button>`; };
+    return `<button type="button" class="rdtile" data-t="${r.kind === 'so' ? 'so' : 'co'}" data-rcgo="${esc(r.id)}" data-s="${k}"${rcOcc(r) ? ` data-o="${rcOcc(r)}"` : ''}${rcPend(r) ? ' data-p' : ''} aria-label="${esc(L2('Room ', 'Cuarto ') + r.room + ' · ' + rcKind(r) + (rcPend(r) ? ' · ' + svcPendName() + ', ' + svcWhen(bwSvc(r)) : '') + (r.noshow ? ' · No Show' : '') + ' · ' + (rcOccTxt(r) || rcSt(r)))}">`
+      + `<span class="rdtn">${esc(r.room)}</span>${r.noshow ? '<em class="rdns" title="No Show">N/S</em>' : ''}${pmTag(r.room, 'pmt')}<span class="rdtk">${esc(rcKind(r))}</span>${rcPend(r) && k === 'todo' ? rcPendIn(r) : rcOcc(r) ? `<span class="rcocc" data-o="${rcOcc(r)}">${rcOccIn(r)}</span>` : `<span class="rdts"><i aria-hidden="true">${rcIco[k] || '●'}</i>${esc(rcSt(r))}</span>`}</button>`; };
   const doneTile = r => `<div class="rdtile" data-t="${r.kind === 'so' ? 'so' : 'co'}" data-s="done" role="listitem" aria-label="${esc(L2('Room ', 'Cuarto ') + r.room + ' · ' + L2('done', 'terminado'))}"><span class="rdtn">${esc(r.room)}</span><span class="rdtk">${esc(rcKind(r))}</span><span class="rdts"><i aria-hidden="true">✓</i>${esc(r.score != null ? r.score + '%' : r.status === 'insp' ? L2('Inspected', 'Inspeccionado') : L2('Done', 'Terminado'))}</span></div>`;
   let grid = '';
   if (BDSeg === 'done') grid = rdCols(fin, doneTile, true);
@@ -7375,7 +7383,7 @@ function rcRoomHtml(r){
   return `<div class="card rcroom" data-st="${st}">
       <button class="rcback" type="button" data-rcback>‹ ${esc(L2('My rooms', 'Mis cuartos'))}</button>
       <div class="rchead"><b class="rcnum">${esc(r.room)}</b>${pmTag(r.room)}<div class="grow"><span class="rck" data-k="${r.kind === 'so' ? 'so' : 'co'}">${esc(rcKind(r))}</span>${rcOcc(r) ? `<span class="rcocc" data-o="${rcOcc(r)}">${rcOccIn(r)}</span>` : `<span class="rcs" data-s="${rcStKey(r)}">${esc(rcSt(r))}</span>`}</div>${off ? '' : bdFlagBtn(r)}</div>${pmLine(r.room)}
-      ${bdAsgNoteHtml(r)}${back}
+      ${bdAsgNoteHtml(r)}${rcPendMsg(r)}${back}
       <div class="rcbody">${body}</div></div>`;
 }
 // one camera input for the whole app, outside the board, so a refresh of the list never closes it
@@ -7455,7 +7463,7 @@ function rcFinish(id, data){
 function rcNoSvc(id){
   const r = (BD.rooms || []).find(x => x.id === id); if (!r) return;
   openModal(`<div data-noi18n><h2>🚫 ${esc(L2('Room ', 'Cuarto ') + r.room + L2(': does not want service?', ': ¿no quiere servicio?'))}</h2>
-    <p class="hint">${esc(L2('Take a photo (the door or the sign). The room leaves your list for today and your supervisor sees it.', 'Toma una foto (la puerta o el letrero). El cuarto sale de tu lista por hoy y la supervisora lo ve.'))}</p>
+    <p class="hint">${esc(L2('Take a photo (the door or the sign). The room leaves your list for today and your supervisor sees it.', 'Toma una foto (la puerta o el letrero). El cuarto sale de tu lista por hoy y la supervisora lo ve.'))}${(s => s && s.svc && !(r.dep && String(r.dep).slice(0, 10) <= svcDay(BD.date, 1)) ? ' ' + esc(svL('Today was its service day, so tomorrow it shows as pending.', 'Hoy le tocaba servicio: mañana sale como pendiente.', 'Hoje era o dia do serviço: amanhã aparece como pendente.', 'Jodi a se te jou sèvis li: demen l ap parèt an reta.')) : '')(r.kind === 'so' ? bwSvc(r) : null)}</p>
     <div class="btnrow rcbtns"><button class="btn pri rcbig" type="button" id="rcnGo">📷 ${esc(L2('Yes, take the photo', 'Sí, tomar la foto'))}</button><button class="btn" type="button" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
   $('#rcnGo').onclick = () => { closeModal(); rcCam(id, 'nosvc'); };
 }
@@ -8259,7 +8267,7 @@ function bwTag(r){
   if (r.ext === 'pending') t.push('<i class="bwt ext">⏳ P/CO</i>'); else if (r.ext === 'yes') t.push(`<i class="bwt">${esc(L2('Extended', 'Extendió'))}</i>`);
   if (r.kind === 'co' && r.status === 'dirty' && r.occ === 'vacant') t.push(`<i class="bwt vac">${esc(L2('Vacant', 'Vacía'))}</i>`);
   t.push(bdSvcTag(r));
-  const sv = bwSvc(r); if (sv) t.push(sv.lim ? `<i class="bwt lim" title="${esc(bwSvcWhy(sv))}">${esc(L2('Limited service', 'Servicio limitado'))}</i>` : sv.linen ? `<i class="bwt ln${sv.done ? ' ok' : ''}" title="${esc(bwSvcWhy(sv))}">🛏 ${esc(sv.done ? L2('Sheets ✓', 'Sábanas ✓') : L2('Sheets', 'Sábanas'))}</i>` : !sv.svc ? `<i class="bwt nsv" title="${esc(bwSvcWhy(sv))}">${esc(L2('No service today', 'Sin servicio hoy'))}</i>` : '');
+  const sv = bwSvc(r); t.push(svcPendTag(sv, 'bwt')); if (sv) t.push(sv.lim ? `<i class="bwt lim" title="${esc(bwSvcWhy(sv))}">${esc(L2('Limited service', 'Servicio limitado'))}</i>` : sv.linen ? `<i class="bwt ln${sv.done ? ' ok' : ''}" title="${esc(bwSvcWhy(sv))}">🛏 ${esc(sv.done ? L2('Sheets ✓', 'Sábanas ✓') : L2('Sheets', 'Sábanas'))}</i>` : !sv.svc ? `<i class="bwt nsv" title="${esc(bwSvcWhy(sv))}">${esc(L2('No service today', 'Sin servicio hoy'))}</i>` : '');
   if (BW_SHORT[r.status]) t.push(`<i class="bwt st" data-st="${r.status}">${esc(L2(BW_SHORT[r.status][0], BW_SHORT[r.status][1]))}</i>`);
   return t.join('');
 }
@@ -8291,7 +8299,7 @@ function bwAsgHtml(){
   const stepH = `<ol class="bwsteps">${steps.map(([en, es, done], i) => `<li data-on="${i === cur}" data-done="${done && i !== cur}"><i aria-hidden="true">${done && i !== cur ? '✓' : i + 1}</i>${esc(L2(en, es))}</li>`).join('')}</ol>`;
   const cards = [['total', rooms.length, 'Total to clean', 'Total a limpiar'], ['co', co, 'Check-outs (C/O)', 'Salidas (C/O)'], ['so', so, 'Stayovers (SO)', 'Servicios (Stayover)'],
     ['late', n(r => r.kind === 'co' && !!r.late_at), 'Late check out', 'Late check out'], ['ext', n(r => r.ext === 'pending'), 'Extension to confirm', 'Extensión por confirmar'],
-    ['ver', n(r => r.verify), 'To verify', 'Por verificar'], ['free', free.length, 'Not assigned', 'Sin asignar']];
+    ['ver', n(r => r.verify), 'To verify', 'Por verificar'], ['free', free.length, 'Not assigned', 'Sin asignar']].concat((v => v ? [['pend', v, BW_CARDS.pend[0], BW_CARDS.pend[1]]] : [])(n(svcPend)));
   const sum = `<div class="bwsum" role="list">${cards.map(([k, v, en, es]) => `<div role="listitem"><button type="button" class="bwcard" data-k="${k}" data-bwcard="${k}"${k === 'ver' && v ? ' data-hot' : ''}${v ? '' : ' disabled'} aria-label="${esc(L2(en, es) + ': ' + v + (v ? L2('. See the rooms', '. Ver los cuartos') : ''))}"><b>${v}</b><span>${esc(L2(en, es))}</span>${v ? '<i class="bwcgo" aria-hidden="true">›</i>' : ''}</button></div>`).join('')}</div>`;
   const sortH = `<div class="bwsort"><span>${esc(L2('Sort by', 'Ordenar por'))}</span><div class="seg" role="group" aria-label="${esc(L2('Sort by', 'Ordenar por'))}">${BW_SORTS.map(([k, en, es]) => `<button type="button" data-bwsort="${k}" aria-pressed="${bwSort() === k}">${esc(L2(en, es))}</button>`).join('')}</div></div>`;
   let lastG = null;
@@ -8304,7 +8312,7 @@ function bwAsgHtml(){
       : `<span class="small">${esc(L2('No housekeepers at this hotel yet. Add them in Manager.', 'Todavía no hay housekeepers en este hotel. Agrégalas en Gerente.'))}</span>`}</div></div>`;
   const zones = new Map(); free.forEach(r => { const z = bwZone(r.room); if (!zones.has(z.k)) zones.set(z.k, {z, rooms: []}); zones.get(z.k).rooms.push(r); });
   const freeH = `<section class="bwfree" data-bwdrop="" aria-label="${esc(L2('Not assigned', 'Sin asignar'))}">
-      <div class="bwfh"><h3>${esc(L2('Not assigned', 'Sin asignar'))} <span>${free.length}</span></h3><button class="btn sm" type="button" id="bdAssign">＋ ${esc(L2('Add room', 'Añadir habitación'))}</button></div>
+      <div class="bwfh"><h3>${esc(L2('Not assigned', 'Sin asignar'))} <span>${free.length}</span></h3><button class="btn sm" type="button" id="bdAssign">＋ ${esc(L2('Add room', 'Añadir habitación'))}</button></div>${bwPendBar()}
       ${free.length ? [...zones.values()].map(({z, rooms: list}) => { const all = list.every(r => BW.sel.has(r.id));
         return `<div class="bwzone"><div class="bwzh"><span>${esc(bwZoneName(z))} · ${list.length}</span><button type="button" class="linkbtn" data-bwzone="${esc(z.k)}">${esc(all ? L2('Clear floor', 'Quitar piso') : L2('Select floor', 'Seleccionar piso'))}</button></div><div class="bwgrid">${list.map(bwChip).join('')}</div></div>`; }).join('')
         : `<div class="bwempty">${esc(rooms.length ? L2('Every room has a housekeeper.', 'Todas las habitaciones tienen housekeeper.') : L2('No rooms on the board yet. They come from the morning report, or tap Add room.', 'Todavía no hay habitaciones en el board. Llegan con el reporte de la mañana, o toca Añadir habitación.'))}</div>`}
@@ -8351,6 +8359,7 @@ function bwPaint(box){
 function bwBar(){ const b = $('#bwBar'); if (b) b.outerHTML = bwBarHtml(); }
 function bwSelPaint(){
   document.querySelectorAll('#bdBody [data-bwpick]').forEach(b => b.setAttribute('aria-pressed', String(BW.sel.has(b.dataset.bwpick))));
+  document.querySelectorAll('#bdBody [data-bwpend]').forEach(b => { b.textContent = bwPendLbl(); });
   document.querySelectorAll('#bdBody [data-bwzone]').forEach(b => { const list = (BD.rooms || []).filter(r => !r.to && bwZone(r.room).k === b.dataset.bwzone);
     b.textContent = list.length && list.every(r => BW.sel.has(r.id)) ? L2('Clear floor', 'Quitar piso') : L2('Select floor', 'Seleccionar piso'); });
   bwBar();
@@ -8447,8 +8456,8 @@ function bwlCell(r, i){
   const [c, k, w] = bwlCode(r), done = r.status === 'vacant' || r.status === 'insp';
   const marks = (r.noshow ? '<em class="bwlm ns" title="No Show">N/S</em>' : '') + (r.verify ? `<em class="bwlm ver" title="${esc(L2('To verify', 'Por verificar'))}">!</em>` : '')
     + (r.asg_note ? `<em class="bwlm nt" title="${esc('💬 ' + r.asg_note)}">💬</em>` : '');
-  const sv = bwSvc(r), sm = !sv ? '' : sv.lim ? `<em class="bwlm lim" title="${esc(bwSvcWhy(sv))}">${esc(L2('Ltd', 'Lim.'))}</em>` : sv.linen ? `<em class="bwlm ln${sv.done ? ' ok' : ''}" title="${esc(bwSvcWhy(sv))}">🛏${sv.done ? '✓' : ''}</em>` : !sv.svc ? `<em class="bwlm nsv" title="${esc(bwSvcWhy(sv))}">${esc(L2('No svc', 'Sin serv.'))}</em>` : '';
-  return `<div class="bwlr${done ? ' done' : ''}${sv && !sv.svc ? ' nosvc' : ''}" draggable="true" data-bwsc="${esc(r.id)}" role="button" tabindex="0" title="${esc(L2('Room ', 'Cuarto ') + r.room + ' · ' + w + (sv ? ' · ' + bwSvcWhy(sv) : ''))}"><i>${i}</i><b>${esc(r.room)}${marks}${sm}</b><span class="bwlc" data-k="${k}">${esc(c)}</span></div>`;
+  const sv = bwSvc(r), sm = (sv && sv.pend ? `<em class="bwlm pd" title="${esc(bwSvcWhy(sv))}">⏳ ${esc(svL('Pend.', 'Pend.', 'Pend.', 'Reta'))}</em>` : '') + (!sv ? '' : sv.lim ? `<em class="bwlm lim" title="${esc(bwSvcWhy(sv))}">${esc(L2('Ltd', 'Lim.'))}</em>` : sv.linen ? `<em class="bwlm ln${sv.done ? ' ok' : ''}" title="${esc(bwSvcWhy(sv))}">🛏${sv.done ? '✓' : ''}</em>` : !sv.svc ? `<em class="bwlm nsv" title="${esc(bwSvcWhy(sv))}">${esc(L2('No svc', 'Sin serv.'))}</em>` : '');
+  return `<div class="bwlr${done ? ' done' : ''}${sv && !sv.svc ? ' nosvc' : ''}${sv && sv.pend ? ' pend' : ''}" draggable="true" data-bwsc="${esc(r.id)}" role="button" tabindex="0" title="${esc(L2('Room ', 'Cuarto ') + r.room + ' · ' + w + (sv ? ' · ' + bwSvcWhy(sv) : ''))}"><i>${i}</i><b>${esc(r.room)}${marks}${sm}</b><span class="bwlc" data-k="${k}">${esc(c)}</span></div>`;
 }
 function bwlSheetHtml(){
   const rooms = BD.rooms || [], cols = bwCols().filter(c => rooms.some(r => r.to === c.id)), free = rooms.filter(r => !r.to).sort(bwNum);
@@ -8462,7 +8471,7 @@ function bwlSheetHtml(){
       + `<small>${esc(`C/O ${p.co.length} · S/O ${p.so.length} · ` + L2(`${d} of ${p.all.length} done`, `${d} de ${p.all.length} listas`))}</small>${bwEtaChip(p.c.id, p.all)}${now ? `<small class="bwlnow">${esc(L2('Cleaning ', 'Limpiando ') + now.room)}</small>` : ''}</div><button type="button" class="bwpi" data-bwp="${esc(p.c.id)}" title="${esc(L2('Print ', 'Imprimir la hoja de ') + p.c.name)}" aria-label="${esc(L2('Print ', 'Imprimir la hoja de ') + p.c.name)}">🖨</button></div>`
       + `<div class="bwlsec">${esc(L2('Check-outs', 'Salidas'))}</div>${block(p.co, nCo)}<div class="bwlsec so">Stayovers</div>${block(p.so, nSo)}</section>`; }).join('');
   const tot = [['co', co, 'Total check out', 'Total check out'], ['so', so, 'Total stayover', 'Total stayover'], ['vr', n(r => r.status === 'insp'), 'To inspect (V/R)', 'Por inspeccionar (V/R)'],
-    ['svc', n(r => (bwSvc(r) || {}).svc), `Service today · 🛏 ${n(r => (bwSvc(r) || {}).linen)} sheets · ✓ ${n(r => (bwSvc(r) || {}).linen && !!r.linen_at)}`, `Servicio hoy · 🛏 ${n(r => (bwSvc(r) || {}).linen)} sábanas · ✓ ${n(r => (bwSvc(r) || {}).linen && !!r.linen_at)}`],
+    ['svc', n(r => (bwSvc(r) || {}).svc), `Service today · 🛏 ${n(r => (bwSvc(r) || {}).linen)} sheets · ✓ ${n(r => (bwSvc(r) || {}).linen && !!r.linen_at)}` + (n(svcPend) ? ` · ⏳ ${n(svcPend)} ${svL('pending', '', 'pendentes', 'an reta')}` : ''), `Servicio hoy · 🛏 ${n(r => (bwSvc(r) || {}).linen)} sábanas · ✓ ${n(r => (bwSvc(r) || {}).linen && !!r.linen_at)}` + (n(svcPend) ? ` · ⏳ ${n(svcPend)} pendientes` : '')],
     ['vci', n(r => r.status === 'vacant'), 'Inspected (VCI)', 'Inspeccionadas (VCI)'], ['dnd', n(r => r.status === 'refused' || r.status === 'dnd'), 'DND', 'DND'], ['free', free.length, 'Not assigned', 'Sin asignar']];
   const sw = `<div class="seg bwlsw" role="group" aria-label="${esc(L2('View', 'Vista'))}"><button type="button" data-bwlv="sheet" aria-pressed="true">${esc(L2('Sheet', 'Hoja'))}</button><button type="button" data-bwlv="list" aria-pressed="false">${esc(L2('List', 'Lista'))}</button></div>`;
   return `<div class="card bwlsheet"><div class="bwltop"><div><h3>Daily Room Distribution Board</h3><span>${esc(day)}</span></div><div class="bwltb">${bwpBtn()}${sw}</div></div>
@@ -8480,7 +8489,7 @@ const bwpTeam = () => { const rooms = (BD && BD.rooms) || []; return bwCols().fi
 const bwpBtn = () => `<button type="button" class="btn sm bwpb" data-bwp="pick">${ftIco('print')}${esc(L2('Print', 'Imprimir'))}</button>`;
 function bwpNote(r){
   const n = [], sv = bwSvc(r);
-  if (sv && !sv.svc) n.push(L2('No service today', 'Sin servicio hoy')); else if (sv && sv.lim) n.push(L2('Limited service (2-night stay)', 'Servicio limitado (estancia de 2 noches)'));
+  if (sv && sv.pend) n.push(svcPendName() + ' (' + svcWhen(sv) + ')'); else if (sv && sv.next) n.push(svcMoves()); else if (sv && !sv.svc) n.push(L2('No service today', 'Sin servicio hoy')); else if (sv && sv.lim) n.push(L2('Limited service (2-night stay)', 'Servicio limitado (estancia de 2 noches)'));
   if (r.noshow) n.push('No Show');
   if (r.ext === 'pending') n.push('Pending check out');
   else if (r.ext === 'yes') n.push(L2('Extended', 'Extendida'));
@@ -8502,7 +8511,7 @@ function bwpArr(r){
   if (!r || !r.arr || !BD || !BD.date) return null;
   const a = new Date(String(r.arr).slice(0, 10) + 'T12:00:00'), t = new Date(BD.date + 'T12:00:00'), n = Math.round((t - a) / 864e5);
   if (!isFinite(n) || n < 0) return null;
-  return {md: (a.getMonth() + 1) + '/' + a.getDate(), n, due: n > 0 && n % 4 === 0 && !(r.dep && String(r.dep).slice(0, 10) <= BD.date)}; // 2.25.4: every 4th day from check-in, not on the day the guest leaves
+  return {md: (a.getMonth() + 1) + '/' + a.getDate(), n, due: r.kind !== 'co' && !!(bwSvc(r) || {}).linen}; // 2.25.66: the same count as the board, moved by DND; // 2.25.4: every 4th day from check-in, not on the day the guest leaves
 }
 function bwpTable(title, list, cls){
   const so = cls === 'so', ex = so ? '<td></td><td class="bwpln"><i></i></td>' : '';
@@ -8545,7 +8554,7 @@ function bwpMaster(){
   const used = new Set(rooms.filter(r => r.to).map(r => bwlCode(r)[1])), due = r => (bwpArr(r) || {}).due;
   const cell = (r, i, so) => { if (!r) return `<div class="bwpmr e"><i>${i}</i><b></b><span></span><u></u></div>`;
     const [cd, k] = bwlCode(r);
-    return `<div class="bwpmr${so && bwSvc(r) && !bwSvc(r).svc ? ' nosvc' : ''}"><i>${i}</i><b>${esc(r.room)}${r.noshow ? '<em class="ns">N/S</em>' : ''}${so && due(r) ? `<em class="ln">${esc(L2('L', 'S'))}</em>` : ''}${so && (bwSvc(r) || {}).lim ? `<em class="lim">${esc(L2('Ltd', 'Lim'))}</em>` : ''}</b><span class="bwlc" data-k="${k}">${esc(cd)}</span><u></u></div>`; };
+    return `<div class="bwpmr${so && bwSvc(r) && !bwSvc(r).svc ? ' nosvc' : ''}"><i>${i}</i><b>${esc(r.room)}${r.noshow ? '<em class="ns">N/S</em>' : ''}${so && svcPend(r) ? '<em class="pd">P</em>' : ''}${so && due(r) ? `<em class="ln">${esc(L2('L', 'S'))}</em>` : ''}${so && (bwSvc(r) || {}).lim ? `<em class="lim">${esc(L2('Ltd', 'Lim'))}</em>` : ''}</b><span class="bwlc" data-k="${k}">${esc(cd)}</span><u></u></div>`; };
   const block = (list, max, so) => Array.from({length: max}, (_, i) => cell(list[i], i + 1, so)).join('');
   const col = p => { const e = bwEta(p.c.id, p.all);
     return `<section class="bwpmc"><header class="bwpmh"><b>${esc(p.c.name)}</b><small>${esc(`C/O ${p.co.length} · S/O ${p.so.length}` + (e ? ' · ' + L2('Out ~', 'Sale ~') + e.txt : ''))}</small></header>`
@@ -8554,6 +8563,7 @@ function bwpMaster(){
     [L2('Inspected (VCI)', 'Inspeccionadas (VCI)'), n(r => r.status === 'vacant')], ['DND', n(r => r.status === 'refused' || r.status === 'dnd')], [L2('Not assigned', 'Sin asignar'), free.length], [L2('Printed', 'Impresa'), fmtTime(Date.now())]];
   const leg = BWL_LEGEND.filter(x => used.has(x[1])).map(([cd, k, en, es]) => `<span><b class="bwlc" data-k="${k}">${esc(cd)}</b>${esc(L2(en, es))}</span>`).join('')
     + (rooms.some(r => r.noshow && r.to) ? `<span><em class="bwpmk ns">N/S</em>No show</span>` : '')
+    + (per.some(p => p.so.some(svcPend)) ? `<span><em class="bwpmk pd">P</em>${esc(svL('Service pending: DND on its day', 'Servicio pendiente: DND el día que le tocaba', 'Serviço pendente: DND no dia dele', 'Sèvis an reta: DND nan jou l'))}</span>` : '')
     + (per.some(p => p.so.some(due)) ? `<span><em class="bwpmk ln">${esc(L2('L', 'S'))}</em>${esc(L2('Linen change due (nights 4, 8, 12…)', 'Toca cambio de sábanas (noches 4, 8, 12…)'))}</span>` : '')
     + (per.some(p => p.so.some(r => bwSvc(r) && !bwSvc(r).svc)) ? `<span><i class="bwpmk nsvk"></i>${esc(L2('Grey: no service today', 'Gris: hoy no toca servicio'))}</span>` : '')
     + (per.some(p => p.so.some(r => (bwSvc(r) || {}).lim)) ? `<span><em class="bwpmk lim">${esc(L2('Ltd', 'Lim'))}</em>${esc(L2('Limited service (2-night stay)', 'Servicio limitado (estancia de 2 noches)'))}</span>` : '')
@@ -21599,7 +21609,7 @@ setInterval(() => { if (S.me && S.tab === 'acct' && !document.hidden && $('#moda
 const BW_CARDS = {total: ['Total to clean', 'Total a limpiar', () => true], co: ['Check-outs (C/O)', 'Salidas (C/O)', r => r.kind === 'co'],
   so: ['Stayovers (SO)', 'Servicios (Stayover)', r => r.kind === 'so'], late: ['Late check out', 'Late check out', r => r.kind === 'co' && !!r.late_at],
   ext: ['Extension to confirm', 'Extensión por confirmar', r => r.ext === 'pending'], ver: ['To verify', 'Por verificar', r => !!r.verify],
-  free: ['Not assigned', 'Sin asignar', r => !r.to]};
+  free: ['Not assigned', 'Sin asignar', r => !r.to], pend: ['Service pending (DND)', 'Servicio pendiente (DND)', r => svcPend(r)]};
 function bwCardNote(r){
   const sv = r.kind === 'so' ? bwSvc(r) : null;
   return [r.kind === 'co' && r.late_at && bwlCode(r)[1] !== 'lo' ? L2('Late check out ', 'Late check out ') + bwHr(r.late_at) : '', r.ext === 'pending' ? L2('Extension to confirm', 'Extensión por confirmar') : '',
@@ -25237,6 +25247,57 @@ function rcVacNews(d, tell){
 }
 // Check-Outs: vacant because of the housekeeper, on going in (vac_hk) or with her own button (her name is on it)
 const gpByHk = r => { if (r.vac_hk) return true; if (!r.vacated_by) return false; const s = (S.staff || []).filter(x => x.name === r.vacated_by); return s.length ? s.some(x => x.role === 'hk') : r.vacated_by === r.to_name; };
+
+/* ===== 2.25.66: a stayover that refuses service (DND) on the day it was due moves its count one day, and shows as pending until it is done.
+   Nothing is saved: the board sends, only for rooms with a DND in this stay, svc_h = {r: [days refused], d: [days worked or handed to a housekeeper]},
+   and the days are walked from check-in. Taking a DND back the same day undoes the move by itself. ===== */
+const svL = (en, es, pt, ht) => LANG === 'es' ? es : XON ? (XI ? ht : pt) : en;
+if (XON) [['Regular service', 'Serviço regular', 'Sèvis regilye'], ['Service + sheets', 'Serviço + lençóis', 'Sèvis + dra'], ['Sheets changed', 'Lençóis trocados', 'Dra chanje'], ['Sheets', 'Lençóis', 'Dra'], ['Sheets ✓', 'Lençóis ✓', 'Dra ✓'],
+  ['No service today', 'Sem serviço hoje', 'Pa gen sèvis jodi a'], ['No svc', 'Sem serv.', 'San sèv.'], ['Service pending (DND)', 'Serviço pendente (DND)', 'Sèvis an reta (DND)']
+].forEach(([k, p, h]) => { if (!XMAP.has(k)) XMAP.set(k, XI ? h : p); });
+const svcDay = (d, k) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + k); return x.toISOString().slice(0, 10); };
+// n = nights since check-in. A due day refused: the count waits a day. It keeps waiting until a day with service, or a day it was handed to a housekeeper who did not mark DND again
+function svcWalk(arr, n, h){
+  const o = {shift: 0, carry: false, last: ''}, R = (h && h.r) || []; if (!R.length) return o;
+  const D = (h && h.d) || [];
+  for (let i = 1; i < n; i++) {
+    const day = svcDay(arr, i);
+    if ((i - o.shift) % 2) { o.carry = false; continue; }
+    if (R.includes(day)) { o.shift++; o.carry = true; o.last = day; }
+    else if (o.carry && !D.includes(day)) o.shift++;
+    else o.carry = false;
+  }
+  return o;
+}
+function svcMD(d){
+  const m = +d.slice(5, 7) - 1, n = +d.slice(8, 10), a = svL('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec', 'ene feb mar abr may jun jul ago sep oct nov dic', 'jan fev mar abr mai jun jul ago set out nov dez', 'jan fev mas avr me jen jiy out sep okt nov des').split(' ')[m];
+  return LANG === 'en' ? a + ' ' + n : n + ' ' + a;
+}
+const svcYd = s => s.last === bdYday();
+// short, for tags: "DND yesterday"
+const svcWhen = s => svcYd(s) ? svL('DND yesterday', 'DND ayer', 'DND ontem', 'DND yè') : 'DND ' + svcMD(s.last);
+const svcPendName = () => svL('Service pending', 'Servicio pendiente', 'Serviço pendente', 'Sèvis an reta');
+const svcSaid = s => svcYd(s) ? svL('The guest did not want service yesterday (DND)', 'Ayer el huésped no quiso servicio (DND)', 'Ontem o hóspede não quis serviço (DND)', 'Yè kliyan an pa t vle sèvis (DND)')
+  : svL('The guest did not want service on ', 'El huésped no quiso servicio el ', 'O hóspede não quis serviço em ', 'Kliyan an pa t vle sèvis ') + svcMD(s.last) + ' (DND)';
+const svcToday = s => s.linen ? svL('today it gets service with sheet change', 'hoy le toca servicio con cambio de sábanas', 'hoje tem serviço com troca de lençóis', 'jodi a li gen sèvis ak chanjman dra') : svL('today it gets service', 'hoy le toca servicio', 'hoje tem serviço', 'jodi a li gen sèvis');
+const svcMoves = () => svL('No service today (DND): it moves to tomorrow', 'Hoy no quiso (DND): pasa a mañana', 'Hoje não quis (DND): passa para amanhã', 'Jodi a li pa vle (DND): l ap pase pou demen');
+const svcPendTag = (s, c) => s && s.pend ? `<${c === 'bdb' ? 'span class="bdb bdbpd"' : 'i class="bwt pd"'} title="${esc(bwSvcWhy(s))}">⏳ ${esc(svcPendName() + ' · ' + svcWhen(s))}</${c === 'bdb' ? 'span' : 'i'}>` : s && s.next ? `<${c === 'bdb' ? 'span class="bdb bdbpd nx"' : 'i class="bwt pd nx"'} title="${esc(bwSvcWhy(s))}">${esc(svL('Moves to tomorrow', 'Pasa a mañana', 'Passa para amanhã', 'Ap pase pou demen'))}</${c === 'bdb' ? 'span' : 'i'}>` : '';
+const svcPend = r => (r && r.kind === 'so' && bwSvc(r) || {}).pend === true;
+// her phone: the tile, the Next card and the room
+const rcPend = r => svcPend(r) && rcStKey(r) !== 'wait';
+const rcPendIn = r => { const s = bwSvc(r); return `<span class="rcpd"><b><i aria-hidden="true">⏳</i>${esc(svcPendName())}</b><small>${esc(svcWhen(s) + (s.linen ? ' · ' + svL('with sheets', 'con sábanas', 'com lençóis', 'ak dra') : ''))}</small></span>`; };
+const rcPendMsg = r => { if (!rcPend(r)) return ''; const s = bwSvc(r); return `<div class="rcmsg rcpdm"><b>⏳ ${esc(svcPendName())}</b><small>${esc(svcSaid(s) + '; ' + svcToday(s) + '.')}</small></div>`; };
+// Assign: the pending rooms nobody has yet, picked with one tap
+const bwPendFree = () => ((BD && BD.rooms) || []).filter(r => !r.to && svcPend(r)).sort(bwNum);
+const bwPendLbl = () => bwPendFree().every(r => BW.sel.has(r.id)) ? svL('Clear', 'Quitar', 'Tirar', 'Retire') : svL('Select', 'Seleccionar', 'Selecionar', 'Chwazi');
+function bwPendBar(){
+  const l = bwPendFree(); if (!l.length) return '';
+  return `<div class="bwpdb"><span><b>⏳ ${esc(l.length === 1 ? svL('1 service pending, not assigned', '1 servicio pendiente sin asignar', '1 serviço pendente sem atribuir', '1 sèvis an reta pa bay pèsonn') : l.length + svL(' services pending, not assigned', ' servicios pendientes sin asignar', ' serviços pendentes sem atribuir', ' sèvis an reta pa bay pèsonn'))}</b><small>${esc(l.map(r => r.room).join(', '))}</small></span><button type="button" class="linkbtn" data-bwpend>${esc(bwPendLbl())}</button></div>`;
+}
+$('#view-board').addEventListener('click', e => {
+  if (!e.target.closest('[data-bwpend]')) return; const l = bwPendFree(), all = l.every(r => BW.sel.has(r.id));
+  l.forEach(r => all ? BW.sel.delete(r.id) : BW.sel.add(r.id)); pip(); bwSelPaint();
+});
 
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();
