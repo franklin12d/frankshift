@@ -4754,8 +4754,12 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.70';
+const APP_VERSION = '2.25.71';
 const CHANGES = [
+  {v: '2.25.71', d: '2026-12-31', en: ['Seasons-Kissimmee, for managers: Night Audit now takes Visual Matrix’s Occupancy Forecast, in PDF or Excel. You see the day’s numbers before saving, and it updates Home, KPI and Live Forecast.'],
+    es: ['Seasons-Kissimmee, para gerentes: Night Audit ya acepta el Occupancy Forecast de Visual Matrix, en PDF o Excel. Ves los números del día antes de guardar, y actualiza Home, KPI y Live Forecast.'],
+    pt: ['Seasons-Kissimmee, para gerentes: o Night Audit agora aceita o Occupancy Forecast do Visual Matrix, em PDF ou Excel. Você vê os números do dia antes de salvar, e ele atualiza Home, KPI e Live Forecast.'],
+    ht: ['Seasons-Kissimmee, pou manadjè yo: Night Audit pran Occupancy Forecast Visual Matrix la kounye a, an PDF oswa Excel. Ou wè chif jou a anvan ou anrejistre, epi li mete Home, KPI ak Live Forecast ajou.']},
   {v: '2.25.70', d: '2026-12-31', en: ['Fundamental: what a housekeeper asks for in What’s missing? is saved item by item. The supervisor sees the total missing right now and which rooms are waiting.', 'The request alerts the housemen. If the schedule has no houseman at that hour, the supervisor is told right away. If nobody takes it in 30 minutes, the supervisor and Front desk get one alert.', 'Delivered closes the request. If it did not arrive, the housekeeper taps It did not arrive and it goes back to the houseman.', 'Laundry: mark the clean bags that are ready and the houseman comes for them. The supervisor counts how many arrived.', 'It starts at Fundamental only. The other hotels stay the same.'],
     es: ['Fundamental: lo que una housekeeper pide en ¿Qué falta? se guarda por artículo. La supervisora ve el total que falta ahora y qué cuartos esperan.', 'El pedido les avisa a los housemen. Si el horario no tiene houseman a esa hora, se le avisa a la supervisora enseguida. Si nadie lo toma en 30 minutos, la supervisora y Front desk reciben un aviso.', 'Entregado cierra el pedido. Si no llegó, la housekeeper toca No llegó y vuelve al houseman.', 'Laundry: marca las bolsas limpias que están listas y el houseman viene por ellas. La supervisora cuenta cuántas llegaron.', 'Empieza solo en Fundamental. Los otros hoteles siguen igual.']},
   {v: '2.25.68', d: '2026-12-30', en: ['Finishing a room without a photo: the housekeeper picks a reason from a list (camera broken, the photo does not upload, forgot and others) instead of writing it. The photo is still optional.', 'HK History has a new view, No photo: how many rooms each housekeeper finished without one and why, today, in 7 or in 30 days. For supervisors and managers.'],
@@ -19985,7 +19989,7 @@ function naRender(){
   const head = `<div class="li-head"><div><h1 class="li-h1">Night Audit</h1><p class="li-lead">${esc(L2('When the SynXis e-mails arrive without their PDFs, upload the reports here and the app loads them the same way the morning routine does.', 'Cuando los correos de SynXis llegan sin PDF, sube aquí los reportes y el app los carga igual que la rutina de la mañana.'))}</p></div></div>`;
   if (NA.missing) { box.innerHTML = head + `<div class="card li-empty">${esc(L2('Night Audit turns on with the database update.', 'Night Audit se activa con la actualización de la base de datos.'))}</div>`; return; }
   if (fsSolo() && pmsT('SynXis') !== 'SynXis') {
-    if (vaOn() && !VA.missing) { if (VA.hotel !== (S.hotel && S.hotel.id)) { VA.d = null; VA.day = null; } vaRender(); return; } // 2.25.63 the audit night by night
+    if (vaOn() && !VA.missing) { if (VA.hotel !== (S.hotel && S.hotel.id)) { VA.d = null; VA.day = null; VF.list = []; VF.bad = []; VF.res = ''; } vaRender(); return; } // 2.25.63 the audit night by night
     box.innerHTML = `<div class="li-head"><div><h1 class="li-h1">Night Audit</h1><p class="li-lead">${esc(hmL4(`What has come in from this hotel’s ${tgPms()} reports.`, `Lo que ha entrado de los reportes de ${tgPms()} de este hotel.`, `O que chegou dos relatórios do ${tgPms()} deste hotel.`, `Sa ki antre nan rapò ${tgPms()} otèl sa a.`))}</p></div></div><section class="gs-panel">${NA.log && NA.log.length ? naHist() : `<p class="gs-sub">${esc(NA.err || (NA.log ? hmL4('Nothing has come in yet.', 'Todavía no ha entrado nada.', 'Ainda não chegou nada.', 'Anyen poko antre.') : L2('Loading…', 'Cargando…')))}</p>`}</section>`; return; }
   const drop = `<label class="gs-drop" data-nadrop><input type="file" accept=".pdf,application/pdf" multiple hidden data-nain>${NA_ICO}<span><b>${esc(L2('Drop the SynXis PDFs here', 'Suelta aquí los PDF de SynXis'))}</b><span>${esc(L2('Reservation List, Statistics, Forecast and Created Reservations, one hotel or all three together, or click to choose. I recognize the hotel and the day from each report and show you what I read before loading.', 'Reservation List, Statistics, Forecast y Reservas creadas, de un hotel o de los tres juntos, o haz clic para elegir. Reconozco el hotel y el día de cada reporte y te enseño qué leí antes de cargar.'))}</span></span></label>`;
   const guide = `<div class="na-guide">${['list', 'stats', 'forecast', 'created'].map(k => `<div><b>${esc(naKind(k))}</b><span>→ ${esc(L2(...NA_GOES[k]))}</span></div>`).join('')}</div>`;
@@ -25134,7 +25138,7 @@ function vaRender(){
   const nav = days.length ? `<div class="vanav" role="group" aria-label="${esc(vaL('Night', 'Noche', 'Noite', 'Nwit'))}">${b(-1, i > 0 || older, vaL('Night before', 'Noche anterior', 'Noite anterior', 'Nwit anvan'), ar('m15 18-6-6 6-6'))}<b aria-live="polite">${esc(kpiDayLbl(VA.day, VA_SH))}</b>${b(1, i < days.length - 1 || D.to < D.today, vaL('Next night', 'Noche siguiente', 'Noite seguinte', 'Nwit apre'), ar('m9 18 6-6-6-6'))}</div>` : '';
   const l = D.late, late = l ? `<div class="valate" role="status"><b>${esc(vaLateTxt(l)[0])}</b><p>${esc(vaLateTxt(l)[1])}</p></div>` : '';
   const hist = NA.log && NA.log.length ? `<section class="vac wide"><details${VA.open.hist ? ' open' : ''} data-vaopen="hist"><summary>${esc(vaL('What has come in', 'Lo que ha entrado', 'O que chegou', 'Sa ki antre'))}</summary>${naHist()}</details></section>` : '';
-  box.innerHTML = head(nav) + late + `<div class="va">${x ? vaDayHtml(x) : `<section class="vac wide"><p class="vano">${esc(days.length ? vaL('This night has no audit. You can upload its PDF below.', 'Esta noche no tiene auditoría. Puedes subir su PDF abajo.', 'Esta noite não tem auditoria. Você pode enviar o PDF abaixo.', 'Nwit sa a pa gen odit. Ou ka mete PDF li anba a.') : vaL('No night audit yet. It comes in by e-mail when the audit closes, or upload its PDF below.', 'Todavía no hay auditorías. Entran por correo cuando se cierra la noche, o sube el PDF abajo.', 'Ainda não há auditorias. Chegam por e-mail quando a noite fecha, ou envie o PDF abaixo.', 'Poko gen odit. Yo antre pa imèl lè nwit la fèmen, oswa mete PDF la anba a.'))}</p></section>`}${vaLastHtml(days)}${vaUpHtml()}${hist}</div>` + (VA.err ? `<p class="err">${esc(VA.err)}</p>` : '');
+  box.innerHTML = head(nav) + late + `<div class="va">${x ? vaDayHtml(x) : `<section class="vac wide"><p class="vano">${esc(days.length ? vaL('This night has no audit. You can upload its PDF below.', 'Esta noche no tiene auditoría. Puedes subir su PDF abajo.', 'Esta noite não tem auditoria. Você pode enviar o PDF abaixo.', 'Nwit sa a pa gen odit. Ou ka mete PDF li anba a.') : vaL('No night audit yet. It comes in by e-mail when the audit closes, or upload its PDF below.', 'Todavía no hay auditorías. Entran por correo cuando se cierra la noche, o sube el PDF abajo.', 'Ainda não há auditorias. Chegam por e-mail quando a noite fecha, ou envie o PDF abaixo.', 'Poko gen odit. Yo antre pa imèl lè nwit la fèmen, oswa mete PDF la anba a.'))}</p></section>`}${vaLastHtml(days)}${vaUpHtml()}${vfHtml()}${hist}</div>` + (VA.err ? `<p class="err">${esc(VA.err)}</p>` : '');
   box.scrollTop = sc;
 }
 async function vaLoad(to){
@@ -25144,21 +25148,24 @@ async function vaLoad(to){
   VA.busy = false; if (S.tab === 'naudit') naRender();
 }
 // the PDFs are read here, on the device; pages with guests are only checked for their title and never leave it
-async function vaRead(files){
+async function vaRead(files, z){
+  const xl = files.filter(vfXl); if (xl.length) { await vfExcel(xl); files = files.filter(f => !vfXl(f)); }
   const by = {}, bad = [], here = S.hotel && S.hotel.id, slot = d => by[d] || (by[d] = {day: d, v: {}, files: []});
-  for (const f of files) { let n = 0; const no = msg => bad.push({file: f.name, msg});
+  for (const f of files) { let n = 0, fcp = null; const no = msg => (z === 'fc' ? VF.bad : bad).push({file: f.name, msg});
     try {
       const doc = await (await ivPdfLib()).getDocument({isEvalSupported: false, data: new Uint8Array(await f.arrayBuffer())}).promise, rd = vaReader();
       const take = q => { for (const p of q) { n++; if (p.err) { no(vaL('Not read: ', 'No se leyó: ', 'Não foi lido: ', 'Pa li: ') + p.err); continue; } const h = VM_HOTELS[p.name]; if (!h || h.h !== here) { no(vaL('This report is from another hotel.', 'Este reporte es de otro hotel.', 'Este relatório é de outro hotel.', 'Rapò sa a se pou yon lòt otèl.')); continue; }
         if (p.day > naToday()) { no(vaE('BAD_DAY')); continue; } const s = slot(p.day); Object.assign(s.v, p.v); if (!s.files.includes(f.name)) s.files.push(f.name); } };
       for (let i = 1; i <= Math.min(doc.numPages, 150); i++) { const L = vmLines((await (await doc.getPage(i)).getTextContent()).items);
+        if (vfIs(L)) { n++; (fcp = fcp || []).push(...L); continue; }
         if (vaTitle(L) === 'recap') { try { const r = vmRecap(L, naToday()); if (r.h === here) slot(r.day).kpi = r.v; } catch (e) { no(vaL('KPI not read: ', 'KPI no se leyeron: ', 'KPI não lidos: ', 'KPI pa li: ') + String(e.message || e)); } }
         take(rd.next(L)); }
-      take(rd.end()); if (!n) no(vaL('This is not a Daily Report or a Market Segment.', 'Este no es un Daily Report ni un Market Segment.', 'Este não é um Daily Report nem um Market Segment.', 'Sa a pa yon Daily Report ni yon Market Segment.'));
+      if (fcp) vfAdd(f, () => vfParse(fcp));
+      take(rd.end()); if (!n) no(z === 'fc' ? vfErr('kind') : vaL('This is not a Daily Report or a Market Segment.', 'Este no es un Daily Report ni un Market Segment.', 'Este não é um Daily Report nem um Market Segment.', 'Sa a pa yon Daily Report ni yon Market Segment.'));
     } catch (e) { no(vaL('I couldn’t open this PDF.', 'No pude abrir este PDF.', 'Não consegui abrir este PDF.', 'Mwen pa t ka louvri PDF sa a.')); } }
   const days = Object.values(by).filter(d => Object.keys(d.v).length).sort((a, b) => a.day < b.day ? -1 : 1); return {days, bad: bad.filter((b, i) => bad.findIndex(q => q.file === b.file && q.msg === b.msg) === i)};
 }
-async function vaDrop(files){ files = [...files].filter(Boolean); if (!files.length || VA.saving) return; toast(esc(vaL('Reading…', 'Leyendo…', 'Lendo…', 'Ap li…'))); VA.pend = await vaRead(files); vaRender(); const p = $('#vaPend'); if (p) p.scrollIntoView({behavior: 'smooth', block: 'center'}); }
+async function vaDrop(files, z){ files = [...files].filter(Boolean); if (!files.length || VA.saving || VF.saving) return; VF.list = []; VF.bad = []; VF.res = ''; toast(esc(vaL('Reading…', 'Leyendo…', 'Lendo…', 'Ap li…'))); VA.pend = await vaRead(files, z); if (!VA.pend.days.length && !VA.pend.bad.length) VA.pend = null; vaRender(); const p = (z === 'fc' || !VA.pend) && $('#vfPend') || $('#vaPend'); if (p) p.scrollIntoView({behavior: 'smooth', block: 'center'}); }
 async function vaSave(){
   if (!VA.pend || VA.saving) return; VA.saving = true; vaRender(); let last = null; const left = [];
   for (const d of VA.pend.days) { try { await call('sc_vma_put', {p_day: d.day, p_v: d.v, p_kpi: d.kpi || null, p_file: d.files.join(', ')}); last = d.day; } catch (e) { left.push({file: d.files.join(', '), msg: vaE(e)}); } }
@@ -25181,6 +25188,83 @@ async function vaGo(n){
   if (!d) { d = kpiAdd(VA.day, n); await vaLoad(n < 0 ? d : kpiAdd(d, 31) > VA.d.today ? null : kpiAdd(d, 31)); }
   VA.day = d; vaRender(); const b = document.querySelector(`#naBody [data-vago="${n}"]`); if (b && !b.disabled) b.focus({preventScroll: true});
 }
+/* ===== 2.25.71 Occupancy Forecast of a Visual Matrix hotel, PDF or Excel, uploaded in Night Audit. It is read on this device and saved with sc_na_fc,
+   the same function the SynXis forecast uses: Home, KPI, Live Forecast and Pickup take it from there. The report has totals per day only, no guests. ===== */
+const vfNum = s => { s = String(s).trim(); const m = /^(.*\d)-$/.exec(s), n = vmNum(m ? m[1] : s); return n === undefined ? n : m ? -n : n; }; // "3.31-" is negative
+const vfIs = lines => lines.slice(0, 8).some(l => /Occupancy Forecast/i.test(l.join(' ')));
+// the report prints the hotel's own clock (Orlando) -> UTC, with or without daylight time
+function vfUtc(day, hh, mm){
+  for (const o of [4, 5]) { const t = new Date(Date.parse(`${day}T${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:00Z`) + o * 36e5), p = t.toLocaleString('en-CA', {timeZone: 'America/New_York', hour12: false, hour: '2-digit'}).slice(0, 2);
+    if (+p % 24 === hh) return t.toISOString().slice(0, 16) + 'Z'; } return null;
+}
+// lines of cells -> {h, runAt, asof, total, rows: [{d, v}]}, or throws a code. saved: when the file was made, only for an Excel that prints no time
+function vfParse(lines, saved){
+  const top = lines.slice(0, 8).map(l => l.join(' ')).join('\n'), name = Object.keys(VM_HOTELS).find(k => top.toUpperCase().includes(k));
+  if (!name) throw new Error('hotel');
+  const rows = [], bad = () => { throw new Error('layout'); }, r2 = x => Math.round(x * 100) / 100; let tot = null;
+  for (const l0 of lines) {
+    const l = l0.join(' ').split(/\s+/).filter(x => x && x !== '$'), d = vmUs(l[0]);
+    // Maint, arrivals (non-gtd, gtd), group arrivals (non-gtd, gtd), block, ARV, Dep, Stay, Avail, Occ, Occ %, Revenue, ADR
+    if (d && l.length > 8) { const n = l.slice(/^[A-Za-z]{2,}/.test(l[1]) ? 2 : 1).slice(0, 14).map(vfNum); if (n.length < 14 || n.some(x => x === undefined)) bad();
+      const [mt, ng, gt, gng, ggt, blk, arr, dep, stay, av, occ, pct, rev, adr] = n;
+      // Visual Matrix counts the rooms out of service as taken in its Occ %: it must give back the report's own number, or a column was read wrong
+      const total = [mt + av + occ, mt + av + occ + blk].find(t => { const c = (mt + occ) / t * 100; return t > 0 && (Math.abs(c - pct) < .06 || Math.abs(c - pct * 100) < .06); }); if (!total) bad();
+      const open = total - mt; rows.push({d, v: {total, ooo: mt, rentable: open, sold: occ, stay, dep, arr, dayuse: 0, gtd: gt + ggt, nongtd: ng + gng, group: 0, left: av, occ: open > 0 ? r2(occ / open * 100) : 0, rev, adr}}); }
+    else if (/^Totals?$/i.test(l[0]) && l.length > 12) { tot = l.slice(1, 14).map(vfNum); }
+  }
+  if (!rows.length) bad(); if (!tot) throw new Error('cut'); // the last page is missing
+  const s = k => rows.reduce((a, r) => a + r.v[k], 0);
+  if ([[0, 'ooo'], [6, 'arr'], [7, 'dep'], [8, 'stay'], [9, 'left'], [10, 'sold']].some(([i, k]) => s(k) !== tot[i]) || Math.abs(s('rev') - tot[12]) > .05) bad();
+  for (let i = 1; i < rows.length; i++) if (rows[i].d !== kpiAdd(rows[i - 1].d, 1)) bad();
+  let runAt = null; const m = /(\d{1,2}\/\d{1,2}\/\d{4}),?\s+(\d{1,2}):(\d{2})(?::\d{2})?\s*([AP]M)?/i.exec(top);
+  if (m) runAt = vfUtc(vmUs(m[1]), m[4] ? +m[2] % 12 + (/p/i.test(m[4]) ? 12 : 0) : +m[2], +m[3]);
+  else if (saved && new Date(saved).toLocaleDateString('en-CA', {timeZone: 'America/New_York'}) === rows[0].d) runAt = new Date(saved).toISOString().slice(0, 16) + 'Z';
+  if (!runAt) throw new Error('time');
+  const asof = new Date(runAt).toLocaleDateString('en-CA', {timeZone: 'America/New_York'});
+  if (Date.parse(runAt) > Date.now() + 6e5) throw new Error('time'); if (Date.now() - Date.parse(runAt) > 30 * 864e5) throw new Error('old');
+  if (rows[0].d > asof) throw new Error('start'); const use = rows.filter(r => r.d >= kpiAdd(asof, -1)); if (!use.some(r => r.d >= asof)) throw new Error('start');
+  return {h: VM_HOTELS[name].h, runAt, asof, rows: use};
+}
+const vfErr = e => { let m = String(e && e.message || e); if (e && e.net) return m; m = Object.keys(ERR).find(k => ERR[k] === m) || m; const T = {
+  hotel: vaL('This forecast is from another hotel, or doesn’t say which one. Upload the PDF.', 'Este forecast es de otro hotel, o no dice de cuál. Sube el PDF.', 'Esta previsão é de outro hotel, ou não diz de qual. Envie o PDF.', 'Previzyon sa a se pou yon lòt otèl, oswa li pa di kilès. Mete PDF la.'),
+  layout: vaL('The numbers of this forecast don’t add up as I read them. Nothing was saved.', 'Los números de este forecast no cuadran como los leí. No se guardó nada.', 'Os números desta previsão não batem como eu os li. Nada foi salvo.', 'Chif previzyon sa a pa dakò jan mwen li yo. Anyen pa anrejistre.'),
+  cut: vaL('The Totals row is missing. Upload the whole report.', 'Falta la fila de Totals. Sube el reporte completo.', 'Falta a linha Totals. Envie o relatório completo.', 'Liy Totals la manke. Mete tout rapò a.'),
+  time: vaL('I couldn’t tell when this forecast was made. Upload the PDF.', 'No pude ver a qué hora se sacó este forecast. Sube el PDF.', 'Não consegui ver quando esta previsão foi gerada. Envie o PDF.', 'Mwen pa t ka wè kilè yo te fè previzyon sa a. Mete PDF la.'),
+  old: vaL('This forecast is more than 30 days old.', 'Este forecast tiene más de 30 días.', 'Esta previsão tem mais de 30 dias.', 'Previzyon sa a gen plis pase 30 jou.'),
+  start: vaL('It must start on the day it was made. Run it again from today.', 'Tiene que empezar el día en que se saca. Sácalo otra vez desde hoy.', 'Precisa começar no dia em que é gerada. Gere de novo a partir de hoje.', 'Li dwe kòmanse jou yo fè l la. Fè l ankò apati jodi a.'),
+  xl: vaL('I couldn’t open this file. Upload the forecast in PDF.', 'No pude abrir este archivo. Sube el forecast en PDF.', 'Não consegui abrir este arquivo. Envie a previsão em PDF.', 'Mwen pa t ka louvri fichye sa a. Mete previzyon an an PDF.'),
+  kind: vaL('This is not an Occupancy Forecast.', 'Este no es un Occupancy Forecast.', 'Este não é um Occupancy Forecast.', 'Sa a pa yon Occupancy Forecast.'),
+  BAD_RUN: vaL('The date of this forecast can’t be saved.', 'La fecha de este forecast no se puede guardar.', 'A data desta previsão não pode ser salva.', 'Dat previzyon sa a pa ka anrejistre.')}; return T[m] || (m.includes('BAD_RUN') ? T.BAD_RUN : m.includes('MANAGER_ONLY') ? vaL('Only managers can upload it.', 'Solo los gerentes lo pueden subir.', 'Só os gerentes podem enviá-la.', 'Se manadjè yo sèlman ki ka mete l.') : /WRONG_HOTEL|UNKNOWN_HOTEL/.test(m) ? T.hotel : vaE(m)); };
+const VF = {list: [], bad: [], saving: false, res: ''};
+const vfXl = f => /\.(xls|xlsx|xlsm|csv)$/i.test(f.name);
+// Excel (or a web page saved as .xls) -> the same lines of cells
+async function vfSheet(f){
+  let wb; try { await rvLoadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js', () => !!window.XLSX); wb = window.XLSX.read(new Uint8Array(await f.arrayBuffer()), {type: 'array'}); } catch { throw new Error('xl'); }
+  for (const n of wb.SheetNames) { const L = window.XLSX.utils.sheet_to_json(wb.Sheets[n], {header: 1, raw: false, defval: ''}).map(r => r.map(c => String(c).trim()).filter(Boolean)).filter(r => r.length); if (vfIs(L)) return L; }
+  throw new Error('kind');
+}
+function vfAdd(f, get){ // one forecast read: it stays on screen until it is saved
+  try { const p = get(); if (p.h !== (S.hotel && S.hotel.id)) throw new Error('hotel'); VF.list = VF.list.filter(x => x.p.runAt !== p.runAt).concat([{file: f.name, p}]).sort((a, b) => a.p.runAt < b.p.runAt ? -1 : 1); }
+  catch (e) { VF.bad.push({file: f.name, msg: vfErr(e)}); }
+}
+async function vfExcel(files){ for (const f of files) { let L, er; try { L = await vfSheet(f); } catch (e) { er = e; } vfAdd(f, () => { if (er) throw er; return vfParse(L, f.lastModified); }); } }
+const vfAt = t => new Date(t).toLocaleString(LOC(), {timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'});
+function vfHtml(){
+  const one = ({p}) => { const v = (p.rows.find(r => r.d === p.asof) || {}).v, a = kpiDayLbl(p.rows[0].d, VA_SH), b = kpiDayLbl(p.rows[p.rows.length - 1].d, VA_SH), n = p.rows.length;
+    return `<div class="vfo"><b>${esc(vaL('Made ', 'Sacado ', 'Gerada ', 'Fèt ') + vfAt(p.runAt))}</b><span>${esc(vaL(`${n} days, ${a} to ${b}`, `${n} días, del ${a} al ${b}`, `${n} dias, de ${a} a ${b}`, `${n} jou, ${a} rive ${b}`))}</span></div>
+      <div class="vfn">${[[vaL('Occupancy', 'Ocupación', 'Ocupação', 'Okipasyon'), kpiPct(v.occ), vaL(`${v.sold} of ${v.rentable} rooms`, `${v.sold} de ${v.rentable} cuartos`, `${v.sold} de ${v.rentable} quartos`, `${v.sold} sou ${v.rentable} chanm`)], ['Check-ins', kpiInt(v.arr)], ['Check-outs', kpiInt(v.dep)], ['Stayovers', kpiInt(v.stay)], ['ADR', kpiMoney(v.adr)]].map(([l, x, s]) => `<div><small>${esc(l)}</small><b>${esc(x)}</b>${s ? `<small>${esc(s)}</small>` : ''}</div>`).join('')}</div>
+      ${n < 60 ? `<p class="vft">${esc(vaL(`It reaches ${b}. Run it for 90 days so KPI and Pickup see the whole month.`, `Llega hasta el ${b}. Si lo sacas a 90 días, KPI y Pickup ven el mes completo.`, `Vai até ${b}. Gere para 90 dias e o KPI e o Pickup verão o mês inteiro.`, `Li rive ${b}. Si ou fè l pou 90 jou, KPI ak Pickup ap wè tout mwa a.`))}</p>` : ''}`; };
+  const L = VF.list, chk = L.length || VF.bad.length ? `<div class="vapend" id="vfPend">${L.map(one).join('')}${VF.bad.map(b => `<div class="bad"><b>${esc(b.file)}</b><span>${esc(b.msg)}</span></div>`).join('')}
+    <div class="btnrow">${L.length ? `<button type="button" class="btn pri" data-vfsave ${VF.saving ? 'disabled' : ''}>${esc(VF.saving ? vaL('Saving…', 'Guardando…', 'Salvando…', 'Ap anrejistre…') : vaL('Save forecast', 'Guardar forecast', 'Salvar previsão', 'Anrejistre previzyon'))}</button>` : ''}<button type="button" class="btn" data-vfno>${esc(vaL('Cancel', 'Cancelar', 'Cancelar', 'Anile'))}</button></div></div>` : VF.res ? `<p class="vfok" role="status">✓ ${esc(VF.res)}</p>` : '';
+  return `<section class="vac wide vaup" id="vfCard"><header><h3>${esc(vaL('Upload the forecast', 'Subir el forecast', 'Enviar a previsão', 'Mete previzyon an'))}</h3></header>
+    <label class="gs-drop" data-vadrop="fc"><input type="file" accept=".pdf,.xls,.xlsx,application/pdf" multiple hidden data-vain="fc">${NA_ICO}<span><b>${esc(vaL('Drop the Occupancy Forecast here, PDF or Excel', 'Suelta aquí el Occupancy Forecast, en PDF o Excel', 'Solte aqui o Occupancy Forecast, em PDF ou Excel', 'Lage Occupancy Forecast la isit la, PDF oswa Excel'))}</b><span>${esc(vaL('In Visual Matrix: Management, Reports, Forecast, Occupancy Forecast, from today and for 90 days. It updates Home, KPI and Live Forecast.', 'En Visual Matrix: Management, Reports, Forecast, Occupancy Forecast, desde hoy y a 90 días. Actualiza Home, KPI y Live Forecast.', 'No Visual Matrix: Management, Reports, Forecast, Occupancy Forecast, a partir de hoje e por 90 dias. Atualiza Home, KPI e Live Forecast.', 'Nan Visual Matrix: Management, Reports, Forecast, Occupancy Forecast, apati jodi a pou 90 jou. Li mete Home, KPI ak Live Forecast ajou.'))}</span></span></label>${chk}</section>`;
+}
+async function vfSave(){
+  if (!VF.list.length || VF.saving) return; VF.saving = true; vaRender(); const left = [], here = S.hotel && S.hotel.id; let ok = null;
+  for (const x of VF.list) { try { if (x.p.h !== here) throw new Error('hotel'); await call('sc_na_fc', {p_code: x.p.h, p_run: x.p.runAt, p_rows: x.p.rows, p_file: x.file}); ok = x.p; } catch (e) { left.push({file: x.file, msg: vfErr(e)}); } }
+  VF.saving = false; VF.list = []; VF.bad = left; if (ok) { VF.res = vaL('Forecast saved: ', 'Forecast guardado: ', 'Previsão salva: ', 'Previzyon anrejistre: ') + vfAt(ok.runAt); toast(esc(VF.res)); HM.at = KPI.at = LV.at = PU.at = NA.at = 0; if (LV.d) LV.d = null; if (PU.d) PU.d = null; }
+  await naLoad(true); naRender();
+}
 /* ---- Home: from 9 AM, if last night's audit hasn't come in ---- */
 async function vaHomeLoad(force){
   const h = S.hotel && S.hotel.id; if (VA.lateBusy || VA.lateMissing || !S.token || !S.me) return; if (!vaOn()) { VA.late = null; return; }
@@ -25198,10 +25282,10 @@ function vaHomeHtml(){
     if ((t = q('[data-vago]'))) return void vaGo(+t.dataset.vago);
     if ((t = q('[data-vaday]'))) { VA.day = t.dataset.vaday; vaRender(); const h = $('#naBody .vahead'); if (h) h.scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
     if ((t = q('[data-vadone]'))) return void (t.dataset.on === '1' ? vaAsk(t.dataset.vadone) : vaDone(t.dataset.vadone, false, null, t));
-    if (q('[data-vaall]')) { VA.open.all = !VA.open.all; return void vaRender(); } if (q('[data-vasave]')) return void vaSave(); if (q('[data-vano]')) { VA.pend = null; vaRender(); } });
+    if (q('[data-vaall]')) { VA.open.all = !VA.open.all; return void vaRender(); } if (q('[data-vfsave]')) return void vfSave(); if (q('[data-vfno]')) { VF.list = []; VF.bad = []; return void vaRender(); } if (q('[data-vasave]')) return void vaSave(); if (q('[data-vano]')) { VA.pend = null; vaRender(); } });
   v.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.vaopen) VA.open[d.dataset.vaopen] = d.open; }, true);
-  v.addEventListener('change', e => { if (e.target.matches('[data-vain]')) { vaDrop([...e.target.files]); e.target.value = ''; } });
-  for (const n of ['dragover', 'dragleave', 'drop']) v.addEventListener(n, e => { const d = e.target.closest('[data-vadrop]'); if (!d) return; e.preventDefault(); d.classList.toggle('over', n === 'dragover'); if (n === 'drop') vaDrop(e.dataTransfer.files); });
+  v.addEventListener('change', e => { if (e.target.matches('[data-vain]')) { vaDrop([...e.target.files], e.target.dataset.vain); e.target.value = ''; } });
+  for (const n of ['dragover', 'dragleave', 'drop']) v.addEventListener(n, e => { const d = e.target.closest('[data-vadrop]'); if (!d) return; e.preventDefault(); d.classList.toggle('over', n === 'dragover'); if (n === 'drop') vaDrop(e.dataTransfer.files, d.dataset.vadrop); });
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#modalBody [data-vaok]'); if (b) vaDone(b.dataset.vaok, true, ($('#vaNote') || {}).value, b); });
 })();
 
