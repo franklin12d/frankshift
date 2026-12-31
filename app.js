@@ -1114,7 +1114,7 @@ function prioOf(o){
    after a short wait (RPC_READ lists the functions that only read; checked against the database Dec 11). A call that writes is never sent twice, because the first one may have been saved. Errors say plainly what happened. */
 const RPC_WAIT = 15000, RPC_WAIT_BIG = 90000;
 const RPC_READ = new Set(['sc_sync', 'sc_sync_fp', 'sc_home', 'sc_hotels', 'sc_menu', 'sc_menu_rules', 'sc_sec_get', 'sc_board', 'sc_board_photos',
-  'sc_hk_history', 'sc_hk_nophoto', 'sc_hkplan', 'sc_guests', 'sc_pkgs', 'sc_pkg_get', 'sc_resv', 'sc_profile_get', 'sc_positions', 'sc_perf', 'sc_perf_person', 'sc_perf_mgmt',
+  'sc_hk_history', 'sc_owner_links', 'sc_hk_nophoto', 'sc_hkplan', 'sc_guests', 'sc_pkgs', 'sc_pkg_get', 'sc_resv', 'sc_profile_get', 'sc_positions', 'sc_perf', 'sc_perf_person', 'sc_perf_mgmt',
   'sc_order_calendar', 'sc_ln_reps', 'sc_ln_photos', 'sc_kpi', 'sc_eng_list', 'sc_eng_top', 'sc_xp_me', 'sc_xp_team', 'sc_xp_wins', 'sc_xp_person',
   'sc_xpadm_get', 'sc_supply', 'sc_supply_requests', 'sc_staff_all', 'sc_staff_admin', 'sc_sched',
   'sc_sched_people', 'sc_room', 'sc_reminders', 'sc_readings', 'sc_ra_list', 'sc_ra_get', 'sc_ra_pickup', 'sc_punch', 'sc_ptt_log',
@@ -2745,6 +2745,7 @@ async function secPerson(s){
 function menuSet(d){
   if (!d) return; S.menuHid = d.hidden || []; S.owner = !!d.owner; S.secOv = (d.sec && typeof d.sec === 'object') ? d.sec : {}; // 2.19.0 sections set per person by the superuser
   if (!S.owner) { const ov = S.secOv; S.menuHid = S.menuHid.filter(k => ov[k] !== 'on').concat(Object.keys(ov).filter(k => ov[k] === 'off' && !S.menuHid.includes(k))); } // the server already does this; kept here so both agree
+  try { agSync(); } catch {} // the superuser's own links
   const hid = new Set(S.menuHid);
   document.querySelectorAll('button[data-tab]').forEach(b => b.classList.toggle('menuoff', hid.has(b.dataset.tab)));
   { const td = $('#tdTab'); if (td) td.classList.toggle('menuoff', hid.has('orders') && hid.has('eng')); }
@@ -3667,7 +3668,7 @@ $('#forgotBtn').onclick = async () => {
   catch (err) { $('#loginErr').textContent = err.message; }
 };
 function signOut(expired){
-  const t = S.token; S.token = null; S.me = null; authToSW(); ls.del('sc.token'); ls.del('sc.me'); ls.del('sc.kpiOk'); S.kpiOk = null; if (NF) { NF.off = new Set(); NF.loaded = false; } ls.del('sc.nfOff'); clearInterval(timer); S.knownLater.clear(); try { const f = $('#mapFrame'); f.removeAttribute('src'); f.dataset.h = ''; } catch {}
+  const t = S.token; S.token = null; S.me = null; S.owner = false; try { agOff(); } catch {} authToSW(); ls.del('sc.token'); ls.del('sc.me'); ls.del('sc.kpiOk'); S.kpiOk = null; if (NF) { NF.off = new Set(); NF.loaded = false; } ls.del('sc.nfOff'); clearInterval(timer); S.knownLater.clear(); try { const f = $('#mapFrame'); f.removeAttribute('src'); f.dataset.h = ''; } catch {}
   if (t && !expired) rpc('sc_logout', {p_token: t}).catch(() => {});
   S.known.clear(); S.firstLoad = true; S.syncFp = null; S.syncTxt = null; if (expired) { const md = $('#modal'); if (md) md.hidden = true; } showLogin(expired ? ERR.SESSION_EXPIRED : '');
 }
@@ -4279,7 +4280,7 @@ function mapFocus(){
 }));
 function setTab(t){
   try { fsKeep(); } catch {}
-  if ((S.menuHid || []).includes(t) || (t === 'lost' && (S.menuHid || []).includes('passon'))) t = 'chat';
+  if ((S.menuHid || []).includes(t) || (t === 'lost' && (S.menuHid || []).includes('passon')) || (t === 'agents' && !$('#view-agents'))) t = 'chat';
   S.tab = t; try { const c = catOf(t); if (c !== S.cat) { S.cat = c; ls.set('sc.cat', c); catPaint(); } } catch {}
   document.querySelectorAll('#tabs button[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
   try { mnApply(); } catch {}
@@ -4288,6 +4289,7 @@ function setTab(t){
   $('#main').hidden = !inMain || dash; $('#main').dataset.tab = t; $('#view-dash').hidden = !dash;
   if (dash) dashLoad();
   ['home','passon','lost','rooms','team','map','laundry','eng','srep','punch','dayoff','sched','hkplan','board','resv','guests','pkgs','kpi','raudit','rparity','livefc','inv','linv','prof','perf','xpadm','pl','hkhist','radio','wqa','gss','smk','naudit','acct','eom','bfinv','rview','proj'].forEach(v => $('#view-' + v).hidden = t !== v);
+  { const av = $('#view-agents'); if (av) av.hidden = t !== 'agents'; } if (t === 'agents') setTimeout(agShow);
   if (t === 'kpi') setTimeout(kpiShow);
   if (t === 'raudit') setTimeout(raShow);
   if (t === 'rparity') setTimeout(rpShow);
@@ -4751,7 +4753,7 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.68';
+const APP_VERSION = '2.25.69';
 const CHANGES = [
   {v: '2.25.68', d: '2026-12-30', en: ['Finishing a room without a photo: the housekeeper picks a reason from a list (camera broken, the photo does not upload, forgot and others) instead of writing it. The photo is still optional.', 'HK History has a new view, No photo: how many rooms each housekeeper finished without one and why, today, in 7 or in 30 days. For supervisors and managers.'],
     es: ['Terminar un cuarto sin foto: la housekeeper escoge un motivo de una lista (la cámara no sirve, la foto no sube, se me olvidó y otros) en vez de escribirlo. La foto sigue siendo opcional.', 'Historial HK tiene una vista nueva, Sin foto: cuántos cuartos terminó así cada housekeeper y por qué, hoy, en 7 o en 30 días. Para supervisoras y gerentes.']},
@@ -21036,7 +21038,7 @@ function smPrint(){
   const fold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
   const gName = g => { const m = MCATS.find(x => x[0] === g); return m ? L2(m[1], m[2]) : ''; };
   // a few Spanish words for sections whose name stays in English
-  const GK_ALIAS = {laundry: 'lavanderia ropa', punch: 'ponchado marcaje', board: 'tablero', hkplan: 'salidas', linv: 'inventario sabanas', kpi: 'indicadores', radio: 'walkie', orders: 'ordenes', invoice: 'facturas', pl: 'p&l estado de resultados'};
+  const GK_ALIAS = {agents: 'oficina office claude ia ai', laundry: 'lavanderia ropa', punch: 'ponchado marcaje', board: 'tablero', hkplan: 'salidas', linv: 'inventario sabanas', kpi: 'indicadores', radio: 'walkie', orders: 'ordenes', invoice: 'facturas', pl: 'p&l estado de resultados'};
   function gkList(q){
     const o = mnCur(), out = [], f = fold(q);
     o.groups.forEach(g => (o.tabs[g] || []).forEach(t => { if (t === 'rooms' || !catTabOk(t)) return; const n = rdTabName(t); if (!n) return;
@@ -25385,6 +25387,93 @@ function npHtml(){
     + (ok.length ? `<div class="card npok"><b>✓ ${esc(svL('Always with a photo', 'Siempre con foto', 'Sempre com foto', 'Toujou ak foto'))}</b><p>${ok.map(p => `${esc(p.name)} (${p.fin})`).join(' · ')}</p></div>` : '');
 }
 $('#view-hkhist').addEventListener('click', e => { const b = e.target.closest('[data-npd]'); if (b) { NP.days = +b.dataset.npd; NP.err = ''; NP.missing = false; hhRender(); } });
+
+/* ===== The superuser's own links. Only the account marked owner has this section: for everyone else the tab and the screen are never created,
+   and the server answers OWNER_ONLY. Names and addresses live in the database, never in this file, and are kept in memory only (nothing on the device). ===== */
+var AG = {d: null, err: '', missing: false, busy: false, n: 0, ed: false};
+const AG_ERR = {OWNER_ONLY: ['Only the superuser can open this.', 'Solo el superusuario puede abrir esto.', 'Só o superusuário pode abrir isto.', 'Se sèl sipèitilizatè a ki ka louvri sa a.'],
+  BAD_NAME: ['Write a name (1 to 40 letters).', 'Escribe un nombre (de 1 a 40 letras).', 'Escreva um nome (1 a 40 letras).', 'Ekri yon non (1 a 40 lèt).'],
+  BAD_NOTE: ['The description is too long (120 letters).', 'La descripción es muy larga (120 letras).', 'A descrição é muito longa (120 letras).', 'Deskripsyon an twò long (120 lèt).'],
+  BAD_URL: ['The link has to start with https:// and have no spaces.', 'El enlace tiene que empezar con https:// y no llevar espacios.', 'O link precisa começar com https:// e não ter espaços.', 'Lyen an dwe kòmanse ak https:// epi li pa ka gen espas.'],
+  TOO_MANY: ['There is room for 12 agents. Remove one to add another.', 'Caben 12 agentes. Quita uno para agregar otro.', 'Cabem 12 agentes. Remova um para adicionar outro.', 'Gen plas pou 12 ajan. Retire youn pou ajoute yon lòt.'],
+  NOT_FOUND: ['That link is no longer here.', 'Ese enlace ya no está.', 'Esse link não está mais aqui.', 'Lyen sa a pa la ankò.'], KEEP_OFFICE: ['The office stays. You can change its link.', 'La oficina se queda. Puedes cambiar su enlace.', 'O escritório fica. Você pode mudar o link.', 'Biwo a rete. Ou ka chanje lyen li.']};
+const agT = () => svL('My agents', 'Mis agentes', 'Meus agentes', 'Ajan mwen yo');
+const agErr = e => { const m = String(e && e.message || e), k = Object.keys(AG_ERR).find(x => m.includes(x)); return k ? svL(...AG_ERR[k]) : /Could not find the function|PGRST202/.test(m) ? svL('This turns on with the database update.', 'Esto se activa con la actualización de la base de datos.', 'Isto ativa com a atualização do banco de dados.', 'Sa ap limen ak mizajou baz done a.') : m; };
+const agUrl = u => /^https:\/\/([a-z0-9-]+\.)+[a-z]{2,}(:\d{1,5})?([/?#][^\s"'<>\\]*)?$/i.test(u || '') && u.length <= 500 ? u : '';
+function agAllowed(){ return !!(S.token && S.me && S.owner); } // S.owner is what the server said in sc_menu, not what this device remembers
+const AG_I = {bot: '<rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V4M9 4h6M9 13v1.500M15 13v1.500M2 12v3M22 12v3"/>', out: '<path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>', lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', ok: '<path d="M5 12l5 5 9-10"/>', plus: '<path d="M12 5v14M5 12h14"/>'};
+const agI = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AG_I[k]}</svg>`;
+// the tab and the screen exist only while the owner is signed in
+function agSync(){
+  const tab = $('#agTab');
+  if (!agAllowed()) { agOff(); return; }
+  if (tab) return;
+  const at = document.querySelector('#tabs button[data-tab="map"]'), sec = $('#view-home'); if (!at || !sec) return;
+  const b = document.createElement('button'), t = agT(); b.id = 'agTab'; b.dataset.tab = 'agents'; b.dataset.cg = 'ops'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', 'false');
+  b.innerHTML = `<span class="tic">${agI('bot')}</span><span class="tl" data-noi18n>${esc(t)}</span><span class="mnmv" data-noi18n><span role="button" tabindex="-1" data-mnmv="-1" aria-label="${esc(L2('Move up: ', 'Subir: ') + t)}">▲</span><span role="button" tabindex="-1" data-mnmv="1" aria-label="${esc(L2('Move down: ', 'Bajar: ') + t)}">▼</span></span>`;
+  const o = at.cloneNode(false); b.className = o.className.replace(/\b(menuoff|rbshow|rbfirst|rblast)\b/g, '').trim(); at.after(b);
+  b.addEventListener('click', () => setTab('agents'));
+  const v = document.createElement('section'); v.className = 'view'; v.id = 'view-agents'; v.hidden = true; v.setAttribute('data-noi18n', ''); v.setAttribute('aria-label', t); v.innerHTML = '<div class="inner" id="agBody"></div>'; sec.after(v);
+  v.addEventListener('click', agClick);
+}
+function agOff(){
+  AG.n++; AG.d = null; AG.ed = false; AG.err = ''; AG.missing = false; AG.busy = false;
+  if ($('#agForm')) closeModal();
+  const b = $('#agTab'), v = $('#view-agents'); if (b) b.remove(); if (v) v.remove();
+  if (S.tab === 'agents') { if (S.me) setTab('chat'); else S.tab = 'chat'; }
+}
+function agShow(){ if (!agAllowed()) { setTab('chat'); return; } AG.ed = false; agRender(); agLoad(); }
+async function agLoad(){
+  if (AG.busy) return; AG.busy = true; const n = AG.n;
+  try { const d = await call('sc_owner_links', {}); if (n !== AG.n) return; AG.d = (d && d.links) || []; AG.err = ''; AG.missing = false; }
+  catch (e) { if (n !== AG.n) return; AG.missing = /Could not find the function|PGRST202/.test(e.message || ''); AG.err = agErr(e); if (/OWNER_ONLY/.test(e.message || '')) AG.d = null; }
+  AG.busy = false; if (S.tab === 'agents') agRender();
+}
+// one button per card: it opens the link, or edits it while "Change links" is on
+const agGo = (l, big) => {
+  if (AG.ed) return `<button type="button" class="btn ag-go ag-ed${big ? ' ag-big' : ''}" data-aged="${esc(l.id)}" aria-label="${esc(svL('Edit ', 'Editar ', 'Editar ', 'Modifye ') + l.name)}">${agI('edit')}<span>${esc(svL('Edit', 'Editar', 'Editar', 'Modifye'))}</span></button>`;
+  const u = agUrl(l.url), t = big ? svL('Open the office', 'Abrir la oficina', 'Abrir o escritório', 'Louvri biwo a') : svL('Open', 'Abrir', 'Abrir', 'Louvri');
+  return u ? `<a class="btn ag-go${big ? ' ag-big' : ''}" href="${esc(u)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(big ? t : t + ' ' + l.name)}">${agI('out')}<span>${esc(t)}</span></a>` : ''; };
+// a place inside the office: the office's own link, ending in #place
+const agSpots = off => { const u = off && agUrl(off.url), l = u && !AG.ed ? AG.d.filter(x => /^[a-z0-9-]{1,30}$/.test(x.spot || '')) : []; if (!l.length) return '';
+  const t = svL('Straight to', 'Ir directo a', 'Ir direto para', 'Ale dirèk nan'); return `<nav class="ag-spots" aria-label="${esc(t)}">${l.map(x => `<a href="${esc(u.split('#')[0] + '#' + x.spot)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(t + ' ' + x.name)}">${esc(x.name)}</a>`).join('')}</nav>`; };
+const agHost = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+// three desks and their people, drawn with the app's own purple
+const AG_ART = `<svg class="ag-art" viewBox="0 0 260 132" aria-hidden="true"><path d="M20 112h220" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/><rect x="96" y="8" width="68" height="34" rx="6" fill="#fff" fill-opacity=".18"/><path d="M106 33l12-10 10 6 14-12 12 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${[[50, '#FDE68A'], [130, '#A7F3D0'], [210, '#FBCFE8']].map(([x, c]) => `<circle cx="${x}" cy="60" r="11" fill="${c}"/><path d="M${x - 17} 92a17 17 0 0 1 34 0z" fill="${c}"/><rect x="${x - 15}" y="76" width="30" height="19" rx="3" fill="#2E1F7A"/><path d="M${x - 30} 97h60v5h-60zM${x - 25} 102v10M${x + 25} 102v10" fill="#fff" stroke="#fff" stroke-width="4"/>`).join('')}</svg>`;
+function agRender(){
+  const box = $('#agBody'); if (!box) return;
+  if (!agAllowed()) { agOff(); return; }
+  const head = `<header class="ag-head"><h1 class="pe-h1">${esc(agT())}</h1><span class="xa-lock">${agI('lock')}${esc(svL('Only you see this', 'Solo tú ves esto', 'Só você vê isto', 'Se ou sèl ki wè sa'))}</span></header>`;
+  if (!AG.d) { box.innerHTML = head + `<div class="card ag-msg"><p>${esc(AG.err || svL('Loading…', 'Cargando…', 'Carregando…', 'N ap chaje…'))}</p>${AG.err && !AG.missing ? `<button type="button" class="btn" data-agre>${esc(svL('Try again', 'Reintentar', 'Tentar de novo', 'Eseye ankò'))}</button>` : ''}</div>`; return; }
+  const off = AG.d.find(l => l.kind === 'office'), ag = AG.d.filter(l => l.kind === 'agent');
+  box.innerHTML = head + (AG.err ? `<p class="err" role="alert">${esc(AG.err)}</p>` : '')
+    + (off ? `<section class="ag-off"><div class="ag-ot"><h2>${esc(off.name)}</h2>${off.note ? `<p>${esc(off.note)}</p>` : ''}</div>${AG_ART}${agGo(off, true)}${agSpots(off)}</section>` : '')
+    + `<div class="ag-grid">${ag.map((l, i) => `<article class="card ag-card" data-c="${i % 6}"><span class="ag-av" aria-hidden="true">${esc([...l.name][0].toUpperCase())}</span><div class="ag-n"><h3>${esc(l.name)}</h3><p>${esc(l.note || agHost(l.url))}</p></div>${agGo(l)}</article>`).join('')}
+      ${AG.ed && ag.length < 12 ? `<button type="button" class="ag-add" data-aged="">${agI('plus')}<span>${esc(svL('Add an agent', 'Agregar un agente', 'Adicionar um agente', 'Ajoute yon ajan'))}</span></button>` : ''}</div>
+    <div class="ag-foot"><p>${esc(svL('Each one opens in its own app or in a new tab, with your account there.', 'Cada uno se abre en su app o en otra pestaña, con tu cuenta de allá.', 'Cada um abre no próprio app ou em outra aba, com a sua conta de lá.', 'Chak louvri nan pwòp aplikasyon li oswa nan yon lòt onglè, ak kont ou la.'))}</p><button type="button" class="btn" data-agmode aria-pressed="${AG.ed}">${agI(AG.ed ? 'ok' : 'edit')}<span>${esc(AG.ed ? svL('Done', 'Listo', 'Pronto', 'Fini') : svL('Change links', 'Cambiar enlaces', 'Mudar links', 'Chanje lyen yo'))}</span></button></div>`;
+}
+function agClick(e){
+  const b = e.target.closest('[data-aged]'); if (b) return agForm((AG.d || []).find(l => l.id === b.dataset.aged) || null);
+  if (e.target.closest('[data-agmode]')) { AG.ed = !AG.ed; agRender(); const q = document.querySelector('#agBody [data-agmode]'); if (q) q.focus({preventScroll: true}); return; }
+  if (e.target.closest('[data-agre]')) { AG.err = ''; agRender(); agLoad(); }
+}
+function agForm(l){
+  if (!agAllowed()) return; const isNew = !l, x = l || {name: '', note: '', url: ''}, off = x.kind === 'office';
+  openModal(`<form id="agForm" data-noi18n novalidate autocomplete="off"><h2>${esc(isNew ? svL('Add an agent', 'Agregar un agente', 'Adicionar um agente', 'Ajoute yon ajan') : svL('Edit ', 'Editar ', 'Editar ', 'Modifye ') + x.name)}</h2>
+    <div class="field"><label for="agName">${esc(svL('Name', 'Nombre', 'Nome', 'Non'))}</label><input id="agName" maxlength="40" value="${esc(x.name)}"></div>
+    <div class="field"><label for="agNote">${esc(svL('What it does (optional)', 'Qué hace (opcional)', 'O que faz (opcional)', 'Kisa li fè (opsyonèl)'))}</label><input id="agNote" maxlength="120" value="${esc(x.note || '')}"></div>
+    <div class="field"><label for="agLink">${esc(svL('Link', 'Enlace', 'Link', 'Lyen'))}</label><input id="agLink" type="url" inputmode="url" maxlength="500" spellcheck="false" autocapitalize="off" placeholder="https://" value="${esc(x.url)}"></div>
+    <div class="err" id="agErr" role="alert"></div>
+    <div class="btnrow ag-fb"><button class="btn pri" id="agSave">${esc(svL('Save', 'Guardar', 'Salvar', 'Anrejistre'))}</button><button class="btn" type="button" data-close>${esc(svL('Cancel', 'Cancelar', 'Cancelar', 'Anile'))}</button>${isNew || off ? '' : `<button class="btn ag-del" type="button" id="agDel">${esc(svL('Remove', 'Quitar', 'Remover', 'Retire'))}</button>`}</div></form>`);
+  const f = $('#agForm'), say = m => { const q = $('#agErr'); if (q) q.textContent = m; }, lock = v => f.querySelectorAll('button').forEach(b => { b.disabled = v; });
+  const send = async p => { say(''); lock(true); const n = AG.n;
+    try { const d = await call('sc_owner_link_save', {p}); if (n !== AG.n) return; AG.d = (d && d.links) || []; AG.err = ''; if (f.isConnected) closeModal(); agRender(); toast(esc(svL('Saved', 'Guardado', 'Salvo', 'Anrejistre')), 'new'); }
+    catch (e) { if (n !== AG.n) return; lock(false); say(agErr(e)); } };
+  f.onsubmit = e => { e.preventDefault(); const p = {id: isNew ? null : l.id, name: $('#agName').value.trim(), note: $('#agNote').value.trim(), url: $('#agLink').value.trim()};
+    if (!p.name) { say(svL(...AG_ERR.BAD_NAME)); return $('#agName').focus(); } if (!agUrl(p.url)) { say(svL(...AG_ERR.BAD_URL)); return $('#agLink').focus(); } send(p); };
+  const d = $('#agDel'); if (d) d.onclick = () => { if (d.dataset.sure) return send({id: l.id, del: true}); d.dataset.sure = 1; d.textContent = svL('Remove? Tap again', '¿Quitar? Toca otra vez', 'Remover? Toque de novo', 'Retire? Peze ankò'); };
+  setTimeout(() => { const q = $('#agName'); if (q && isNew) q.focus(); }, 30);
+}
 
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();
