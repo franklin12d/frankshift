@@ -4754,8 +4754,12 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.71';
+const APP_VERSION = '2.25.72';
 const CHANGES = [
+  {v: '2.25.72', d: '2026-12-31', en: ['Home has a new card, My progress: your level, how much XP is left for the next one, your XP today and this week, your shifts in a row and your stars. Only you see it.', 'XP shows right after you finish a room or an order, and there is a celebration when you finish all your rooms or orders of the day. The speaker on the card turns these sounds off.'],
+    es: ['Inicio tiene una tarjeta nueva, Mi progreso: tu nivel, cuánto XP te falta para el próximo, tu XP de hoy y de la semana, tus turnos en racha y tus estrellas. Solo tú la ves.', 'El XP sale apenas terminas un cuarto o una orden, y hay una celebración cuando terminas todos tus cuartos u órdenes del día. La bocina de la tarjeta apaga estos sonidos.'],
+    pt: ['O Início tem um cartão novo, Meu progresso: seu nível, quanto XP falta para o próximo, seu XP de hoje e da semana, seus turnos seguidos e suas estrelas. Só você vê.', 'O XP aparece logo que você termina um quarto ou um pedido, e há uma comemoração quando você termina todos os seus quartos ou pedidos do dia. O alto-falante do cartão desliga esses sons.'],
+    ht: ['Akèy gen yon nouvo kat, Pwogrè mwen: nivo ou, konbyen XP ki manke pou pwochen an, XP ou jodi a ak semèn nan, jounen travay youn dèyè lòt ak zetwal ou yo. Se ou menm sèl ki wè l.', 'XP a parèt touswit lè ou fini yon chanm oswa yon kòmand, epi gen yon selebrasyon lè ou fini tout chanm oswa kòmand ou yo pou jounen an. Opalè ki sou kat la etenn son sa yo.']},
   {v: '2.25.71', d: '2026-12-31', en: ['Seasons-Kissimmee, for managers: Night Audit now takes Visual Matrix’s Occupancy Forecast, in PDF or Excel. You see the day’s numbers before saving, and it updates Home, KPI and Live Forecast.'],
     es: ['Seasons-Kissimmee, para gerentes: Night Audit ya acepta el Occupancy Forecast de Visual Matrix, en PDF o Excel. Ves los números del día antes de guardar, y actualiza Home, KPI y Live Forecast.'],
     pt: ['Seasons-Kissimmee, para gerentes: o Night Audit agora aceita o Occupancy Forecast do Visual Matrix, em PDF ou Excel. Você vê os números do dia antes de salvar, e ele atualiza Home, KPI e Live Forecast.'],
@@ -25732,6 +25736,142 @@ async function lbNo(id, btn){
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-lbgo],[data-lbin],[data-lbno],[data-lbsw],[data-lbadd],[data-lbdel]'); if (!t) return; const d = t.dataset;
   if (d.lbgo) lbDo('go', d.lbgo, null, t); else if (d.lbin) lbCount(d.lbin); else if (d.lbno) lbNo(d.lbno, t); else if (d.lbsw) lbSet1(d.lbsw === '1', t); else if (d.lbdel) lbDo('del', d.lbdel, null, t); else lbAdd(); });
 setInterval(() => { if (document.visibilityState === 'visible' && S.me && !$('#view-laundry').hidden) lbLnDraw(); }, 30000);
+
+/* ===== Mi progreso: a card on Home with your level, XP, run of shifts and stars, and the celebrations in the moment.
+   It draws what sc_xp_me already brings to every phone (4 s after opening and every 5 minutes): no new server call for the card.
+   Only your own numbers. Never attendance points. Managers and the owner don't get it. ===== */
+(function fsMyProgress(){
+  const calm = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const mine = () => !!S.me && !S.me.owner && !S.owner && S.me.role !== 'mgr' && catTabOk('prof') && !PF.missing;
+  const key = k => 'sc.mgp.' + k + '.' + (S.me ? S.me.id : '');
+  const sndOn = () => ls.get(key('snd'), true) !== false;
+  const MP = {q: [], ask: 0};
+  const IC = {on: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',
+    off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></svg>'};
+  // the unit a person's work is counted in: XP each, one, many
+  const UNIT = {room: [10, ['check-out', 'checkout', 'check-out', 'check-out'], ['check-outs', 'checkouts', 'check-outs', 'check-out']],
+    order: [10, ['order', 'orden', 'pedido', 'kòmand'], ['orders', 'órdenes', 'pedidos', 'kòmand']],
+    passon: [10, ['Pass-on', 'Pass-on', 'Pass-on', 'Pass-on'], ['Pass-ons', 'Pass-on', 'Pass-ons', 'Pass-on']],
+    inspect: [2, ['inspection', 'inspección', 'inspeção', 'enspeksyon'], ['inspections', 'inspecciones', 'inspeções', 'enspeksyon']],
+    load: [3, ['laundry load', 'carga de laundry', 'carga de lavanderia', 'chaj lesiv'], ['laundry loads', 'cargas de laundry', 'cargas de lavanderia', 'chaj lesiv']],
+    shift: [10, ['shift', 'turno', 'turno', 'jounen travay'], ['shifts', 'turnos', 'turnos', 'jounen travay']]};
+  const FIRST = {room: ['Finish your first room and start to level up.', 'Termina tu primer cuarto y empieza a subir de nivel.', 'Termine seu primeiro quarto e comece a subir de nível.', 'Fini premye chanm ou epi kòmanse monte nivo.'],
+    order: ['Close your first order and start to level up.', 'Cierra tu primera orden y empieza a subir de nivel.', 'Feche seu primeiro pedido e comece a subir de nível.', 'Fèmen premye kòmand ou epi kòmanse monte nivo.'],
+    passon: ['Hand in your first Pass-on and start to level up.', 'Entrega tu primer Pass-on y empieza a subir de nivel.', 'Entregue seu primeiro Pass-on e comece a subir de nível.', 'Remèt premye Pass-on ou epi kòmanse monte nivo.'],
+    inspect: ['Inspect your first room and start to level up.', 'Inspecciona tu primer cuarto y empieza a subir de nivel.', 'Inspecione seu primeiro quarto e comece a subir de nível.', 'Enspekte premye chanm ou epi kòmanse monte nivo.'],
+    load: ['Start your first load and start to level up.', 'Pon tu primera carga y empieza a subir de nivel.', 'Comece sua primeira carga e suba de nível.', 'Mete premye chaj ou epi kòmanse monte nivo.'],
+    shift: ['Finish your first shift and start to level up.', 'Completa tu primer turno y empieza a subir de nivel.', 'Complete seu primeiro turno e comece a subir de nível.', 'Fini premye jounen ou epi kòmanse monte nivo.']};
+  const unitOf = d => { const c = (d.coach || []).find(x => x.k === 'next'); return c && UNIT[c.unit] ? c.unit : 'shift'; };
+  const nextTxt = d => { const left = Math.max(0, d.next - d.xp), lv = d.level + 1, u = UNIT[unitOf(d)], k = Math.max(1, Math.ceil(left / u[0])), w = k === 1 ? u[1] : u[2], n = pfN(left);
+    return [L4(`${n} XP to level ${lv}`, `Te faltan ${n} XP para el nivel ${lv}`, `Faltam ${n} XP para o nível ${lv}`, `Ou manke ${n} XP pou nivo ${lv}`),
+      L4(`About ${k} ${w[0]}`, `Más o menos ${k} ${w[1]}`, `Mais ou menos ${k} ${w[2]}`, `Anviwon ${k} ${w[3]}`)]; };
+  const title = d => d.level >= 20 ? L4('Legend', 'Leyenda', 'Lenda', 'Lejann') : d.level >= 15 ? L4('Elite', 'Élite', 'Elite', 'Elit') : d.level >= 10 ? L4('Star', 'Estrella', 'Estrela', 'Zetwal') : d.level >= 5 ? 'Pro' : L4('Rookie', 'Novato', 'Novato', 'Debitan'); // same names as pfTitle, which has no Portuguese or Kreyòl
+  const pct = d => Math.max(0, Math.min(100, (d.xp - d.floor) / Math.max(1, d.next - d.floor) * 100));
+  const plus = n => (n > 0 ? '+' : '') + pfN(n);
+  // the last numbers seen on this phone, so the card is there at once while the new ones arrive
+  function data(){
+    if (PF.d && PF.d.id === S.me.id) return PF.d;
+    if (PF.d && Date.now() - MP.ask > 6e4) { MP.ask = Date.now(); setTimeout(() => pfLoad(true), 0); } // somebody else signed in on this phone: never the other person's numbers
+    const c = ls.get(key('last'), null); if (!c || typeof c.xp !== 'number') return null;
+    return c.day === pfToday() ? c : Object.assign({}, c, {today: 0});
+  }
+  function save(d){ const {xp, level, floor, next, today, week, streak, stars} = d; ls.set(key('last'), {xp, level, floor, next, today, week, streak, stars, coach: (d.coach || []).filter(c => c.k === 'next'), day: pfToday()}); }
+  function html(d){
+    const zero = !d.xp, [a, b] = nextTxt(d), p = pct(d), f = [];
+    if (!zero) { f.push([plus(d.today), L4('XP today', 'XP hoy', 'XP hoje', 'XP jodi a')], [plus(d.week), L4('XP this week', 'XP esta semana', 'XP esta semana', 'XP semèn sa a')]);
+      if (d.streak > 1) f.push([pfN(d.streak), L4('shifts in a row', 'turnos en racha', 'turnos seguidos', 'jounen youn dèyè lòt')]); }
+    return `<header><h3>${esc(L4('My progress', 'Mi progreso', 'Meu progresso', 'Pwogrè mwen'))}</h3><span class="sp"></span>
+        <button type="button" class="mgp-snd" data-mpsnd aria-pressed="${sndOn()}" aria-label="${esc(sndOn() ? L4('XP sounds: on', 'Sonidos de XP: encendidos', 'Sons de XP: ligados', 'Son XP: limen') : L4('XP sounds: off', 'Sonidos de XP: apagados', 'Sons de XP: desligados', 'Son XP: etenn'))}">${sndOn() ? IC.on : IC.off}</button></header>
+      <div class="rbin mgp-in">
+        <div class="mgp-t"><span class="mgp-m" aria-hidden="true">${d.level}</span><div><b class="mgp-l">${esc(L4('Level ', 'Nivel ', 'Nível ', 'Nivo ') + d.level)}</b><span class="mgp-x"><i>${esc(title(d))}</i> · <span data-mpxp>${pfN(d.xp)}</span> XP</span></div></div>
+        <div class="mgp-b" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}" aria-label="${esc(a)}"><i style="width:${p.toFixed(1)}%"></i></div>
+        <p class="mgp-n"><b>${esc(a)}</b><span>${esc(zero ? L4(...FIRST[unitOf(d)]) : b)}</span></p>
+        ${f.length ? `<dl class="mgp-f">${f.map(x => `<div><dt>${esc(x[1])}</dt><dd>${esc(x[0])}</dd></div>`).join('')}</dl>` : ''}
+        ${d.stars ? `<div class="mgp-s">${pfStarsHtml(d.stars)}<span>${esc(pfStarsTxt(d.stars))}</span></div>` : ''}
+        <button type="button" class="mgp-go" data-hmgo="prof">${esc(L4('See my badges and wins', 'Ver mis medallas y logros', 'Ver minhas medalhas e conquistas', 'Wè meday ak siksè mwen'))}</button>
+      </div>`;
+  }
+  function place(el){ // computer: on top of the right column. Phone: right under the greeting and anything urgent
+    const box = $('#hmBody'); if (!box) return;
+    const cols = box.querySelectorAll('.rbg.rs > .rbcol'), wide = window.innerWidth >= 1100 && cols.length > 1;
+    if (wide) { if (cols[1].firstElementChild !== el) cols[1].prepend(el); return; }
+    const after = box.querySelector('.rbx') || box.querySelector('.rbhi') || $('#hmToday') || box.querySelector('.hmhero');
+    if (after && after.nextElementSibling !== el) after.after(el);
+  }
+  function paint(){
+    let el = $('#mpCard'); const box = $('#hmBody');
+    if (!box || S.tab !== 'home' || !mine()) { if (el) el.remove(); return; }
+    const d = data(); if (!d) { if (el) el.remove(); return; }
+    if (!el || !box.contains(el)) { el = document.createElement('section'); el.id = 'mpCard'; el.className = 'rbf mgp'; el.setAttribute('data-noi18n', ''); }
+    place(el);
+    const h = html(d); if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; }
+  }
+  window.fsMpPaint = paint;
+  // +XP on the card itself: the number goes up, the bar fills with a shine, and one line says what it was for
+  function gain(n, d, was){
+    const el = $('#mpCard'); paint(); if (!el) return;
+    const bar = el.querySelector('.mgp-b'), i = bar.firstElementChild, x = el.querySelector('[data-mpxp]');
+    const f = document.createElement('div'); f.className = 'mgp-up'; f.setAttribute('role', 'status'); f.innerHTML = `<b>+${pfN(n)} XP</b><span>${esc(pfFeedTxt(d.feed && d.feed[0]) || L2('Nice work', 'Buen trabajo'))}</span>`;
+    el.querySelectorAll('.mgp-up').forEach(o => o.remove()); el.appendChild(f); setTimeout(() => f.remove(), 2600);
+    if (calm()) return;
+    const from = Math.max(0, (was - d.floor) / Math.max(1, d.next - d.floor) * 100), t0 = performance.now(), T = 900;
+    i.style.transition = 'none'; i.style.width = from + '%'; void i.offsetWidth; i.style.transition = ''; i.style.width = pct(d).toFixed(1) + '%'; bar.classList.add('go'); setTimeout(() => bar.classList.remove('go'), 1200);
+    const step = t => { const k = Math.min(1, (t - t0) / T); if (!x.isConnected) return; x.textContent = pfN(Math.round(was + (d.xp - was) * k)); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
+  }
+  /* ---- celebrations wait for each other, so the end of the shift and a new level on the same room both show ---- */
+  const lv0 = pfLevelUp;
+  function next(){ if (PF.celebrating || !MP.q.length) return; const f = MP.q.shift(); f(); const w = setInterval(() => { if (!PF.celebrating) { clearInterval(w); setTimeout(next, 250); } }, 200); }
+  pfLevelUp = function(lv){ MP.q.push(() => lv0(lv)); next(); };
+  function shiftDone(d, k, n){
+    PF.celebrating = true; const u = UNIT[k], el = document.createElement('div'); el.className = 'pf-lvup mgp-day'; el.setAttribute('data-noi18n', ''); el.setAttribute('role', 'dialog');
+    const t = k === 'room' ? L4('All your rooms are done!', '¡Terminaste todos tus cuartos!', 'Todos os seus quartos prontos!', 'Ou fini tout chanm ou yo!') : L4('All your orders are closed!', '¡Cerraste todas tus órdenes!', 'Todos os seus pedidos fechados!', 'Ou fèmen tout kòmand ou yo!');
+    el.setAttribute('aria-label', t); const name = (S.me && S.me.first_name) || '';
+    const w = k === 'room' ? L4(n === 1 ? 'room' : 'rooms', n === 1 ? 'cuarto' : 'cuartos', n === 1 ? 'quarto' : 'quartos', 'chanm') : L4(u[n === 1 ? 1 : 2][0], u[n === 1 ? 1 : 2][1], u[n === 1 ? 1 : 2][2], u[1][3]);
+    el.innerHTML = `<div class="pf-lvbox"><div class="mgp-sun" aria-hidden="true">${PF_ICO.trophy}</div><h2>${esc(t)}</h2>
+      <p>${esc(L4(`Thank you, ${name}. The team counts on you.`, `Gracias, ${name}. El equipo cuenta contigo.`, `Muito bem, ${name}. A equipe conta com você.`, `Mèsi, ${name}. Ekip la konte sou ou.`))}</p>
+      <dl class="mgp-f">${n ? `<div><dt>${esc(w)}</dt><dd>${pfN(n)}</dd></div>` : ''}<div><dt>${esc(L4('XP today', 'XP hoy', 'XP hoje', 'XP jodi a'))}</dt><dd>${plus(d.today)}</dd></div></dl>
+      <button type="button" class="btn pri" data-mpok>${esc(L4('Done', 'Listo', 'Pronto', 'Fini'))}</button></div>`;
+    document.body.appendChild(el); pfSound('shift');
+    if (!calm()) { const c = ['#6A4DF4', '#8B84FF', '#F5A524', '#FFD166', '#fff']; let h = '';
+      for (let i = 0; i < 70; i++) h += i % 3 ? `<i class="pf-cf" style="left:${(Math.random() * 100).toFixed(1)}%;background:${c[i % 5]};animation-delay:${(Math.random() * 1.1).toFixed(2)}s"></i>` : `<i class="pf-cf mgp-st" style="left:${(Math.random() * 100).toFixed(1)}%;animation-delay:${(Math.random() * 1.1).toFixed(2)}s">${PF_ICO.star}</i>`;
+      el.insertAdjacentHTML('beforeend', h); }
+    const close = () => { el.remove(); PF.celebrating = false; }; el.querySelector('[data-mpok]').onclick = close; el.addEventListener('click', e => { if (e.target === el) close(); });
+    setTimeout(() => { try { el.querySelector('[data-mpok]').focus(); } catch {} }, 50);
+  }
+  const isToday = t => t && new Date(t).toLocaleDateString('en-CA', {timeZone: TZ}) === pfToday();
+  // rooms: the server already says it ("full_day": 3 rooms or more and all finished). Orders: nobody has one left in the last hour of the shift, with 3 or more closed today
+  function dayDone(d){
+    if (ls.get(key('day'), '') === pfToday()) return; let k = '', n = 0; const u = unitOf(d);
+    if ((d.feed || []).some(f => f.src === 'full_day' && isToday(f.at))) { k = 'room'; n = d.pressure && d.pressure.k === 'rooms' ? d.pressure.total : 0; }
+    else if (u === 'order') { const me = S.me.id, w = HM.d && (HM.d.shifts || []).find(x => x.date === pfToday() && !x.off && x.end != null), p = new Intl.DateTimeFormat('en-US', {timeZone: TZ, hour: 'numeric', minute: 'numeric', hour12: false}).formatToParts(new Date()), g = q => +p.find(x => x.type === q).value, m = g('hour') % 24 * 60 + g('minute');
+      n = (S.orders || []).filter(o => o.status === 'done' && o.done_by_id === me && isToday(o.done_at)).length;
+      if (w && m >= w.end - 60 && m <= w.end + 60 && n >= 3 && !(S.orders || []).some(o => o.assigned_to === me && (o.status === 'open' || o.status === 'in_progress'))) k = 'order'; }
+    if (!k) return; ls.set(key('day'), pfToday()); MP.q.push(() => shiftDone(d, k, n)); next();
+  }
+  const al0 = pfAfterLoad;
+  pfAfterLoad = function(d, prev){
+    if (!mine() || (d.id && d.id !== S.me.id)) return al0.apply(this, arguments);
+    save(d); const s = d.seen, up = s && d.level > s.level, n = s ? d.xp - s.xp : 0;
+    dayDone(d); // first the end of the shift, then the level
+    if (S.tab === 'home' && $('#mpCard') && s && !up && n > 0) { call('sc_xp_seen', {p_level: d.level, p_xp: d.xp}).catch(() => {}); d.seen = {level: d.level, xp: d.xp}; gain(n, d, s.xp); pfSound('xp'); }
+    else al0.apply(this, arguments);
+  };
+  const ps0 = pfSound;
+  pfSound = function(kind){
+    if (kind !== 'tick' && !sndOn()) return; if (kind !== 'shift') return ps0(kind);
+    if (!S.sound) return; const c = audio(); if (!c) return; const t = c.currentTime + .03;
+    [[523, 0], [523, .14], [523, .28], [698, .42], [880, .7], [784, .92], [1047, 1.12]].forEach(([f, x]) => note(c, t + x, f, .34, .16, 'triangle'));
+    [[1047, 1.3], [1319, 1.3], [1568, 1.3], [2093, 1.42]].forEach(([f, x], i) => note(c, t + x, f, 1.5, i ? .08 : .14)); if (navigator.vibrate) navigator.vibrate([80, 60, 80, 60, 80, 60, 260]);
+  };
+  // in the moment: finishing a room or an order reads your XP a second later instead of waiting up to 5 minutes
+  const soon = () => setTimeout(() => { if (mine()) pfLoad(true); }, 1100);
+  const ba0 = bdAct; bdAct = async function(id, act){ const r = await ba0.apply(this, arguments); if (act === 'done' || act === 'inspect') soon(); return r; };
+  const oa0 = orderAction; orderAction = async function(id, act){ const r = await oa0.apply(this, arguments); if (act === 'done') soon(); return r; };
+  const bg0 = pfBadge; pfBadge = function(){ bg0.apply(this, arguments); paint(); };
+  const hr0 = hmRender; hmRender = function(){ hr0.apply(this, arguments); paint(); };
+  $('#hmBody').addEventListener('click', e => { if (!e.target.closest('[data-mpsnd]')) return; ls.set(key('snd'), !sndOn()); paint(); const b = $('#mpCard [data-mpsnd]'); if (b) b.focus({preventScroll: true}); if (sndOn()) pfSound('xp'); });
+  let rz = 0; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(paint, 150); });
+})();
 
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();
