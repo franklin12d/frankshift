@@ -1114,7 +1114,7 @@ function prioOf(o){
    after a short wait (RPC_READ lists the functions that only read; checked against the database Dec 11). A call that writes is never sent twice, because the first one may have been saved. Errors say plainly what happened. */
 const RPC_WAIT = 15000, RPC_WAIT_BIG = 90000;
 const RPC_READ = new Set(['sc_sync', 'sc_sync_fp', 'sc_home', 'sc_hotels', 'sc_menu', 'sc_menu_rules', 'sc_sec_get', 'sc_board', 'sc_board_photos',
-  'sc_hk_history', 'sc_hkplan', 'sc_guests', 'sc_pkgs', 'sc_pkg_get', 'sc_resv', 'sc_profile_get', 'sc_positions', 'sc_perf', 'sc_perf_person', 'sc_perf_mgmt',
+  'sc_hk_history', 'sc_hk_nophoto', 'sc_hkplan', 'sc_guests', 'sc_pkgs', 'sc_pkg_get', 'sc_resv', 'sc_profile_get', 'sc_positions', 'sc_perf', 'sc_perf_person', 'sc_perf_mgmt',
   'sc_order_calendar', 'sc_ln_reps', 'sc_ln_photos', 'sc_kpi', 'sc_eng_list', 'sc_eng_top', 'sc_xp_me', 'sc_xp_team', 'sc_xp_wins', 'sc_xp_person',
   'sc_xpadm_get', 'sc_supply', 'sc_supply_requests', 'sc_staff_all', 'sc_staff_admin', 'sc_sched',
   'sc_sched_people', 'sc_room', 'sc_reminders', 'sc_readings', 'sc_ra_list', 'sc_ra_get', 'sc_ra_pickup', 'sc_punch', 'sc_ptt_log',
@@ -4227,7 +4227,7 @@ function bdInspHtml(desk){
   const empty = `<div class="bwempty">${esc(L2('Nothing to inspect right now. Rooms show here as soon as the housekeeper taps Ready on her phone.', 'No hay nada para inspeccionar ahora. Las habitaciones salen aquí en cuanto la housekeeper toca Listo en su teléfono.'))}`
     + (today && !started && rooms.length ? `<br>${esc(L2('Today no housekeeper has started a room in FrankShift yet.', 'Hoy todavía ninguna housekeeper ha empezado un cuarto en FrankShift.'))}` : '') + `</div>`;
   return `<div class="card bwinsp bdinspv"><div class="bdhead"><h3 class="srh">${esc(L2('To inspect', 'Para inspeccionar'))}</h3><span class="bdsum">${list.length}</span>${ipBtn()}</div>
-    <div class="small">${esc(L2('In room order, to walk the floor once. Inspected sends it to Ready to sell. Send back returns it to the housekeeper with your note.', 'En orden de habitación, para recorrer el piso una vez. Inspeccionada la pasa a Lista para vender. Devolver se la regresa a la housekeeper con tu nota.'))}</div>
+    <div class="small">${esc(L2('In room order, to walk the floor once. Inspected sends it to Ready to sell. Send back returns it to the housekeeper with your note.', 'En orden de habitación, para recorrer el piso una vez. Inspeccionada la pasa a Lista para vender. Devolver se la regresa a la housekeeper con tu nota.'))}</div>${npStrip()}
     ${list.length ? `<div class="${desk ? 'bwigrid' : 'bdiclist'}">${list.map(bdInspCard).join('')}</div>` : empty}
     ${now.length ? `<h3 class="srh bdsub">${esc(L2('Being cleaned now', 'Limpiando ahora'))} <span class="bdsum">${now.length}</span></h3><div class="bdicnow">${now.map(r => `<span data-st="${r.status}"><b>${esc(r.room)}</b> ${esc(bwFirst(r.to_name))}${r.status === 'paused' ? ' · ' + esc(L2('paused', 'en pausa')) : ''}</span>`).join('')}</div>` : ''}
     ${done.length ? `<h3 class="srh bdsub">${esc(L2('Inspected today', 'Inspeccionadas hoy'))} <span class="bdsum">${done.length}</span></h3><div class="bdicnow done">${done.slice(0, 20).map(r => `<span><b>${esc(r.room)}</b> ${esc(fmtTime(T(r.inspected_at)))}${r.score != null ? ' · ' + r.score + '%' : ''}</span>`).join('')}${done.length > 20 ? `<span>+${done.length - 20}</span>` : ''}</div>` : ''}
@@ -4751,8 +4751,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.66';
+const APP_VERSION = '2.25.68';
 const CHANGES = [
+  {v: '2.25.68', d: '2026-12-30', en: ['Finishing a room without a photo: the housekeeper picks a reason from a list (camera broken, the photo does not upload, forgot and others) instead of writing it. The photo is still optional.', 'HK History has a new view, No photo: how many rooms each housekeeper finished without one and why, today, in 7 or in 30 days. For supervisors and managers.'],
+    es: ['Terminar un cuarto sin foto: la housekeeper escoge un motivo de una lista (la cámara no sirve, la foto no sube, se me olvidó y otros) en vez de escribirlo. La foto sigue siendo opcional.', 'Historial HK tiene una vista nueva, Sin foto: cuántos cuartos terminó así cada housekeeper y por qué, hoy, en 7 o en 30 días. Para supervisoras y gerentes.']},
   {v: '2.25.66', d: '2026-12-30', en: ['Stayovers: when the guest does not want service (DND) on the day it was due, the count moves one day. The next day the room shows Service pending in the housekeeper’s table, on her phone, on the Board and on the printed sheet, with the sheet change if it was due.', 'It stays pending until a housekeeper has it. In Assign, one tap picks the pending rooms nobody has yet.', 'A DND on a day without service changes nothing, and the day the guest leaves gets no service, as before.'],
     es: ['Stayovers: cuando el huésped no quiere servicio (DND) el día que le tocaba, la cuenta corre un día. Al día siguiente el cuarto sale como Servicio pendiente en la tabla de la housekeeper, en su teléfono, en el Board y en la hoja impresa, con el cambio de sábanas si le tocaba.', 'Sigue pendiente hasta que una housekeeper lo tenga. En Asignación, un toque escoge los pendientes que nadie tiene todavía.', 'Un DND en un día sin servicio no cambia nada, y el día que el huésped se va no lleva servicio, como antes.']},
   {v: '2.25.64', d: '2026-12-30', en: ['My rooms: each check-out now says Vacant in green once the guest left, or Occupied while the guest is still in. With a late check out it says the time.', 'Housekeepers: if you see the guest already left, go into the room and tap “The guest already left”. Front desk gets the alert.', 'Check-Outs: a room the housekeeper marked vacant shows in orange, with her name.'],
@@ -7419,17 +7421,16 @@ function rcFinish(id, data){
   if (RCF.id !== id) RCF = {id, pics: [], sent: 0, why: ''};
   if (data && RCF.pics.length < RCF_MAX) RCF.pics.push(data);
   const n = RCF.pics.length, full = n >= RCF_MAX;
-  openModal(`<div data-noi18n><h2>${esc(L2('Finish room ' + r.room + '?', '¿Terminar el cuarto ' + r.room + '?'))}</h2>
+  openModal(`<div data-noi18n><h2>${esc(svL('Finish room ' + r.room + '?', '¿Terminar el cuarto ' + r.room + '?', 'Terminar o quarto ' + r.room + '?', 'Fini chanm ' + r.room + '?'))}</h2>
     <p class="hint">${esc(L2('Photos of how you left the room go to your supervisor, and the room goes to inspection.', 'Las fotos de cómo dejaste el cuarto le llegan a la supervisora y el cuarto pasa a inspección.'))}</p>
     <div class="li-pfs rcfpics">${RCF.pics.map((p, i) => `<div class="li-pf"><img src="${p}" alt="${esc(L2('Photo ', 'Foto ') + (i + 1))}">${i >= RCF.sent ? `<button type="button" data-rcfdel="${i}" aria-label="${esc(L2('Remove', 'Quitar'))}">×</button>` : ''}</div>`).join('')}</div>
     <div class="btnrow rcfadd"><button class="btn pri" type="button" id="rcfCam"${full ? ' disabled' : ''}>📷 ${esc(n ? L2('Another photo', 'Otra foto') : L2('Take photo', 'Tomar foto'))}</button>
       <button class="btn" type="button" id="rcfGal"${full ? ' disabled' : ''}>🖼 ${esc(L2('From gallery', 'De la galería'))}</button>${n ? `<span class="small">${n}/${RCF_MAX}</span>` : ''}</div>
-    ${n ? '' : `<div class="rcfwarn"><b>⚠ ${esc(L2('You are not uploading a photo.', 'No estás subiendo foto.'))}</b>
-      <div class="field"><label for="rcfWhy">${esc(L2('Write why (your supervisor will see it)', 'Escribe por qué (la supervisora lo verá)'))}</label><textarea id="rcfWhy" rows="2" maxlength="300" placeholder="${esc(L2('My phone camera is not working', 'La cámara de mi teléfono no sirve'))}">${esc(RCF.why)}</textarea></div></div>`}
+    ${n ? '' : npAskHtml(r)}
     <div class="err" id="rcfErr"></div>
     <div class="btnrow rcbtns"><button class="btn bdready rcbig" type="button" id="rcfGo">✓ ${esc(n ? L2('Yes, I finished', 'Sí, terminé') : L2('Finish without photo', 'Terminar sin foto'))}</button>
       <button class="btn" type="button" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
-  const why = $('#rcfWhy'); if (why) why.oninput = () => { RCF.why = why.value; };
+  const why = $('#rcfWhy'); if (why) why.oninput = () => { RCF.why = why.value; }; npAskBind(); // 2.25.68
   $('#rcfCam').onclick = () => { closeModal(); rcCam(id, 'after'); };
   $('#rcfGal').onclick = () => {
     let g = $('#rcGal');
@@ -7444,13 +7445,13 @@ function rcFinish(id, data){
   $('#modalBody').querySelectorAll('[data-rcfdel]').forEach(b => b.onclick = () => { const i = +b.dataset.rcfdel; if (i >= RCF.sent) { RCF.pics.splice(i, 1); rcFinish(id); } });
   $('#rcfGo').onclick = async () => {
     const b = $('#rcfGo'), err = $('#rcfErr'); err.textContent = '';
-    const w = (RCF.why || '').trim();
-    if (!RCF.pics.length && w.length < 3) { err.textContent = L2('Write why you are not uploading a photo.', 'Escribe por qué no subes foto.'); if (why) why.focus(); return; }
+    const miss = RCF.pics.length ? '' : npMissing();
+    if (miss) { err.textContent = miss; if (RCF.k === 'other' && why) why.focus(); return; }
     b.disabled = true; $('#modalBody').querySelectorAll('[data-rcfdel],#rcfCam,#rcfGal').forEach(x => { x.disabled = true; });
     try {
       while (RCF.sent < RCF.pics.length) { b.textContent = L2(`Sending photo ${RCF.sent + 1} of ${RCF.pics.length}…`, `Enviando foto ${RCF.sent + 1} de ${RCF.pics.length}…`);
         await call('sc_board_hk_photo_add', {p_id: id, p_data: RCF.pics[RCF.sent]}); RCF.sent++; }
-      bdSet(await call('sc_board_checkout', {p_id: id, p_note: r.hk_note || null, p_nophoto: RCF.pics.length ? null : w}), true);
+      bdSet(await npCheckout(id, r.hk_note || null), true);
     } catch (e) { const m = bdErr(e); rcFinish(id); const x = $('#rcfErr'); if (x) x.textContent = m; return; }
     RCF = {id: null, pics: [], sent: 0, why: ''};
     closeModal(); fx('done'); BDRoom = null;
@@ -7936,14 +7937,14 @@ function bdHkLine(r){
   if (!(r.hk_note || n || nb || nn || nc || r.nophoto || nsvList(r).length) || ['dirty', 'ready'].includes(r.status)) return '';
   const id = esc(r.id), ph = [nc ? L2('Clean photo ', 'Ya limpia ') + nc : '', nn ? L2('No service ', 'No quiere servicio ') + nn : '', nb ? L2('Before ', 'Antes ') + nb : '', n ? L2('After ', 'Después ') + n : ''].filter(Boolean).join(' · ');
   const ng = r.hk_note && bdBoss() && !norOrder(r) ? `<button class="linkbtn norgo" type="button" data-norgo="${id}">➜ ${esc(L2('Make it an order', 'Crear orden'))}</button>` : '';
-  return `<div class="bdhkn">${nsvLine(r)}${nsvLine(r) && (r.nophoto || r.hk_note || nn || nb || n || nc) ? ' · ' : ''}${r.nophoto ? `<b class="bdnoph">${ftIco('camoff')}${esc(L2('No photo: ', 'Sin foto: ') + r.nophoto)}</b>${r.hk_note || ph ? ' · ' : ''}` : ''}${r.hk_note ? `<b>${ftIco('alert')}${esc(r.hk_note)}</b>` : ''}${ng}${r.hk_note && ph ? ' · ' : ''}${ph ? `<button class="linkbtn" type="button" data-bdpics="${id}">${ftIco('camera')}${esc(ph)}</button>` : ''}</div>`;
+  return `<div class="bdhkn">${nsvLine(r)}${nsvLine(r) && (r.nophoto || r.hk_note || nn || nb || n || nc) ? ' · ' : ''}${r.nophoto ? `<b class="bdnoph">${ftIco('camoff')}${esc(L2('No photo: ', 'Sin foto: ') + npTxt(r.nophoto_why, r.nophoto))}</b>${r.hk_note || ph ? ' · ' : ''}` : ''}${r.hk_note ? `<b>${ftIco('alert')}${esc(r.hk_note)}</b>` : ''}${ng}${r.hk_note && ph ? ' · ' : ''}${ph ? `<button class="linkbtn" type="button" data-bdpics="${id}">${ftIco('camera')}${esc(ph)}</button>` : ''}</div>`;
 }
 function bdHkBox(r){
   const nb = +r.before_photos || 0;
   if (!(r.hk_note || r.hk_photos || nb || r.nophoto || nsvList(r).length)) return '';
   const load = `<span class="small">${esc(L2('Loading photos…', 'Cargando fotos…'))}</span>`;
   const ng = r.hk_note && bdBoss() && !norOrder(r) ? `<button class="linkbtn norgo" type="button" data-norgo="${esc(r.id)}">➜ ${esc(L2('Make it an order', 'Crear orden'))}</button>` : '';
-  return `<div class="bdhkbox">${nsvList(r).length ? `<div>${nsvLine(r)}</div>` : ''}${r.nophoto ? `<div class="bdnoph"><b>📷✕ ${esc(L2('Finished without a photo', 'Terminó sin foto'))}:</b> ${esc(r.nophoto)}</div>` : ''}${r.hk_note ? `<div><b>⚠ ${esc(L2('Detail from ', 'Detalle de ') + (r.hk_note_by || r.to_name || L2('the housekeeper', 'la housekeeper')))}:</b> ${esc(r.hk_note)} ${ng}</div>` : r.hk_photos || r.status === 'insp' ? `<div><b>✓ ${esc(L2('Housekeeper: everything OK', 'Housekeeper: todo bien'))}</b></div>` : ''}
+  return `<div class="bdhkbox">${nsvList(r).length ? `<div>${nsvLine(r)}</div>` : ''}${r.nophoto ? `<div class="bdnoph"><b>📷✕ ${esc(L2('Finished without a photo', 'Terminó sin foto'))}:</b> ${esc(npTxt(r.nophoto_why, r.nophoto))}</div>` : ''}${r.hk_note ? `<div><b>⚠ ${esc(L2('Detail from ', 'Detalle de ') + (r.hk_note_by || r.to_name || L2('the housekeeper', 'la housekeeper')))}:</b> ${esc(r.hk_note)} ${ng}</div>` : r.hk_photos || r.status === 'insp' ? `<div><b>✓ ${esc(L2('Housekeeper: everything OK', 'Housekeeper: todo bien'))}</b></div>` : ''}
     ${nb || r.hk_photos ? `<div class="bfba">${nb ? `<div><small>${esc(L2('Before', 'Antes'))} · ${nb}</small><div class="bdrpics" id="bdkBf">${load}</div></div>` : ''}${r.hk_photos ? `<div><small>${esc(L2('After', 'Después'))} · ${r.hk_photos}</small><div class="bdrpics" id="bdkHk">${load}</div></div>` : ''}</div>` : ''}</div>`;
 }
 async function bdHkLoad(r){
@@ -18551,13 +18552,14 @@ function hhRender(){
   const box = $('#hhBody'); if (!box) return;
   const today = hhNyToday(), d = HH.d;
   const modes = [['day', 'By day', 'Por día'], ['emp', 'By employee', 'Por empleado'], ['room', 'By room', 'Por habitación']]
-    .map(([k, en, es]) => `<button type="button" data-hhm="${k}" aria-pressed="${HH.mode === k}">${esc(L2(en, es))}</button>`).join('');
+    .map(([k, en, es]) => `<button type="button" data-hhm="${k}" aria-pressed="${HH.mode === k}">${esc(L2(en, es))}</button>`).concat((([k, t]) => `<button type="button" data-hhm="${k}" aria-pressed="${HH.mode === k}">${esc(t)}</button>`)(npTab())).join('');
   const head = `<div class="hh-head"><div><h1 class="hh-h1">${esc(L2('HK History', 'Historial HK'))}</h1><p class="hh-lead">${esc(L2('What happened on the board each day: what, when and who.', 'Lo que pasó en el Board cada día: qué, cuándo y quién.'))}</p></div></div>
-    <div class="hh-bar"><div class="hh-date"><button type="button" class="btn sm" data-hhd="-1" aria-label="${esc(L2('Day before', 'Día anterior'))}">‹</button>
+    <div class="hh-bar">${HH.mode === 'np' ? '' : `<div class="hh-date"><button type="button" class="btn sm" data-hhd="-1" aria-label="${esc(L2('Day before', 'Día anterior'))}">‹</button>
       <label><input type="date" id="hhDate" aria-label="${esc(L2('Day', 'Día'))}" value="${esc(HH.date)}" max="${esc(today)}" min="${esc(hhShift(today, -120))}"></label>
       <button type="button" class="btn sm" data-hhd="1" ${HH.date >= today ? 'disabled' : ''} aria-label="${esc(L2('Next day', 'Día siguiente'))}">›</button>
-      <span class="hh-dname">${esc(hhDay(HH.date, true))}${S.hotel ? ' · ' + esc(hotelShort(S.hotel.id)) : ''}</span></div>
-      <div class="hh-seg" role="group" aria-label="${esc(L2('Organize', 'Organizar'))}">${modes}</div></div>`;
+      <span class="hh-dname">${esc(hhDay(HH.date, true))}${S.hotel ? ' · ' + esc(hotelShort(S.hotel.id)) : ''}</span></div>`}
+      <div class="hh-seg hh-m4" role="group" aria-label="${esc(L2('Organize', 'Organizar'))}">${modes}</div></div>`;
+  if (HH.mode === 'np') { box.innerHTML = head + npHtml(); return; } // 2.25.68
   if (HH.mode === 'room' && HH.room) { box.innerHTML = head + hhRoomHistHtml(); return; }
   const search = `<div class="hh-q"><input type="search" id="hhQ" value="${esc(HH.q)}" autocomplete="off" placeholder="${esc(HH.mode === 'room' ? L2('Room number', 'Número de cuarto') : L2('Search a room or a name', 'Busca un cuarto o un nombre'))}" ${HH.mode === 'room' ? 'inputmode="numeric"' : ''}>
     ${HH.mode === 'room' ? `<button type="button" class="btn sm" id="hhQgo">${esc(L2('Last 30 days', 'Últimos 30 días'))}</button>` : ''}</div>`;
@@ -18590,7 +18592,7 @@ function hhShow(){
   if (!hhAllowed()) { setTab('chat'); return; }
   const h = S.hotel && S.hotel.id; if (HH.h && HH.h !== h) { HH.d = null; HH.rd = null; HH.room = ''; }
   if (!HH.date) HH.date = hhShift(hhNyToday(), -1);
-  hhRender(); hhLoad();
+  NP.d = null; NP.err = ''; hhRender(); hhLoad();
 }
 function hhSetDate(v){ if (!v || v === HH.date) return; const t = hhNyToday(); if (v > t) v = t; HH.date = v; HH.d = null; if (HH.room) { const r = HH.room; HH.room = ''; hhRender(); hhLoad(); hhRoomLoad(r); return; } hhRender(); hhLoad(); }
 /* 2.23.4 the rooms behind a tile. Same day and same Type filter as the tiles, one row per room (per inspection for
@@ -25298,6 +25300,91 @@ $('#view-board').addEventListener('click', e => {
   if (!e.target.closest('[data-bwpend]')) return; const l = bwPendFree(), all = l.every(r => BW.sel.has(r.id));
   l.forEach(r => all ? BW.sel.delete(r.id) : BW.sel.add(r.id)); pip(); bwSelPaint();
 });
+
+/* ===== 2.25.68 (Franklin, Dec 30: "Con razones"): the photo at the end stays optional. With none, the housekeeper picks a reason, and the supervisor
+   sees how many each person finished that way (HK History, No photo). Reasons are saved as a code (hk_board.nophoto_why), so each person reads them in her language;
+   notes written before this version have no code and show as they were written. ===== */
+const NP_WHY = [ // code, icon, only for stayovers, en, es, pt, ht
+  ['cam', '📵', 0, 'Camera broken or missing', 'Cámara dañada o no tengo', 'Câmera quebrada ou não tenho', 'Kamera a pa mache oswa mwen pa genyen'],
+  ['up', '📶', 0, 'The photo does not upload', 'La foto no sube', 'A foto não envia', 'Foto a pa vle monte'],
+  ['guest', '🐾', 1, 'Guest or pet in the room', 'Huésped o mascota en el cuarto', 'Hóspede ou animal no quarto', 'Kliyan oswa bèt nan chanm nan'],
+  ['towels', '🧺', 1, 'Only towels or trash', 'Solo toallas o basura', 'Só toalhas ou lixo', 'Sèlman sèvyèt oswa fatra'],
+  ['refused', '🚫', 1, 'Guest did not want service', 'El huésped no quiso servicio', 'O hóspede não quis serviço', 'Kliyan an pa t vle sèvis'],
+  ['forgot', '💭', 0, 'I forgot', 'Se me olvidó', 'Esqueci', 'Mwen bliye'],
+  ['other', '✏️', 0, 'Other reason', 'Otro motivo', 'Outro motivo', 'Lòt rezon']];
+const npW = k => NP_WHY.find(x => x[0] === k);
+const npName = k => { const w = npW(k); return w ? svL(w[3], w[4], w[5], w[6]) : svL('Written, no reason picked', 'Escrito, sin escoger motivo', 'Escrito, sem escolher motivo', 'Ekri, san chwazi rezon'); };
+// what the board, the inspection and the room window say after "No photo:"
+const npTxt = (k, t) => npW(k) ? npName(k) + (k === 'other' && t ? ': ' + t : '') : t || '';
+function npAskHtml(r){
+  const l = NP_WHY.filter(w => !w[2] || r.kind === 'so');
+  return `<div class="rcfwarn"><b>⚠ ${esc(svL('You are not uploading a photo.', 'No estás subiendo foto.', 'Você não está enviando foto.', 'W ap fini san foto.'))}</b>
+      ${r.kind === 'so' ? '' : `<p class="npco">${esc(svL('Check-outs get a finish photo too.', 'Los check-outs también llevan foto al terminar.', 'Os check-outs também levam foto no final.', 'Check-out yo bezwen foto tou lè w fini.'))}</p>`}
+      <p id="npQ">${esc(svL('Pick why. Your supervisor will see it.', 'Escoge por qué. La supervisora lo verá.', 'Escolha o motivo. A supervisora vai ver.', 'Chwazi poukisa. Sipèvizè a ap wè l.'))}</p>
+      <div class="npg" role="group" aria-labelledby="npQ">${l.map(w => `<button type="button" class="npb" data-npw="${w[0]}" aria-pressed="${RCF.k === w[0]}"><i aria-hidden="true">${w[1]}</i><span>${esc(npName(w[0]))}</span></button>`).join('')}</div>
+      <div class="field" id="npOther"${RCF.k === 'other' ? '' : ' hidden'}><label for="rcfWhy">${esc(svL('Write the reason', 'Escribe el motivo', 'Escreva o motivo', 'Ekri rezon an'))}</label><textarea id="rcfWhy" rows="2" maxlength="300">${esc(RCF.why)}</textarea></div></div>`;
+}
+function npAskBind(){
+  document.querySelectorAll('#modalBody [data-npw]').forEach(b => { b.onclick = () => { RCF.k = b.dataset.npw; pip(); $('#rcfErr').textContent = '';
+    document.querySelectorAll('#modalBody [data-npw]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    const o = $('#npOther'); o.hidden = RCF.k !== 'other'; if (!o.hidden) setTimeout(() => { const t = $('#rcfWhy'); if (t) { t.focus(); t.scrollIntoView({block: 'center'}); } }, 50); }; });
+}
+// '' when she can finish; if not, what is missing
+const npMissing = () => !RCF.k ? svL('Pick why you are not uploading a photo.', 'Escoge por qué no subes foto.', 'Escolha por que não envia foto.', 'Chwazi poukisa ou pa mete foto.')
+  : RCF.k === 'other' && (RCF.why || '').trim().length < 3 ? svL('Write the reason.', 'Escribe el motivo.', 'Escreva o motivo.', 'Ekri rezon an.') : '';
+// the reason goes with its code; a database without this update still gets the words, as before
+async function npCheckout(id, note){
+  const none = !RCF.pics.length, a = {p_id: id, p_note: note, p_nophoto: none ? (RCF.k === 'other' ? RCF.why.trim() : npName(RCF.k)) : null};
+  if (!none) return call('sc_board_checkout', a);
+  try { return await call('sc_board_checkout', {...a, p_why: RCF.k}); }
+  catch (e) { if (/PGRST202|Could not find the function/i.test((e && e.message) || '')) return call('sc_board_checkout', a); throw e; }
+}
+/* the supervisor's count */
+const NP = {days: 7, d: null, h: '', busy: false, err: '', missing: false};
+const npTab = () => ['np', svL('No photo', 'Sin foto', 'Sem foto', 'San foto')];
+// To inspect: how many of today's rooms came without a photo, and the way to the count
+function npStrip(){
+  if (!BD || !hhAllowed()) return ''; const n = (BD.rooms || []).filter(r => r.nophoto && rcFin(r)).length; if (!n) return '';
+  return `<button type="button" class="npstrip" data-npgo>${ftIco('camoff')}<span>${esc(svL(`${n} room${n > 1 ? 's' : ''} finished without a photo ${BD.date === BD.today ? 'today' : 'that day'}`, `${n} cuarto${n > 1 ? 's' : ''} sin foto ${BD.date === BD.today ? 'hoy' : 'ese día'}`, `${n} quarto${n > 1 ? 's' : ''} sem foto ${BD.date === BD.today ? 'hoje' : 'nesse dia'}`, `${n} chanm san foto ${BD.date === BD.today ? 'jodi a' : 'jou sa a'}`))}</span><b>${esc(svL('See by person', 'Ver por persona', 'Ver por pessoa', 'Wè pa moun'))} ›</b></button>`;
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-npgo]')) { HH.mode = 'np'; HH.room = ''; setTab('hkhist'); } });
+async function npLoad(){
+  if (NP.busy) return; NP.busy = true; NP.err = ''; const days = NP.days, h = S.hotel && S.hotel.id;
+  try { NP.d = await call('sc_hk_nophoto', {p_days: days}); NP.h = h; NP.missing = false; }
+  catch (e) { const m = (e && e.message) || ''; NP.d = null; if (/PGRST202|Could not find the function/i.test(m)) NP.missing = true; else NP.err = hhErr(e) || m || '…'; }
+  NP.busy = false; if (days !== NP.days) return npLoad(); if (S.tab === 'hkhist' && HH.mode === 'np') hhRender();
+}
+const npPct = (n, of) => of ? Math.round(n * 100 / of) : 0;
+function npCount(rooms){ const m = new Map(); rooms.forEach(r => { const k = npW(r.why) ? r.why : ''; m.set(k, (m.get(k) || 0) + 1); }); return [...m].sort((a, b) => b[1] - a[1]); }
+const npChips = l => `<div class="npch">${l.map(([k, n]) => `<span class="npc" data-k="${k || 'txt'}"><i aria-hidden="true">${k ? npW(k)[1] : '📝'}</i>${esc(npName(k))} <b>${n}</b></span>`).join('')}</div>`;
+function npHint(p){
+  const tec = p.rooms.filter(r => r.why === 'cam' || r.why === 'up').length;
+  if (tec >= 3) return svL(`The camera or the upload failed ${tec} times. It is worth checking the phone.`, `La cámara o la subida falló ${tec} veces. Conviene revisar el teléfono.`, `A câmera ou o envio falhou ${tec} vezes. Vale revisar o telefone.`, `Kamera a oswa foto a pa mache ${tec} fwa. Li bon pou tcheke telefòn nan.`);
+  if (p.nco >= 3 && npPct(p.nco, p.co) >= 80 && p.so >= 3 && npPct(p.nso, p.so) <= 30) return svL('Takes the photo in stayovers but not in check-outs. Maybe nobody said check-outs get one too.', 'Toma la foto en los stayovers y casi nunca en los check-outs. Puede ser que no sepa que también llevan.', 'Tira a foto nos stayovers e quase nunca nos check-outs. Talvez não saiba que também precisa.', 'Li pran foto nan stayover yo, men prèske pa janm nan check-out yo. Petèt li pa konnen yo bezwen foto tou.');
+  return '';
+}
+function npPerson(p){
+  const pc = npPct(p.n, p.fin), of = svL('of', 'de', 'de', 'sou'), hint = npHint(p);
+  return `<section class="card hh-emp npp"><header><h3>${esc(p.name)}</h3><p class="npn"><b>${p.n}</b> ${esc(of)} ${p.fin} <span>${esc(svL('without photo', 'sin foto', 'sem foto', 'san foto'))}</span></p></header>
+    <div class="npbar" aria-hidden="true"><i style="width:${Math.max(pc, 2)}%"></i></div>
+    <p class="hh-sm npk"><span>Check-outs: ${p.nco} ${esc(of)} ${p.co}</span><span>Stayovers: ${p.nso} ${esc(of)} ${p.so}</span></p>
+    ${npChips(npCount(p.rooms))}${hint ? `<p class="nphint">💡 ${esc(hint)}</p>` : ''}
+    <details class="npd"><summary>${esc(svL('See the rooms', 'Ver los cuartos', 'Ver os quartos', 'Wè chanm yo'))} (${p.n})</summary><ul>${p.rooms.map(r => `<li><b>${esc(r.room)}</b><span class="hh-sm">${esc(hhDay(r.day) + ' · ' + hhT(r.at))} · ${r.kind === 'so' ? 'SO' : 'CO'}</span><span>${esc(npTxt(r.why, r.txt))}</span></li>`).join('')}</ul></details></section>`;
+}
+function npHtml(){
+  const per = [[1, svL('Today', 'Hoy', 'Hoje', 'Jodi a')], [7, svL('7 days', '7 días', '7 dias', '7 jou')], [30, svL('30 days', '30 días', '30 dias', '30 jou')]];
+  const bar = `<div class="npper"><div class="hh-seg" role="group" aria-label="${esc(svL('Period', 'Período', 'Período', 'Peryòd'))}">${per.map(([n, t]) => `<button type="button" data-npd="${n}" aria-pressed="${NP.days === n}">${esc(t)}</button>`).join('')}</div>${S.hotel ? `<span class="hh-dname">${esc(hotelShort(S.hotel.id))}</span>` : ''}</div>`;
+  const msg = t => bar + `<div class="card hh-empty">${esc(t)}</div>`, d = NP.d, h = S.hotel && S.hotel.id;
+  if (NP.missing) return msg(svL('This count turns on with the database update.', 'Esta cuenta se activa con la actualización de la base de datos.', 'Esta conta liga com a atualização do banco de dados.', 'Kont sa a ap mache apre mizajou baz done a.'));
+  if (NP.err) return msg(NP.err);
+  if (!d || d.days !== NP.days || NP.h !== h) { if (!NP.busy) setTimeout(npLoad); return msg(svL('Loading…', 'Cargando…', 'Carregando…', 'Ap chaje…')); }
+  const all = d.people || [], w = all.filter(p => p.n > 0), ok = all.filter(p => !p.n), fin = all.reduce((a, p) => a + p.fin, 0), n = w.reduce((a, p) => a + p.n, 0);
+  if (!fin) return msg(svL('No finished rooms in this period.', 'No hay cuartos terminados en este período.', 'Não há quartos terminados neste período.', 'Pa gen chanm fini nan peryòd sa a.'));
+  return bar + `<div class="card npsum"><p><b>${n}</b> ${esc(svL(`of ${fin} rooms finished without a photo`, `de ${fin} cuartos terminados sin foto`, `de ${fin} quartos terminados sem foto`, `sou ${fin} chanm fini san foto`))} <span class="npp100">(${npPct(n, fin)}%)</span></p>${n ? npChips(npCount(w.flatMap(p => p.rooms))) : ''}</div>`
+    + w.map(npPerson).join('')
+    + (ok.length ? `<div class="card npok"><b>✓ ${esc(svL('Always with a photo', 'Siempre con foto', 'Sempre com foto', 'Toujou ak foto'))}</b><p>${ok.map(p => `${esc(p.name)} (${p.fin})`).join(' · ')}</p></div>` : '');
+}
+$('#view-hkhist').addEventListener('click', e => { const b = e.target.closest('[data-npd]'); if (b) { NP.days = +b.dataset.npd; NP.err = ''; NP.missing = false; hhRender(); } });
 
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();
