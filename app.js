@@ -1827,7 +1827,7 @@ async function refresh(){
         if (S.knownLater.has(o.id) && !lt && o.status === 'open') { const u = prioOf(o).level === 'urgent';
           if ((orderForMe(o, u) || o.created_by === S.me.id) && (u || nfOn('sched_order'))) { toast(`<b>${u ? 'URGENT · ' : ''}${o.guest ? L2('GUEST · ', 'HUÉSPED · ') : ''}Scheduled order due · ${esc(o.ticket)}</b> ${esc(o.summary)}`, u ? 'new urgent' : 'new'); newSound = pickSound(newSound, o, u); } }
         if (prev === undefined && o.status === 'open' && !lt && o.created_by !== S.me.id) { const u = prioOf(o).level === 'urgent';
-          if (orderForMe(o, u) && (u || nfOn('order'))) { toast(`<b>${u ? 'URGENT · ' : ''}${o.guest ? L2('GUEST · ', 'HUÉSPED · ') : ''}${o.category === 'maintenance' ? '🔧 ' : ''}${esc(o.ticket)}</b> ${esc(o.summary)}`, u ? 'new urgent' : 'new'); newSound = pickSound(newSound, o, u); } }
+          if (orderForMe(o, u) && lbRing(o, u) && (u || nfOn('order'))) { toast(`<b>${u ? 'URGENT · ' : ''}${o.guest ? L2('GUEST · ', 'HUÉSPED · ') : ''}${o.category === 'maintenance' ? '🔧 ' : ''}${esc(o.ticket)}</b> ${esc(o.summary)}`, u ? 'new urgent' : 'new'); newSound = pickSound(newSound, o, u); } }
         const pa = S.knownAsg.get(o.id);
         if (prev !== undefined && prev === o.status && pa !== S.me.id && o.assigned_to === S.me.id && (o.status === 'open' || o.status === 'in_progress') && !isLater(o)) {
           const u = prioOf(o).level === 'urgent';
@@ -3384,6 +3384,7 @@ function nfGroups(){
       {k: 'urgent', lock: true, en: 'Urgent orders', es: 'Órdenes urgentes', den: 'New urgent orders and the reminder every 2 minutes until someone takes it. Always on, so nothing urgent is missed.', des: 'Órdenes urgentes nuevas y el recordatorio cada 2 minutos hasta que alguien la tome. Siempre activas, para que nada urgente se pierda.'},
       {k: 'order', en: 'New orders', es: 'Órdenes nuevas', den: 'New requests for your department and orders assigned to you.', des: 'Pedidos nuevos de tu departamento y órdenes asignadas a ti.'},
       {k: 'wait', en: 'Guest waiting', es: 'Huésped esperando', den: 'A reminder when a guest order has waited 15 or 30 minutes.', des: 'Un recordatorio cuando un pedido de huésped lleva 15 o 30 minutos esperando.'},
+      lbOn() && (S.me.role === 'sup' || inGroup(S.me, 'fd')) && {k: 'linen', en: 'Linen nobody took', es: 'Linen sin tomar', den: 'One alert when a linen request or laundry bags have waited 30 minutes and nobody took them.', des: 'Un aviso cuando un pedido de linen o unas bolsas de laundry llevan 30 minutos y nadie los ha tomado.'},
       {k: 'sched_order', en: 'Scheduled orders', es: 'Órdenes programadas', den: 'When an order scheduled for later comes due.', des: 'Cuando llega la hora de una orden programada.'},
       {k: 'status', en: 'Updates on your requests', es: 'Avances de tus pedidos', den: 'When someone is on it, finishes it or marks it not a task.', des: 'Cuando alguien la atiende, la termina o la marca como no es tarea.'},
       {k: 'edit', en: 'Order changed', es: 'Orden cambiada', den: 'When an order you have or asked for is changed.', des: 'Cuando cambian una orden que tienes o que pediste.'},
@@ -4753,8 +4754,10 @@ window.matchMedia('(min-width:900px)').addEventListener('change', () => { if (S.
 { const d = +ls.get('sc.dashDays'); if (d === 7 || d === 30) DASH.days = d; }
 
 /* ===== v1.1: version, what's new, update banner, offline banner ===== */
-const APP_VERSION = '2.25.69';
+const APP_VERSION = '2.25.70';
 const CHANGES = [
+  {v: '2.25.70', d: '2026-12-31', en: ['Fundamental: what a housekeeper asks for in What’s missing? is saved item by item. The supervisor sees the total missing right now and which rooms are waiting.', 'The request alerts the housemen. If the schedule has no houseman at that hour, the supervisor is told right away. If nobody takes it in 30 minutes, the supervisor and Front desk get one alert.', 'Delivered closes the request. If it did not arrive, the housekeeper taps It did not arrive and it goes back to the houseman.', 'Laundry: mark the clean bags that are ready and the houseman comes for them. The supervisor counts how many arrived.', 'It starts at Fundamental only. The other hotels stay the same.'],
+    es: ['Fundamental: lo que una housekeeper pide en ¿Qué falta? se guarda por artículo. La supervisora ve el total que falta ahora y qué cuartos esperan.', 'El pedido les avisa a los housemen. Si el horario no tiene houseman a esa hora, se le avisa a la supervisora enseguida. Si nadie lo toma en 30 minutos, la supervisora y Front desk reciben un aviso.', 'Entregado cierra el pedido. Si no llegó, la housekeeper toca No llegó y vuelve al houseman.', 'Laundry: marca las bolsas limpias que están listas y el houseman viene por ellas. La supervisora cuenta cuántas llegaron.', 'Empieza solo en Fundamental. Los otros hoteles siguen igual.']},
   {v: '2.25.68', d: '2026-12-30', en: ['Finishing a room without a photo: the housekeeper picks a reason from a list (camera broken, the photo does not upload, forgot and others) instead of writing it. The photo is still optional.', 'HK History has a new view, No photo: how many rooms each housekeeper finished without one and why, today, in 7 or in 30 days. For supervisors and managers.'],
     es: ['Terminar un cuarto sin foto: la housekeeper escoge un motivo de una lista (la cámara no sirve, la foto no sube, se me olvidó y otros) en vez de escribirlo. La foto sigue siendo opcional.', 'Historial HK tiene una vista nueva, Sin foto: cuántos cuartos terminó así cada housekeeper y por qué, hoy, en 7 o en 30 días. Para supervisoras y gerentes.']},
   {v: '2.25.66', d: '2026-12-30', en: ['Stayovers: when the guest does not want service (DND) on the day it was due, the count moves one day. The next day the room shows Service pending in the housekeeper’s table, on her phone, on the Board and on the printed sheet, with the sheet change if it was due.', 'It stays pending until a housekeeper has it. In Assign, one tap picks the pending rooms nobody has yet.', 'A DND on a day without service changes nothing, and the day the guest leaves gets no service, as before.'],
@@ -5403,7 +5406,7 @@ function lnPendDraw(now){
   }).join('');
   box.innerHTML = `<div class="lnpbar"><h2>${esc(L2('Waiting to wash', 'Pendientes por lavar'))}${ps.length ? ' · ' + ps.length : ''}</h2><button type="button" class="btn sm" data-lnpadd>+ ${esc(L2('Note pending linen', 'Anotar pendiente'))}</button></div>`
     + `<p class="lnpsum">${esc(sum)}</p>` + (rows || '');
-  lnPendPics();
+  lnPendPics(); lbLnDraw();
 }
 // 1.75.5: pending photos load one by one after the list draws, and stay cached
 const LNPH = new Map(); let lnphBusy = false;
@@ -5490,7 +5493,8 @@ async function lnLoad(quiet){
   try { lnSet(await call('sc_laundry')); } catch (e) { if (!quiet) toast(esc(e.message)); } finally { LN.busy = false; }
 }
 function lnSet(d){
-  if (!d) return; LN.data = d; LN.skew = lnT(d.now) - Date.now();
+  if (!d) return; if (d.linen && Array.isArray(d.linen.bags)) LBB = d.linen.bags;
+  LN.data = d; LN.skew = lnT(d.now) - Date.now();
   const seen = {}; (d.current || []).forEach(l => { seen[l.id] = LN.prev[l.id] || lnState(l); }); LN.prev = seen;
   lnRender();
 }
@@ -7260,7 +7264,7 @@ function bdRender(){
   if (boss) h += bdPvHtml();
   if (BD.date !== BD.today) h += `<div class="bdday"><span>${esc(L2('Showing ', 'Viendo ') + bdDay(BD.date))}</span><button class="linkbtn" type="button" data-bdtoday>${esc(L2('Back to today', 'Volver a hoy'))}</button></div>`;
   if (boss && BDPV === 'insp') { box.innerHTML = h + bdInspHtml(false); return; }
-  if (boss && BDPV === 'hm') { box.innerHTML = h + hzReqHtml() + hxBossHtml(false); return; }
+  if (boss && BDPV === 'hm') { box.innerHTML = h + hzReqHtml() + hxBossHtml(false) + lbSwitch(false); return; }
   if (boss) { const w = bdAsgWarn(false); FT_WARN = !!w; h += w; }
   const rcr = BDRoom && mine.find(r => r.id === BDRoom && !rcFin(r));
   if (BDRoom && !rcr) BDRoom = null;
@@ -7756,6 +7760,7 @@ function bdSet(d, quiet){
   pmTake(d);
   bdYestMark(d);
   const h = S.hotel && S.hotel.id, same = BD && BD.h === h && BD.date === d.date;
+  if (d.linen && Array.isArray(d.linen.bags)) LBB = d.linen.bags;
   BD = d; BD.h = h; BDOff = bdT(d.now) - Date.now();
   // news since the last look, with a sound: to inspect or to verify (supervisor), vacant to strip (houseman), to verify (front desk),
   // ready to clean or sent back (housekeeper)
@@ -8349,7 +8354,7 @@ function bwHtml(){
   if (t === 'asg') body = bwAsgHtml();
   else if (t === 'verify') body = bdOutHtml();
   else if (t === 'insp') body = bwInspHtml();
-  else if (t === 'hm') body = hzReqHtml(true) + hxBossHtml(true);
+  else if (t === 'hm') body = hzReqHtml(true) + hxBossHtml(true) + lbSwitch(true);
   else body = bdAsgWarn(true) + bdFlowHtml() + (BDView === 'f:out' ? bdOutHtml() : '') + (bwlMode() === 'sheet' && BDView === 'all' ? bwlSheetHtml() : bdMasterHtml());
   return `<div class="bw" data-tab="${t}">${bwHead()}${body}</div>`;
 }
@@ -13055,21 +13060,22 @@ async function hqSend(){
   HQ.busy = true; const g = $('#hqGo'); if (g) g.disabled = true;
   const ids = [], sent = [];
   try {
-    if (room) { const r = await call('sc_order_new', {p_category: 'housekeeping', p_room: HQ.room, p_details: room, p_urgent: !!HQ.urg}); ids.push(r.order_id); sent.push('room'); HQ.n.room = HQ.n.room.map(() => 0); HQ.note.room = ''; }
-    if (cart) { const r = await call('sc_order_new', {p_category: 'housekeeping', p_room: null, p_details: cart, p_urgent: false}); ids.push(r.order_id); sent.push('cart'); }
+    if (room) { const r = await lbAsk(HQ.room, room, !!HQ.urg, 'room'); ids.push(r.order_id); sent.push('room'); HQ.n.room = HQ.n.room.map(() => 0); HQ.note.room = ''; }
+    if (cart) { const r = await lbAsk(null, cart, false, 'cart'); ids.push(r.order_id); sent.push('cart'); }
   } catch (e) {
-    HQ.busy = false; if (ids.length) { ids.forEach(id => S.known.set(id, 'open')); notify(ids); refresh(); HQ.tab = 'cart'; hqPaint(); }
+    HQ.busy = false; if (ids.length) { ids.forEach(id => S.known.set(id, 'open')); lbNotify(ids); refresh(); HQ.tab = 'cart'; hqPaint(); }
     else hqPaint();
     const er = $('#hqErr'); if (er) er.textContent = (ids.length ? L2('The room request went. The cart one did not: ', 'El pedido del cuarto salió. El del carro no: ') : '') + (e.message || '');
     return;
   }
-  ids.forEach(id => S.known.set(id, 'open')); notify(ids); fx('done');
+  ids.forEach(id => S.known.set(id, 'open')); lbNotify(ids); fx('done');
   const room0 = HQ.room; hqClose();
   toast(esc(L2('Request sent to the houseman', 'Pedido enviado al houseman') + ' · ' + (sent.length > 1 ? L2('room ' + room0 + ' and cart', 'cuarto ' + room0 + ' y carro') : sent[0] === 'room' ? L2('room ', 'cuarto ') + room0 : L2('cart', 'carro'))), 'new');
-  refresh();
+  if (!lbOn()) refresh(); else { await refresh(); bdRender(); }
 }
 // the housekeeper sees her own requests for the room: sent, on the way, delivered (for 30 minutes)
 function hzRoomReqHtml(r){
+  if (lbOn()) return lbRoomReq(r); // 2.25.70
   const me = S.me && S.me.id, list = (S.orders || []).filter(o => o.category === 'housekeeping' && (String(o.room || '') === String(r.room) || hzCartRoom(o) === String(r.room)) && o.created_by === me
     && (o.status === 'open' || o.status === 'in_progress' || (o.status === 'done' && o.done_at && Date.now() - o.done_at < 30 * 60000)));
   if (!list.length) return '';
@@ -13083,6 +13089,7 @@ function hzReqs(){
     .sort((a, b) => (+b.base_priority || 1) - (+a.base_priority || 1) || (a.created_at || 0) - (b.created_at || 0));
 }
 function hzReqHtml(desk){
+  if (lbOn()) return lbReqHtml(desk); // 2.25.70
   const list = hzReqs(), mine = S.me && S.me.id;
   const row = o => { const id = esc(o.id), urg = +o.base_priority >= 4, go = o.status === 'in_progress';
     const cr = hzCartRoom(o), txt = (cr ? L2('To the cart at room ' + cr + ': ', 'Al carro en el cuarto ' + cr + ': ') : '') + hzTxt(o);
@@ -25474,6 +25481,173 @@ function agForm(l){
   const d = $('#agDel'); if (d) d.onclick = () => { if (d.dataset.sure) return send({id: l.id, del: true}); d.dataset.sure = 1; d.textContent = svL('Remove? Tap again', '¿Quitar? Toca otra vez', 'Remover? Toque de novo', 'Retire? Peze ankò'); };
   setTimeout(() => { const q = $('#agName'); if (q && isNew) q.focus(); }, 30);
 }
+
+/* ===== 2.25.70: linen for the houseman, only at the hotels where it is on (hotels.linen_on; the owner's account turns it on). The same request of 1.74, also saved
+   item by item (orders.linen), what is missing added up, the clean bags Laundry leaves ready, and an alert when nobody takes one in 30 minutes.
+   "Delivered" closes the request; the housekeeper only taps when it did not arrive. Where it is off, every screen stays as it was. Clean and dirty never change here. ===== */
+const LB_K = ['t_s', 't_m', 't_l', 'mat', 'duvet', 'sheet', 'pcase', 'pillow', 'blanket', 'soap', 'shampoo', 'conditioner', 'tp', 'tissue', 'coffee', 'cup', 'trash']; // same order as HZ_ITEMS
+const LB_LINEN = 9; // the first nine are linen
+const LB_XL = [['Toalhas pequenas', 'Ti sèvyèt'], ['Toalhas médias', 'Sèvyèt mwayen'], ['Toalhas grandes', 'Gwo sèvyèt'], ['Tapetes de banho', 'Tapi beny'], ['Duvet', 'Duvet'], ['Lençóis', 'Dra'], ['Fronhas', 'Tay zòrye'], ['Travesseiros', 'Zòrye'], ['Cobertores', 'Kouvèti']];
+const lbName = i => svL(HZ_ITEMS[i][0], HZ_ITEMS[i][1], ...(LB_XL[i] || HZ_ITEMS[i]));
+const LB_ONE = [['small towel', 'toalla pequeña', 'toalha pequena'], ['medium towel', 'toalla mediana', 'toalha média'], ['large towel', 'toalla grande', 'toalha grande'], ['bath mat', 'alfombra de baño', 'tapete de banho'], ['duvet', 'duvet', 'duvet'], ['sheet', 'sábana', 'lençol'], ['pillow case', 'funda', 'fronha'], ['pillow', 'almohada', 'travesseiro'], ['blanket', 'cobija', 'cobertor']];
+const lbQty = x => { const i = LB_K.indexOf(x.k), o = +x.qty === 1 && LB_ONE[i]; return x.qty + ' ' + (o ? svL(o[0], o[1], o[2], lbName(i).toLowerCase()) : lbName(i).toLowerCase()); };
+const LB_LATE = 30; // minutes with nobody on it before the alert; the server uses the same number (linen_due)
+const lbMin = ms => Math.max(0, Math.floor((Date.now() - ms) / 60000));
+// where the board says it is on. The items count only while the order still has the words they were saved with (an edited order goes by its text)
+const lbOn = () => !!(BD && BD.linen && BD.linen.on && S.hotel && BD.h === S.hotel.id);
+const lbItems = o => (o.linen && o.linen.t === o.details && Array.isArray(o.linen.i) ? o.linen.i : []).filter(x => x && LB_K.includes(x.k) && +x.qty > 0);
+// waiting since it was asked, or since it came back because it did not arrive
+const lbWait = o => lbMin(T(o.linen_due) - LB_LATE * 60000);
+const lbLate = o => o.status === 'open' && !!o.linen_due && lbWait(o) >= LB_LATE; // an order typed at the front desk keeps its own reminders
+// who hears a new one with the app open: the same people its alert goes to. The urgent ones ring as before
+function lbRing(o, urgent){ return urgent || !o.linen_due || !S.me || S.me.role === 'hm' || (S.me.role === 'sup' && !!BD && !!BD.linen && BD.linen.hm === false); }
+const lbCanNo = o => o.status === 'done' && !!o.linen_due && lbMin(o.done_at) < 120; // she can say it did not arrive
+const lbPicked = t => HQ.n[t].map((q, i) => q ? {k: LB_K[i], qty: q} : null).filter(Boolean);
+const lbList = f => (S.orders || []).filter(o => o.category === 'housekeeping' && !isLater(o) && f(o));
+// the request goes with its items; a database without the update, or a hotel just turned off, takes it as the plain order it always was
+const LBSENT = new Set();
+async function lbAsk(room, details, urgent, tab){
+  if (lbOn()) try { const r = await call('sc_linen_ask', {p_room: room, p_details: details, p_urgent: urgent, p_items: lbPicked(tab)}); LBSENT.add(r.order_id); return r; }
+    catch (e) { if (!/LINEN_OFF|PGRST202|schema cache|Could not find the function/i.test(String(e.code || '') + ' ' + e.message)) throw e; }
+  return call('sc_order_new', {p_category: 'housekeeping', p_room: room, p_details: details, p_urgent: urgent});
+}
+const lbPing = body => fetch(API + '/functions/v1/notify', {method: 'POST', headers: {'Content-Type': 'application/json', apikey: KEY}, body: JSON.stringify(Object.assign({token: S.token}, body))}).catch(() => {});
+function lbNotify(ids){ notify(ids.filter(id => !LBSENT.has(id))); ids.filter(id => LBSENT.delete(id)).forEach(id => lbPing({linen_ask: id})); }
+// the bags come with the board and with Laundry; whichever answered last is the good one
+let LBB = [];
+const lbBags = () => LBB;
+const lbHot = () => String((S.hotel && S.hotel.id) || '');
+const lbMine = () => lbBags().filter(b => b.hotel === lbHot());
+const lbBn = n => svL(n === 1 ? '1 bag' : n + ' bags', n === 1 ? '1 bolsa' : n + ' bolsas', n === 1 ? '1 saco' : n + ' sacos', n + ' sak');
+const lbLin = b => lnLinList({linen: b.linen, linen_other: b.linen_other}).join(', ');
+const lbBagLate = b => !b.go_at && lbMin(T(b.at)) >= LB_LATE;
+const lbLateTx = () => svL('Nobody has taken it', 'Nadie lo ha tomado', 'Ninguém pegou', 'Pèsonn poko pran li');
+const lbTold = () => svL('The supervisor and Front desk were alerted', 'Se avisó a la supervisora y a Front desk', 'A supervisora e a recepção foram avisadas', 'Yo avèti sipèvizè a ak resepsyon an');
+const lbLateHtml = m => `<span class="lblate">${esc(lbLateTx() + ' · ' + m + ' min')}</span>`;
+
+/* one queue for the houseman: requests and bags, urgent first, then the oldest */
+function lbReqHtml(desk){
+  const boss = !!(BD && BD.boss), reqs = hzReqs(), bags = lbMine().filter(b => b.got_at == null && (boss || !b.go_at));
+  const mine = S.me && S.me.id;
+  const row = o => { const id = esc(o.id), urg = +o.base_priority >= 4, go = o.status === 'in_progress', late = lbLate(o), cr = hzCartRoom(o);
+    const txt = (cr ? svL('To the cart at room ', 'Al carro en el cuarto ', 'Para o carrinho no quarto ', 'Nan charyo a nan chanm ') + cr + ': ' : '') + lbTxt(o);
+    const sub = [o.author ? hxFirst(o.author) : '', hzAgo(o.created_at), go ? L2('On the way: ', 'En camino: ') + hxFirst(o.assigned_name) : ''].filter(Boolean).join(' · ');
+    const btn = !go ? `<button class="btn pri hzb" type="button" data-hzgo="${id}" data-act="start">🏃 ${esc(L2('On my way', 'Voy'))}</button>`
+      : `<button class="btn bdready hzb" type="button" data-hzgo="${id}" data-act="done">✓ ${esc(L2('Delivered', 'Entregado'))}</button>`;
+    return {u: urg, t: o.created_at, h: `<div class="hzr" data-st="${o.status}"${late ? ' data-late' : ''}${o.assigned_to === mine && go ? ' data-mine' : ''}><b class="bdnum">${cr ? '🛒' : esc(o.room || '—')}</b><div class="hzt grow"><b>${urg ? `<i class="hzu">${esc(L2('Urgent', 'Urgente'))}</i> ` : ''}${esc(txt)}</b><small>${esc(sub)}</small>${o.linen_missed ? `<span class="lblate">${esc(svL('They say it did not arrive', 'Dicen que no llegó', 'Dizem que não chegou', 'Yo di li pa rive'))}</span>` : ''}${late ? lbLateHtml(lbWait(o)) : ''}</div>${btn}</div>`}; };
+  const bag = b => { const id = esc(b.id), late = lbBagLate(b);
+    const btn = !b.go_at ? `<button class="btn pri hzb" type="button" data-lbgo="${id}">${esc(svL('Picked up', 'Recogido', 'Peguei', 'Mwen pran l'))}</button>`
+      : `<button class="btn bdready hzb" type="button" data-lbin="${id}">${esc(svL('Count', 'Contar', 'Contar', 'Konte'))}</button>`;
+    const sub = b.go_at ? svL('On the way: ', 'En camino: ', 'A caminho: ', 'Sou wout: ') + hxFirst(b.go_by) : svL('Ready in Laundry', 'Listas en Laundry', 'Prontos na lavanderia', 'Pare nan lavandri') + ' · ' + hxFirst(b.by) + ' · ' + hzAgo(T(b.at));
+    return {u: false, t: T(b.at), h: `<div class="hzr lbbag" data-st="${b.go_at ? 'in_progress' : 'open'}"${late ? ' data-late' : ''}><b class="bdnum" aria-hidden="true">🧺</b><div class="hzt grow"><b>${esc(lbBn(+b.n) + ' · ' + lbLin(b))}</b><small>${esc(sub)}</small>${late ? lbLateHtml(lbMin(T(b.at))) : ''}</div>${btn}</div>`}; };
+  const all = reqs.map(row).concat(bags.map(bag)).sort((a, b) => b.u - a.u || a.t - b.t);
+  return `${boss ? lbSumHtml(desk) : ''}<div class="card hzreq lbq${desk ? ' hxdesk' : ''}"><div class="bdhead"><h3 class="srh">${esc(L2('Requests', 'Pedidos'))}</h3><span class="bdsum">${all.length}</span></div>
+    ${all.length ? `<div class="hzlist">${all.map(x => x.h).join('')}</div>` : `<div class="small">${esc(L2('No requests right now. When a housekeeper or the front desk asks for towels, a duvet or anything else, it shows here.', 'No hay pedidos ahora. Cuando una housekeeper o recepción pida toallas, duvet u otra cosa, sale aquí.'))}</div>`}</div>`;
+}
+// the request in the reader's language when it was saved by item
+function lbTxt(o){
+  const l = lbItems(o); if (!l.length) return hzTxt(o);
+  const raw = hzTxt(o), i = raw.indexOf('. '), note = i < 0 ? '' : raw.slice(i + 2).trim(); // what she wrote by hand goes after the items
+  return l.map(lbQty).join(', ') + (note ? '. ' + note : '');
+}
+const lbName2 = k => lbName(LB_K.indexOf(k));
+
+/* the supervisor: what is missing right now, item by item = the sum of the open requests */
+function lbSumHtml(desk){
+  const open = lbList(o => o.status === 'open' || o.status === 'in_progress'), tot = {};
+  open.forEach(o => lbItems(o).forEach(x => { if (LB_K.indexOf(x.k) < LB_LINEN) tot[x.k] = (tot[x.k] || 0) + +x.qty; }));
+  const ks = LB_K.slice(0, LB_LINEN).filter(k => tot[k]), n = ks.reduce((a, k) => a + tot[k], 0);
+  const rooms = [...new Set(open.filter(o => o.room && lbItems(o).some(x => LB_K.indexOf(x.k) < LB_LINEN)).map(o => String(o.room)))].sort((a, b) => a - b);
+  const late = open.filter(lbLate).length + lbMine().filter(b => b.got_at == null && lbBagLate(b)).length;
+  const short = lbMine().filter(b => b.got_at && +b.got < +b.n), text = open.filter(o => !lbItems(o).length).length;
+  const told = open.some(o => lbLate(o) && o.linen_sent) || lbMine().some(b => b.got_at == null && lbBagLate(b) && lbMin(T(b.at)) > LB_LATE + 1);
+  const noHm = BD.linen && BD.linen.hm === false;
+  return `<div class="card lbsum${desk ? ' hxdesk' : ''}"><div class="bdhead"><h3 class="srh">${esc(svL('Linen missing now', 'Linen que falta ahora', 'Roupa que falta agora', 'Dra ak sèvyèt ki manke'))}</h3><span class="bdsum">${n}</span></div>
+    ${late ? `<div class="lbalert" role="status"><b>${esc(svL(late === 1 ? '1 has waited over ' + LB_LATE + ' min and nobody has taken it' : late + ' have waited over ' + LB_LATE + ' min and nobody has taken them', late === 1 ? '1 lleva más de ' + LB_LATE + ' min sin que nadie lo tome' : late + ' llevan más de ' + LB_LATE + ' min sin que nadie los tome', late + ' há mais de ' + LB_LATE + ' min sem ninguém pegar', late + ' gen plis pase ' + LB_LATE + ' min, pèsonn poko pran yo'))}</b>${told ? `<span>${esc(lbTold())}</span>` : ''}</div>` : ''}
+    ${noHm ? `<p class="lbnohm">${esc(svL('The schedule has no houseman right now. New requests alert you too, right away.', 'El horario no tiene houseman ahora. Los pedidos nuevos también te avisan a ti, enseguida.', 'O horário não tem houseman agora. Os pedidos novos também avisam você, na hora.', 'Orè a pa gen houseman kounye a. Nouvo demann yo ap avèti ou tou, touswit.'))}</p>` : ''}
+    ${ks.length ? `<ul class="lbtot">${ks.map(k => `<li><b>${tot[k]}</b><span>${esc(lbName2(k))}</span></li>`).join('')}</ul>` : `<div class="small">${esc(svL('Nothing missing.', 'No falta nada.', 'Não falta nada.', 'Anyen pa manke.'))}</div>`}
+    ${rooms.length ? `<p class="lbrooms">${esc(svL('Waiting for linen: ', 'Esperan linen: ', 'Esperando roupa: ', 'Ap tann dra: ') + rooms.join(', '))}</p>` : ''}
+    ${text ? `<p class="lbrooms">${esc(svL(text === 1 ? '1 request was written by hand and is not in the total.' : text + ' requests were written by hand and are not in the total.', text === 1 ? '1 pedido se escribió a mano y no entra en la suma.' : text + ' pedidos se escribieron a mano y no entran en la suma.', text + ' pedido(s) escrito(s) à mão, fora da soma.', text + ' demann ekri alamen, yo pa nan total la.'))}</p>` : ''}
+    ${short.map(b => `<p class="lbshort">${esc(lbShortTx(b))}</p>`).join('')}</div>`;
+}
+const lbShortTx = b => { const d = +b.n - +b.got; return svL(`${lbBn(d)} missing: Laundry sent ${b.n} and ${b.got} arrived (${lbLin(b)}), counted by ${hxFirst(b.got_by)}`, `${d === 1 ? 'Falta 1 bolsa' : 'Faltan ' + d + ' bolsas'}: Laundry mandó ${b.n} y llegaron ${b.got} (${lbLin(b)}). Contó ${hxFirst(b.got_by)}`, `Falta ${lbBn(d)}: a lavanderia mandou ${b.n} e chegaram ${b.got} (${lbLin(b)}). Contou ${hxFirst(b.got_by)}`, `${lbBn(d)} manke: lavandri voye ${b.n}, ${b.got} rive (${lbLin(b)}). ${hxFirst(b.got_by)} konte yo`); };
+
+/* the housekeeper: her requests of this room. Delivered closes it; for 2 hours she can say it did not arrive */
+function lbRoomReq(r){
+  const me = S.me && S.me.id, list = lbList(o => o.created_by === me && (String(o.room || '') === String(r.room) || hzCartRoom(o) === String(r.room)) && (o.status === 'open' || o.status === 'in_progress' || (o.status === 'done' && o.done_at && (lbCanNo(o) || lbMin(o.done_at) < 30))));
+  if (!list.length) return '';
+  return `<div class="hzmine lbmine">${list.map(o => { const txt = (hzCartRoom(o) ? '🛒 ' + L2('Cart: ', 'Carro: ') : '') + lbTxt(o);
+    const st = o.status === 'done' ? '✓ ' + L2('Delivered', 'Entregado') + (o.done_by ? ' · ' + hxFirst(o.done_by) : '') : o.status === 'in_progress' ? L2('On the way', 'En camino') + (o.assigned_name ? ' · ' + hxFirst(o.assigned_name) : '') : L2('Sent', 'Enviado') + ' · ' + hzAgo(o.created_at);
+    return `<div data-st="${o.status}"><span class="grow">${esc(txt)}<b>${esc(st)}</b></span>${lbCanNo(o) ? `<button type="button" class="btn lbno" data-lbno="${esc(o.id)}">${esc(svL('It did not arrive', 'No llegó', 'Não chegou', 'Li pa rive'))}</button>` : ''}</div>`; }).join('')}</div>`;
+}
+
+/* the owner's account turns it on or off at the hotel on screen */
+function lbSwitch(desk){
+  if (!S.owner || !BD || !BD.linen || !S.hotel || BD.h !== S.hotel.id) return ''; const on = !!BD.linen.on, h = hotelShort(S.hotel.id);
+  return `<div class="card lbsw${desk ? ' hxdesk' : ''}"><span class="grow"><b>${esc(svL('Linen by item and laundry bags', 'Linen por artículo y bolsas de laundry', 'Roupa por item e sacos da lavanderia', 'Dra pa atik ak sak lavandri'))}</b><small>${esc((on ? svL('On at ', 'Encendido en ', 'Ligado em ', 'Limen nan ') : svL('Off at ', 'Apagado en ', 'Desligado em ', 'Etenn nan ')) + h)}</small></span><button type="button" class="btn" data-lbsw="${on ? 0 : 1}">${esc(on ? svL('Turn off', 'Apagar', 'Desligar', 'Etenn') : svL('Turn on', 'Encender', 'Ligar', 'Limen'))}</button></div>`;
+}
+async function lbSet1(on, btn){
+  const h = hotelShort(S.hotel.id);
+  const ok = await fsSheet({title: (on ? svL('Turn it on at ', '¿Encenderlo en ', 'Ligar em ', 'Limen li nan ') : svL('Turn it off at ', '¿Apagarlo en ', 'Desligar em ', 'Etenn li nan ')) + h + '?', body: on ? svL('Housekeepers, housemen and Laundry of this hotel start seeing it right away.', 'Las housekeepers, los housemen y Laundry de este hotel lo empiezan a ver enseguida.', 'As camareiras, os housemen e a lavanderia deste hotel começam a ver na hora.', 'Housekeeper, houseman ak lavandri otèl sa a ap wè l touswit.') : svL('Open requests stay as normal orders, with no 30-minute alert.', 'Los pedidos abiertos quedan como órdenes normales, sin el aviso de 30 minutos.', 'Os pedidos abertos ficam como ordens normais, sem o aviso de 30 minutos.', 'Demann ki louvri yo rete kòm lòd nòmal, san avètisman 30 minit lan.'), btns: [{v: true, l: on ? svL('Turn on', 'Encender', 'Ligar', 'Limen') : svL('Turn off', 'Apagar', 'Desligar', 'Etenn'), kind: 'pri'}, {v: false, l: L2('Cancel', 'Cancelar'), cancel: true}]});
+  if (ok !== true) return; if (btn) btn.disabled = true;
+  try { await call('sc_linen_set', {p_on: on}); bdSet(await call('sc_board', {p_date: BDDate || null}), true); lnLoad(true); toast(esc((on ? svL('On at ', 'Encendido en ', 'Ligado em ', 'Limen nan ') : svL('Off at ', 'Apagado en ', 'Desligado em ', 'Etenn nan ')) + h), 'new'); }
+  catch (e) { if (btn) btn.disabled = false; toast(esc(e.message)); }
+}
+
+/* Laundry: clean bags ready, to be picked up. Next to "Waiting to wash", which is the dirty linen */
+function lbLnDraw(){
+  let box = $('#lbBags'); const p = $('#lnPend'), li = LN.data && LN.data.linen, hs = (li && li.hotels) || [];
+  if (!p || !hs.length) { if (box) box.remove(); return; }
+  if (!box) { box = document.createElement('div'); box.id = 'lbBags'; box.className = 'card lbbags'; p.before(box); }
+  // two hotels share this room and only one has it on: say so, since the other one's bags stay as they are
+  const l = lbBags().filter(b => hs.includes(b.hotel)).sort((a, b) => T(b.at) - T(a.at)), open = l.filter(b => !b.go_at).length, off = lnPick().filter(h => !hs.includes(h));
+  box.innerHTML = `<div class="lnpbar"><h2>${esc(svL('Bags ready', 'Bolsas listas', 'Sacos prontos', 'Sak ki pare'))}${open ? ' · ' + open : ''}</h2><button type="button" class="btn pri sm" data-lbadd>+ ${esc(svL('Mark bags ready', 'Marcar bolsas listas', 'Marcar sacos prontos', 'Make sak ki pare'))}</button></div>`
+    + (off.length ? `<p class="lnpsum">${esc(svL(`For now only for ${hs.map(lnHotName).join(', ')}. ${off.map(lnHotName).join(', ')}: as always.`, `Por ahora solo para ${hs.map(lnHotName).join(', ')}. Las bolsas de ${off.map(lnHotName).join(', ')} siguen como siempre.`, `Por enquanto só para ${hs.map(lnHotName).join(', ')}. Os sacos de ${off.map(lnHotName).join(', ')} seguem como sempre.`, `Pou kounye a se sèlman pou ${hs.map(lnHotName).join(', ')}. Sak ${off.map(lnHotName).join(', ')} yo rete menm jan.`))}</p>` : '')
+    + (l.length ? `<div class="lbrows">${l.map(b => { const late = lbBagLate(b), sh = b.got_at && +b.got < +b.n;
+      const st = b.got_at ? (sh ? lbShortTx(b) : svL('All arrived. Counted by ', 'Llegaron todas. Contó ', 'Chegaram todos. Contou ', 'Yo tout rive. Konte pa ') + hxFirst(b.got_by)) : b.go_at ? hxFirst(b.go_by) + svL(' is taking them', ' las lleva', ' está levando', ' ap pote yo') + ' · ' + hzAgo(T(b.go_at)) : svL('Waiting for the houseman', 'Esperan al houseman', 'Esperando o houseman', 'Ap tann houseman nan') + ' · ' + hzAgo(T(b.at));
+      return `<div class="lbrow" data-st="${b.got_at ? (sh ? 'short' : 'in') : b.go_at ? 'go' : 'ready'}"${late ? ' data-late' : ''}><div class="lnptop">${lnHot(b)}<span class="lnpbags">${esc(lbBn(+b.n))}</span></div><div class="grow"><b>${esc(lbLin(b))}</b><small>${esc(st)}</small>${late ? lbLateHtml(lbMin(T(b.at))) : ''}</div>${!b.go_at && (b.by_id === (S.me && S.me.id) || ['sup', 'mgr'].includes(S.me && S.me.role)) ? `<button type="button" class="btn sm" data-lbdel="${esc(b.id)}">${esc(L2('Remove', 'Quitar'))}</button>` : ''}</div>`; }).join('')}</div>`
+      : `<p class="lnpsum">${esc(svL('When the folded linen is ready, mark the bags here and the houseman comes for them.', 'Cuando el linen esté doblado, marca aquí las bolsas y el houseman viene por ellas.', 'Quando a roupa estiver dobrada, marque os sacos aqui e o houseman vem buscar.', 'Lè dra yo pliye, make sak yo la a, houseman nan ap vin chèche yo.'))}</p>`);
+}
+function lbSet(l){ if (Array.isArray(l)) LBB = l; bdRender(); lbLnDraw(); }
+const lbStep = (id, n, lab) => `<div class="lbpm" role="group" aria-label="${esc(lab)}"><button type="button" data-lbpm="-1" aria-label="${esc(L2('Less', 'Menos'))}">−</button><output id="${id}">${n}</output><button type="button" data-lbpm="1" aria-label="${esc(L2('More', 'Más'))}">+</button></div>`;
+const lbStepBind = (id, min) => document.querySelectorAll('#modalBody [data-lbpm]').forEach(b => b.onclick = () => { const o = $('#' + id); o.textContent = Math.max(min, Math.min(40, +o.textContent + +b.dataset.lbpm)); });
+function lbAdd(){
+  const hs = ((LN.data && LN.data.linen) || {}).hotels || []; if (!hs.length) return; let hot = hs.includes(lbHot()) ? lbHot() : hs[0];
+  openModal(`<div data-noi18n><h2>${esc(svL('Bags ready', 'Bolsas listas', 'Sacos prontos', 'Sak ki pare'))}</h2>
+    ${hs.length > 1 ? `<p class="lead" id="lbHotH">${esc(svL('Which hotel are they for?', '¿Para qué hotel son?', 'Para qual hotel?', 'Pou ki otèl?'))}</p><div class="lnhtog" role="group" aria-labelledby="lbHotH">${hs.map(h => `<button type="button" data-lnhot="${esc(h)}" data-h="${esc(h)}" aria-pressed="${h === hot}">${esc(lnHotName(h))}</button>`).join('')}</div>` : ''}
+    <p class="lead" id="lbLinH">${esc(L2('What is it?', '¿Qué es?'))}</p>
+    <div class="lnlins" role="group" aria-labelledby="lbLinH">${LN_LIN.filter(r => r[0] !== 'other').map(r => `<button type="button" data-lnlin="${r[0]}" aria-pressed="false">${esc(L2(r[1], r[2]))}</button>`).join('')}</div>
+    <p class="lead">${esc(svL('How many bags?', '¿Cuántas bolsas?', 'Quantos sacos?', 'Konbyen sak?'))}</p>${lbStep('lbN', 4, svL('Bags', 'Bolsas', 'Sacos', 'Sak'))}
+    <div class="err" id="lbErr"></div><div class="btnrow"><button class="btn pri" id="lbGo">${esc(svL('Tell the houseman', 'Avisar al houseman', 'Avisar o houseman', 'Avèti houseman nan'))}</button><button class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
+  lbStepBind('lbN', 1);
+  document.querySelectorAll('#modalBody [data-lnhot]').forEach(b => b.onclick = () => { hot = b.dataset.lnhot; document.querySelectorAll('#modalBody [data-lnhot]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  document.querySelectorAll('#modalBody [data-lnlin]').forEach(b => b.onclick = () => { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); $('#lbErr').textContent = ''; });
+  $('#lbGo').onclick = async () => { const lin = [...document.querySelectorAll('#modalBody [data-lnlin][aria-pressed="true"]')].map(b => b.dataset.lnlin);
+    if (!lin.length) { $('#lbErr').textContent = L2('Pick what it is.', 'Elige qué es.'); return; }
+    const n = +$('#lbN').textContent; $('#lbGo').disabled = true;
+    try { const d = await call('sc_bags', {p_act: 'add', p_linen: lin, p_n: n, p_hotel: hot}); closeModal(); lbSet(d.bags); lbPing({linen_bag: d.id}); toast(esc(svL('The houseman was told', 'Se avisó al houseman', 'O houseman foi avisado', 'Yo avèti houseman nan') + ' · ' + lbBn(n) + ' · ' + hotelShort(hot)), 'new'); }
+    catch (e) { $('#lbGo').disabled = false; $('#lbErr').textContent = e.message; } };
+}
+function lbCount(id){
+  const b = lbBags().find(x => String(x.id) === String(id)); if (!b) return;
+  openModal(`<div data-noi18n><h2>${esc(svL('How many bags arrived?', '¿Cuántas bolsas llegaron?', 'Quantos sacos chegaram?', 'Konbyen sak ki rive?'))}</h2><p class="lead">${esc(svL('Laundry sent ', 'Laundry mandó ', 'A lavanderia mandou ', 'Lavandri voye ') + lbBn(+b.n) + ' · ' + lbLin(b))}</p>${lbStep('lbGot', +b.n, svL('Bags', 'Bolsas', 'Sacos', 'Sak'))}
+    <div class="err" id="lbErr"></div><div class="btnrow"><button class="btn pri" id="lbGo">${esc(svL('Save', 'Guardar', 'Salvar', 'Anrejistre'))}</button><button class="btn" data-close>${esc(L2('Cancel', 'Cancelar'))}</button></div></div>`);
+  lbStepBind('lbGot', 0);
+  $('#lbGo').onclick = () => lbDo('in', id, {p_n: +$('#lbGot').textContent}, $('#lbGo')).then(ok => ok && closeModal());
+}
+async function lbDo(act, id, more, btn){
+  if (btn) btn.disabled = true;
+  try { lbSet((await call('sc_bags', Object.assign({p_act: act, p_id: id}, more || {}))).bags); fx(act === 'go' ? 'start' : 'done'); return true; }
+  catch (e) { if (btn) btn.disabled = false; toast(esc(/TAKEN/.test(e.message) ? svL('Somebody already picked them up', 'Alguien ya las recogió', 'Alguém já pegou', 'Yon moun pran yo deja') : bdErr(e))); bdFetch(true); return false; }
+}
+async function lbNo(id, btn){
+  if (btn) btn.disabled = true;
+  try { await call('sc_linen_missing', {p_order: id}); S.known.set(id, 'open'); lbPing({linen_ask: id}); await refresh(); bdRender(); toast(esc(svL('Back on the houseman’s list', 'Volvió a la lista del houseman', 'Voltou para a lista do houseman', 'Li tounen sou lis houseman nan')), 'new'); }
+  catch (e) { if (btn) btn.disabled = false; toast(esc(/TOO_LATE/.test(e.message) ? svL('It was too long ago. Send a new request.', 'Ya pasó mucho tiempo. Haz un pedido nuevo.', 'Já faz muito tempo. Faça um pedido novo.', 'Sa fè twò lontan. Fè yon nouvo demann.') : bdErr(e))); }
+}
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-lbgo],[data-lbin],[data-lbno],[data-lbsw],[data-lbadd],[data-lbdel]'); if (!t) return; const d = t.dataset;
+  if (d.lbgo) lbDo('go', d.lbgo, null, t); else if (d.lbin) lbCount(d.lbin); else if (d.lbno) lbNo(d.lbno, t); else if (d.lbsw) lbSet1(d.lbsw === '1', t); else if (d.lbdel) lbDo('del', d.lbdel, null, t); else lbAdd(); });
+setInterval(() => { if (document.visibilityState === 'visible' && S.me && !$('#view-laundry').hidden) lbLnDraw(); }, 30000);
 
 if (!fsHeal) { if (S.token && S.me) enterApp(); else showLogin(); }
 })();

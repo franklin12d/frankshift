@@ -7387,3 +7387,33 @@ html[data-theme="dark"] #view-kpi{--kx-up:var(--ok);--kx-dn:var(--urgent)}
 @media(max-width:700px){.ag-off{grid-template-areas:"t a" "b b" "s s";gap:14px 12px;padding:18px;align-items:center}.ag-art{width:112px}.ag-off h2{font-size:22px}.ag-off p{font-size:15px}.ag-big.btn{justify-self:stretch}.ag-spots{gap:6px}.ag-spots a{flex:1 1 auto;padding:0 8px;font-size:14px}
 .ag-grid{grid-template-columns:minmax(0,1fr);gap:12px}.ag-card{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto;gap:12px}.ag-card .ag-go{grid-column:auto;padding:10px 14px}.ag-av{width:44px;height:44px;border-radius:14px;align-self:center}.ag-n p{font-size:14px}}
 @media(max-width:350px){.ag-art{display:none}.ag-off{grid-template-areas:"t" "b" "s";grid-template-columns:minmax(0,1fr)}.ag-card .ag-go svg{display:none}}
+/* 2.25.70 linen board */
+.lbsum{margin-top:12px}
+.lbtot{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.lbtot li{background:var(--accent-soft);border-radius:12px;padding:10px 12px;display:grid;gap:2px;align-content:start}
+.lbtot b{font-size:26px;line-height:1.05;font-variant-numeric:tabular-nums}
+.lbtot span{font-size:13px;color:var(--ink-2);line-height:1.25}
+.lbrooms,.lbwait{margin:10px 0 0;font-size:14px;color:var(--ink-2)}
+.lbshort{margin:10px 0 0;font-size:14px;font-weight:600;color:var(--ink);background:var(--high-soft);border-radius:10px;padding:8px 10px}
+.lbalert{display:grid;gap:2px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--urgent-soft);color:var(--ink);font-size:14px;line-height:1.35}
+.hzr[data-late],.lbrow[data-late]{border-color:var(--urgent)!important;background:var(--urgent-soft)}
+.lblate{display:block;margin-top:4px;font-size:13px;line-height:1.35;font-weight:600;color:var(--ink)}
+.lbmine>div{flex-wrap:wrap;font-size:14px;padding:10px}
+.lbmine b{display:block;font-size:13px;margin-top:2px}
+.lbmine>div[data-st="done"]{opacity:1}.lbmine .lbno{min-height:46px;margin-left:auto;background:var(--surface);border:1px solid var(--line)}
+.lbnohm{margin:10px 0 0;font-size:14px;color:var(--ink);background:var(--high-soft);border-radius:10px;padding:8px 10px}
+.lbsw{display:flex;align-items:center;gap:12px;margin-top:12px}.lbsw b{display:block;font-size:15px}.lbsw small{display:block;font-size:13px;color:var(--ink-2);margin-top:2px}.lbsw .btn{min-height:44px}
+.lbbags{margin-top:10px}
+.lbbags .lnpbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.lbbags h2{margin:0}
+.lbbags .lnpbar .btn{min-height:44px}.lbbags .lnpsum{font-size:14px;color:var(--ink-2);margin:6px 0 0}
+.lbrows{display:grid;gap:8px;margin-top:10px}
+.lbrow{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.lbrow .grow{flex:1 1 170px;min-width:0}.lbrow .lnptop{display:flex;gap:8px;align-items:center}.lbrow .lnpbags{font-weight:800;font-size:15px}
+.lbrow b{display:block;font-size:15px;line-height:1.3}.lbrow small{display:block;font-size:13px;color:var(--ink-2);margin-top:2px}
+.lbrow[data-st="in"]{opacity:.75}.lbrow[data-st="short"]{background:var(--high-soft);border-color:var(--high)}
+.lbrow .btn,.lbbags .lnpbar .btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+/* on the phone the button goes under the text, so the request reads in one or two lines */
+@media(max-width:560px){.lbq .hzlist{display:flex;flex-direction:column}.lbq .hzr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px}.lbq .hzr>.hzb{grid-column:1/-1;width:100%}}
+.lbpm{display:inline-flex;align-items:center;gap:10px;margin:0 0 14px}
+.lbpm button{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:26px;line-height:1}
+.lbpm output{min-width:44px;text-align:center;font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
